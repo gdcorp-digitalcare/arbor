@@ -1,0 +1,129 @@
+/*
+ * The Ledger's table (LedgerTable.tsx): one fixed layout, each field holding its width (the heads set it), the two
+ * text columns sharing the rest; the heads sticky at the top of the rows' box; hairline rules between rows; a step
+ * opened in place on the paper's soft tint. The columns drop by the table's own width.
+ */
+
+.list { container: ledgertable / inline-size; min-width: 0; }
+.frame { min-width: calc(var(--space-24) * 6); }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2) var(--space-15) var(--space-15);
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  background: var(--paper);
+  border-bottom: var(--border-1) solid var(--rule-strong);
+}
+.table td {
+  padding: var(--space-05) var(--space-15);
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--ink);
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.table tbody tr:first-child td { border-top: 0; }
+.table th:first-child, .table td:first-child { padding-inline-start: 0; }
+.table th:last-child, .table td:last-child { padding-inline-end: 0; }
+.num { text-align: end; }
+.table th.num { text-align: end; }
+.cell { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden { position: absolute; width: var(--border-1); height: var(--border-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.cOpen { width: var(--space-6); }
+.table td.cOpen, .table th.cOpen { padding-inline: 0 var(--space-1); }
+.cStep { width: var(--space-10); }
+.cTime { width: var(--space-16); }
+.cActor { width: calc(var(--space-24) + var(--space-4)); }
+.cTurn { width: calc(var(--space-12) + var(--space-2)); }
+.cCall { width: calc(var(--space-24) + var(--space-8)); }
+.cModel { width: calc(var(--space-24) + var(--space-10)); }
+.cState { width: calc(var(--space-24) + var(--space-4)); }
+.cMarks { width: var(--space-12); text-align: end; }
+.table th.cMarks { text-align: end; }
+.cCost { width: calc(var(--space-16) + var(--space-2)); }
+
+.mono { font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--leading-xs); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.code { font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--leading-xs); color: var(--ink); }
+.code[data-tone="warn"] { color: var(--warn-ink); }
+.code[data-tone="bad"] { color: var(--bad-ink); }
+.quiet { color: var(--ink-mute); }
+.marks { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-1); }
+
+/* The model cell: the name shrinks and ellipsises, the tokens after it never do. */
+.modelCell { display: flex; align-items: baseline; gap: var(--space-1); min-width: 0; }
+/* The name keeps its tail: where it must be cut, the cut and its ellipsis are at the start (`…sonnet-5.5`), since a model's end is what tells it from its siblings. The box runs right to left so the overflow falls at the left; the name inside is isolated left to right (the <bdi>), so its own characters keep their order. */
+.modelName { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.tokens { flex: none; }
+
+/* The day, said once above the rows it covers: a line across the table. */
+.table .dayRow td { padding-block: var(--space-3) var(--space-1); white-space: normal; border-top: var(--border-1) solid var(--rule-strong); }
+.table tbody .dayRow:first-child td { border-top: 0; padding-top: var(--space-1); }
+.dayRow + .row td { border-top: 0; }
+
+/* The open control: a quiet square, its chevron turned down while the step is open. */
+.open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+.open:hover { background: var(--hover-surface); color: var(--ink); }
+.open:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-1) * -1); }
+.open[aria-expanded="true"] { color: var(--ink); }
+.open[aria-expanded="true"] > * { transform: rotate(90deg); }
+
+.row { cursor: pointer; }
+.row:hover td, .row[data-hot] td { background: var(--hover-surface); }
+.selected td, .selected:hover td { background: var(--accent-soft); }
+.detailRow td { border-top: 0; padding-block: var(--space-2) var(--space-4); background: var(--paper-soft); white-space: normal; }
+
+/* A grade window's line: the eval, the steps it judged and the grade, over the steps it judged. */
+.windowRow td { padding-block: var(--space-2) var(--space-1); white-space: normal; }
+.windowText { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+
+/* The step opened in place: its record, then its ways on. */
+.detail { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.ways { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+.way {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--accent-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.way:hover { text-decoration: underline; }
+.way:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* Under about 960 of table (1024, and 768 with the rail collapsed): the model, the state, the turn and the time go. */
+@container ledgertable (max-width: 960px) {
+  .cModel, .cState, .cTurn, .cTime { display: none; }
+}
+/* Under about 640: the cost goes. */
+@container ledgertable (max-width: 640px) {
+  .cCost { display: none; }
+}
+/* 390: the step, the actor, what it sent and its marks, never narrower than they need (narrower, the box scrolls sideways). */
+@container ledgertable (max-width: 480px) {
+  .cConsumed, .cCall { display: none; }
+  .frame { min-width: calc(var(--space-24) * 3); }
+}

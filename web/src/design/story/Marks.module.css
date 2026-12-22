@@ -1,0 +1,36 @@
+/* The lexicon's story: a row a mark, three columns (the glyph alone, its row in context beside the row as it is now, the line). */
+.marks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr) minmax(0, 1.5fr); column-gap: var(--space-8); background: var(--paper); padding: var(--space-6) var(--space-8); border-radius: var(--radius-surface); box-shadow: var(--shadow-float); }
+.head, .row { display: contents; }
+.head > * { padding-block-end: var(--space-2); border-bottom: var(--border-1) solid var(--rule-strong); }
+.row > * { padding-block: var(--space-5); border-bottom: var(--border-1) solid var(--rule); min-width: 0; }
+.row:last-child > * { border-bottom: 0; }
+.alone { display: flex; flex-direction: column; gap: var(--space-3); }
+.glyph { display: inline-flex; color: var(--ink); }
+.context { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.means { max-width: var(--width-prose); }
+.version { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.sample { min-width: 0; }
+/* The Activity row and the inbox row, as the Workbench and the shell set them. */
+.event { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; min-width: 0; }
+.what { min-width: 0; }
+.held { display: inline-flex; align-items: center; gap: var(--space-15); color: var(--warn-ink); font-size: var(--text-xs); line-height: var(--leading-xs); font-weight: var(--weight-medium); white-space: nowrap; }
+.held svg { color: var(--ink); }
+.inbox { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-15) var(--space-2); border-radius: var(--radius-control); background: var(--paper-soft); }
+/* By actor: two cost columns. */
+.cells { width: 100%; border-collapse: collapse; }
+/* Actors and their states: a state is a glyph or Status's dot, then the word, set as Status sets it. */
+.states { display: flex; flex-direction: column; gap: var(--space-15); }
+/* The glyph at --icon-xs and the gap at --space-05 take the room of the dot (--space-2) and Status's gap (--space-15), so the words line up. */
+.season { display: inline-flex; align-items: center; gap: var(--space-05); color: var(--ink); font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: var(--weight-medium); white-space: nowrap; }
+.season svg { color: var(--ink-soft); }
+/* A sessions list row. */
+.session { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+/* The ledger pane: its head and the core under it. */
+.pane { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3); border: var(--border-1) solid var(--rule); border-radius: var(--radius-surface); }
+@media (max-width: 1024px) {
+  .marks { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); }
+  .head { display: none; }
+  .row > * { border-bottom: 0; padding-block: var(--space-2); }
+  .row > .means { border-bottom: var(--border-1) solid var(--rule); padding-block-end: var(--space-5); }
+  .context { grid-template-columns: minmax(0, 1fr); }
+}

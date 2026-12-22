@@ -1,0 +1,157 @@
+{
+  "as_of": "2026-11-10T18:03:00.000000Z",
+  "head": {
+    "env": "local",
+    "id": "seed-coding.5e55a0f1-0000-4000-8000-000000000001",
+    "app": "seed-coding",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-coding",
+    "status": "running",
+    "state": "waiting",
+    "kind": "live",
+    "created_at": "2026-11-10T17:59:58.000000Z",
+    "elapsed_ms": 180000,
+    "last_activity_at": "2026-11-10T18:01:35.000000Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 14
+  },
+  "dev": {
+    "on": true
+  },
+  "you": {
+    "subject": "owner",
+    "audience": "employee"
+  },
+  "roles": [
+    {
+      "name": "owner",
+      "admits": [
+        "employee"
+      ],
+      "join": "self"
+    }
+  ],
+  "roots": [
+    {
+      "name": "extender",
+      "agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "kind": "agent",
+      "instanced": false,
+      "refuses": [],
+      "post": "roots.post"
+    }
+  ],
+  "actors": [
+    {
+      "id": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "name": "extender",
+      "kind": "agent",
+      "instanced": false,
+      "root": true
+    },
+    {
+      "id": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+      "name": "ext",
+      "kind": "actor",
+      "instanced": false,
+      "root": false
+    }
+  ],
+  "participants": [
+    {
+      "id": "pt-owner",
+      "subject": "owner",
+      "audience": "employee",
+      "role": "owner",
+      "name": "Owner",
+      "joined_at": "2026-11-10T18:00:01.000000Z",
+      "you": true
+    }
+  ],
+  "conversations": [
+    {
+      "root": "extender",
+      "agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "items": [
+        {
+          "id": "p127",
+          "pos": 127,
+          "at": "2026-11-10T18:00:16.000000Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 9,
+          "from_agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+          "text": "The apostrophe splits the word. I'll strip it in Title before slugging."
+        },
+        {
+          "id": "p139",
+          "pos": 139,
+          "at": "2026-11-10T18:00:20.000000Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 13,
+          "from_agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+          "text": "Patched. Pushing arbor/s1/app needs your approval."
+        },
+        {
+          "id": "p142",
+          "pos": 142,
+          "at": "2026-11-10T18:00:20.000000Z",
+          "what": "held",
+          "kind": "call_waiting",
+          "session_step": 14,
+          "from_agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+          "tool": "ws_push",
+          "payload": {
+            "call_id": "toolu_04",
+            "tool": "ws_push"
+          }
+        }
+      ]
+    }
+  ],
+  "streams": [
+    {
+      "actor": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+      "inbox": [
+        {
+          "id": "p129",
+          "pos": 129,
+          "at": "2026-11-10T18:00:16.000000Z",
+          "what": "message",
+          "kind": "patch",
+          "session_step": 11,
+          "from_agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+          "to_agent": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+          "payload": {
+            "patch": "*** Begin Patch …"
+          }
+        }
+      ],
+      "outbox": [
+        {
+          "id": "p134",
+          "pos": 134,
+          "at": "2026-11-10T18:00:17.000000Z",
+          "what": "message",
+          "kind": "coding.patch",
+          "session_step": 11,
+          "from_agent": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+          "text": "patched 1 file (+3 −1)"
+        }
+      ]
+    }
+  ],
+  "next": {
+    "before_step": 8
+  }
+}

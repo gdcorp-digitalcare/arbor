@@ -1,0 +1,19 @@
+SESSION withdraw.00000000-0000-4000-8000-000000000001   app withdraw   idle
+actors: desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 0ms · 6 steps in 2 turns · 2 model calls, 1 tool call, 1382 tokens in, 8 out · $0 · replied
+  ▸ Read a message from a user: “refund please”
+
+    Asked the model → called refund
+    ⏸ Asked a person to approve refund → “{"refunded":true}”
+      Approved by arbortest after 0ms
+      Withdrew refund's timeout
+    Asked the model → replied · 0ms
+    ◂ 15:34:00 Replied “result: {"refunded":true}”
+

@@ -1,0 +1,341 @@
+{
+  "as_of": "2026-11-09T14:39:10.552879-08:00",
+  "head": {
+    "id": "seed-team.a064870e-7b34-4f8c-a93d-be301b812aba",
+    "app": "seed-team",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-team",
+    "status": "running",
+    "state": "idle",
+    "kind": "live",
+    "created_at": "2026-11-09T22:28:06.711756Z",
+    "elapsed_ms": 663841,
+    "last_activity_at": "2026-11-09T22:30:13.08194Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "spend": {
+    "spent_micros": 841,
+    "budget_micros": 100000,
+    "series": [],
+    "mode": "normal",
+    "on_exhausted": "finish",
+    "cap_lines": [
+      {
+        "kind": "money",
+        "counter": "cost_micros",
+        "limit": 100000,
+        "used": 841,
+        "soft": 80000,
+        "wrap_up": 95000,
+        "thresholds": [
+          {
+            "at": 80000,
+            "action": "notify"
+          },
+          {
+            "at": 95000,
+            "action": "notify"
+          },
+          {
+            "at": 100000,
+            "action": "notify"
+          },
+          {
+            "at": 110001,
+            "action": "notify"
+          }
+        ]
+      }
+    ]
+  },
+  "steps": {
+    "count": 16,
+    "turn": {
+      "agent": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "actor": "front",
+      "epoch": 5,
+      "step": 2,
+      "session_step": 16,
+      "receiving": false
+    }
+  },
+  "actors": [
+    {
+      "id": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "name": "front",
+      "definition": "front",
+      "kind": "agent",
+      "instanced": false,
+      "status": "running",
+      "receiving": false,
+      "epoch": 5,
+      "spend": {
+        "own_micros": 468,
+        "inclusive_micros": 841,
+        "calls": 5,
+        "tokens_in": 3808,
+        "tokens_out": 817,
+        "steps": 9
+      },
+      "last": {
+        "session_step": 16,
+        "at": "2026-11-09T22:30:13.08194Z"
+      },
+      "recent": [
+        {
+          "session_step": 16,
+          "epoch": 5,
+          "step": 2,
+          "final": true,
+          "at": "2026-11-09T22:30:13.08194Z",
+          "cost_micros": 0,
+          "consumed": 0
+        },
+        {
+          "session_step": 15,
+          "epoch": 5,
+          "step": 1,
+          "final": false,
+          "at": "2026-11-09T22:30:13.080736Z",
+          "cost_micros": 199,
+          "consumed": 1
+        },
+        {
+          "session_step": 14,
+          "epoch": 4,
+          "step": 2,
+          "final": true,
+          "at": "2026-11-09T22:28:14.567871Z",
+          "cost_micros": 0,
+          "consumed": 0
+        },
+        {
+          "session_step": 13,
+          "epoch": 4,
+          "step": 1,
+          "final": false,
+          "at": "2026-11-09T22:28:14.567147Z",
+          "cost_micros": 0,
+          "consumed": 1
+        },
+        {
+          "session_step": 7,
+          "epoch": 3,
+          "step": 2,
+          "final": true,
+          "at": "2026-11-09T22:28:12.372021Z",
+          "cost_micros": 0,
+          "consumed": 0
+        }
+      ],
+      "traffic": {
+        "sent": 3,
+        "received": 5
+      },
+      "created_at": "2026-11-09T22:28:06.711756Z",
+      "last_turn_at": "2026-11-09T22:30:13.08194Z"
+    },
+    {
+      "id": "seed-team.b37bb197-d929-4750-ae60-f6d3ee3f3e36",
+      "name": "porto-climate",
+      "definition": "researcher",
+      "kind": "agent",
+      "instanced": false,
+      "parent_id": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "status": "running",
+      "receiving": false,
+      "epoch": 1,
+      "says": {
+        "status": "reported",
+        "summary": "Get climate data for Porto in spring"
+      },
+      "spend": {
+        "own_micros": 139,
+        "inclusive_micros": 139,
+        "calls": 1,
+        "tokens_in": 994,
+        "tokens_out": 264,
+        "steps": 2
+      },
+      "last": {
+        "session_step": 5,
+        "at": "2026-11-09T22:28:12.057695Z"
+      },
+      "recent": [
+        {
+          "session_step": 5,
+          "epoch": 1,
+          "step": 2,
+          "final": true,
+          "at": "2026-11-09T22:28:12.057695Z",
+          "cost_micros": 0,
+          "consumed": 0
+        },
+        {
+          "session_step": 4,
+          "epoch": 1,
+          "step": 1,
+          "final": false,
+          "at": "2026-11-09T22:28:12.055831Z",
+          "cost_micros": 139,
+          "consumed": 1
+        }
+      ],
+      "traffic": {
+        "sent": 1,
+        "received": 1
+      },
+      "created_at": "2026-11-09T22:28:10.246548Z",
+      "last_turn_at": "2026-11-09T22:28:12.057695Z"
+    },
+    {
+      "id": "seed-team.70657074-f51d-406b-bfa0-046baf3e78d7",
+      "name": "lisbon-climate",
+      "definition": "researcher",
+      "kind": "agent",
+      "instanced": false,
+      "parent_id": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "status": "running",
+      "receiving": false,
+      "epoch": 1,
+      "says": {
+        "status": "reported",
+        "summary": "Get climate data for Lisbon in spring"
+      },
+      "spend": {
+        "own_micros": 234,
+        "inclusive_micros": 234,
+        "calls": 4,
+        "tokens_in": 2086,
+        "tokens_out": 379,
+        "steps": 5
+      },
+      "last": {
+        "session_step": 12,
+        "at": "2026-11-09T22:28:14.261533Z"
+      },
+      "recent": [
+        {
+          "session_step": 12,
+          "epoch": 1,
+          "step": 5,
+          "final": true,
+          "at": "2026-11-09T22:28:14.261533Z",
+          "cost_micros": 0,
+          "consumed": 0
+        },
+        {
+          "session_step": 11,
+          "epoch": 1,
+          "step": 4,
+          "final": false,
+          "at": "2026-11-09T22:28:14.259681Z",
+          "cost_micros": 122,
+          "consumed": 0
+        },
+        {
+          "session_step": 10,
+          "epoch": 1,
+          "step": 3,
+          "final": false,
+          "at": "2026-11-09T22:28:12.953386Z",
+          "cost_micros": 0,
+          "consumed": 0
+        },
+        {
+          "session_step": 9,
+          "epoch": 1,
+          "step": 2,
+          "final": false,
+          "at": "2026-11-09T22:28:12.951541Z",
+          "cost_micros": 0,
+          "consumed": 0
+        },
+        {
+          "session_step": 8,
+          "epoch": 1,
+          "step": 1,
+          "final": false,
+          "at": "2026-11-09T22:28:12.949677Z",
+          "cost_micros": 112,
+          "consumed": 1
+        }
+      ],
+      "traffic": {
+        "sent": 1,
+        "received": 1
+      },
+      "created_at": "2026-11-09T22:28:10.246557Z",
+      "last_turn_at": "2026-11-09T22:28:14.261533Z"
+    }
+  ],
+  "edges": [],
+  "entry": {
+    "agent": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+    "ingress": "latest"
+  },
+  "flows": [
+    {
+      "from": "",
+      "to": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "count": 2,
+      "per_minute": 0.18076614394977758,
+      "kinds": {
+        "boot": 1,
+        "user_msg": 1
+      }
+    },
+    {
+      "from": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "to": "seed-team.70657074-f51d-406b-bfa0-046baf3e78d7",
+      "count": 1,
+      "per_minute": 0.09038307197488879,
+      "kinds": {
+        "boot": 1
+      }
+    },
+    {
+      "from": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "to": "seed-team.b37bb197-d929-4750-ae60-f6d3ee3f3e36",
+      "count": 1,
+      "per_minute": 0.09038307197488879,
+      "kinds": {
+        "boot": 1
+      }
+    },
+    {
+      "from": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "to": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "count": 1,
+      "per_minute": 0.09038307197488879,
+      "kinds": {
+        "wake": 1
+      }
+    },
+    {
+      "from": "seed-team.b37bb197-d929-4750-ae60-f6d3ee3f3e36",
+      "to": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "count": 1,
+      "per_minute": 0.09038307197488879,
+      "kinds": {
+        "child_report": 1
+      }
+    },
+    {
+      "from": "seed-team.70657074-f51d-406b-bfa0-046baf3e78d7",
+      "to": "seed-team.3bd63b06-50a7-44bf-9bea-8f413d1d65bc",
+      "count": 1,
+      "per_minute": 0.09038307197488879,
+      "kinds": {
+        "child_report": 1
+      }
+    }
+  ]
+}

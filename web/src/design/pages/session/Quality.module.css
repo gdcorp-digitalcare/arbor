@@ -1,0 +1,63 @@
+/*
+ * A session's Quality, on the Overview's template: the session's head (SessionHead), the verdict line and the plain
+ * paragraph, the grades and the matches not graded as rows on one grid (each row a subgrid, so the columns line up),
+ * ruled between them; then what has been tried from here, the probes and the cases side by side as quiet cards.
+ */
+
+.page {
+  container: sessionquality / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+
+.block { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.blockHead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.prose { max-width: var(--width-prose); }
+.explain { display: flex; flex-direction: column; gap: var(--space-2); max-width: var(--width-prose); padding-inline-start: var(--space-4); border-inline-start: var(--border-2) solid var(--rule); }
+
+.rows { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: max-content max-content max-content minmax(0, 1fr) max-content max-content; column-gap: var(--space-4); min-width: 0; }
+.row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; padding-block: var(--space-2); font-size: var(--text-sm); line-height: var(--leading-sm); }
+.row + .row { border-top: var(--border-1) solid var(--row-edge); }
+.monitor { justify-self: end; }
+.end { justify-self: end; }
+.ungraded { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-3); }
+
+.link { font-family: var(--font-sans); color: var(--accent-ink); text-decoration: none; border-radius: var(--radius-control); }
+.link:hover { text-decoration: underline; }
+.link:focus-visible, .gradeButton:focus-visible, .choice:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.gradeButton { display: inline-flex; align-items: baseline; gap: var(--space-2); margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: var(--radius-control); }
+.gradeButton:hover > :first-child { text-decoration: underline; }
+
+.tried { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); min-width: 0; }
+.triedPart { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+.card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-15); padding: var(--space-4); border-radius: var(--radius-surface); background: var(--paper-soft); min-width: 0; }
+
+.peek { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.choices { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); }
+.choice { width: 100%; margin: 0; padding: var(--space-2) var(--space-3); border: var(--border-1) solid var(--rule); border-radius: var(--radius-control); background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.choice:hover { background: var(--hover-surface); }
+.choice[aria-pressed="true"] { border-color: var(--accent); background: var(--paper-soft); }
+
+/* 1100 (1024): the measures and reasons go to the drawer. */
+@container sessionquality (max-width: 1100px) {
+  .rows { grid-template-columns: max-content max-content max-content minmax(0, 1fr) max-content; }
+  .row > :nth-child(4) { display: none; }
+}
+
+/* 860 (768): the monitor goes; what was tried stacks. */
+@container sessionquality (max-width: 860px) {
+  .rows { grid-template-columns: max-content max-content minmax(0, 1fr) max-content; }
+  .monitor { display: none; }
+  .tried { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 520 (390): a row on two lines (the eval and its grade; the window and the cost). */
+@container sessionquality (max-width: 520px) {
+  .page { gap: var(--space-5); }
+  .rows { grid-template-columns: minmax(0, 1fr) max-content; }
+  .row { row-gap: var(--space-05); }
+}

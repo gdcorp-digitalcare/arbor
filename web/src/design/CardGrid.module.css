@@ -1,0 +1,38 @@
+/*
+ * CardGrid: columns of --card-col (as many as fit, stretched), rows of --card-row, dense flow so smaller cards fill the
+ * holes larger ones leave. A card spans its data-cols and data-rows; its one child fills the cell, its content from the
+ * top. The grid is its own container, so the spans clamp to the columns it has.
+ */
+.grid {
+  container: cards / inline-size;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-col), 1fr));
+  grid-auto-rows: var(--card-row);
+  grid-auto-flow: dense;
+  gap: var(--space-4);
+  min-width: 0;
+}
+/*
+ * At most N columns (data-columns): each column at least --card-col and at least an Nth of the width less the gaps,
+ * so auto-fill never makes more than N and the N it makes fill the width.
+ */
+.grid[data-columns="4"] { grid-template-columns: repeat(auto-fill, minmax(max(var(--card-col), calc((100% - 3 * var(--space-4)) / 4)), 1fr)); }
+.grid[data-columns="5"] { grid-template-columns: repeat(auto-fill, minmax(max(var(--card-col), calc((100% - 4 * var(--space-4)) / 5)), 1fr)); }
+.grid[data-columns="6"] { grid-template-columns: repeat(auto-fill, minmax(max(var(--card-col), calc((100% - 5 * var(--space-4)) / 6)), 1fr)); }
+.card { min-width: 0; min-height: 0; }
+.card[data-cols="2"] { grid-column: span 2; }
+.card[data-cols="3"] { grid-column: span 3; }
+.card[data-rows="2"] { grid-row: span 2; }
+/* the card's one child fills its cell, its content from the top */
+.card > * { height: 100%; box-sizing: border-box; }
+
+/*
+ * The clamps, in the column unit and the gap (a query cannot read a token): under 2 × --card-col and a gap every card
+ * is one column wide; under 3 × and two gaps a three-column card is two.
+ */
+@container cards (max-width: 315px) {
+  .card[data-cols="2"], .card[data-cols="3"] { grid-column: span 1; }
+}
+@container cards (max-width: 481px) {
+  .card[data-cols="3"] { grid-column: span 2; }
+}

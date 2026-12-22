@@ -1,0 +1,27 @@
+SESSION inbox.00000000-0000-4000-8000-000000000001   app inbox   idle
+actors: desk (agent), counter (actor)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 0ms · 2 steps in 1 turn · 1 model call, 0 tool calls, 137 tokens in, 1 out · $0 · replied
+
+    Asked the model → replied
+    ◂ 15:34:00 Replied “ok”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 3 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ An operator set desk to refuse the role `customer`: “handed to a person”
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 4 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ An operator set desk to accept everyone again
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 5 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · replied
+  ▸ Read a message from ana: “close”
+      Set its inbox to refuse the role `customer`: “resolved”
+
+    ◂ 15:34:00 Replied “closed”
+
+2 bookkeeping activities hidden; --mechanics shows them

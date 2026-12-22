@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call\",\"status\":\"completed\",\"callId\":\"call-3-2\",\"name\":\"remember\",\"arguments\":\"{\\\"key\\\":\\\"house\\\",\\\"text\\\":\\\"Describe rooms in two sentences.\\\"}\"}")

@@ -1,0 +1,2592 @@
+{
+ "session": {
+  "ID": "relay.00000000-0000-4000-8000-000000000001",
+  "Placement": "relay",
+  "ExternalID": "",
+  "EntryAgent": "relay.00000000-0000-4000-8000-000000000002",
+  "App": "relay",
+  "Release": "0.1.0-dev.1",
+  "Revision": 2,
+  "Partition": "",
+  "PartitionMode": "",
+  "Build": "7703932aac482e2b6361c1cd8d26f5f959e36efca46e5ef89dac94f5ec89229e",
+  "Manifest": {
+   "app": "relay",
+   "roots": [
+    "lobby",
+    "coach",
+    "desk"
+   ],
+   "session": {
+    "roles": {
+     "customer": {
+      "max": 2,
+      "principal": true,
+      "join": "self"
+     },
+     "employee": {
+      "max": 3,
+      "join": "self"
+     }
+    },
+    "exposed": [
+     {
+      "root": "lobby"
+     },
+     {
+      "root": "desk"
+     }
+    ]
+   },
+   "agents": {
+    "lobby": {
+     "kind": "actor",
+     "relay": true,
+     "relay_kinds": {
+      "text": {},
+      "note": {
+       "for": [
+        {
+         "role": "employee"
+        }
+       ]
+      },
+      "whisper": {
+       "for": [
+        {
+         "participant": "to"
+        }
+       ]
+      },
+      "shout": {
+       "for": [
+        {
+         "role": "employee"
+        }
+       ]
+      }
+     },
+     "modules": {},
+     "initial_state": {
+      "count": 0
+     },
+     "participants": [
+      "customer",
+      "employee"
+     ]
+    },
+    "coach": {
+     "instructions": "You coach the staff.",
+     "modules": {
+      "wake": {
+       "debounce": "300ms",
+       "debounceInitial": "0ms",
+       "debounceAfterTurns": 1,
+       "mergeMidTurn": true,
+       "maxSteps": 25
+      },
+      "wiretap": {
+       "source": "lobby",
+       "outbound": [
+        "text",
+        "note",
+        "whisper",
+        "shout"
+       ]
+      }
+     }
+    },
+    "desk": {
+     "instructions": "You run the desk.",
+     "modules": {
+      "wake": {
+       "debounce": "300ms",
+       "debounceInitial": "0ms",
+       "debounceAfterTurns": 1,
+       "mergeMidTurn": true,
+       "maxSteps": 25
+      },
+      "subagents": {
+       "templates": [
+        {
+         "template": "breakout"
+        }
+       ]
+      }
+     },
+     "participants": [
+      "customer",
+      "employee"
+     ]
+    },
+    "breakout": {
+     "kind": "actor",
+     "relay": true,
+     "relay_kinds": {
+      "text": {}
+     },
+     "modules": {},
+     "initial_state": {
+      "said": 0
+     },
+     "participants": [
+      "customer",
+      "employee"
+     ]
+    }
+   },
+   "peers": [
+    {
+     "from": "coach",
+     "to": "lobby"
+    }
+   ]
+  },
+  "Params": {
+   "inputs": {},
+   "models": {
+    "breakout": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    },
+    "coach": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    },
+    "desk": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    },
+    "lobby": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "roles": {
+    "customer": [
+     "customer"
+    ],
+    "employee": [
+     "employee",
+     "staff"
+    ]
+   },
+   "sources": {
+    "settings": "151381bebf3b756925a27de74dbb9d4a29ae08b1bc8d6e2cb714f48d51a9ae06",
+    "base": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "vars": {}
+  },
+  "Status": "running",
+  "Kind": "live",
+  "Grants": [
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "ops"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "ops"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "relay.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "customer"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "relay.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "employee"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "relay.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "customer"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "relay.00000000-0000-4000-8000-000000000004"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "employee"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "relay.00000000-0000-4000-8000-000000000004"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "customer"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "definition": "breakout"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "employee"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "definition": "breakout"
+   }
+  ],
+  "Labels": {
+   "arbor.ingress": "latest"
+  },
+  "Meter": {
+   "steps": 8
+  },
+  "Caps": null,
+  "CreatedAt": "2026-11-11T15:34:00Z",
+  "ClosedAt": null,
+  "ForkedFrom": null,
+  "Participants": [
+   {
+    "id": "p1",
+    "role": "employee",
+    "subject": "ops",
+    "audience": "employee",
+    "scopes": [
+     "admin:read",
+     "admin:write",
+     "sessions:create",
+     "sessions:read",
+     "sessions:read_all",
+     "sessions:write"
+    ],
+    "joined_at": "2026-11-11T15:34:00Z"
+   },
+   {
+    "id": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "scopes": [
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:write"
+    ],
+    "name": "ana",
+    "joined_at": "2026-11-11T15:34:00Z"
+   },
+   {
+    "id": "p3",
+    "role": "customer",
+    "subject": "bo",
+    "audience": "customer",
+    "scopes": [
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:write"
+    ],
+    "name": "bo",
+    "joined_at": "2026-11-11T15:34:00Z"
+   },
+   {
+    "id": "p4",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "scopes": [
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:write"
+    ],
+    "name": "sam",
+    "joined_at": "2026-11-11T15:34:00Z"
+   }
+  ],
+  "Archive": null,
+  "Successor": "",
+  "Predecessor": "",
+  "ClockOffset": 0
+ },
+ "agents": [
+  {
+   "ID": "relay.00000000-0000-4000-8000-000000000002",
+   "SessionID": "relay.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/relay.00000000-0000-4000-8000-000000000002",
+   "DefinitionURN": "relay:lobby:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "customer",
+      "employee",
+      "staff"
+     ]
+    }
+   },
+   "Status": "running",
+   "State": {
+    "count": 1
+   },
+   "Projection": null,
+   "Epoch": 3,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T15:34:30Z",
+   "LastTurnAt": "2026-11-11T15:34:00Z",
+   "TurnCount": 3,
+   "FailedTurns": 0,
+   "FinalEpoch": 3,
+   "Meter": {
+    "steps": 3
+   },
+   "Subtree": {
+    "steps": 3
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "lobby",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 9,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  },
+  {
+   "ID": "relay.00000000-0000-4000-8000-000000000003",
+   "SessionID": "relay.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/relay.00000000-0000-4000-8000-000000000003",
+   "DefinitionURN": "relay:coach:0.1.0-dev.1",
+   "Modules": {
+    "wake": {
+     "debounce": "300ms",
+     "debounceInitial": "0ms",
+     "debounceAfterTurns": 1,
+     "mergeMidTurn": true,
+     "maxSteps": 25
+    },
+    "wiretap": {
+     "source": "relay.00000000-0000-4000-8000-000000000002",
+     "descendants": false,
+     "inbound": [
+      "user_msg",
+      "child_report"
+     ],
+     "outbound": [
+      "text",
+      "note",
+      "whisper",
+      "shout"
+     ]
+    }
+   },
+   "Status": "running",
+   "State": {
+    "heard": [
+     "text:hello lobby"
+    ]
+   },
+   "Projection": {},
+   "Epoch": 3,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T15:34:30Z",
+   "LastTurnAt": "2026-11-11T15:34:00Z",
+   "TurnCount": 3,
+   "FailedTurns": 0,
+   "FinalEpoch": 3,
+   "Meter": {
+    "steps": 3
+   },
+   "Subtree": {
+    "steps": 3
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": [
+    "@root:lobby"
+   ],
+   "Name": "coach",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 7,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  },
+  {
+   "ID": "relay.00000000-0000-4000-8000-000000000004",
+   "SessionID": "relay.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/relay.00000000-0000-4000-8000-000000000004",
+   "DefinitionURN": "relay:desk:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "customer",
+      "employee",
+      "staff"
+     ]
+    },
+    "subagents": {
+     "templates": [
+      {
+       "template": "breakout"
+      }
+     ]
+    },
+    "wake": {
+     "debounce": "300ms",
+     "debounceInitial": "0ms",
+     "debounceAfterTurns": 1,
+     "mergeMidTurn": true,
+     "maxSteps": 25
+    }
+   },
+   "Status": "running",
+   "State": {},
+   "Projection": null,
+   "Epoch": 2,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T15:34:30Z",
+   "LastTurnAt": "2026-11-11T15:34:00Z",
+   "TurnCount": 2,
+   "FailedTurns": 0,
+   "FinalEpoch": 2,
+   "Meter": {
+    "steps": 2
+   },
+   "Subtree": {
+    "steps": 2
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "desk",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 6,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  }
+ ],
+ "now": "2026-11-11T15:34:00Z",
+ "rows": [
+  {
+   "Pos": 1,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 2,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "Seq": 2,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 3,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "Seq": 3,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 4,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p1",
+    "role": "employee",
+    "subject": "ops",
+    "audience": "employee"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 5,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 6,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 6,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 7,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "Seq": 7,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 8,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "Seq": 8,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 9,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p3",
+    "role": "customer",
+    "subject": "bo",
+    "audience": "customer",
+    "name": "bo"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 10,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 10,
+   "Payload": {
+    "participant": "p3",
+    "role": "customer",
+    "subject": "bo",
+    "audience": "customer",
+    "name": "bo"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 11,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "Seq": 11,
+   "Payload": {
+    "participant": "p3",
+    "role": "customer",
+    "subject": "bo",
+    "audience": "customer",
+    "name": "bo"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 12,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "Seq": 12,
+   "Payload": {
+    "participant": "p3",
+    "role": "customer",
+    "subject": "bo",
+    "audience": "customer",
+    "name": "bo"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 13,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p4",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 14,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 14,
+   "Payload": {
+    "participant": "p4",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 15,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "Seq": 15,
+   "Payload": {
+    "participant": "p4",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 16,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 17,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "relay.00000000-0000-4000-8000-000000000002",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 17,
+    "Entries": [],
+    "Processed": [
+     1
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "618de7d9f46f3f697d827a1b6d84974760d5deda62e4e592adaa3c646602a94c",
+       "before": "618de7d9f46f3f697d827a1b6d84974760d5deda62e4e592adaa3c646602a94c"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 18,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "Seq": 2,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 19,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "relay.00000000-0000-4000-8000-000000000003",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 19,
+    "Entries": [
+     {
+      "kind": "boot",
+      "payload": {},
+      "role": "user",
+      "seq": 2
+     }
+    ],
+    "Processed": [
+     2
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 20,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "Seq": 3,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 21,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "relay.00000000-0000-4000-8000-000000000004",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 21,
+    "Entries": [
+     {
+      "kind": "boot",
+      "payload": {},
+      "role": "user",
+      "seq": 3
+     }
+    ],
+    "Processed": [
+     3
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 22,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 6,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 23,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 10,
+   "Payload": {
+    "participant": "p3",
+    "role": "customer",
+    "subject": "bo",
+    "audience": "customer",
+    "name": "bo"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 24,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 14,
+   "Payload": {
+    "participant": "p4",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 25,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "relay.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 25,
+    "Entries": [],
+    "Processed": [
+     6,
+     10,
+     14
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "618de7d9f46f3f697d827a1b6d84974760d5deda62e4e592adaa3c646602a94c",
+       "before": "618de7d9f46f3f697d827a1b6d84974760d5deda62e4e592adaa3c646602a94c"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 26,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "Seq": 8,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 27,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "Seq": 12,
+   "Payload": {
+    "participant": "p3",
+    "role": "customer",
+    "subject": "bo",
+    "audience": "customer",
+    "name": "bo"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 28,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "Seq": 15,
+   "Payload": {
+    "participant": "p4",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 29,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000004",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "relay.00000000-0000-4000-8000-000000000004",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 29,
+    "Entries": [
+     {
+      "kind": "client_event",
+      "payload": {
+       "participant": "p2",
+       "role": "customer",
+       "subject": "ana",
+       "audience": "customer",
+       "name": "ana",
+       "type": "participant_joined"
+      },
+      "role": "user",
+      "seq": 8
+     },
+     {
+      "kind": "client_event",
+      "payload": {
+       "participant": "p3",
+       "role": "customer",
+       "subject": "bo",
+       "audience": "customer",
+       "name": "bo",
+       "type": "participant_joined"
+      },
+      "role": "user",
+      "seq": 12
+     },
+     {
+      "kind": "client_event",
+      "payload": {
+       "participant": "p4",
+       "role": "employee",
+       "subject": "sam",
+       "audience": "staff",
+       "name": "sam",
+       "type": "participant_joined"
+      },
+      "role": "user",
+      "seq": 15
+     },
+     {
+      "role": "hook",
+      "name": "beforeTurn",
+      "answered": true
+     }
+    ],
+    "Processed": [
+     8,
+     12,
+     15
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 30,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "Seq": 7,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 31,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "Seq": 11,
+   "Payload": {
+    "participant": "p3",
+    "role": "customer",
+    "subject": "bo",
+    "audience": "customer",
+    "name": "bo"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 32,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "relay.00000000-0000-4000-8000-000000000003",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 32,
+    "Entries": [
+     {
+      "kind": "client_event",
+      "payload": {
+       "participant": "p2",
+       "role": "customer",
+       "subject": "ana",
+       "audience": "customer",
+       "name": "ana",
+       "type": "participant_joined"
+      },
+      "role": "user",
+      "seq": 7
+     },
+     {
+      "kind": "client_event",
+      "payload": {
+       "participant": "p3",
+       "role": "customer",
+       "subject": "bo",
+       "audience": "customer",
+       "name": "bo",
+       "type": "participant_joined"
+      },
+      "role": "user",
+      "seq": 11
+     },
+     {
+      "role": "hook",
+      "name": "beforeTurn",
+      "answered": true
+     }
+    ],
+    "Processed": [
+     7,
+     11
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "c5655b855e0fc24ba559b6e42e30636ea8fa27f85d908eb7a2ca2a14924f1421",
+       "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 33,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 33,
+   "Payload": {
+    "kind": "text",
+    "text": "hello lobby"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p2",
+    "role": "customer"
+   }
+  },
+  {
+   "Pos": 34,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "Seq": 33,
+   "Payload": {
+    "kind": "text",
+    "text": "hello lobby"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 35,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "relay.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 1,
+    "Pos": 35,
+    "Entries": [],
+    "Processed": [
+     33
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.summary",
+      "body": {
+       "text": "relayed text to everyone"
+      }
+     },
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "6aea6dfe6561984cdc5c54ead84d47d2cf29e48253ae282aef237404adad4661",
+       "before": "618de7d9f46f3f697d827a1b6d84974760d5deda62e4e592adaa3c646602a94c"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 36,
+   "Entry": "outbox",
+   "Kind": "text",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "text": "hello lobby",
+    "from": {
+     "participant": "p2",
+     "role": "customer"
+    },
+    "message_id": "00000000-0000-4000-8000-000000000012",
+    "message_pos": 33
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false,
+   "Speaker": {
+    "participant": "p2",
+    "role": "customer"
+   }
+  },
+  {
+   "Pos": 37,
+   "Entry": "message",
+   "Kind": "text",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "Seq": 37,
+   "Payload": {
+    "text": "hello lobby",
+    "from": {
+     "participant": "p2",
+     "role": "customer"
+    },
+    "message_id": "00000000-0000-4000-8000-000000000012",
+    "message_pos": 33
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p2",
+    "role": "customer"
+   }
+  },
+  {
+   "Pos": 38,
+   "Entry": "processed",
+   "Kind": "text",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "Seq": 37,
+   "Payload": {
+    "text": "hello lobby",
+    "from": {
+     "participant": "p2",
+     "role": "customer"
+    },
+    "message_id": "00000000-0000-4000-8000-000000000012",
+    "message_pos": 33
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 39,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "relay.00000000-0000-4000-8000-000000000003",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "relay.00000000-0000-4000-8000-000000000003",
+    "Epoch": 3,
+    "Step": 1,
+    "Pos": 39,
+    "Entries": [
+     {
+      "kind": "wiretap",
+      "payload": {
+       "source": "relay.00000000-0000-4000-8000-000000000002",
+       "source_urn": "relay:lobby:0.1.0-dev.1",
+       "depth": 0,
+       "direction": "out",
+       "kind": "text",
+       "pos": 36,
+       "payload": {
+        "text": "hello lobby",
+        "from": {
+         "participant": "p2",
+         "role": "customer"
+        },
+        "message_id": "00000000-0000-4000-8000-000000000012",
+        "message_pos": 33
+       }
+      },
+      "role": "user",
+      "seq": 37
+     },
+     {
+      "role": "hook",
+      "name": "beforeTurn",
+      "answered": true
+     }
+    ],
+    "Processed": [
+     37
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "71ac49fcadf74a056e7af76cb0abbdc4968c897ff713d7a622d97ca4ae9ff30a",
+       "before": "c5655b855e0fc24ba559b6e42e30636ea8fa27f85d908eb7a2ca2a14924f1421"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  }
+ ],
+ "actors": [
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000002",
+   "name": "lobby",
+   "kind": "relay"
+  },
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000003",
+   "name": "coach",
+   "kind": "agent"
+  },
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000004",
+   "name": "desk",
+   "kind": "agent"
+  }
+ ],
+ "activities": [
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000002:1",
+   "actor": "relay.00000000-0000-4000-8000-000000000002",
+   "name": "lobby",
+   "n": 1,
+   "pos": 17,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 1,
+     "last_step": 1,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "17",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 1,
+     "pos": 17,
+     "steps": [
+      {
+       "from": 1,
+       "to": 1
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000003:1",
+   "actor": "relay.00000000-0000-4000-8000-000000000003",
+   "name": "coach",
+   "n": 1,
+   "pos": 19,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 2,
+     "last_step": 2,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "19",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 2,
+     "pos": 19,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000004:1",
+   "actor": "relay.00000000-0000-4000-8000-000000000004",
+   "name": "desk",
+   "n": 1,
+   "pos": 21,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 3,
+     "last_step": 3,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "21",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 3,
+     "pos": 21,
+     "steps": [
+      {
+       "from": 3,
+       "to": 3
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000002:2",
+   "actor": "relay.00000000-0000-4000-8000-000000000002",
+   "name": "lobby",
+   "n": 2,
+   "pos": 25,
+   "causes": [
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "ana joined as customer"
+    },
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "bo joined as customer"
+    },
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "sam joined as employee"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 4,
+     "last_step": 4,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "25",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 4,
+     "pos": 25,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\"}"
+    },
+    {
+     "key": "25.1",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 4,
+     "pos": 25,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "bo",
+        "id": "p3"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p3\",\"role\":\"customer\",\"subject\":\"bo\",\"audience\":\"customer\",\"name\":\"bo\"}"
+    },
+    {
+     "key": "25.2",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 4,
+     "pos": 25,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "sam",
+        "id": "p4"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "employee"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p4\",\"role\":\"employee\",\"subject\":\"sam\",\"audience\":\"staff\",\"name\":\"sam\"}"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000004:2",
+   "actor": "relay.00000000-0000-4000-8000-000000000004",
+   "name": "desk",
+   "n": 2,
+   "pos": 29,
+   "causes": [
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "ana joined as customer"
+    },
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "bo joined as customer"
+    },
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "sam joined as employee"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 5,
+     "last_step": 5,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "29",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 5,
+     "pos": 29,
+     "steps": [
+      {
+       "from": 5,
+       "to": 5
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\"}"
+    },
+    {
+     "key": "29.1",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 5,
+     "pos": 29,
+     "steps": [
+      {
+       "from": 5,
+       "to": 5
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "bo",
+        "id": "p3"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p3\",\"role\":\"customer\",\"subject\":\"bo\",\"audience\":\"customer\",\"name\":\"bo\"}"
+    },
+    {
+     "key": "29.2",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 5,
+     "pos": 29,
+     "steps": [
+      {
+       "from": 5,
+       "to": 5
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "sam",
+        "id": "p4"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "employee"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p4\",\"role\":\"employee\",\"subject\":\"sam\",\"audience\":\"staff\",\"name\":\"sam\"}"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000003:2",
+   "actor": "relay.00000000-0000-4000-8000-000000000003",
+   "name": "coach",
+   "n": 2,
+   "pos": 32,
+   "causes": [
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "ana joined as customer"
+    },
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "bo joined as customer"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 6,
+     "last_step": 6,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "32",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 6,
+     "pos": 32,
+     "steps": [
+      {
+       "from": 6,
+       "to": 6
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\"}"
+    },
+    {
+     "key": "32.1",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 6,
+     "pos": 32,
+     "steps": [
+      {
+       "from": 6,
+       "to": 6
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "bo",
+        "id": "p3"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p3\",\"role\":\"customer\",\"subject\":\"bo\",\"audience\":\"customer\",\"name\":\"bo\"}"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000002:3",
+   "actor": "relay.00000000-0000-4000-8000-000000000002",
+   "name": "lobby",
+   "n": 3,
+   "pos": 35,
+   "causes": [
+    {
+     "kind": "person",
+     "from": "p2",
+     "type": "user_msg",
+     "preview": "hello lobby"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 3,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "handed",
+     "steps": 1,
+     "first_step": 7,
+     "last_step": 7,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "35",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 3,
+     "session_step": 7,
+     "pos": 35,
+     "steps": [
+      {
+       "from": 7,
+       "to": 7
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "hello lobby"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "from": "p2",
+     "type": "user_msg",
+     "preview": "hello lobby"
+    },
+    {
+     "key": "35.1",
+     "kind": "noted",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 3,
+     "session_step": 7,
+     "pos": 35,
+     "steps": [
+      {
+       "from": 7,
+       "to": 7
+      }
+     ],
+     "lead": {
+      "act": "noted",
+      "verb": "Noted",
+      "parts": [
+       {
+        "k": "quote",
+        "v": "relayed text to everyone"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "posted",
+       "verb": "Posted",
+       "parts": [
+        {
+         "k": "code",
+         "v": "text"
+        },
+        {
+         "k": "text",
+         "v": " to the outside"
+        },
+        {
+         "k": "text",
+         "v": ": "
+        },
+        {
+         "k": "quote",
+         "v": "hello lobby"
+        }
+       ]
+      }
+     ],
+     "text": "relayed text to everyone"
+    },
+    {
+     "key": "35.2",
+     "kind": "sent",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 3,
+     "session_step": 7,
+     "pos": 35,
+     "steps": [
+      {
+       "from": 7,
+       "to": 7
+      }
+     ],
+     "lead": {
+      "act": "sent",
+      "verb": "Copied",
+      "parts": [
+       {
+        "k": "code",
+        "v": "text"
+       },
+       {
+        "k": "text",
+        "v": " from "
+       },
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": " to "
+       },
+       {
+        "k": "actor",
+        "v": "coach",
+        "id": "relay.00000000-0000-4000-8000-000000000003"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "hello lobby"
+       }
+      ]
+     },
+     "rest": [],
+     "to": "relay.00000000-0000-4000-8000-000000000003",
+     "type": "text",
+     "preview": "hello lobby",
+     "copy": {
+      "kind": "relay",
+      "type": "text",
+      "from": "p2",
+      "from_kind": "person"
+     }
+    }
+   ],
+   "quiet": []
+  },
+  {
+   "id": "relay.00000000-0000-4000-8000-000000000003:3",
+   "actor": "relay.00000000-0000-4000-8000-000000000003",
+   "name": "coach",
+   "n": 3,
+   "pos": 39,
+   "causes": [
+    {
+     "kind": "actor",
+     "from": "relay.00000000-0000-4000-8000-000000000002",
+     "type": "text",
+     "preview": "hello lobby"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 3,
+     "woke": {
+      "kind": "message",
+      "from_agent": "relay.00000000-0000-4000-8000-000000000002"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 8,
+     "last_step": 8,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "39",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 3,
+     "session_step": 8,
+     "pos": 39,
+     "steps": [
+      {
+       "from": 8,
+       "to": 8
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "actor",
+        "v": "lobby",
+        "id": "relay.00000000-0000-4000-8000-000000000002"
+       },
+       {
+        "k": "text",
+        "v": "'s copy of "
+       },
+       {
+        "k": "code",
+        "v": "text"
+       },
+       {
+        "k": "text",
+        "v": " from "
+       },
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "hello lobby"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "from": "relay.00000000-0000-4000-8000-000000000002",
+     "type": "text",
+     "preview": "hello lobby",
+     "copy": {
+      "kind": "relay",
+      "type": "text",
+      "from": "p2",
+      "from_kind": "person"
+     }
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  }
+ ]
+}

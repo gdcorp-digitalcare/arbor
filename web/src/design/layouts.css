@@ -1,0 +1,32 @@
+/*
+ * What a layout re-sets of the shared scale. A layout is a page object's
+ * structure, density and navigation, chosen per job (the Terminal's packed
+ * grid, the Workbench's three panes); the theme is the personality, chosen once
+ * (theme.css). The two never overlap: the theme sets no length of the scale
+ * here, and a layout names no family, colour, radius or shadow. A page object
+ * carries its layout as data-layout on its root; the tokens below re-set the
+ * shared scale under it, in px, which a *.module.css may not do.
+ */
+
+/* Terminal: 12px mono on 18px lines, 28px rows and controls. 2xs and xs are one
+   step, the hint size, so a label and a hint are the same small type. Prose
+   keeps a larger face at a smaller size: 14 on 22. */
+[data-layout="terminal"] {
+  --text-2xs: 11px;  --leading-2xs: 16px;
+  --text-xs: 11px;   --leading-xs: 16px;
+  --text-sm: 12px;   --leading-sm: 18px;
+  --text-base: 14px; --leading-base: 22px;
+  --tracking-wide: 0.06em;
+  --control-sm: 22px;
+  --control-md: 28px;
+  --control-lg: 32px;
+}
+
+/* Workbench: three panes share one page width, so the navigator and the
+   inspector take narrower columns than a lone rail or a lone form would; a
+   256 navigator and a 320 inspector leave the middle pane room for a
+   six-column table at 1160. */
+[data-layout="workbench"] {
+  --width-rail: 256px;
+  --width-form: 320px;
+}

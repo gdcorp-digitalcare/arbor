@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"closed\"}],\"arbor\":{\"kind\":\"child_event\",\"from\":\"coding-e2e.00000000-0000-4000-8000-000000000006\",\"seq\":38}}")

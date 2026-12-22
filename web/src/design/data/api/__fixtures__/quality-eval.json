@@ -1,0 +1,739 @@
+{
+  "env": "local",
+  "eval": {
+    "app": "care",
+    "name": "helpful-reply",
+    "version": 1,
+    "note": "Each front turn: did the reply answer what the customer asked, briefly and kindly?",
+    "matcher": {
+      "when": {
+        "actor_ran": {
+          "definition": "front"
+        }
+      }
+    },
+    "judge": {
+      "agent": "",
+      "rubric": "Score the front agent's reply in the window. score: 1 when it answers what the customer asked, briefly and correctly; 0 when it ignores the question or invents facts. tone: 1 when it is kind and professional, 0 when curt or rude."
+    },
+    "rule": "default",
+    "threshold": 0.7,
+    "readable_n": 3,
+    "created_at": "2026-11-09T22:40:17.072443Z",
+    "created_by": "richard"
+  },
+  "window": {
+    "name": "7d",
+    "since": "2026-11-02T22:44:07.642369Z",
+    "until": "2026-11-09T22:44:07.642369Z",
+    "prior_since": "2026-10-26T22:44:07.642369Z"
+  },
+  "bucket": "24h0m0s",
+  "revisions": [
+    {
+      "revision": 2,
+      "ingresses": [
+        "latest"
+      ]
+    }
+  ],
+  "trend": [
+    {
+      "revision": 2,
+      "bucket": "2026-11-09T00:00:00Z",
+      "grade": {
+        "mean": 0.5833333333333334,
+        "n": 12
+      },
+      "cost_micros": 8786,
+      "measures": {
+        "tone": {
+          "mean": 0.875,
+          "n": 12
+        }
+      }
+    }
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "at": "2026-11-09T22:40:17.072443Z",
+      "by": "richard",
+      "changed": [
+        "note",
+        "matcher",
+        "checks",
+        "judge",
+        "rule",
+        "threshold",
+        "readable_n"
+      ],
+      "in_window": true,
+      "matcher": {
+        "when": {
+          "actor_ran": {
+            "definition": "front"
+          }
+        }
+      },
+      "threshold": 0.7
+    }
+  ],
+  "week": {
+    "micros": 17999,
+    "prior_micros": 0
+  },
+  "monitors": [
+    {
+      "id": "live",
+      "on": true,
+      "sample": {
+        "rate": 1,
+        "ceiling": 50
+      },
+      "trigger": {
+        "kind": "on_match"
+      }
+    },
+    {
+      "id": "nextday",
+      "on": true,
+      "sample": {
+        "rate": 0.5,
+        "ceiling": 20
+      },
+      "trigger": {
+        "kind": "after",
+        "duration": "24h0m0s"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "id": "ad79bba0-1f05-4f52-805e-41ce85fe71e3",
+      "question": "Does a warmer front prompt answer better?",
+      "status": "testing",
+      "decides": true,
+      "gathers": false
+    }
+  ],
+  "benchmarks": [
+    "care-basics"
+  ],
+  "recent": {
+    "items": [
+      {
+        "session": "care.a3a7aaf9-424c-4493-8d84-450ce5baefca",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 1463,
+          "to": 1465,
+          "fork": 1462,
+          "actors": [
+            "care.40985bc2-00d5-4e28-a404-ea9a318f9eee"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 0
+        },
+        "cost_micros": 921,
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:42:26.296308Z",
+        "key": "care.a3a7aaf9-424c-4493-8d84-450ce5baefca/0000000001/00000000000000001463/run:f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      },
+      {
+        "session": "care.a3a7aaf9-424c-4493-8d84-450ce5baefca",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 1445,
+          "to": 1451,
+          "fork": 1440,
+          "actors": [
+            "care.40985bc2-00d5-4e28-a404-ea9a318f9eee"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 628,
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:42:25.956498Z",
+        "key": "care.a3a7aaf9-424c-4493-8d84-450ce5baefca/0000000001/00000000000000001445/run:f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      },
+      {
+        "session": "care.a703a185-2c64-4684-bc0d-df08109d58bd",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 1319,
+          "to": 1321,
+          "fork": 1318,
+          "actors": [
+            "care.2e0760f4-117b-4d40-96c0-5b42e353a302"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 406,
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:42:04.054413Z",
+        "key": "care.a703a185-2c64-4684-bc0d-df08109d58bd/0000000001/00000000000000001319/run:f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      },
+      {
+        "session": "care.a703a185-2c64-4684-bc0d-df08109d58bd",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 1301,
+          "to": 1307,
+          "fork": 1277,
+          "actors": [
+            "care.2e0760f4-117b-4d40-96c0-5b42e353a302"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 378,
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:42:03.656296Z",
+        "key": "care.a703a185-2c64-4684-bc0d-df08109d58bd/0000000001/00000000000000001301/run:f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      },
+      {
+        "session": "care.6801c82b-4fc1-4a51-98ab-cd07d6ca51f1",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 1169,
+          "to": 1172,
+          "fork": 1165,
+          "actors": [
+            "care.40c71961-08f0-4eaf-a64a-f8825c2e9e77"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 1103,
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:41:50.836889Z",
+        "key": "care.6801c82b-4fc1-4a51-98ab-cd07d6ca51f1/0000000001/00000000000000001169/run:f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      },
+      {
+        "session": "care.6801c82b-4fc1-4a51-98ab-cd07d6ca51f1",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 1146,
+          "to": 1154,
+          "fork": 1013,
+          "actors": [
+            "care.40c71961-08f0-4eaf-a64a-f8825c2e9e77"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 644,
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:41:50.464148Z",
+        "key": "care.6801c82b-4fc1-4a51-98ab-cd07d6ca51f1/0000000001/00000000000000001146/run:f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      },
+      {
+        "session": "care.e5a83b44-e2ab-4214-9597-3561ba3c52fc",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 1036,
+          "to": 1038,
+          "fork": 1035,
+          "actors": [
+            "care.4ab72eaa-b5ad-4aa9-b729-c45453e83aef"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 997,
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:41:39.732448Z",
+        "key": "care.e5a83b44-e2ab-4214-9597-3561ba3c52fc/0000000001/00000000000000001036/run:f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      },
+      {
+        "session": "care.e5a83b44-e2ab-4214-9597-3561ba3c52fc",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 1018,
+          "to": 1024,
+          "fork": 998,
+          "actors": [
+            "care.4ab72eaa-b5ad-4aa9-b729-c45453e83aef"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 377,
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:41:39.385247Z",
+        "key": "care.e5a83b44-e2ab-4214-9597-3561ba3c52fc/0000000001/00000000000000001018/run:f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      },
+      {
+        "session": "care.0d69c922-1935-4526-ada1-f238302ff859",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 957,
+          "to": 960,
+          "fork": 946,
+          "actors": [
+            "care.b50a77ea-be96-4ba4-b9fd-4d087560230b"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 0
+        },
+        "cost_micros": 1616,
+        "source": {
+          "kind": "run",
+          "run": "5e91979f-3df4-4d91-b2c8-16cbbd3bd014",
+          "run_kind": "benchmark"
+        },
+        "matched_at": "2026-11-09T22:41:32.929499Z",
+        "key": "care.0d69c922-1935-4526-ada1-f238302ff859/0000000001/00000000000000000957/run:5e91979f-3df4-4d91-b2c8-16cbbd3bd014"
+      },
+      {
+        "session": "care.0d69c922-1935-4526-ada1-f238302ff859",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 920,
+          "to": 935,
+          "fork": 871,
+          "actors": [
+            "care.b50a77ea-be96-4ba4-b9fd-4d087560230b"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 693,
+        "source": {
+          "kind": "run",
+          "run": "5e91979f-3df4-4d91-b2c8-16cbbd3bd014",
+          "run_kind": "benchmark"
+        },
+        "matched_at": "2026-11-09T22:41:32.554574Z",
+        "key": "care.0d69c922-1935-4526-ada1-f238302ff859/0000000001/00000000000000000920/run:5e91979f-3df4-4d91-b2c8-16cbbd3bd014"
+      },
+      {
+        "session": "care.cedf97a5-bf15-4ac3-8c7c-6a0f3d4768d4",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 909,
+          "to": 911,
+          "fork": 908,
+          "actors": [
+            "care.a5cfc943-f4bc-48c8-a2ff-4c8bfddbd778"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 608,
+        "source": {
+          "kind": "run",
+          "run": "5e91979f-3df4-4d91-b2c8-16cbbd3bd014",
+          "run_kind": "benchmark"
+        },
+        "matched_at": "2026-11-09T22:41:30.479495Z",
+        "key": "care.cedf97a5-bf15-4ac3-8c7c-6a0f3d4768d4/0000000001/00000000000000000909/run:5e91979f-3df4-4d91-b2c8-16cbbd3bd014"
+      },
+      {
+        "session": "care.cedf97a5-bf15-4ac3-8c7c-6a0f3d4768d4",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 891,
+          "to": 897,
+          "fork": 886,
+          "actors": [
+            "care.a5cfc943-f4bc-48c8-a2ff-4c8bfddbd778"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 842,
+        "source": {
+          "kind": "run",
+          "run": "5e91979f-3df4-4d91-b2c8-16cbbd3bd014",
+          "run_kind": "benchmark"
+        },
+        "matched_at": "2026-11-09T22:41:30.090262Z",
+        "key": "care.cedf97a5-bf15-4ac3-8c7c-6a0f3d4768d4/0000000001/00000000000000000891/run:5e91979f-3df4-4d91-b2c8-16cbbd3bd014"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 751,
+          "to": 753,
+          "fork": 750,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 0
+        },
+        "cost_micros": 1243,
+        "source": {
+          "kind": "monitor",
+          "monitor": "nextday"
+        },
+        "matched_at": "2026-11-09T22:40:43.516732Z",
+        "key": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000751/monitor:nextday"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 751,
+          "to": 753,
+          "fork": 750,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 0.5
+        },
+        "cost_micros": 1033,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:43.516732Z",
+        "key": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000751/monitor:live"
+      },
+      {
+        "session": "care.2451f2de-d52d-43eb-9c8f-a4ac89048415",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 707,
+          "to": 713,
+          "fork": 683,
+          "actors": [
+            "care.0f0b5c67-f37f-4e8b-9fec-e7df1b7301d7"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 627,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:35.360961Z",
+        "key": "care.2451f2de-d52d-43eb-9c8f-a4ac89048415/0000000001/00000000000000000707/monitor:live"
+      },
+      {
+        "session": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 694,
+          "to": 700,
+          "fork": 675,
+          "actors": [
+            "care.cd806682-3f11-4e24-bf52-7f13642c4349"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 399,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:32.321398Z",
+        "key": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc/0000000001/00000000000000000694/monitor:live"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 684,
+          "to": 690,
+          "fork": 657,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 707,
+        "source": {
+          "kind": "monitor",
+          "monitor": "nextday"
+        },
+        "matched_at": "2026-11-09T22:40:31.382494Z",
+        "key": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000684/monitor:nextday"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 684,
+          "to": 690,
+          "fork": 657,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 689,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:31.382494Z",
+        "key": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000684/monitor:live"
+      },
+      {
+        "session": "care.2451f2de-d52d-43eb-9c8f-a4ac89048415",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 678,
+          "to": 681,
+          "fork": 677,
+          "actors": [
+            "care.0f0b5c67-f37f-4e8b-9fec-e7df1b7301d7"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 683,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:29.794562Z",
+        "key": "care.2451f2de-d52d-43eb-9c8f-a4ac89048415/0000000001/00000000000000000678/monitor:live"
+      },
+      {
+        "session": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 672,
+          "to": 675,
+          "fork": 671,
+          "actors": [
+            "care.cd806682-3f11-4e24-bf52-7f13642c4349"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 780,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:29.789045Z",
+        "key": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc/0000000001/00000000000000000672/monitor:live"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 650,
+          "to": 656,
+          "fork": 641,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 636,
+        "source": {
+          "kind": "monitor",
+          "monitor": "nextday"
+        },
+        "matched_at": "2026-11-09T22:40:27.743401Z",
+        "key": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000650/monitor:nextday"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 650,
+          "to": 656,
+          "fork": 641,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 626,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:27.743401Z",
+        "key": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000650/monitor:live"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 636,
+          "to": 639,
+          "fork": 635,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 583,
+        "source": {
+          "kind": "monitor",
+          "monitor": "nextday"
+        },
+        "matched_at": "2026-11-09T22:40:23.71732Z",
+        "key": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000636/monitor:nextday"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 636,
+          "to": 639,
+          "fork": 635,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 780,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:23.71732Z",
+        "key": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000636/monitor:live"
+      }
+    ]
+  }
+}

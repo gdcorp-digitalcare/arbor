@@ -1,0 +1,170 @@
+{
+  "session": {
+    "id": "fixtures.00000000-0000-4000-8000-000000000001",
+    "entry_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+    "app": "fixtures",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "status": "running",
+    "kind": "live",
+    "labels": {
+      "arbor.ingress": "latest"
+    },
+    "created_at": "2026-10-04T12:00:00Z",
+    "participants": [
+      {
+        "id": "p1",
+        "role": "gm",
+        "subject": "",
+        "audience": "",
+        "joined_at": "2026-10-04T12:00:00Z"
+      },
+      {
+        "id": "p2",
+        "role": "player",
+        "subject": "ana",
+        "audience": "player",
+        "name": "Ana",
+        "joined_at": "2026-10-04T12:00:01Z"
+      },
+      {
+        "id": "p3",
+        "role": "player",
+        "subject": "",
+        "audience": "",
+        "name": "Bo",
+        "joined_at": "2026-10-04T12:00:03Z"
+      }
+    ],
+    "me": {
+      "participant": {
+        "id": "p2",
+        "role": "player"
+      },
+      "may": {
+        "post": true,
+        "tail": true,
+        "grant": false
+      },
+      "join": [],
+      "instances": {
+        "whisperer": "player"
+      }
+    },
+    "roles": {
+      "gm": {
+        "max": 1,
+        "principal": true,
+        "join": "self",
+        "admits": [
+          "player",
+          "service"
+        ]
+      },
+      "player": {
+        "max": 4,
+        "join": "self",
+        "admits": [
+          "player"
+        ]
+      }
+    },
+    "roots": {
+      "table": "fixtures.00000000-0000-4000-8000-000000000002"
+    },
+    "instances": {
+      "whisperer": [
+        {
+          "key": "player",
+          "agent_id": "fixtures.00000000-0000-4000-8000-000000000006",
+          "status": "running"
+        }
+      ]
+    }
+  },
+  "agents": [
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "principal": {
+        "kind": "app"
+      },
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "definition_urn": "fixtures:table:0.1.0-dev.1",
+      "modules": [
+        "artifacts",
+        "http",
+        "note",
+        "subagents",
+        "wake"
+      ],
+      "status": "running",
+      "epoch": 6,
+      "turn_count": 6,
+      "failed_turns": 0,
+      "lease_holder": "node-arbortest",
+      "last_turn_at": "2026-10-04T12:00:13Z",
+      "created_at": "2026-10-04T12:00:00Z",
+      "name": "table",
+      "projection": {},
+      "receiving": false,
+      "definition": "table"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000006",
+      "principal": {
+        "kind": "app"
+      },
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "definition_urn": "fixtures:whisperer:0.1.0-dev.1",
+      "modules": [
+        "http",
+        "wake"
+      ],
+      "status": "running",
+      "epoch": 2,
+      "turn_count": 2,
+      "failed_turns": 0,
+      "lease_holder": "node-arbortest",
+      "last_turn_at": "2026-10-04T12:00:08Z",
+      "created_at": "2026-10-04T12:00:08Z",
+      "name": "whisperer[player]",
+      "receiving": false,
+      "definition": "whisperer",
+      "instance_key": "player"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000011",
+      "principal": {
+        "kind": "app"
+      },
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "parent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "definition_urn": "fixtures:scout:0.1.0-dev.1",
+      "modules": [],
+      "status": "running",
+      "epoch": 1,
+      "turn_count": 1,
+      "failed_turns": 0,
+      "lease_holder": "node-arbortest",
+      "last_turn_at": "2026-10-04T12:00:12Z",
+      "created_at": "2026-10-04T12:00:10Z",
+      "name": "north-door",
+      "summary": "Look at the north door.",
+      "task_status": {
+        "text": "reported",
+        "at": "2026-10-04T12:00:12Z",
+        "by": "platform"
+      },
+      "projection": {
+        "status": {
+          "text": "reported",
+          "at": "2026-10-04T12:00:12Z",
+          "by": "platform"
+        },
+        "summary": "Look at the north door."
+      },
+      "receiving": false,
+      "definition": "scout"
+    }
+  ]
+}

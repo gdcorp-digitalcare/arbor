@@ -1,0 +1,182 @@
+/* The story page's own chrome. It is not a kit component; its swatch classes name one role each. */
+.page {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  box-sizing: border-box;
+  min-height: var(--space-12);
+  padding: var(--space-2) var(--space-6);
+  background: var(--paper);
+  box-shadow: var(--shadow-raise);
+}
+.brand { font-weight: var(--weight-heavy); font-size: var(--text-sm); color: var(--ink); }
+.anchors { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.anchor { color: var(--ink-soft); font-size: var(--text-xs); line-height: var(--leading-xs); text-decoration: none; }
+.anchor:hover { color: var(--ink); }
+.anchor:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--space-05); }
+
+.content {
+  box-sizing: border-box;
+  max-width: var(--width-page);
+  margin-inline: auto;
+  padding: var(--space-12) var(--space-6) var(--space-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.section { scroll-margin-top: var(--space-16); min-width: 0; }
+.role { margin: 0; max-width: var(--width-prose); color: var(--ink-soft); }
+
+/* A layout's frame: plain paper over the ground, as anything with text is. The layouts reach its edges through its padding (--space-8, --space-4 when narrow). */
+.frame {
+  min-width: 0;
+  padding: var(--space-8);
+  background: var(--paper);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-float);
+}
+
+/* Colour roles. */
+.swatch { display: flex; flex-direction: column; gap: var(--space-15); }
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--space-16);
+  height: var(--space-12);
+  border: var(--border-1) solid var(--rule);
+  border-radius: var(--radius-surface);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+}
+.dot { display: inline-block; flex: none; width: var(--space-3); height: var(--space-3); border-radius: var(--radius-full); }
+.sw-paper { background: var(--paper); }
+.sw-paper-soft { background: var(--paper-soft); }
+.sw-paper-deep { background: var(--paper-deep); }
+.sw-paper-float { background: var(--paper-float); }
+.sw-ink { background: var(--ink); }
+.sw-ink-soft { background: var(--ink-soft); }
+.sw-ink-mute { background: var(--ink-mute); }
+.sw-rule { background: var(--rule); }
+.sw-rule-strong { background: var(--rule-strong); }
+.sw-accent { background: var(--accent); }
+.sw-accent-hover { background: var(--accent-hover); }
+.sw-accent-soft { background: var(--accent-soft); }
+.sw-live-soft { background: var(--live-soft); }
+.sw-ok-soft { background: var(--ok-soft); }
+.sw-warn-soft { background: var(--warn-soft); }
+.sw-bad-soft { background: var(--bad-soft); }
+.sw-lane-1 { background: var(--lane-1); }
+.sw-lane-2 { background: var(--lane-2); }
+.sw-lane-3 { background: var(--lane-3); }
+.sw-lane-4 { background: var(--lane-4); }
+.sw-lane-5 { background: var(--lane-5); }
+.sw-lane-6 { background: var(--lane-6); }
+.sw-lane-7 { background: var(--lane-7); }
+.sw-lane-8 { background: var(--lane-8); }
+.tx-ink { color: var(--ink); }
+.tx-ink-soft { color: var(--ink-soft); }
+.tx-ink-mute { color: var(--ink-mute); }
+.tx-accent-ink { color: var(--accent-ink); }
+.tx-on-accent { color: var(--on-accent); }
+.tx-live-ink { color: var(--live-ink); }
+.tx-ok-ink { color: var(--ok-ink); }
+.tx-warn-ink { color: var(--warn-ink); }
+.tx-bad-ink { color: var(--bad-ink); }
+
+/* Type. */
+.type-row { display: grid; grid-template-columns: 12ch 7ch minmax(0, 1fr); align-items: baseline; column-gap: var(--space-4); }
+
+/* Values: a grid of stories, each a list of specimens (what it is given, then what it renders). */
+.values { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--width-form)), 1fr)); gap: var(--space-10) var(--space-12); align-items: start; }
+/* the RingsGround story: a rail-sized frame (its width, twice as tall) on its scheme's paper, the ground behind nav text */
+.ringsFrame { position: relative; isolation: isolate; box-sizing: border-box; width: var(--width-rail); height: calc(var(--width-rail) * 2); padding: var(--space-4); overflow: hidden; background: var(--paper); color: var(--ink); border: var(--border-1) solid var(--rule); }
+/* the TreeBranch story: rows of the topology table's height, the branch stretching through each */
+.treeStory { display: flex; flex-direction: column; max-width: var(--width-form); }
+.treeRow { display: flex; align-items: center; gap: var(--space-15); min-height: var(--control-md); }
+/* the CardGrid's story: three frame widths (about five, two and one columns) */
+.cardFrame-wide { max-width: calc(var(--width-form) * 2); }
+.cardFrame-mid { max-width: var(--width-form); }
+.cardFrame-narrow { max-width: calc(var(--width-form) * 0.7); }
+/* the Stand's story: three seeds at the head's height, each its own box, so the figure takes its width from the height */
+.stands { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-8); }
+.stand { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+.standHead { height: var(--figure-head); max-width: 100%; }
+/* the Tank's and the CoreSample's stories: each figure in a frame of its own scheme, so day and night stand side by side */
+.tankFrame { padding: var(--space-4); background: var(--paper); color: var(--ink); border: var(--border-1) solid var(--rule); }
+.specimens { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-6); margin: 0; }
+.specimen { display: contents; }
+.specimen dt, .specimen dd { display: flex; align-items: center; margin: 0; min-width: 0; padding-block: var(--space-15); border-bottom: var(--border-1) solid var(--rule); }
+.specimen:last-child dt, .specimen:last-child dd { border-bottom: 0; }
+.cells { width: 100%; border-collapse: collapse; }
+.cells th, .cells td { padding: var(--space-15) var(--space-3); border-bottom: var(--border-1) solid var(--rule); text-align: start; white-space: nowrap; font-weight: var(--weight-normal); }
+.cells th { border-bottom-color: var(--rule-strong); }
+.cells tr:last-child td { border-bottom: 0; }
+.cells .end { text-align: end; }
+.cells th:first-child, .cells td:first-child { padding-inline-start: 0; }
+.cells th:last-child, .cells td:last-child { padding-inline-end: 0; }
+
+/* Space, corners and depth. */
+.space-row { display: grid; grid-template-columns: 12ch 4ch minmax(0, 1fr); align-items: center; column-gap: var(--space-4); }
+.bar { display: block; height: var(--space-3); background: var(--ink-mute); }
+.bar-px { width: var(--space-px); }
+.bar-05 { width: var(--space-05); }
+.bar-1 { width: var(--space-1); }
+.bar-15 { width: var(--space-15); }
+.bar-2 { width: var(--space-2); }
+.bar-3 { width: var(--space-3); }
+.bar-4 { width: var(--space-4); }
+.bar-5 { width: var(--space-5); }
+.bar-6 { width: var(--space-6); }
+.bar-8 { width: var(--space-8); }
+.bar-10 { width: var(--space-10); }
+.bar-12 { width: var(--space-12); }
+.bar-16 { width: var(--space-16); }
+.bar-20 { width: var(--space-20); }
+.bar-24 { width: var(--space-24); }
+.square { width: var(--space-16); height: var(--space-16); background: var(--paper-deep); }
+.radius-control { border-radius: var(--radius-control); }
+.radius-surface { border-radius: var(--radius-surface); }
+.lifted { background: var(--paper-float); border-radius: var(--radius-surface); }
+.shadow-raise { box-shadow: var(--shadow-raise); }
+.shadow-float { box-shadow: var(--shadow-float); }
+.shadow-modal { box-shadow: var(--shadow-modal); }
+
+/* Fields and panels. */
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--width-rail)), 1fr)); gap: var(--space-6) var(--space-8); }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--width-rail)), 1fr)); gap: var(--space-6); align-items: start; }
+
+@media (max-width: 720px) {
+  .anchors { display: none; }
+  .toolbar { padding-inline: var(--space-4); }
+  .content { padding-inline: var(--space-4); }
+  .frame { padding: var(--space-4); }
+}
+
+/* A shell variant's frame at one level: the console's viewport, reduced, ruled so the shell's own edges show. */
+.shellFrame {
+  min-height: var(--space-24);
+  border: var(--border-1) solid var(--rule);
+  overflow: hidden;
+  background: var(--paper);
+}
+/* The same frame at a phone's width, 390 (four --space-24 and a --space-15), so the shell's container queries show their narrowest form. */
+.shellFrameNarrow { display: flex; flex-direction: column; box-sizing: content-box; width: calc(var(--space-24) * 4 + var(--space-15)); max-width: 100%; min-height: calc(var(--space-24) * 5); }

@@ -1,0 +1,124 @@
+/* The rail: head (the parent's line and the collapse control), nav as text, an empty foot, the grip on its right edge. */
+
+.rail {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--rail-width);
+  min-width: 0;
+  border-inline-end: var(--border-1) solid var(--rule);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-lg);
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  /* no fill of its own, the rail's plain paper (the rings start under it); the hairline under it stays */
+  background: transparent;
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.headText { flex: 1; min-width: 0; }
+/* the rings' box: the rail under its head band (the head is --control-lg tall, its hairline inside), behind the content */
+.ground { position: absolute; z-index: -1; inset: var(--control-lg) 0 0 0; pointer-events: none; }
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  padding: 0;
+  border: var(--border-1) solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+.toggle:hover { background: var(--paper-soft); color: var(--ink); }
+.toggle:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+
+.list { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: var(--space-2) 0; list-style: none; }
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-lg);
+  padding-inline: var(--space-4);
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: var(--weight-normal);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.itemLabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item:hover { background: var(--hover-surface); color: var(--ink); }
+.item:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+.current, .current:hover { background: var(--current-surface); color: var(--accent-ink); font-weight: var(--weight-medium); }
+.current::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--border-2);
+  background: var(--accent);
+}
+
+/* The foot: the global context at the bottom (the theme switch; the signed-in identity later), aligned with the nav's text. */
+.foot { margin-top: auto; padding: var(--space-4); }
+
+/* More of the level under the nav, set apart by space, not a rule. */
+.extra { padding: var(--space-6) var(--space-4) var(--space-4); min-width: 0; }
+
+/* The grip: the rail's right edge, a strip as wide as --space-2 centred on its rule, with the Workbench's faint pill so it reads as draggable. */
+.grip {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  right: calc(var(--space-1) * -1 - var(--border-1) / 2);
+  width: var(--space-2);
+  cursor: col-resize;
+  touch-action: none;
+}
+.grip::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--space-3));
+  left: calc(50% - var(--space-05));
+  box-sizing: border-box;
+  width: var(--space-1);
+  height: var(--space-6);
+  border: var(--border-1) solid var(--rule-strong);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.grip:hover::before, .grip[data-dragging]::before { border-color: var(--ink-mute); background: var(--paper-soft); }
+.grip:focus-visible { outline: 0; }
+.grip:focus-visible::before { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Collapsed: a --space-6 strip holding only the toggle. */
+.collapsed { width: var(--space-6); align-items: center; }
+.collapsed .head { justify-content: center; padding: var(--space-2) 0; border-bottom: 0; }
+.collapsed .headText, .collapsed .nav, .collapsed .extra, .collapsed .foot { display: none; }
+
+/* In the Shell's drawer the rail is drawn expanded, without its toggle or grip. */
+@container shell (max-width: 768px) {
+  .rail, .collapsed { width: var(--rail-width); align-items: stretch; border-inline-end: 0; overflow-y: auto; }
+  .collapsed .head { justify-content: flex-start; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-bottom: var(--border-1) solid var(--rule); }
+  .collapsed .headText, .collapsed .nav { display: block; }
+  .collapsed .extra, .collapsed .foot { display: block; }
+  .toggle, .grip { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item, .grip::before { transition: none; }
+}

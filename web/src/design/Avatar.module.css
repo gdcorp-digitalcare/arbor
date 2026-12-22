@@ -1,0 +1,46 @@
+/* Avatar: a participant's mark, one neutral look; the ring and the ink are the kit's quiet roles. */
+.avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-full);
+  border: var(--border-1) solid var(--rule-strong);
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-2xs);
+  font-weight: var(--weight-medium);
+  user-select: none;
+}
+
+/*
+ * Presence in the ring: active is the live ink (Status's live dot's role) and its slow pulse, a ring easing out from
+ * the mark; idle is the neutral ring above. The keyframes and timing are Status.module.css's pulse, repeated here
+ * because a module's keyframes are its own.
+ */
+.avatar[data-presence="active"] { border-color: var(--live-ink); color: var(--ink); }
+.avatar[data-presence="active"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--border-1) * -1);
+  border-radius: var(--radius-full);
+  border: var(--border-1) solid var(--live-ink);
+  animation: pulse 2.4s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.6; transform: scale(1); }
+  70% { opacity: 0; transform: scale(1.6); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* Reduced motion: no pulse; the live ring and the row's word carry the state. */
+@media (prefers-reduced-motion: reduce) {
+  .avatar[data-presence="active"]::after { animation: none; display: none; }
+}

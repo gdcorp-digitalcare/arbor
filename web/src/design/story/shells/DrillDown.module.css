@@ -1,0 +1,251 @@
+/* The Drill-down shell: one bar the same at every level, the level's tabs, a glance strip, the body; the switcher and the palette float over it. */
+
+.shell {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
+}
+/* The session's frame is as tall as the open palette needs. */
+.tall { min-height: calc(var(--space-24) * 5); }
+
+/* The bar: brand, the spine, the trigger, who I am. No colour. */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  height: var(--control-lg);
+  padding-inline: var(--space-4);
+  background: var(--paper-soft);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.brand { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink); }
+.word {
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-tight);
+}
+
+.crumbs { flex: 1; display: flex; align-items: center; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.crumb { position: relative; display: flex; align-items: center; min-width: 0; }
+.sep { display: inline-flex; padding-inline: var(--space-05); color: var(--ink-mute); }
+.crumb:first-child .sep { display: none; }
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-sm);
+  padding-inline: var(--space-2);
+  border: var(--border-1) solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-normal);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.segment:hover { background: var(--paper); color: var(--ink); }
+.segment:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+.here { color: var(--ink); font-weight: var(--weight-heavy); }
+.segmentOpen { background: var(--paper); border-color: var(--rule); }
+.named { display: inline-flex; align-items: baseline; gap: var(--space-2); }
+.glyph { display: inline-flex; color: var(--ink-mute); }
+
+.trigger {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: calc(var(--width-rail) * 0.8);
+  height: var(--control-sm);
+  padding-inline: var(--space-2);
+  border: var(--border-1) solid var(--input-edge);
+  border-radius: var(--radius-control);
+  background: var(--input-surface);
+  color: var(--ink-mute);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+}
+.trigger:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.triggerOpen { border-color: var(--rule-strong); color: var(--ink-soft); }
+.triggerText { flex: 1; text-align: start; }
+.key {
+  display: inline-block;
+  padding-inline: var(--space-05);
+  border: var(--border-1) solid var(--rule);
+  border-radius: var(--radius-control);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-2xs);
+  color: var(--ink-mute);
+}
+.you { flex: none; }
+
+/* The tabs: the level's nav as text; the current one's underline is the chrome's one accent. */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  border-bottom: var(--border-1) solid var(--rule);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-lg);
+  padding-inline: var(--space-2);
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease);
+}
+.tab:hover { color: var(--ink); }
+.tab:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+.current { color: var(--ink); font-weight: var(--weight-medium); }
+.current::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-1);
+  bottom: calc(var(--border-1) * -1);
+  height: var(--border-2);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+
+/* The glance strip: the parent's line at the start, the three vitals to the end. */
+.glance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.parent { min-width: 0; }
+.vitals { display: flex; gap: var(--space-6); margin: 0; }
+.vital { display: flex; align-items: baseline; gap: var(--space-2); }
+.vital dt, .vital dd { margin: 0; }
+
+.body { padding: var(--space-6) var(--space-4) var(--space-8); min-width: 0; }
+
+/* The switcher, open under its crumb. */
+.switcher {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-1));
+  left: var(--space-3);
+  box-sizing: border-box;
+  width: var(--width-rail);
+  padding-block: var(--space-1);
+  border-radius: var(--radius-surface);
+  background: var(--paper-float);
+  box-shadow: var(--shadow-float);
+}
+.popHead { padding: var(--space-1) var(--space-3); }
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-md);
+  padding-inline: var(--space-3);
+  cursor: pointer;
+}
+.option:hover { background: var(--paper-soft); }
+.check { display: inline-flex; width: var(--icon-sm); color: var(--ink); }
+.grow { flex: 1; }
+
+/* The palette: dropped from the bar over a paper scrim. */
+.scrim {
+  position: absolute;
+  z-index: 1;
+  inset: var(--control-lg) 0 0 0;
+  background: var(--paper);
+  opacity: var(--opacity-scrim);
+}
+.palette {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--control-lg) + var(--space-2));
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(calc(var(--width-form) * 1.6), calc(100% - var(--space-8)));
+  border-radius: var(--radius-surface);
+  background: var(--paper-float);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+.query {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--control-lg);
+  padding-inline: var(--space-4);
+  border-bottom: var(--border-1) solid var(--rule);
+  color: var(--ink-mute);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+.input::placeholder { color: var(--ink-mute); }
+.scope { flex: none; }
+.group { padding-block: var(--space-1); border-bottom: var(--border-1) solid var(--rule); }
+.groupHead { padding: var(--space-1) var(--space-4); }
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-md);
+  padding-inline: var(--space-4) var(--space-2);
+  cursor: pointer;
+}
+.item:hover { background: var(--paper-soft); }
+.active, .active:hover { background: var(--accent-soft); }
+.kind { flex: none; width: var(--space-16); }
+.command { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.cli {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.foot { padding: var(--space-15) var(--space-4); background: var(--paper-soft); }
+.foot .key { margin-inline-end: var(--space-1); }
+
+/* The story frame is 1160 wide; below 900 the trigger drops its words and the brand its name (the full 768 plan is in DrillDown.tsx). */
+@container (max-width: 900px) {
+  .word, .triggerText { display: none; }
+  .trigger { width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment, .tab { transition: none; }
+}

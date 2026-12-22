@@ -1,0 +1,29 @@
+{
+  "name": "@arbor/client",
+  "version": "0.2.5",
+  "license": "MIT",
+  "description": "Arbor's client SDK: a participant's sessions, messages, calls and artifacts over a node's API, in the browser and in Node.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vitest": "^4.0.0"
+  }
+}

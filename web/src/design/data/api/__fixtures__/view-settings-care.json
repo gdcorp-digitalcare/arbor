@@ -1,0 +1,204 @@
+{
+  "env": "local",
+  "as_of": "2026-11-09T17:00:13.063996-08:00",
+  "app": "care",
+  "state": "serving",
+  "live": {
+    "ingress": "latest",
+    "revision": 3,
+    "release": "0.1.0-dev.2"
+  },
+  "latest": {
+    "revision": 3,
+    "published_at": "2026-11-10T00:57:54.264639Z",
+    "published_by": "arbor-node"
+  },
+  "document": {
+    "version": 1,
+    "updated_at": "2026-11-09T22:20:58.158293Z",
+    "updated_by": "arbor-node"
+  },
+  "keys": [
+    {
+      "key": "app.budget.session_micros",
+      "value": 500000,
+      "pinned": 500000,
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "app.model.api",
+      "value": "chat",
+      "pinned": "chat",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "app.model.base_url",
+      "value": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1",
+      "pinned": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "app.model.fallbacks",
+      "value": [
+        {
+          "api": "responses",
+          "base_url": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/openai",
+          "headers": {
+            "cf-aig-authorization": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+          },
+          "model": "gpt-4.1-mini"
+        }
+      ],
+      "pinned": [
+        {
+          "api": "responses",
+          "base_url": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/openai",
+          "headers": {
+            "cf-aig-authorization": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+          },
+          "model": "gpt-4.1-mini"
+        }
+      ],
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "app.model.headers.cf-aig-authorization",
+      "value": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+      "pinned": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "app.model.model",
+      "value": "@cf/qwen/qwen3-30b-a3b-fp8",
+      "pinned": "@cf/qwen/qwen3-30b-a3b-fp8",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "model.fast.api",
+      "value": "chat",
+      "pinned": "chat",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "model.fast.base_url",
+      "value": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1",
+      "pinned": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "model.fast.headers.cf-aig-authorization",
+      "value": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+      "pinned": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "model.fast.model",
+      "value": "@cf/qwen/qwen3-30b-a3b-fp8",
+      "pinned": "@cf/qwen/qwen3-30b-a3b-fp8",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "model.smart.api",
+      "value": "anthropic",
+      "pinned": "anthropic",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "model.smart.base_url",
+      "value": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/anthropic",
+      "pinned": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/anthropic",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "model.smart.headers.cf-aig-authorization",
+      "value": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+      "pinned": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "model.smart.model",
+      "value": "claude-sonnet-4-5",
+      "pinned": "claude-sonnet-4-5",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "role.user",
+      "value": [
+        "anonymous",
+        "customer",
+        "employee"
+      ],
+      "pinned": [
+        "anonymous",
+        "customer",
+        "employee"
+      ],
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "var.FRONT_PROMPT",
+      "value": "You are the front-line care agent. Be brief and professional. If there are notes from other agents on this session, follow them. Do not write notes yourself. When asked several independent questions at once, call spawn once per question with template 'researcher', then call join with all child ids and a 120 second timeout, and stop. When reports arrive, answer the customer with a combined summary.",
+      "pinned": "You are the front-line care agent. Be brief and professional. If there are notes from other agents on this session, follow them. Do not write notes yourself. When asked several independent questions at once, call spawn once per question with template 'researcher', then call join with all child ids and a 120 second timeout, and stop. When reports arrive, answer the customer with a combined summary.",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    },
+    {
+      "key": "var.RESEARCHER_PROMPT",
+      "value": "You are a researcher. You are given one question as your task. Answer it accurately and concisely in under 120 words, then stop. If you do not know, say what you would need to find out.",
+      "pinned": "You are a researcher. You are given one question as your task. Answer it accurately and concisely in under 120 words, then stop. If you do not know, say what you would need to find out.",
+      "origin": "environment",
+      "set_by": "arbor-node",
+      "since": "2026-11-09T22:20:58.158293Z"
+    }
+  ],
+  "capabilities": {
+    "as_of": "2026-11-09T17:00:13.064297-08:00",
+    "app": "care",
+    "release": "0.1.0-dev.2",
+    "revision": null,
+    "against": "live",
+    "settings_version": 1,
+    "capabilities": [
+      {
+        "name": "arbor:memory",
+        "kind": "resource",
+        "declared": true,
+        "state": "unset",
+        "policy": null,
+        "check": "ok"
+      }
+    ]
+  },
+  "schedules": []
+}

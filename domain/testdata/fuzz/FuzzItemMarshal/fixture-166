@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"status\":\"completed\",\"callId\":\"call-3-1\",\"name\":\"ws_read\",\"output\":\"{\\\"error\\\":\\\"paths are relative to the workspace's root /tmp/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/001/clones/coding-e2e/00000001-repo-6eec3df8, and \\\\\\\"../../etc/passwd\\\\\\\" resolves outside it; give a path inside the root (relative, such as src/main.go, or absolute under it) (req.invalid.path)\\\"}\"}")

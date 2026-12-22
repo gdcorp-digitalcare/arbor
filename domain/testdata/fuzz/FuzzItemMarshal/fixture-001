@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"status\":\"completed\",\"callId\":\"c2\",\"name\":\"lookup\",\"output\":[{\"text\":\"structured\",\"type\":\"input_text\"},{\"detail\":\"low\",\"image\":{\"id\":\"file_123\"},\"type\":\"input_image\"}]}")

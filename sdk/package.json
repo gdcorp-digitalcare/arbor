@@ -1,0 +1,29 @@
+{
+  "name": "@arbor/sdk",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Arbor SDK: declare agents and their wiring as a bundle; build it into bundle.js + manifest.json.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "arbor-build": "./bin/arbor-build.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "types": "tsc -p tsconfig.types.json",
+    "test": "vitest run",
+    "build:example": "node bin/arbor-build.mjs ../examples/care-ts"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.0"
+  }
+}

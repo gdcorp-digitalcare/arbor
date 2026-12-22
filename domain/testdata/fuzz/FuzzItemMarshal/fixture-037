@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Task from fixtures:table:0.1.0-dev.1: Look at the north door.\"}],\"arbor\":{\"kind\":\"boot\",\"from\":\"fixtures.00000000-0000-4000-8000-000000000002\",\"seq\":48}}")

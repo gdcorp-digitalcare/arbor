@@ -1,0 +1,591 @@
+package tsgen
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"encoding/json"
+	"fmt"
+	"path"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/loaapp/arbor/domain"
+)
+
+// The per-app package (docs/2026-10-10-design-application.md §8, §9): one app's
+// contract as a typed binding over @arbor/client, generated at release and
+// served by the node's registry. Package renders its files; Tarball packs
+// them the way npm reads a package, deterministically.
+
+// PackageInput is what a package is generated from: the release's manifest
+// (its contract is domain.ContractOf of it), the package's name
+// ("@arbor/<app>", or the project's scope), the release's version, and the
+// range of @arbor/client it binds to (a caret range on the client the node
+// serves).
+type PackageInput struct {
+	Manifest    domain.Manifest
+	Name        string
+	Version     string
+	ClientRange string
+}
+
+// ClientPackage is the client package's name, the generated package's peer.
+const ClientPackage = "@arbor/client"
+
+// The generated package's files.
+const (
+	PackageJSONFile  = "package.json"
+	PackageTypesFile = "index.d.ts"
+	PackageJSFile    = "index.js"
+	PackageContract  = "contract.json"
+	PackageReadme    = "README.md"
+)
+
+// Package renders the package's files, path → bytes. Deterministic: the same
+// input gives byte-identical files.
+func Package(in PackageInput) (map[string][]byte, error) {
+	switch {
+	case in.Name == "":
+		return nil, fmt.Errorf("tsgen: a package needs a name")
+	case in.Version == "":
+		return nil, fmt.Errorf("tsgen: a package needs a version")
+	case in.ClientRange == "":
+		return nil, fmt.Errorf("tsgen: a package needs the client's range")
+	}
+	c := domain.ContractOf(in.Manifest)
+	hash := c.Hash()
+	app := in.Manifest.App
+	pkg, err := packageJSON(in, app, hash)
+	if err != nil {
+		return nil, err
+	}
+	contract, err := contractJSON(c, app, in.Version, hash)
+	if err != nil {
+		return nil, err
+	}
+	dts, err := packageTypes(in, c, hash)
+	if err != nil {
+		return nil, err
+	}
+	return map[string][]byte{
+		PackageJSONFile:  pkg,
+		PackageTypesFile: []byte(dts),
+		PackageJSFile:    []byte(packageJS(in, app, hash)),
+		PackageContract:  contract,
+		PackageReadme:    []byte(packageReadme(in, app, hash)),
+	}, nil
+}
+
+type packageManifest struct {
+	Name        string            `json:"name"`
+	Version     string            `json:"version"`
+	Description string            `json:"description"`
+	Type        string            `json:"type"`
+	Main        string            `json:"main"`
+	Types       string            `json:"types"`
+	Exports     packageExports    `json:"exports"`
+	Files       []string          `json:"files"`
+	SideEffects bool              `json:"sideEffects"`
+	Peer        map[string]string `json:"peerDependencies"`
+	Arbor       packageArbor      `json:"arbor"`
+}
+
+// packageExports is the exports map in npm's order: types before import,
+// since a resolver takes the first condition that matches.
+type packageExports struct {
+	Root     packageEntry `json:"."`
+	Contract string       `json:"./contract.json"`
+}
+
+type packageEntry struct {
+	Types  string `json:"types"`
+	Import string `json:"import"`
+}
+
+type packageArbor struct {
+	App      string `json:"app"`
+	Contract string `json:"contract"`
+}
+
+func packageJSON(in PackageInput, app, hash string) ([]byte, error) {
+	return marshalIndent(packageManifest{
+		Name: in.Name, Version: in.Version,
+		Description: fmt.Sprintf("The typed client of the Arbor app %s, generated from its contract.", app),
+		Type:        "module", Main: "./" + PackageJSFile, Types: "./" + PackageTypesFile,
+		Exports: packageExports{Root: packageEntry{Types: "./" + PackageTypesFile, Import: "./" + PackageJSFile}, Contract: "./" + PackageContract},
+		Files:   []string{PackageJSFile, PackageTypesFile, PackageContract, PackageReadme},
+		Peer:    map[string]string{ClientPackage: in.ClientRange},
+		Arbor:   packageArbor{App: app, Contract: hash},
+	})
+}
+
+// contractJSON is the contract's canonical JSON with hash, app and version
+// beside its fields, indented.
+func contractJSON(c domain.Contract, app, version, hash string) ([]byte, error) {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(c.JSON(), &fields); err != nil {
+		return nil, fmt.Errorf("tsgen: decode contract: %w", err)
+	}
+	for k, v := range map[string]string{"hash": hash, "app": app, "version": version} {
+		b, _ := json.Marshal(v)
+		fields[k] = b
+	}
+	return marshalIndent(fields)
+}
+
+func marshalIndent(v any) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(v); err != nil {
+		return nil, fmt.Errorf("tsgen: encode: %w", err)
+	}
+	return buf.Bytes(), nil
+}
+
+// header is the generated files' first line.
+func header(in PackageInput, app, hash string) string {
+	return fmt.Sprintf("// %s %s: the Arbor app %s's contract (%s) over %s, generated by the node. Do not edit.\n",
+		in.Name, in.Version, app, shortHash(hash), ClientPackage)
+}
+
+func shortHash(h string) string {
+	if len(h) > 12 {
+		return h[:12]
+	}
+	return h
+}
+
+func packageTypes(in PackageInput, c domain.Contract, hash string) (string, error) {
+	app := in.Manifest.App
+	var b strings.Builder
+	b.WriteString(header(in, app, hash))
+	b.WriteString(`import type {
+  Arbor, ArtifactVersion, ArtifactWrite, ConnectOptions as ClientConnectOptions, FollowOptions, Frame,
+  OpenOptions as ClientOpenOptions, PartitionMode, PartitionSendOptions, PartitionState, Posted, ScopeOptions, Session, WaitingCall, WriteOptions,
+} from '@arbor/client';
+`)
+
+	roles := make([]string, 0, len(c.Participants))
+	for r := range c.Participants {
+		roles = append(roles, r)
+	}
+	sort.Strings(roles)
+	roots := make([]string, 0, len(c.Roots))
+	for _, r := range c.Roots {
+		roots = append(roots, r.Name)
+	}
+	fmt.Fprintf(&b, "\n/** The participant roles a session of %s admits. */\nexport type Roles = %s;\n", app, union(roles))
+	fmt.Fprintf(&b, "\n/** The roots of %s, by name: where a message is sent. */\nexport type Roots = %s;\n", app, union(roots))
+	exposed := make([]string, 0, len(c.Exposed))
+	for _, e := range c.Exposed {
+		exposed = append(exposed, e.Root)
+	}
+	fmt.Fprintf(&b, "\n/**\n * The roots of %s the outside reaches, by name: what an open talks to and a partition post names.%s\n */\nexport type Exposed = %s;\n", app, exposedDoc(in.Manifest), union(exposed))
+
+	inputs, required := inputsType(c.Inputs)
+	fmt.Fprintf(&b, "\n/** The inputs a session of %s opens with. */\nexport interface Inputs %s\n", app, inputs)
+
+	kinds, err := kindsType(c.Kinds)
+	if err != nil {
+		return "", err
+	}
+	fmt.Fprintf(&b, "\n/** The artifact kinds %s declares, each with its content. */\nexport interface Kinds %s\n", app, kinds)
+
+	tools, err := toolsType(c.ClientTools)
+	if err != nil {
+		return "", err
+	}
+	fmt.Fprintf(&b, "\n/** The client tools %s's roots call on a participant: what each is called with and answers. */\nexport interface ClientTools %s\n", app, tools)
+	fmt.Fprintf(&b, "\n/** The client events %s's roots receive, each with its payload. */\nexport interface ClientEvents %s\n", app, eventsType(c.ClientEvents))
+
+	inputsField := "inputs?: Inputs"
+	if required {
+		inputsField = "inputs: Inputs"
+	}
+	openArg := "opts?: OpenOptions"
+	if required {
+		openArg = "opts: OpenOptions"
+	}
+	ident := AppIdentifier(app)
+	fmt.Fprintf(&b, `
+/** How to reach the node: its URL and the caller's token (the contract is the package's). */
+export type ConnectOptions = Omit<ClientConnectOptions, 'contract'>;
+/** A session's opening: the exposed root it talks to (default the first) and the app's inputs, typed. */
+export type OpenOptions = Omit<ClientOpenOptions, 'inputs' | 'root'> & { root?: Exposed; %s };
+
+/** The app's client tools: a handler per tool, run while the session follows. */
+export interface AppTools {
+  on<K extends keyof ClientTools>(name: K, handler: (params: ClientTools[K]['params'], call: WaitingCall) => ClientTools[K]['result'] | Promise<ClientTools[K]['result']>): () => void;
+  off(name: keyof ClientTools): void;
+}
+
+/** The app's client events, emitted to a root. */
+export interface AppEvents {
+  emit<K extends keyof ClientEvents>(name: K, data: ClientEvents[K], opts?: { root?: Roots; signal?: AbortSignal }): Promise<Posted>;
+}
+
+/** A session of the app: @arbor/client's, with the app's roots, tools and events typed. */
+export interface AppSession extends Omit<Session, 'tools' | 'events' | 'send' | 'follow'> {
+  readonly tools: AppTools;
+  readonly events: AppEvents;
+  send(text: string, opts?: { root?: Roots; artifacts?: string[]; signal?: AbortSignal }): Promise<Posted>;
+  follow(opts?: Omit<FollowOptions, 'root'> & { root?: Roots }): AsyncGenerator<Frame, void, undefined>;
+}
+
+/** The app's artifacts (the artifacts module), by kind. */
+export interface AppArtifacts {
+  list(opts?: ScopeOptions & { kind?: keyof Kinds; prefix?: string; mine?: boolean }): Promise<Array<ArtifactVersion & { kind: keyof Kinds }>>;
+  get<K extends keyof Kinds>(kind: K, name: string, opts?: ScopeOptions & { version?: number; scope?: string }): Promise<{ artifact: ArtifactVersion & { kind: K }; content?: Kinds[K] }>;
+  write<K extends keyof Kinds>(kind: K, name: string, content: Kinds[K], opts?: WriteOptions): Promise<ArtifactWrite>;
+}
+
+/** A client of the app at one node, as one caller. */
+export interface AppClient {
+  /** the @arbor/client underneath */
+  readonly client: Arbor;
+  readonly sessions: {
+    open(%s): Promise<AppSession>;
+    get(id: string, opts?: { token?: string }): AppSession;
+  };
+  readonly artifacts: AppArtifacts;%s
+}
+
+/** The contract this package was generated from: the node warns (contract_drift) when it serves another. */
+export declare const contract: { readonly app: %s; readonly version: %s; readonly hash: %s };
+
+export declare const %s: { connect(opts: ConnectOptions): AppClient };
+export default %s;
+`, inputsField, openArg, partitionsType(c), tsString(app), tsString(in.Version), tsString(hash), ident, ident)
+	return b.String(), nil
+}
+
+// partitionsType is AppClient's partitions member for an app that declares
+// a partition (the partition address, docs/model.md §2.1): a post to the
+// partition reaches its running session or opens one, the session typed as
+// the app's. None for an app without a partition.
+func partitionsType(c domain.Contract) string {
+	if c.Partition == "" {
+		return ""
+	}
+	mode := domain.PartitionMany
+	if c.PartitionMode != "" {
+		mode = c.PartitionMode
+	}
+	return fmt.Sprintf(`
+  /** the partition address (input %s, mode %s): a post reaches the partition's running session or opens one */
+  readonly partitions: {
+    send(partition: string, text: string, opts: Omit<PartitionSendOptions, 'inputs' | 'root'> & { root: Exposed; inputs?: Partial<Inputs> }): Promise<{ session: AppSession; opened: boolean; partition: string; mode?: PartitionMode; posted: Posted }>;
+    get(partition: string, opts?: { signal?: AbortSignal }): Promise<PartitionState>;
+  };`, c.Partition, mode)
+}
+
+// partitionsJS is connectApp's partitions member, as partitionsType types it.
+func partitionsJS(m domain.Manifest) string {
+	if m.PartitionInput() == "" {
+		return ""
+	}
+	return `    partitions: {
+      send: (p, text, o) => client.partitions.send(contract.app, p, text, o),
+      get: (p, o) => client.partitions.get(contract.app, p, o),
+    },
+`
+}
+
+func packageJS(in PackageInput, app, hash string) string {
+	ident := AppIdentifier(app)
+	return header(in, app, hash) + fmt.Sprintf(`import { connect as connectClient } from '@arbor/client';
+
+export const contract = Object.freeze({ app: %s, version: %s, hash: %s });
+
+function connectApp(opts) {
+  const client = connectClient({ ...opts, contract: contract.hash });
+  return {
+    client,
+    sessions: {
+      open: (o) => client.sessions.open(contract.app, o),
+      get: (id, o) => client.sessions.get(id, o),
+    },
+    artifacts: {
+      list: (o) => client.artifacts.list(contract.app, o),
+      get: (kind, name, o) => client.artifacts.get(contract.app, kind, name, o),
+      write: (kind, name, content, o) => client.artifacts.write(contract.app, kind, name, content, o),
+    },
+%s  };
+}
+
+export const %s = Object.freeze({ connect: connectApp });
+export default %s;
+`, tsString(app), tsString(in.Version), tsString(hash), partitionsJS(in.Manifest), ident, ident)
+}
+
+func packageReadme(in PackageInput, app, hash string) string {
+	scope, _, _ := strings.Cut(in.Name, "/")
+	return fmt.Sprintf("# %s\n\n"+
+		"The typed client of the Arbor app `%s` (contract `%s`), generated by the node from the app's contract over `%s`.\n\n"+
+		"Install: map the scope to the node in `.npmrc` (`%s:registry=https://<node>/npm/` and `//<node>/npm/:_authToken=<a token holding packages:read>`), then `pnpm add %s %s`.\n\n"+
+		"Versions are the app's releases: a contract change raises the major (below 1.0, the minor), so a caret range never takes a release whose contract differs.\n%s",
+		in.Name, app, shortHash(hash), ClientPackage, scope, in.Name, ClientPackage, rootsReadme(in.Manifest))
+}
+
+// exposedDoc is the Exposed type's comment lines: each exposed root with
+// its describe's summary, when any root says one.
+func exposedDoc(m domain.Manifest) string {
+	var b strings.Builder
+	for _, root := range m.ExposedRoots() {
+		if d := m.Agents[root].Describe; d != nil && d.Summary != "" {
+			fmt.Fprintf(&b, "\n * - `%s`: %s", root, strings.ReplaceAll(d.Summary, "*/", "* /"))
+		}
+	}
+	if b.Len() == 0 {
+		return ""
+	}
+	return "\n *" + b.String()
+}
+
+// rootsReadme is the README's section on the exposed roots: each with what
+// it says of itself (domain.Describe), its name alone when it says
+// nothing.
+func rootsReadme(m domain.Manifest) string {
+	roots := m.ExposedRoots()
+	if len(roots) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("\n## Roots\n")
+	for _, root := range roots {
+		d := m.Agents[root].Describe
+		if d == nil || d.Summary == "" {
+			fmt.Fprintf(&b, "\n- `%s`\n", root)
+		} else {
+			fmt.Fprintf(&b, "\n- `%s`: %s\n", root, d.Summary)
+		}
+		if d == nil {
+			continue
+		}
+		if d.Description != "" {
+			fmt.Fprintf(&b, "\n  %s\n", strings.ReplaceAll(strings.TrimSpace(d.Description), "\n", "\n  "))
+		}
+		if len(d.Tags) > 0 {
+			fmt.Fprintf(&b, "\n  Tags: %s\n", strings.Join(d.Tags, ", "))
+		}
+		for _, e := range d.Examples {
+			fmt.Fprintf(&b, "\n  > %s\n", strings.ReplaceAll(e, "\n", " "))
+		}
+	}
+	return b.String()
+}
+
+// union renders names as a union of string literals; never for none.
+func union(names []string) string {
+	if len(names) == 0 {
+		return "never"
+	}
+	parts := make([]string, len(names))
+	for i, n := range names {
+		parts[i] = tsString(n)
+	}
+	return strings.Join(parts, " | ")
+}
+
+// members renders an interface body from sorted key → "?: type" or ": type".
+func members(keys []string, member func(string) string) string {
+	if len(keys) == 0 {
+		return "{}"
+	}
+	var b strings.Builder
+	b.WriteString("{\n")
+	for _, k := range keys {
+		fmt.Fprintf(&b, "  %s%s;\n", propertyKey(k), member(k))
+	}
+	b.WriteString("}")
+	return b.String()
+}
+
+func sortedKeys[V any](m map[string]V) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// inputsType is the inputs' interface: a string, a number or a boolean by
+// the spec's type, an enum's values as a union; optional unless required.
+// required reports whether any input is.
+func inputsType(specs map[string]domain.LabelSpec) (string, bool) {
+	required := false
+	body := members(sortedKeys(specs), func(k string) string {
+		s := specs[k]
+		t := "string"
+		switch s.Type {
+		case domain.LabelBoolean:
+			t = "boolean"
+		case domain.LabelInteger:
+			t = "number"
+		}
+		if len(s.Enum) > 0 {
+			t = union(s.Enum)
+		}
+		if s.Required {
+			required = true
+			return ": " + t
+		}
+		return "?: " + t
+	})
+	return body, required
+}
+
+// kindsType is each kind's content: its schema as a type, unknown without one.
+func kindsType(kinds map[string]json.RawMessage) (string, error) {
+	types := map[string]string{}
+	for k, raw := range kinds {
+		var decl struct {
+			Schema json.RawMessage `json:"schema"`
+		}
+		_ = json.Unmarshal(raw, &decl)
+		t := "unknown"
+		if len(decl.Schema) > 0 && string(decl.Schema) != "null" {
+			s, err := TypeString(decl.Schema)
+			if err != nil {
+				return "", fmt.Errorf("tsgen: kind %s: %w", k, err)
+			}
+			t = s
+		}
+		types[k] = t
+	}
+	return members(sortedKeys(types), func(k string) string { return ": " + types[k] }), nil
+}
+
+// toolsType is each client tool's params and result; a tool two
+// definitions declare differently takes either's params.
+func toolsType(tools []domain.ContractClientTool) (string, error) {
+	params := map[string][]string{}
+	for _, t := range tools {
+		p := "Record<string, unknown>"
+		if len(t.Params) > 0 && string(t.Params) != "null" {
+			s, err := TypeString(t.Params)
+			if err != nil {
+				return "", fmt.Errorf("tsgen: client tool %s: %w", t.Name, err)
+			}
+			p = s
+		}
+		if !containsString(params[t.Name], p) {
+			params[t.Name] = append(params[t.Name], p)
+		}
+	}
+	return members(sortedKeys(params), func(k string) string {
+		ps := params[k]
+		sort.Strings(ps)
+		return fmt.Sprintf(": { params: %s; result: unknown }", strings.Join(ps, " | "))
+	}), nil
+}
+
+// eventsType is every client event any definition subscribes to. The
+// declarations name subtypes and carry no schema, so each payload is an
+// object of the app's own fields.
+func eventsType(events map[string]json.RawMessage) string {
+	names := map[string]bool{}
+	for _, raw := range events {
+		var cfg domain.ClientEventsConfig
+		_ = json.Unmarshal(raw, &cfg)
+		for _, s := range cfg.Subtypes {
+			names[s] = true
+		}
+	}
+	return members(sortedKeys(names), func(string) string { return ": Record<string, unknown>" })
+}
+
+func containsString(list []string, s string) bool {
+	for _, x := range list {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+
+// reservedIdents are the JavaScript reserved words and the names the
+// generated module declares itself: an app named one gets "App" appended.
+var reservedIdents = map[string]bool{
+	"break": true, "case": true, "catch": true, "class": true, "const": true, "continue": true, "debugger": true, "default": true,
+	"delete": true, "do": true, "else": true, "enum": true, "export": true, "extends": true, "false": true, "finally": true,
+	"for": true, "function": true, "if": true, "import": true, "in": true, "instanceof": true, "new": true, "null": true,
+	"return": true, "super": true, "switch": true, "this": true, "throw": true, "true": true, "try": true, "typeof": true,
+	"var": true, "void": true, "while": true, "with": true, "yield": true, "let": true, "static": true, "implements": true,
+	"interface": true, "package": true, "private": true, "protected": true, "public": true, "await": true, "arguments": true,
+	"eval": true, "undefined": true, "contract": true, "connectClient": true, "connectApp": true,
+}
+
+// AppIdentifier is app's name as a JavaScript identifier: separators
+// (-, ., _, ~ and anything else not a letter or digit) dropped and the next
+// letter capitalized; a leading digit prefixed with _; a reserved word
+// suffixed with App.
+func AppIdentifier(app string) string {
+	var b strings.Builder
+	upper := false
+	for _, r := range app {
+		alnum := (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')
+		if !alnum {
+			upper = b.Len() > 0
+			continue
+		}
+		if upper && r >= 'a' && r <= 'z' {
+			r -= 'a' - 'A'
+		}
+		upper = false
+		b.WriteRune(r)
+	}
+	out := b.String()
+	switch {
+	case out == "":
+		return "app"
+	case out[0] >= '0' && out[0] <= '9':
+		out = "_" + out
+	}
+	if reservedIdents[out] {
+		out += "App"
+	}
+	return out
+}
+
+// Tarball packs files the way npm reads a package, deterministically: a
+// gzip with no name and no mtime around a tar of plain ustar entries, sorted
+// by path under package/, each mode 0644, uid and gid 0, mtime zero, no
+// extended headers. The same files give byte-identical bytes.
+func Tarball(files map[string][]byte) ([]byte, error) {
+	names := sortedKeys(files)
+	var buf bytes.Buffer
+	zw, err := gzip.NewWriterLevel(&buf, gzip.BestCompression)
+	if err != nil {
+		return nil, err
+	}
+	tw := tar.NewWriter(zw)
+	for _, n := range names {
+		if n == "" || path.Clean(n) != n || strings.HasPrefix(n, "/") || strings.HasPrefix(n, "..") {
+			return nil, fmt.Errorf("tsgen: %q is not a path inside the package", n)
+		}
+		data := files[n]
+		h := &tar.Header{
+			Typeflag: tar.TypeReg, Name: "package/" + n, Mode: 0o644, Size: int64(len(data)),
+			ModTime: time.Unix(0, 0), Format: tar.FormatUSTAR,
+		}
+		if err := tw.WriteHeader(h); err != nil {
+			return nil, fmt.Errorf("tsgen: tar %s: %w", n, err)
+		}
+		if _, err := tw.Write(data); err != nil {
+			return nil, err
+		}
+	}
+	if err := tw.Close(); err != nil {
+		return nil, err
+	}
+	if err := zw.Close(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}

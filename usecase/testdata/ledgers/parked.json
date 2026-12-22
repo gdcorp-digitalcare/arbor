@@ -1,0 +1,1067 @@
+{
+ "session": {
+  "ID": "activity-desk.00000000-0000-4000-8000-000000000001",
+  "Placement": "activity-desk",
+  "ExternalID": "",
+  "EntryAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+  "App": "activity-desk",
+  "Release": "0.1.0-dev.1",
+  "Revision": 2,
+  "Partition": "",
+  "PartitionMode": "",
+  "Build": "29e4e3eccb1dc7cb191d375f3ec17b364692a2acb535ef2fcea3e2e1b7a99b1c",
+  "Manifest": {
+   "app": "activity-desk",
+   "roots": [
+    "desk"
+   ],
+   "session": {
+    "exposed": [
+     {
+      "root": "desk"
+     }
+    ]
+   },
+   "agents": {
+    "desk": {
+     "instructions": "DESK: you help.",
+     "modules": {
+      "wake": {
+       "debounce": "300ms",
+       "debounceInitial": "0ms",
+       "debounceAfterTurns": 1,
+       "mergeMidTurn": true,
+       "maxSteps": 25
+      }
+     },
+     "describe": {
+      "summary": "Answers questions."
+     }
+    }
+   }
+  },
+  "Params": {
+   "inputs": {},
+   "models": {
+    "desk": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "roles": {
+    "user": [
+     "customer"
+    ]
+   },
+   "sources": {
+    "settings": "19c4e2d5264c1c2e6a5e25070cb5b18263e6d2956e8c8306b90b36eca98bfce6",
+    "base": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "vars": {}
+  },
+  "Status": "running",
+  "Kind": "live",
+  "Grants": [
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "cust"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "cust"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "activity-desk.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "activity-desk.00000000-0000-4000-8000-000000000002"
+   }
+  ],
+  "Labels": {
+   "arbor.ingress": "latest"
+  },
+  "Meter": {
+   "steps": 5
+  },
+  "Caps": null,
+  "CreatedAt": "2026-11-11T15:34:00Z",
+  "ClosedAt": null,
+  "ForkedFrom": null,
+  "Participants": [
+   {
+    "id": "p1",
+    "role": "user",
+    "subject": "cust",
+    "audience": "customer",
+    "scopes": [
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:write"
+    ],
+    "joined_at": "2026-11-11T15:34:00Z"
+   }
+  ],
+  "Archive": null,
+  "Outcome": null,
+  "Successor": "",
+  "Predecessor": "",
+  "ClockOffset": 0
+ },
+ "agents": [
+  {
+   "ID": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "SessionID": "activity-desk.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/activity-desk.00000000-0000-4000-8000-000000000002",
+   "DefinitionURN": "activity-desk:desk:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "customer"
+     ]
+    },
+    "wake": {
+     "debounce": "300ms",
+     "debounceInitial": "0ms",
+     "debounceAfterTurns": 1,
+     "mergeMidTurn": true,
+     "maxSteps": 25
+    }
+   },
+   "Status": "parked",
+   "State": {},
+   "Projection": null,
+   "Epoch": 6,
+   "LeaseHolder": "",
+   "LeaseExpiresAt": null,
+   "LastTurnAt": "2026-11-11T15:35:25Z",
+   "TurnCount": 2,
+   "FailedTurns": 0,
+   "FinalEpoch": 6,
+   "Meter": {
+    "steps": 5
+   },
+   "Subtree": {
+    "steps": 5
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "desk",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 12,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  }
+ ],
+ "parks": {
+  "activity-desk.00000000-0000-4000-8000-000000000002": {
+   "Reason": "max_retries",
+   "Error": "crashed 3 times; no retries left (lifetime.max_retries = 3)",
+   "Step": 1,
+   "At": "2026-11-11T15:35:25Z",
+   "RetryAttempt": 0,
+   "RetryAt": "0001-01-01T00:00:00Z",
+   "RetryExhausted": false,
+   "Code": "",
+   "Message": "",
+   "Details": null,
+   "Crash": {
+    "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)"
+   }
+  }
+ },
+ "now": "2026-11-11T15:35:25Z",
+ "rows": [
+  {
+   "Pos": 1,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 2,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p1",
+    "role": "user",
+    "subject": "cust",
+    "audience": "customer"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 3,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "hello"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 6,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 4,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:35:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 5,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:35:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "activity-desk.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 5,
+    "Entries": [
+     {
+      "kind": "boot",
+      "payload": {},
+      "role": "user",
+      "seq": 1
+     }
+    ],
+    "Processed": [
+     1
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:35:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 6,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:35:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "activity-desk.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 1,
+    "Pos": 6,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:35:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 7,
+   "Entry": "event",
+   "Kind": "turn_crashed",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "epoch": 3,
+    "step": 1,
+    "reason": "crash",
+    "error": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)",
+    "recorded": "crash",
+    "policy": "retry",
+    "crash": {
+     "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)"
+    },
+    "batch": [
+     3
+    ]
+   },
+   "At": "2026-11-11T15:35:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 8,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:35:05Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "activity-desk.00000000-0000-4000-8000-000000000002",
+    "Epoch": 4,
+    "Step": 1,
+    "Pos": 8,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:35:05Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 9,
+   "Entry": "event",
+   "Kind": "turn_crashed",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "epoch": 4,
+    "step": 1,
+    "reason": "crash",
+    "error": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)",
+    "recorded": "crash",
+    "policy": "retry",
+    "crash": {
+     "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)"
+    },
+    "batch": [
+     3
+    ]
+   },
+   "At": "2026-11-11T15:35:05Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 10,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:35:15Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "activity-desk.00000000-0000-4000-8000-000000000002",
+    "Epoch": 5,
+    "Step": 1,
+    "Pos": 10,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:35:15Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 11,
+   "Entry": "event",
+   "Kind": "turn_crashed",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "epoch": 5,
+    "step": 1,
+    "reason": "crash",
+    "error": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)",
+    "recorded": "crash",
+    "policy": "retry",
+    "crash": {
+     "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)"
+    },
+    "batch": [
+     3
+    ]
+   },
+   "At": "2026-11-11T15:35:15Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 12,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "hello"
+   },
+   "At": "2026-11-11T15:35:25Z",
+   "Epoch": 6,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 13,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:35:25Z",
+   "Epoch": 6,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "activity-desk.00000000-0000-4000-8000-000000000002",
+    "Epoch": 6,
+    "Step": 1,
+    "Pos": 13,
+    "Entries": [],
+    "Processed": [
+     3
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:35:25Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 14,
+   "Entry": "outbox",
+   "Kind": "error",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "crash": {
+     "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)"
+    },
+    "error": "crashed 3 times; no retries left (lifetime.max_retries = 3)",
+    "reason": "max_retries",
+    "step": 1
+   },
+   "At": "2026-11-11T15:35:25Z",
+   "Epoch": 6,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 15,
+   "Entry": "event",
+   "Kind": "park",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "crash": {
+     "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)"
+    },
+    "error": "crashed 3 times; no retries left (lifetime.max_retries = 3)",
+    "reason": "max_retries",
+    "step": 1
+   },
+   "At": "2026-11-11T15:35:25Z",
+   "Epoch": 6,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  }
+ ],
+ "actors": [
+  {
+   "id": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "kind": "agent",
+   "description": "Answers questions."
+  }
+ ],
+ "activities": [
+  {
+   "id": "activity-desk.00000000-0000-4000-8000-000000000002:2",
+   "actor": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 1,
+   "pos": 5,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:35:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 1,
+     "last_step": 1,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:35:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 60000,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "5",
+     "kind": "heard",
+     "at": "2026-11-11T15:35:00Z",
+     "turn": 2,
+     "session_step": 1,
+     "pos": 5,
+     "steps": [
+      {
+       "from": 1,
+       "to": 1
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "activity-desk.00000000-0000-4000-8000-000000000002:3",
+   "actor": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 2,
+   "pos": 15,
+   "causes": [
+    {
+     "kind": "person",
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "hello"
+    }
+   ],
+   "started_at": "2026-11-11T15:35:00Z",
+   "turns": [
+    {
+     "epoch": 3,
+     "outcome": "failed",
+     "steps": 1,
+     "first_step": 2,
+     "last_step": 2,
+     "started_at": "2026-11-11T15:35:00Z",
+     "cost_micros": 0
+    },
+    {
+     "epoch": 4,
+     "outcome": "failed",
+     "steps": 1,
+     "first_step": 3,
+     "last_step": 3,
+     "started_at": "2026-11-11T15:35:05Z",
+     "cost_micros": 0
+    },
+    {
+     "epoch": 5,
+     "outcome": "failed",
+     "steps": 1,
+     "first_step": 4,
+     "last_step": 4,
+     "started_at": "2026-11-11T15:35:15Z",
+     "cost_micros": 0
+    },
+    {
+     "epoch": 6,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 5,
+     "last_step": 5,
+     "started_at": "2026-11-11T15:35:15Z",
+     "ended_at": "2026-11-11T15:35:25Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 4,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "outcome": "parked",
+   "acts": [
+    {
+     "key": "7",
+     "kind": "crashed",
+     "at": "2026-11-11T15:35:00Z",
+     "turn": 3,
+     "session_step": 2,
+     "pos": 7,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "crashed",
+      "verb": "Failed",
+      "parts": [
+       {
+        "k": "text",
+        "v": "on attempt 1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)"
+       }
+      ],
+      "tone": "bad"
+     },
+     "rest": [
+      {
+       "act": "crashed",
+       "verb": "Was handling",
+       "parts": [
+        {
+         "k": "text",
+         "v": "a message from "
+        },
+        {
+         "k": "person",
+         "v": "a user",
+         "id": "p1"
+        },
+        {
+         "k": "text",
+         "v": ": "
+        },
+        {
+         "k": "quote",
+         "v": "hello"
+        }
+       ]
+      },
+      {
+       "act": "crashed",
+       "verb": "Retried",
+       "parts": [],
+       "mechanical": true
+      }
+     ],
+     "batch": [
+      {
+       "kind": "person",
+       "from": "p1",
+       "type": "user_msg",
+       "preview": "hello"
+      }
+     ],
+     "failure": {
+      "code": "crash",
+      "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)",
+      "retrying": true,
+      "attempt": 1
+     }
+    },
+    {
+     "key": "9",
+     "kind": "crashed",
+     "at": "2026-11-11T15:35:05Z",
+     "turn": 4,
+     "session_step": 3,
+     "pos": 9,
+     "steps": [
+      {
+       "from": 3,
+       "to": 3
+      }
+     ],
+     "lead": {
+      "act": "crashed",
+      "verb": "Failed",
+      "parts": [
+       {
+        "k": "text",
+        "v": "on attempt 2"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)"
+       }
+      ],
+      "tone": "bad"
+     },
+     "rest": [
+      {
+       "act": "crashed",
+       "verb": "Was handling",
+       "parts": [
+        {
+         "k": "text",
+         "v": "a message from "
+        },
+        {
+         "k": "person",
+         "v": "a user",
+         "id": "p1"
+        },
+        {
+         "k": "text",
+         "v": ": "
+        },
+        {
+         "k": "quote",
+         "v": "hello"
+        }
+       ]
+      },
+      {
+       "act": "crashed",
+       "verb": "Retried",
+       "parts": [],
+       "mechanical": true
+      }
+     ],
+     "batch": [
+      {
+       "kind": "person",
+       "from": "p1",
+       "type": "user_msg",
+       "preview": "hello"
+      }
+     ],
+     "failure": {
+      "code": "crash",
+      "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)",
+      "retrying": true,
+      "attempt": 2
+     }
+    },
+    {
+     "key": "11",
+     "kind": "crashed",
+     "at": "2026-11-11T15:35:15Z",
+     "turn": 5,
+     "session_step": 4,
+     "pos": 11,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "crashed",
+      "verb": "Failed",
+      "parts": [
+       {
+        "k": "text",
+        "v": "on attempt 3"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)"
+       }
+      ],
+      "tone": "bad"
+     },
+     "rest": [
+      {
+       "act": "crashed",
+       "verb": "Was handling",
+       "parts": [
+        {
+         "k": "text",
+         "v": "a message from "
+        },
+        {
+         "k": "person",
+         "v": "a user",
+         "id": "p1"
+        },
+        {
+         "k": "text",
+         "v": ": "
+        },
+        {
+         "k": "quote",
+         "v": "hello"
+        }
+       ]
+      },
+      {
+       "act": "crashed",
+       "verb": "Not retried",
+       "parts": [],
+       "tone": "bad"
+      }
+     ],
+     "batch": [
+      {
+       "kind": "person",
+       "from": "p1",
+       "type": "user_msg",
+       "preview": "hello"
+      }
+     ],
+     "failure": {
+      "code": "crash",
+      "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)",
+      "attempt": 3
+     }
+    },
+    {
+     "key": "13",
+     "kind": "heard",
+     "at": "2026-11-11T15:35:25Z",
+     "turn": 6,
+     "session_step": 5,
+     "pos": 13,
+     "steps": [
+      {
+       "from": 5,
+       "to": 5
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "a user",
+        "id": "p1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "hello"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "hello"
+    },
+    {
+     "key": "15",
+     "kind": "parked",
+     "at": "2026-11-11T15:35:25Z",
+     "turn": 0,
+     "session_step": 5,
+     "pos": 15,
+     "steps": [
+      {
+       "from": 5,
+       "to": 5
+      }
+     ],
+     "lead": {
+      "act": "parked",
+      "verb": "Parked",
+      "parts": [
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "crashed 3 times; no retries left (lifetime.max_retries = 3)"
+       }
+      ],
+      "tone": "bad"
+     },
+     "rest": [],
+     "failure": {
+      "code": "max_retries",
+      "reason": "crashed 3 times; no retries left (lifetime.max_retries = 3)"
+     }
+    }
+   ],
+   "quiet": [
+    {
+     "kind": "settled",
+     "count": 3,
+     "steps": {
+      "from": 2,
+      "to": 4
+     },
+     "lead": {
+      "act": "noted",
+      "verb": "Took",
+      "parts": [
+       {
+        "k": "text",
+        "v": "3 turns that changed nothing"
+       }
+      ]
+     }
+    }
+   ],
+   "failure": {
+    "code": "max_retries",
+    "reason": "crashed 3 times; no retries left (lifetime.max_retries = 3)"
+   }
+  }
+ ]
+}

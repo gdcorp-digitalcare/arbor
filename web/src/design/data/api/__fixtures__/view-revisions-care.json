@@ -1,0 +1,93 @@
+{
+  "env": "local",
+  "as_of": "2026-11-09T17:00:13.053689-08:00",
+  "app": "care",
+  "unpublished": [],
+  "revisions": [
+    {
+      "number": 3,
+      "release": "0.1.0-dev.2",
+      "published_at": "2026-11-10T00:57:54.264639Z",
+      "published_by": "arbor-node",
+      "labels": [
+        "latest"
+      ],
+      "ingresses": [
+        "latest"
+      ],
+      "sessions": {
+        "pinned": 1,
+        "running": 1
+      },
+      "changes": {
+        "added": 0,
+        "changed": 0,
+        "removed": 0,
+        "release": {
+          "from": "0.1.0-dev.1",
+          "to": "0.1.0-dev.2"
+        }
+      },
+      "warnings": 0
+    },
+    {
+      "number": 2,
+      "release": "0.1.0-dev.1",
+      "published_at": "2026-11-09T22:20:58.158673Z",
+      "published_by": "arbor-node",
+      "labels": [],
+      "ingresses": [],
+      "sessions": {
+        "pinned": 6,
+        "running": 2
+      },
+      "changes": {
+        "added": 17,
+        "changed": 0,
+        "removed": 0
+      },
+      "warnings": 0
+    },
+    {
+      "number": 1,
+      "release": "0.1.0-dev.1",
+      "published_at": "2026-11-09T22:20:58.020531Z",
+      "published_by": "arbor-node",
+      "labels": [],
+      "ingresses": [],
+      "sessions": {
+        "pinned": 0,
+        "running": 0
+      },
+      "changes": {
+        "added": 0,
+        "changed": 0,
+        "removed": 0,
+        "first": true
+      },
+      "warnings": 0
+    }
+  ],
+  "keys": {
+    "in": "latest",
+    "keys": [
+      "app.budget.session_micros",
+      "app.model.api",
+      "app.model.base_url",
+      "app.model.fallbacks",
+      "app.model.headers.cf-aig-authorization",
+      "app.model.model",
+      "model.fast.api",
+      "model.fast.base_url",
+      "model.fast.headers.cf-aig-authorization",
+      "model.fast.model",
+      "model.smart.api",
+      "model.smart.base_url",
+      "model.smart.headers.cf-aig-authorization",
+      "model.smart.model",
+      "role.user",
+      "var.FRONT_PROMPT",
+      "var.RESEARCHER_PROMPT"
+    ]
+  }
+}

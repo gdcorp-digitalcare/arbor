@@ -1,0 +1,26 @@
+/* The operations bar (OpsBar.tsx): one thin row; space and hairlines between segments, no boxes. */
+
+/* its own container, solid, so a page's plate does not show through the bar */
+.host { container: opsbar / inline-size; min-width: 0; background: var(--paper); }
+.bar, .barThin { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-5); min-width: 0; padding: var(--space-2) var(--space-6); border-block: var(--border-1) solid var(--rule); color: inherit; text-decoration: none; }
+.barThin { padding-block: var(--space-1); border-top: 0; }
+.bar:hover, .barThin:hover { background: var(--hover-surface); }
+.bar:focus-visible, .barThin:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.seg, .segWide { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; white-space: nowrap; }
+.seg + .seg, .segWide { padding-inline-start: var(--space-5); border-inline-start: var(--border-1) solid var(--rule); }
+.seg:first-child { flex: 1 1 auto; }
+.oldest { min-width: 0; overflow: hidden; }
+.go { margin-inline-start: auto; white-space: nowrap; }
+.spark { display: block; width: var(--space-20); height: var(--space-4); }
+.barThin .spark { height: var(--space-3); }
+.spark rect { fill: var(--ink-mute); }
+.spark rect[data-now] { fill: var(--accent); }
+@container opsbar (max-width: 768px) {
+  .seg:first-child { flex-basis: 100%; }
+}
+@container opsbar (max-width: 520px) {
+  .bar, .barThin { padding-inline: var(--space-4); }
+  .segWide { display: none; }
+  .seg + .seg { padding-inline-start: 0; border-inline-start: 0; }
+  .seg:first-child { flex-basis: auto; }
+}

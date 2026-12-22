@@ -1,0 +1,88 @@
+{
+  "as_of": "2026-11-09T17:16:26.182458-08:00",
+  "head": {
+    "name": "local",
+    "version": "v0.1.1-0.20261110005707-98ca64301aef",
+    "health": "healthy"
+  },
+  "apps": [
+    {
+      "name": "seed-held-calls",
+      "state": "serving",
+      "summary": "Builds on 11-participants (a customer and an invited staff member in one conversation; here a friend of the customer may join too).",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:47.500042Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:47.368665Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 1,
+        "opened_today": 1
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 106,
+      "turns_today": {
+        "turns": 3,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 1,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      },
+      "items": {
+        "sessions": [
+          {
+            "kind": "held",
+            "agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+            "actor": "front",
+            "call_id": "chatcmpl-tool-859992d27c4d4c4e",
+            "tool": "refund",
+            "reason": "approval",
+            "arguments": {
+              "order": "8",
+              "amount": 250
+            },
+            "prompt": "a refund of $250 is over $100",
+            "to": {
+              "operators": true
+            },
+            "requested_at": "2026-11-09T16:59:26.734959-08:00",
+            "expires_at": "2026-11-09T17:59:26.734959-08:00",
+            "may_answer": true,
+            "routes": {
+              "answer": "call.answer"
+            },
+            "session": "seed-held-calls.daf94f3b-eb55-4009-b9d7-3debbe6d6df5",
+            "app": "seed-held-calls"
+          }
+        ],
+        "outside": []
+      }
+    }
+  ]
+}

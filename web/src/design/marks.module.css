@@ -1,0 +1,47 @@
+/* The lexicon's glyphs and the IdTag. A glyph's strokes are the current colour (the svg's own attributes); a part with a tone or a fill is named here. */
+.glyph { flex: none; }
+/* The hazard tag's triangle: the warn tone, the one pigment a glyph spends. */
+.warn { stroke: var(--warn-ink); fill: var(--warn-ink); }
+
+/* IdTag: a stamped plate with its eyelet. The plate is the soft paper on the strong rule, the stamp in the mono and the soft ink. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-15);
+  box-sizing: border-box;
+  padding-inline: var(--space-15) var(--space-2);
+  border: var(--border-1) solid var(--rule-strong);
+  border-radius: var(--radius-surface);
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.sm { height: var(--space-5); font-size: var(--text-xs); line-height: var(--leading-xs); }
+.md { height: var(--control-sm); font-size: var(--text-sm); line-height: var(--leading-sm); padding-inline-end: var(--space-3); }
+.eyelet {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--space-15);
+  height: var(--space-15);
+  border: var(--border-1) solid var(--rule-strong);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+}
+.stamp { font-variant-numeric: tabular-nums; }
+
+/* TreeBranch: a column of --space-6 a level, the row's height, hairlines in the strong rule; --space-1 short of the row's mark */
+.branch { display: inline-flex; align-self: stretch; flex: none; margin-inline-end: var(--space-1); }
+.branchCol { display: block; width: var(--space-6); height: auto; align-self: stretch; overflow: visible; fill: none; stroke: var(--rule-strong); stroke-width: var(--border-1); }
+.branchCol path { vector-effect: non-scaling-stroke; }
+/* the copy control: the tag's own look as a button, its glyph in the tertiary ink at its end, a check while copied */
+.copy { margin: 0; padding-block: 0; cursor: pointer; }
+.copy:hover { border-color: var(--ink-mute); }
+.copy:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.copyIcon { display: inline-flex; color: var(--ink-mute); }
+.copy[data-copied] .copyIcon { color: var(--ok-ink); }
+/* the copy button alone (stamp false): no plate, the glyph square at the tag's height */
+.bare { padding-inline: var(--space-1); border-color: transparent; background: none; }
+.bare:hover { border-color: var(--rule-strong); }

@@ -1,0 +1,28 @@
+/*
+ * Tooltip: the trigger's wrapper takes no room of its own; the bubble is fixed at the place Tooltip.tsx measured
+ * (--tip-x, --tip-y), paper with a hairline edge, small text, above everything, invisible until placed and fading in
+ * (at once under reduced motion).
+ */
+.anchor { display: inline-flex; }
+.bubble {
+  position: fixed;
+  z-index: 50;
+  left: var(--tip-x);
+  top: var(--tip-y);
+  padding: var(--space-05) var(--space-2);
+  background: var(--paper-float);
+  border: var(--border-1) solid var(--panel-edge);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-float);
+  /* a short label stays on one line; a long one (a node's warning reason) wraps at the prose measure */
+  width: max-content;
+  max-width: min(var(--width-prose), 90vw);
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+.bubble[data-placed] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .bubble { transition: none; }
+}

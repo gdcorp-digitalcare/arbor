@@ -1,0 +1,81 @@
+/*
+ * A session's Ledger (Ledger.tsx), on the Sessions page's layout: the session's head, the filters in one row, then one scroll box holding the band (the lane graph) at the left and the table in the rest of the width,
+ * with the live tail's line under it. Space, not rules, sets the blocks apart; the box alone has an edge, so it reads
+ * as one thing that scrolls. The turn's page (LedgerTurn.tsx) shares the page, the nav and the table's frame.
+ */
+
+.page {
+  container: ledger / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+
+/* The filters: the actors as chips, the kind, needs me only, the jump, the count at the end. */
+.filterBar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); min-width: 0; }
+.filtersInline { flex: 1 1 0; min-width: 0; }
+.follow { display: inline-flex; flex: none; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); min-width: 0; }
+.chips { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--control-sm);
+  padding-inline: var(--space-2) var(--space-3);
+  border: var(--border-1) solid var(--secondary-edge);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  font-family: var(--font-sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.chip:hover { background: var(--secondary-hover); }
+.chip[aria-pressed="true"] { background: var(--current-surface); border-color: var(--accent); }
+.chip:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.jumpForm { width: var(--card-col); }
+.shown { margin-inline-start: auto; }
+/* the Filters button and the Graph toggle: only where the filters collapse to a drawer (390) */
+.filtersButton { display: none; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+
+/* The timeline: the box (the band and the table side by side, scrolling together), the indicator over its foot (NewerPill), the tail. */
+.timeline { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.boxWrap { position: relative; min-width: 0; }
+.box {
+  /* the graph's height at the least; the viewport less the head's room where that is more, so now stays above the fold */
+  max-height: max(var(--figure-graph), calc(100dvh - var(--figure-graph)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block: var(--border-1) solid var(--rule);
+}
+.earlierList { margin: 0; padding: 0; list-style: none; }
+.earlierList:empty { display: none; }
+.earlier { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; }
+.track { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; min-width: 0; }
+.band { padding-inline-end: var(--space-2); }
+
+.tail { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+
+/* The turn's page: the way back, the title, the actor's other turns; the facts under them. */
+.turnNav { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.turnTitle { display: inline-flex; align-items: center; gap: var(--space-2); }
+.turnSteps { display: inline-flex; gap: var(--space-4); margin-inline-start: auto; }
+.back { font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--accent-ink); text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.back:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.turnFacts { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.turnTotals { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+/* its rows: the table, sideways in its own frame where it is wider than the page */
+.turnRows { min-width: 0; overflow-x: auto; border-block: var(--border-1) solid var(--rule); }
+
+/* 390: the filters in a drawer, the band hidden until the Graph toggle shows it. */
+@container ledger (max-width: 520px) {
+  .filtersInline { display: none; }
+  .filtersButton { display: flex; }
+  .band { display: none; }
+  .band[data-shown] { display: block; }
+  .track { grid-template-columns: minmax(0, 1fr); }
+  .track[data-graph] { grid-template-columns: max-content minmax(0, 1fr); }
+}

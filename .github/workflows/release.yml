@@ -1,0 +1,460 @@
+name: Release
+
+# A v* tag publishes a GitHub release holding the binary for each platform
+# (make release) and their checksums. Tags only: nothing is published from a
+# branch. The darwin binaries are signed with the Developer ID Application
+# certificate and notarized (scripts/sign-darwin.sh) on GitHub's macOS runner;
+# a signing or notarization failure publishes nothing. The linux binaries are
+# not signed. The tagged commit must have passed CI:
+#
+#   - a tag pushed after CI passed is released at once;
+#   - a tag pushed while CI is still running is released when CI passes (the
+#     run for the push says so and ends; CI's completion starts the release);
+#   - a tag on a commit CI failed or never ran on is not released;
+#   - and the integration suite must pass on the tagged commit (owner,
+#     2026-11-19: integration is a release gate and a nightly, not a merge
+#     gate): the job `integration` runs it in this run (ci.yml as a reusable
+#     workflow), and build waits for it.
+#
+# The release is three jobs after `decide` and `integration`: build (make
+# release, on the loa-ci runner), sign (the darwin tarballs, on macOS) and
+# publish (GitHub only); then tap writes the release into the Homebrew tap
+# (loaapp/homebrew-tap: brew tap loaapp/tap && brew install arbor).
+# `decide` and `publish` run on the light runners (loa-light) too: the organization's Actions
+# budget refused every GitHub-hosted job from 2026-11-17, and `sign` waits for
+# it (nothing else does).
+#
+# No job waits for CI on a runner: with one runner online, a waiting
+# release would hold the runner CI needs. The release talks to GitHub through
+# actions/github-script, since the self-hosted runners carry no gh.
+#
+#   git tag v0.2.0 && git push origin v0.2.0
+#   gh release download v0.2.0 -R loaapp/arbor -p '*darwin-arm64*'
+#
+# By hand, for a tag that exists (the same CI rule; a released tag's files are
+# replaced): gh workflow run release.yml -f tag=v0.2.0
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "the v* tag to release"
+        required: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# The token's permissions are each job's own, never the workflow's: only
+# publish may write, and neither the job that runs make on a self-hosted
+# runner nor the job that holds the Apple secrets carries a token that can.
+permissions: {}
+
+env:
+  PNPM_VERSION: "10.33.0"
+  NODE_VERSION: "22"
+
+jobs:
+  # Which tag, if any, this run releases (the header says when). On a light
+  # runner, and so asked only after main's CI runs, never a pull request's (a
+  # pull request's commit is not tagged): asked after every CI run, it held one
+  # of the four runners each time and waited behind whatever held them (110
+  # minutes behind the mutation sweep, 2026-11-13). A queued job holds no
+  # runner, so a wait now delayed only a tag pushed while the nightly or the
+  # sweep held the host. Since 2026-11-19 it runs on the light runners
+  # (loa-light), which no heavy job asks for, as does publish.
+  decide:
+    name: decide
+    permissions:
+      contents: read
+      actions: read # reads the tagged commit's CI run
+    # after a CI run that passed: a merge's (push), or a dispatched one (the
+    # integration run the job `integration` started, or main's full run)
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
+    runs-on: [self-hosted, linux, x64, loa-light]
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.decide.outputs.tag }}
+    steps:
+      # the two always-on light runners (loa-light-1 and loa-light-2, label loa-light),
+      # never one of the ephemeral heavy runners (loa-ci-*, label loa-ci)
+      - name: on the light runner
+        run: |
+          case "$RUNNER_NAME" in
+          loa-light-*) echo "light lane: $RUNNER_NAME" ;;
+          *) echo "::error title=a light job on ${RUNNER_NAME}::this job asks for loa-light, the two always-on light runners (loa-light-1 and loa-light-2); ${RUNNER_NAME} carries that label too, so heavy and light work could meet. Take loa-light off it."; exit 1 ;;
+          esac
+      - name: decide
+        id: decide
+        uses: actions/github-script@v7
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        with:
+          # GitHub's API answered 500 or did not answer from hyperv-i9-5 three times by
+          # 2026-11-22 (docs/flakes.md); octokit retries those, never a 4xx.
+          retries: 3
+          script: |
+            const { owner, repo } = context.repo;
+            const strip = (ref) => ref.replace('refs/tags/', '');
+            // an annotated tag's ref names a tag object; its commit is one hop further
+            const commitOf = async (obj) =>
+              obj.type === 'tag' ? (await github.rest.git.getTag({ owner, repo, tag_sha: obj.sha })).data.object.sha : obj.sha;
+            // the merge's own run (a push to main): a dispatched run on the same
+            // commit, integration alone among them, does not stand for it
+            const ciOf = async (sha) =>
+              (await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: 'ci.yml', head_sha: sha, event: 'push', per_page: 1 })).data
+                .workflow_runs[0];
+            const released = async (name) => {
+              try {
+                await github.rest.repos.getReleaseByTag({ owner, repo, tag: name });
+                return true;
+              } catch (e) {
+                if (e.status === 404) return false;
+                throw e;
+              }
+            };
+
+            let tag = '';
+            if (context.eventName === 'workflow_run') {
+              // CI just passed on this commit: the first v* tag on it with no release yet
+              const sha = context.payload.workflow_run.head_sha;
+              const refs = await github.paginate(github.rest.git.listMatchingRefs, { owner, repo, ref: 'tags/v' });
+              for (const r of refs) {
+                if ((await commitOf(r.object)) !== sha) continue;
+                if (await released(strip(r.ref))) continue;
+                tag = strip(r.ref);
+                break;
+              }
+              if (!tag) core.info(`no unreleased v* tag on ${sha}`);
+              // a dispatched run passed: the merge's own run must have passed too
+              if (tag && context.payload.workflow_run.event !== 'push') {
+                const run = await ciOf(sha);
+                if (!(run && run.status === 'completed' && run.conclusion === 'success')) {
+                  core.info(`${tag}: the merge's CI run on ${sha} has not passed (${run ? run.status + ' ' + (run.conclusion || '') : 'none'}); not releasing`);
+                  tag = '';
+                }
+              }
+            } else {
+              // a pushed tag, or one named by hand
+              const name = context.eventName === 'push' ? strip(context.ref) : process.env.INPUT_TAG;
+              const ref = (await github.rest.git.getRef({ owner, repo, ref: `tags/${name}` })).data;
+              const sha = await commitOf(ref.object);
+              const run = await ciOf(sha);
+              if (run && run.status === 'completed' && run.conclusion === 'success') {
+                tag = name;
+              } else if (run && run.status === 'completed') {
+                core.setFailed(`CI did not pass on ${sha} (${run.conclusion}); not releasing ${name}`);
+              } else {
+                core.notice(`CI has not finished on ${sha} (${run ? run.status : 'no run yet'}); ${name} is released when it passes`);
+              }
+            }
+            core.setOutput('tag', tag);
+
+  # The release gate (owner, 2026-11-19): the integration suite on the tagged
+  # commit, run here: ci.yml called as a reusable workflow (only=integration,
+  # its checkout the tag), so green releases in this same run and red releases
+  # nothing. Until 2026-11-21 this job dispatched a separate integration run
+  # and stopped, for that run's completion to start the release again; a run
+  # GITHUB_TOKEN starts fires no workflow_run, so it never did. The suite runs
+  # on loa-ci; no runner waits on it. The
+  # permissions are those ci.yml's jobs ask for (a called workflow gets no
+  # more than its caller grants), its scheduled job's issues: write and
+  # checks: read among them though a call skips that job: a permission ci.yml
+  # asks for and this does not grant fails every Release run at its start
+  # (startup_failure, 2026-11-23, from pull request 673's checks: read).
+  integration:
+    name: integration
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      pull-requests: read
+      issues: write
+    needs: decide
+    if: needs.decide.outputs.tag != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      only: integration
+      ref: refs/tags/${{ needs.decide.outputs.tag }}
+    secrets: inherit
+
+  # Builds the tag `decide` named, once integration passed on it; skipped when
+  # it named none. Its dist/ goes on to the sign job and then to publish.
+  build:
+    name: build
+    permissions:
+      contents: read
+    needs: [decide, integration]
+    if: needs.decide.outputs.tag != ''
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ needs.decide.outputs.tag }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace).
+      # The checkout is of the tag, so a tag older than the action has no such file.
+      - uses: ./.github/actions/loa-modules
+        if: hashFiles('.github/actions/loa-modules/action.yml') != ''
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm # six runners share one home: never one install dir
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # The version is the tag itself, not git describe: the checkout is
+      # shallow, and the install may touch the tree.
+      - name: make release
+        env:
+          TAG: ${{ needs.decide.outputs.tag }}
+        run: make release VERSION="${TAG}"
+
+      # This runner's own platform, run once: the stamp is the tag.
+      - name: the binary reports the tag and carries the SDK's declarations
+        env:
+          TAG: ${{ needs.decide.outputs.tag }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/smoke"
+          case "$(uname -m)" in x86_64) ARCH=amd64 ;; aarch64|arm64) ARCH=arm64 ;; *) echo "unknown arch $(uname -m)" >&2; exit 1 ;; esac
+          tar -xzf "dist/arbor-${TAG}-linux-${ARCH}.tar.gz" -C "${RUNNER_TEMP}/smoke"
+          reported="$("${RUNNER_TEMP}/smoke/arbor" --version)"
+          echo "$reported"
+          case "$reported" in
+            *"${TAG}"*) ;;
+            *) echo "::error::the binary does not report ${TAG}"; exit 1 ;;
+          esac
+          # and it carries the SDK's declarations (arbor --version says so since
+          # 2026-11-14): a release built without them would serve the editor no
+          # types, and nothing else here would notice
+          case "$reported" in
+            *"sdk-types: embedded"*) ;;
+            *) echo "::error::the binary has no SDK declarations"; exit 1 ;;
+          esac
+
+      # One day: the organization's artifact storage is small and these are
+      # large, and publish reads them within the hour.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-unsigned
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  # The darwin tarballs, signed and notarized on GitHub's macOS runner: the
+  # owner's Mac is not in the path, and the notary password is never on it. The
+  # script fails when a secret is empty, and a failure here publishes nothing.
+  # The checkout is of the commit this workflow runs from, which holds the
+  # script; the binaries come from the build job's artifact, not from it.
+  sign:
+    name: sign darwin
+    permissions:
+      contents: read
+    needs: [decide, build]
+    if: needs.decide.outputs.tag != ''
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-unsigned
+          path: dist
+
+      - name: sign and notarize
+        env:
+          APPLE_CERT_APP: ${{ secrets.APPLE_CERT_APP }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_APP_IDENTITY: ${{ secrets.APPLE_APP_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_NOTARY_PASSWORD: ${{ secrets.APPLE_NOTARY_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: scripts/sign-darwin.sh dist signed
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-signed
+          path: signed/
+          retention-days: 1
+          if-no-files-found: error
+
+  # Puts the signed darwin tarballs in place of the unsigned ones, writes the
+  # checksums over the final files, and releases. It talks only to GitHub.
+  publish:
+    name: publish
+    permissions:
+      contents: write # creates the release
+    needs: [decide, integration, build, sign]
+    if: needs.decide.outputs.tag != ''
+    runs-on: [self-hosted, linux, x64, loa-light]
+    timeout-minutes: 15
+    steps:
+      # the two always-on light runners (loa-light-1 and loa-light-2, label loa-light),
+      # never one of the ephemeral heavy runners (loa-ci-*, label loa-ci)
+      - name: on the light runner
+        run: |
+          case "$RUNNER_NAME" in
+          loa-light-*) echo "light lane: $RUNNER_NAME" ;;
+          *) echo "::error title=a light job on ${RUNNER_NAME}::this job asks for loa-light, the two always-on light runners (loa-light-1 and loa-light-2); ${RUNNER_NAME} carries that label too, so heavy and light work could meet. Take loa-light off it."; exit 1 ;;
+          esac
+      # for scripts/release-assemble.sh; first, since a checkout empties the directory
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-unsigned
+          path: unsigned
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-signed
+          path: signed
+
+      # Every darwin tarball released is one the sign job wrote, by its
+      # SHA-256, and differs from the unsigned one; the linux files and their
+      # checksums are the build's. The checksums are written as make release
+      # writes them.
+      - name: assemble dist/ from the signed and the unsigned
+        run: scripts/release-assemble.sh unsigned signed dist
+
+      # Creates the release, or replaces the files of one that exists.
+      - name: publish
+        uses: actions/github-script@v7
+        env:
+          TAG: ${{ needs.decide.outputs.tag }}
+        with:
+          # GitHub's API answered 500 or did not answer from hyperv-i9-5 three times by
+          # 2026-11-22 (docs/flakes.md); octokit retries those, never a 4xx.
+          retries: 3
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const { owner, repo } = context.repo;
+            const tag = process.env.TAG;
+            let release;
+            try {
+              release = (await github.rest.repos.getReleaseByTag({ owner, repo, tag })).data;
+            } catch (e) {
+              if (e.status !== 404) throw e;
+              release = (
+                await github.rest.repos.createRelease({
+                  owner,
+                  repo,
+                  tag_name: tag,
+                  name: tag,
+                  generate_release_notes: true,
+                  prerelease: tag.includes('-'),
+                })
+              ).data;
+            }
+            const files = fs.readdirSync('dist').filter((f) => f.endsWith('.tar.gz') || f === 'checksums.txt');
+            if (files.length < 2) throw new Error(`dist/ holds ${files.length} release files`);
+            for (const name of files) {
+              const old = (release.assets || []).find((a) => a.name === name);
+              if (old) await github.rest.repos.deleteReleaseAsset({ owner, repo, asset_id: old.id });
+              const data = fs.readFileSync(path.join('dist', name));
+              await github.rest.repos.uploadReleaseAsset({
+                owner,
+                repo,
+                release_id: release.id,
+                name,
+                data,
+                headers: { 'content-type': 'application/octet-stream', 'content-length': data.length },
+              });
+              core.info(`uploaded ${name} (${data.length} bytes)`);
+            }
+            core.notice(`released ${tag}: ${release.html_url}`);
+
+  # Writes the release into the Homebrew tap (loaapp/homebrew-tap, private):
+  # Formula/arbor.rb from the published checksums.txt (scripts/tap-formula.sh),
+  # pushed to the tap's main with secrets.TAP_TOKEN, a fine-grained token with
+  # Contents read and write on the tap alone (the organization turns deploy
+  # keys off). The token goes to git as a header for this job's commands only,
+  # never into a git configuration: the loa-light runners keep their home between
+  # jobs.
+  #
+  #   brew tap loaapp/tap && brew install arbor
+  tap:
+    name: homebrew tap
+    permissions:
+      contents: read # reads the release's checksums.txt
+    needs: [decide, publish]
+    if: needs.decide.outputs.tag != ''
+    runs-on: [self-hosted, linux, x64, loa-light]
+    timeout-minutes: 10
+    steps:
+      # the two always-on light runners (loa-light-1 and loa-light-2, label loa-light),
+      # never one of the ephemeral heavy runners (loa-ci-*, label loa-ci)
+      - name: on the light runner
+        run: |
+          case "$RUNNER_NAME" in
+          loa-light-*) echo "light lane: $RUNNER_NAME" ;;
+          *) echo "::error title=a light job on ${RUNNER_NAME}::this job asks for loa-light, the two always-on light runners (loa-light-1 and loa-light-2); ${RUNNER_NAME} carries that label too, so heavy and light work could meet. Take loa-light off it."; exit 1 ;;
+          esac
+      # for scripts/tap-formula.sh
+      - uses: actions/checkout@v4
+
+      # through github-script, as publish talks to GitHub: the runner has no gh or jq
+      - name: the release's checksums
+        uses: actions/github-script@v7
+        env:
+          TAG: ${{ needs.decide.outputs.tag }}
+        with:
+          # GitHub's API answered 500 or did not answer from hyperv-i9-5 three times by
+          # 2026-11-22 (docs/flakes.md); octokit retries those, never a 4xx.
+          retries: 3
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const tag = process.env.TAG;
+            const release = (await github.rest.repos.getReleaseByTag({ owner, repo, tag })).data;
+            const asset = release.assets.find((a) => a.name === 'checksums.txt');
+            if (!asset) throw new Error(`the release ${tag} has no checksums.txt`);
+            const { data } = await github.rest.repos.getReleaseAsset({
+              owner, repo, asset_id: asset.id, headers: { accept: 'application/octet-stream' },
+            });
+            fs.writeFileSync(`${process.env.RUNNER_TEMP}/checksums.txt`, Buffer.from(data));
+            core.info(Buffer.from(data).toString());
+
+      - name: write and push the formula
+        env:
+          TAG: ${{ needs.decide.outputs.tag }}
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+        run: |
+          [ -n "$TAP_TOKEN" ] || { echo "::error::secrets.TAP_TOKEN is not set: the release is published, the tap is not updated"; exit 1; }
+          echo "::add-mask::$TAP_TOKEN"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TAP_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          tapgit() { git -c "http.https://github.com/.extraheader=${auth}" "$@"; }
+          tap="${RUNNER_TEMP}/tap"
+          rm -rf "$tap"
+          tapgit clone -q --depth 1 https://github.com/loaapp/homebrew-tap.git "$tap"
+          scripts/tap-formula.sh "$TAG" "${RUNNER_TEMP}/checksums.txt" > "${tap}/Formula/arbor.rb"
+          cd "$tap"
+          if git diff --quiet; then echo "the tap already has ${TAG}"; exit 0; fi
+          git -c user.name="loa-release" -c user.email="loa-release@users.noreply.github.com" \
+            commit -q -am "arbor ${TAG}"
+          tapgit push -q origin HEAD:main
+          echo "the tap has arbor ${TAG}"
+
+      - name: remove the tap's clone
+        if: always()
+        run: rm -rf "${RUNNER_TEMP}/tap" "${RUNNER_TEMP}/checksums.txt"

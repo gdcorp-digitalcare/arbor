@@ -1,0 +1,5 @@
+# Settings for seed 24 (debounce). No model is called.
+name: seed-debounce
+role: { user: [anonymous, customer, employee] }
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session

@@ -1,0 +1,639 @@
+name: Stress
+
+# The kernel's stress tests, and the race-enabled unit and integration suites
+# in shuffled order: what the push job (ci.yml) runs at its small default
+# budget, here at a large one and a new order each time. docs/model.md §2
+# "Stress tests" says what is checked and how to replay a failure.
+# docs/scheduled-work.md says what runs when, and why.
+
+# Nightly, and by hand (Actions > Stress > Run workflow, or `gh workflow run stress.yml`).
+# Runs on the loaapp org's self-hosted runners (docs/model.md §2.14), which are
+# on in the evening, not at night: the hosted runners' minutes ran out.
+#
+# What runs when (the job `plan` decides, once, and says so in its log and
+# summary): every night the memory, postgres and runtime stress tests; on
+# Sundays (UTC) also the two shuffled suites, once through, and the sqlite
+# stress test; the plan survey only when its inputs have changed since its
+# last green run. There is one cron, not two: two at one minute would start
+# two runs. GitHub starts this schedule hours late (08:11 to 11:40 UTC for the
+# 03:17 cron), which is still the same UTC day, so "a Sunday" is the day the
+# plan job starts on. A run by hand does all of it unless told otherwise.
+#
+# Since 2026-12-12 (conductor) main runs once a week, the Saturday night's cron,
+# with the weekly legs, as a backstop, while the store branch (store-fixes) has
+# the nightly (stress-branch.yml) toward its merge; at that merge they swap back to
+# main nightly. Every leg runs on the AWS pool (loa-ci), so there is no hour rule:
+# a run GitHub starts late still runs. A dispatch with nightly=true is planned as
+# the schedule would plan it and named "Stress, the nightly" for the sweep's gate.
+run-name: ${{ inputs.nightly && 'Stress, the nightly' || 'Stress' }}
+on:
+  schedule:
+    - cron: "17 3 * * 0" # Sunday 03:17 UTC: Saturday night, 19:17 Pacific; main weekly, with the weekly legs
+  workflow_dispatch:
+    inputs:
+      nightly:
+        description: "the night's run (loa-backup-trigger's 03:17 UTC dispatch): planned as the schedule plans it"
+        type: boolean
+        required: false
+        default: false
+      seeds:
+        description: "Seeds per stress test (ARBOR_STRESS_SEEDS)"
+        required: false
+        default: "2000"
+      weekly:
+        description: "Also run the weekly legs (the shuffled suites and the sqlite stress test), as on a Sunday"
+        type: boolean
+        required: false
+        default: true
+      spend_line:
+        description: "test the spend guard: the month-to-date dollars this run stops at, or none (empty: $220 on main, none on store-fixes, $140 elsewhere)"
+        default: ""
+      plan_only:
+        description: "print what tonight would run and stop"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  ARBOR_STRESS_SEEDS: ${{ github.event.inputs.seeds || '2000' }}
+  ARBOR_STRESS_OUT: ${{ github.workspace }}/stress-out
+
+# Every job runs on the Loa CI runners on AWS (label loa-ci): an ephemeral
+# 8-vCPU arm64 instance per job, so no job shares memory with another. The
+# phases below (the shuffled suites first, both at once since 2026-12-13, weekly; the stress
+# tests after them, the night's stores together) are kept from the time the
+# jobs shared one host (2026-11-13: beside the memory store's stress the
+# race-enabled integration suite crawled), and their timeouts are as they were
+# on that host; devops resets them from the first runs on AWS. A Loa CI
+# instance powers off an hour after it boots (loaapp/loa-ci), which these
+# longer jobs must be checked against.
+# .github/actions/pool reports at each job's end what the machine's memory
+# did, and warns when it swapped.
+jobs:
+  # The spend guard (conductor, 2026-12-13; lines 2026-12-17: main $220, the
+  # release branch none, never stopped by a guard without conductor's word,
+  # anything else $140): this run does not start once the
+  # account's month-to-date AWS spend reaches its line, and ends FAILED, never
+  # green or skipped, so a night that did not run never reads as a green one.
+  spend:
+    name: spend guard
+    runs-on: [self-hosted, linux, x64, loa-light]
+    timeout-minutes: 5
+    steps:
+      # the two always-on light runners (loa-light-1 and loa-light-2, label loa-light),
+      # never one of the ephemeral heavy runners (loa-ci-*, label loa-ci)
+      - name: on the light runner
+        run: |
+          case "$RUNNER_NAME" in
+          loa-light-*) echo "light lane: $RUNNER_NAME" ;;
+          *) echo "::error title=a light job on ${RUNNER_NAME}::this job asks for loa-light, the two always-on light runners (loa-light-1 and loa-light-2); ${RUNNER_NAME} carries that label too, so heavy and light work could meet. Take loa-light off it."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/actions/spend-gate
+      - uses: ./.github/actions/spend-gate
+        with:
+          line: ${{ inputs.spend_line || (github.ref == 'refs/heads/store-fixes' && 'none') || (github.ref == 'refs/heads/main' && '220') || '140' }}
+          what: ${{ github.ref == 'refs/heads/main' && 'stress on main' || format('stress on {0}', github.ref_name) }}
+
+  # Decides the night once, before anything heavy starts, and prints a line per
+  # leg: whether it runs and why (the log and the run's summary). A few
+  # seconds, and the only job that must be green for the rest to start; a
+  # failed plan leaves the run red and skips everything after it, never
+  # green. With plan_only the run ends here.
+  plan:
+    name: plan
+    needs: spend
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    timeout-minutes: 5
+    outputs:
+      weekly: ${{ steps.plan.outputs.weekly }}
+      stop: ${{ steps.plan.outputs.stop }}
+      stores: ${{ steps.plan.outputs.stores }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      survey: ${{ steps.plan.outputs.survey }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # what the plan survey reads, by content: the trees of store/postgres and
+      # store/plantest, the blobs of its script, go.mod and go.sum
+      - name: the plan survey's inputs
+        id: survey
+        run: |
+          id="$(scripts/scheduled-inputs.sh survey-id)"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      # the marker the survey job saves when its test passed; looked up by its
+      # exact key, not downloaded. A cache GitHub evicted is a miss, and the
+      # survey runs again: safe.
+      - name: has the survey passed on these inputs
+        id: green
+        uses: actions/cache/restore@v4
+        with:
+          path: plan-survey-green
+          key: plan-survey-green-${{ steps.survey.outputs.id }}
+          lookup-only: true
+
+      - name: plan
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          NIGHTLY: ${{ github.event.inputs.nightly }}
+          WEEKLY: ${{ github.event.inputs.weekly }}
+          PLAN_ONLY: ${{ github.event.inputs.plan_only }}
+          SURVEY_ID: ${{ steps.survey.outputs.id }}
+          SURVEY_HIT: ${{ steps.green.outputs.cache-hit }}
+        run: |
+          scripts/scheduled-inputs.sh plan-stress "$GITHUB_OUTPUT" > plan.txt
+          cat plan.txt
+          { echo "## What tonight runs"; echo; cat plan.txt; } >> "$GITHUB_STEP_SUMMARY"
+
+  # The Postgres plan survey's whole grid (about four and a half minutes on an AWS runner, 20 minutes
+  # and more on the old hyperv host: 1,198 s for store/postgres on 15 November, past 25 minutes on the 16th), after the heavy
+  # jobs so it runs beside nothing (the host's memory, above), whatever their
+  # verdict, with the actor ledger's page (K-76) since 20 November. Main's
+  # full run surveys the grid too when the stores changed (ci.yml, job
+  # integration) and the ledger's page always (job plan-ledger); this is the
+  # night's, for what those did not reach. A failure is a changed plan, owner backend. A plan does not change
+  # on an unchanged tree, so the plan job starts it only when its inputs have no
+  # green run recorded (its last step saves that record), or when run by hand.
+  plan-survey:
+    name: plan survey
+    needs: [plan, stress]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.stop != 'true' && needs.plan.outputs.survey == 'true' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # 36 and 38 minutes on the pool (2026-12-13), so 90 (twice the slowest,
+    # rounded up; conductor's rule, scripts/scheduled-inputs.sh), the survey's
+    # own go test 80 under it so its verdict prints before the job is killed;
+    # the lane's wait below is a no-op on loa-ci
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      # git, bash and python3 are proved by running them, and the tests are told they must be there (a skip is unseen: docs/ci-verdicts.md)
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,bash
+
+      # no cache step: legs that restored a cache into one shared home at once rewrote the binaries
+      # under a leg starting Postgres (2026-11-26, docs/flakes.md); a loa-ci instance has its own home
+      # and an empty ~/.embedded-postgres-go
+
+      # the heavy lane (.github/actions/heavy-lane) and the VM's slot below are
+      # no-ops on loa-ci: they only ever waited on the old hyperv host
+      - uses: ./.github/actions/heavy-lane
+        with:
+          share: "true"
+          wait-minutes: "60"
+      # and one of the VM's slots for its heavy suites, shared by the night's legs (scripts/ci-slot.sh):
+      # a night counts as one suite, so loa-edge-services' and Circles' suites keep the other
+      - name: the VM's slot, shared by the night's legs
+        run: scripts/ci-slot.sh start 150 shared
+
+      # the script's verdict is the test's; a test that did not run fails it
+      - name: plan survey, whole grid and the ledger's page
+        run: scripts/plan-survey.sh 80m all
+
+      - uses: ./.github/actions/heavy-lane
+        if: always()
+        with:
+          at: end
+      - name: the VM's slot, let go
+        if: always()
+        run: scripts/ci-slot.sh end
+
+      - uses: ./.github/actions/pool
+        if: always()
+        with:
+          at: end
+
+      # the record the plan job looks up: these inputs passed. Only after the
+      # test step passed (a step after a failed one does not run), by the key
+      # the plan job computes from the same files.
+      - name: the survey's inputs
+        id: inputs
+        run: |
+          id="$(scripts/scheduled-inputs.sh survey-id)"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          mkdir -p plan-survey-green
+          echo "$id" > plan-survey-green/id
+
+      - name: record that these inputs passed
+        uses: actions/cache/save@v4
+        with:
+          path: plan-survey-green
+          key: plan-survey-green-${{ steps.inputs.outputs.id }}
+
+  # The kept plans of the planes' and modules' statements against fresh ones
+  # (store/postgres, TestNoStatementOfThePlanesOrModulesIsSlowerKeptThanFresh,
+  # K-23): 555 s on the M5 Pro and about 17 minutes on a c7g (the night of
+  # 2026-12-18, run 50213807270), too long for a pull request's integration
+  # job, so nightly, here, and never per push. It measures two growth shapes
+  # (ARBOR_KEPT_PLANS_VARY: unset runs both; set and empty the default,
+  # past-leading, alone; last the old one alone), one step each, so each has
+  # the test's 50 minutes, and each step's log must name its own shape's
+  # subtests (…/grown/past-leading or …/grown/last) and never the other's. The test skips without ARBOR_KEPT_PLANS=full. After the plan
+  # survey, so it too runs beside nothing; whatever the verdicts before it.
+  # A failure is a statement kept slower than fresh, owner backend.
+  kept-plans:
+    name: kept plans
+    needs: [plan, stress, plan-survey]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.stop != 'true' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # the lane's wait (60 at most, below), the two steps' own 50 each and setup
+    timeout-minutes: 180
+    env:
+      ARBOR_KEPT_PLANS: full
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,bash
+
+      # no cache step: legs that restored a cache into one shared home at once rewrote the binaries
+      # under a leg starting Postgres (2026-11-26, docs/flakes.md); a loa-ci instance has its own home
+      # and an empty ~/.embedded-postgres-go
+
+      # a no-op on loa-ci (an instance runs one job)
+      - uses: ./.github/actions/heavy-lane
+        with:
+          share: "true"
+          wait-minutes: "60"
+      # and one of the VM's slots for its heavy suites, shared by the night's legs (scripts/ci-slot.sh):
+      # a night counts as one suite, so loa-edge-services' and Circles' suites keep the other
+      - name: the VM's slot, shared by the night's legs
+        run: scripts/ci-slot.sh start 150 shared
+
+      # the verdict is the test's; a test that skipped or did not run fails
+      # the step, so a lost variable or a renamed test is never a green night.
+      # One step per growth shape, each with its own 50 minutes; the second
+      # runs whatever the first's verdict, so a night reports both.
+      - name: kept plans against fresh, every plane and module
+        env:
+          ARBOR_KEPT_PLANS_VARY: ""
+        run: |
+          t=TestNoStatementOfThePlanesOrModulesIsSlowerKeptThanFresh
+          set -o pipefail
+          export ARBOR_KEPT_PLANS_VARY=""  # set and empty, as the env above: the default shape alone
+          go test -tags integration -count=1 -v -run "^$t\$" -timeout 50m ./store/postgres/ 2>&1 | tee "$RUNNER_TEMP/kept-plans.log"
+          grep -q -- "^--- PASS: $t " "$RUNNER_TEMP/kept-plans.log" || { echo "::error::$t did not run and pass (skipped, renamed or missing)"; exit 1; }
+          # exactly one shape: set and empty is the default alone (unset would run both)
+          grep -q -- "/grown/past-leading" "$RUNNER_TEMP/kept-plans.log" || { echo "::error::no past-leading subtest ran"; exit 1; }
+          ! grep -q -- "/grown/last" "$RUNNER_TEMP/kept-plans.log" || { echo "::error::the last shape ran in the default shape's step"; exit 1; }
+
+      - name: kept plans against fresh, every plane and module, the last column grown
+        if: ${{ !cancelled() }}
+        env:
+          ARBOR_KEPT_PLANS_VARY: last
+        run: |
+          t=TestNoStatementOfThePlanesOrModulesIsSlowerKeptThanFresh
+          set -o pipefail
+          export ARBOR_KEPT_PLANS_VARY=last
+          go test -tags integration -count=1 -v -run "^$t\$" -timeout 50m ./store/postgres/ 2>&1 | tee "$RUNNER_TEMP/kept-plans-last.log"
+          grep -q -- "^--- PASS: $t " "$RUNNER_TEMP/kept-plans-last.log" || { echo "::error::$t (vary last) did not run and pass (skipped, renamed or missing)"; exit 1; }
+          grep -q -- "/grown/last" "$RUNNER_TEMP/kept-plans-last.log" || { echo "::error::no last subtest ran"; exit 1; }
+          ! grep -q -- "/grown/past-leading" "$RUNNER_TEMP/kept-plans-last.log" || { echo "::error::the default shape ran in the last shape's step"; exit 1; }
+
+      - uses: ./.github/actions/heavy-lane
+        if: always()
+        with:
+          at: end
+      - name: the VM's slot, let go
+        if: always()
+        run: scripts/ci-slot.sh end
+
+      - uses: ./.github/actions/pool
+        if: always()
+        with:
+          at: end
+
+  stress:
+    name: stress (${{ matrix.leg }})
+    # after the shuffled suites (weekly, so skipped on other nights), whatever
+    # their verdict: a failing suite never skips the stress tests. Not after a
+    # failed plan, which leaves the run red with nothing run, and not when the
+    # run was asked to stop at the plan.
+    needs: [plan, shuffled]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.stop != 'true' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # each leg's own, from the plan (scripts/scheduled-inputs.sh, stress_legs: twice the slowest
+    # time seen and never under a c7g's; go test's timeout a few minutes under it)
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      # The legs come from the plan job (scripts/scheduled-inputs.sh, stress_legs),
+      # so a store that does not run tonight has no leg at all: sqlite only on
+      # a weekly run, in two halves of its seeds on two instances. Each leg
+      # carries its own numbers: its seeds and first seed, ops
+      # (ARBOR_STRESS_OPS; see the script for what it means and why sqlite's is
+      # 150) and its timeouts.
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      # a runner that cannot sandbox would skip the coding module's confinement tests
+      - uses: ./.github/actions/must-sandbox
+
+      # git, bash and python3 are proved by running them, and the tests are told they must be there (a skip is unseen: docs/ci-verdicts.md)
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,bash
+
+      # no cache step: legs that restored a cache into one shared home at once rewrote the binaries
+      # under a leg starting Postgres (2026-11-26, docs/flakes.md); a loa-ci instance has its own home
+      # and an empty ~/.embedded-postgres-go
+
+      # the heavy lane (.github/actions/heavy-lane) and the VM's slot below are
+      # no-ops on loa-ci: they only ever waited on the old hyperv host
+      - uses: ./.github/actions/heavy-lane
+        with:
+          share: "true"
+      # and one of the VM's slots for its heavy suites, shared by the night's legs (scripts/ci-slot.sh):
+      # a night counts as one suite, so loa-edge-services' and Circles' suites keep the other
+      - name: the VM's slot, shared by the night's legs
+        run: scripts/ci-slot.sh start 150 shared
+
+      # the leg's seeds, decided by the plan: a store slower per seed runs fewer of
+      # them, the first seed differs per night (the nights together cover new
+      # ground), and sqlite's two halves run the two halves of its range
+      - name: stress
+        # pipefail: without it the step's status is tee's, and a failing test
+        # left the job green (2026-11-13: TestStressConcurrent failed on the
+        # memory store in a run that passed)
+        run: |
+          set -o pipefail
+          mkdir -p "$ARBOR_STRESS_OUT"
+          export ARBOR_STRESS_SEEDS="${{ matrix.seeds }}"
+          export ARBOR_STRESS_FIRST="${{ matrix.first }}"
+          # a situation of the harness's cover.go that no seed of the night
+          # reached fails that store's coverage subtest, naming it
+          export ARBOR_STRESS_COVER=1
+          if [ -n "${{ matrix.ops }}" ]; then export ARBOR_STRESS_OPS="${{ matrix.ops }}"; fi
+          echo "${{ matrix.leg }}: seeds $ARBOR_STRESS_SEEDS from $ARBOR_STRESS_FIRST to $(( ARBOR_STRESS_FIRST + ARBOR_STRESS_SEEDS - 1 ))"
+          go test -race ${{ matrix.tags && format('-tags {0}', matrix.tags) || '' }} -run '${{ matrix.run }}' -count=1 -timeout ${{ matrix.gotimeout }}m ${{ matrix.packages }} 2>&1 | tee "$ARBOR_STRESS_OUT/${{ matrix.leg }}.log"
+
+      - uses: ./.github/actions/heavy-lane
+        if: always()
+        with:
+          at: end
+      - name: the VM's slot, let go
+        if: always()
+        run: scripts/ci-slot.sh end
+
+      - uses: ./.github/actions/pool
+        if: always()
+        with:
+          at: end
+
+      # A failure's files (the test log, and a stress test's trace of the failing seed with
+      # its text) stay readable without the Actions artifact storage, which can be spent
+      # for the month: the summary gets the failing lines and the log's tail, and the whole
+      # of stress-out/ is kept on the runner outside the job's workspace (an ephemeral
+      # loa-ci instance is gone when the job ends, so the artifact is the copy) (a trace is a shrunk failure's operations, small; the log of a suite
+      # that panics on a timeout holds every goroutine, megabytes).
+      - name: keep the failing seed and trace
+        if: failure()
+        env:
+          KEPT: stress/${{ github.run_id }}-${{ github.run_attempt }}-stress-${{ matrix.leg }}
+        run: |
+          dest="$(scripts/ci-kept.sh keep "$KEPT" stress-out/.)"
+          {
+            echo "A red nightly is not a broken main: this workflow is scheduled, not a required check; its failures go to tsar and backend by test and seed."
+            echo
+            echo "## stress-${{ matrix.leg }} failed"
+            echo
+            echo "Kept on this runner at \`$dest\`; a loa-ci instance is gone when its job ends, so the uploaded artifact is the copy."
+            echo
+            ls -l stress-out/ | sed 's/^/    /'
+            echo
+            for t in stress-out/*.txt; do
+              [ -f "$t" ] || continue
+              echo "**${t##*/}**"
+              echo
+              echo '~~~~'
+              head -c 100000 "$t"
+              echo
+              echo '~~~~'
+            done
+            for l in stress-out/*.log; do
+              if [ -f "$l" ]; then scripts/ci-kept.sh log "$l"; fi
+            done
+          } | { head -c 900000; cat > /dev/null; } >> "$GITHUB_STEP_SUMMARY" # a step's summary holds 1 MB; read it all, so nothing above is cut off by SIGPIPE
+
+      # 14 days: the summary and the host keep it too. A refused upload is a warning;
+      # the job is already red for the test that failed.
+      - name: upload the failing seed and trace
+        id: upload
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: stress-${{ matrix.leg }}
+          path: stress-out/
+          retention-days: 14
+
+      - name: say a refused upload
+        if: failure() && steps.upload.outcome == 'failure'
+        run: echo "::warning::stress-${{ matrix.leg }} was not uploaded (the artifact storage may be spent for the month); the failure is in this run's summary and kept on the runner, which is gone when the job ends (the path is in the summary)"
+
+  shuffled:
+    name: shuffled (${{ matrix.suite }})
+    # weekly: Sundays (UTC) and runs by hand (job plan); once through, since
+    # three passes a night found test flakes, not defects (docs/scheduled-work.md)
+    needs: plan
+    if: ${{ needs.plan.outputs.weekly == 'true' && needs.plan.outputs.stop != 'true' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # 25 and 33 minutes (integration), 18 and 31 (unit) on the pool, 2026-12-13:
+    # 70 (twice the slowest, rounded up), go test's 60 under it
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      # Both suites at once (devops, 2026-12-13): the one-at-a-time cap was the shared host's (two suites
+      # swapped it); on the pool each leg has an instance of its own, and a capped leg sat queued while its
+      # sibling ran, so the scale-up launched a runner for it every minute that never got a job (the loop
+      # AWS stopped, docs/flakes.md). No pool job may cap its matrix: internal/boundaries,
+      # TestNoPoolJobWaitsQueuedBehindASibling.
+      matrix:
+        suite: [integration, unit]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      # a runner that cannot sandbox would skip the coding module's confinement tests
+      - uses: ./.github/actions/must-sandbox
+
+      # no cache step: legs that restored a cache into one shared home at once rewrote the binaries
+      # under a leg starting Postgres (2026-11-26, docs/flakes.md); a loa-ci instance has its own home
+      # and an empty ~/.embedded-postgres-go
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.33.0"
+          dest: ${{ runner.temp }}/setup-pnpm # six runners share one home: never one install dir
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # the builder test typechecks an app through the SDK's tsc
+      - name: install the SDK's toolchain
+        working-directory: sdk
+        run: pnpm install --frozen-lockfile --store-dir "$HOME/.pnpm-store/${{ runner.name }}"
+
+      # script/tsgen embeds the SDK's declarations, which are generated and
+      # not committed: without them TestDeclarationsTypecheck skips ("SDK
+      # declarations not built"), and it did on every run until 2026-11-14
+      # (docs/ci-verdicts.md). Built in every job that compiles the package,
+      # so its build is the same in each.
+      - name: build the SDK's declarations
+        run: make sdk-types
+
+      # the tools this job's setup provides are proved by running them, and the tests are told they must be there (a skip is unseen: docs/ci-verdicts.md)
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,node,bash,python3,tsc,sdk-types
+
+      # the heavy lane (.github/actions/heavy-lane) and the VM's slot below are
+      # no-ops on loa-ci: they only ever waited on the old hyperv host
+      - uses: ./.github/actions/heavy-lane
+        with:
+          share: "true"
+      # and one of the VM's slots for its heavy suites, shared by the night's legs (scripts/ci-slot.sh):
+      # a night counts as one suite, so loa-edge-services' and Circles' suites keep the other
+      - name: the VM's slot, shared by the night's legs
+        run: scripts/ci-slot.sh start 150 shared
+
+      # the default stress budget rides along (ARBOR_STRESS_SEEDS unset)
+      - name: go test (race, shuffled, once)
+        env:
+          ARBOR_STRESS_SEEDS: ""
+        run: |
+          set -o pipefail # the step's status is go test's, not tee's (see the stress job)
+          mkdir -p "$ARBOR_STRESS_OUT"
+          tags=""
+          if [ "${{ matrix.suite }}" = integration ]; then tags="-tags integration"; fi
+          go test -race $tags -shuffle=on -count=1 -timeout 60m ./... 2>&1 | tee "$ARBOR_STRESS_OUT/shuffled-${{ matrix.suite }}.log"
+
+      - uses: ./.github/actions/heavy-lane
+        if: always()
+        with:
+          at: end
+      - name: the VM's slot, let go
+        if: always()
+        run: scripts/ci-slot.sh end
+
+      - uses: ./.github/actions/pool
+        if: always()
+        with:
+          at: end
+
+      # A failure's files (the test log, and a stress test's trace of the failing seed with
+      # its text) stay readable without the Actions artifact storage, which can be spent
+      # for the month: the summary gets the failing lines and the log's tail, and the whole
+      # of stress-out/ is kept on the runner outside the job's workspace (an ephemeral
+      # loa-ci instance is gone when the job ends, so the artifact is the copy) (a trace is a shrunk failure's operations, small; the log of a suite
+      # that panics on a timeout holds every goroutine, megabytes).
+      - name: keep the failing seed and trace
+        if: failure()
+        env:
+          KEPT: stress/${{ github.run_id }}-${{ github.run_attempt }}-shuffled-${{ matrix.suite }}
+        run: |
+          dest="$(scripts/ci-kept.sh keep "$KEPT" stress-out/.)"
+          {
+            echo "A red nightly is not a broken main: this workflow is scheduled, not a required check; its failures go to tsar and backend by test and seed."
+            echo
+            echo "## shuffled-${{ matrix.suite }} failed"
+            echo
+            echo "Kept on this runner at \`$dest\`; a loa-ci instance is gone when its job ends, so the uploaded artifact is the copy."
+            echo
+            ls -l stress-out/ | sed 's/^/    /'
+            echo
+            for t in stress-out/*.txt; do
+              [ -f "$t" ] || continue
+              echo "**${t##*/}**"
+              echo
+              echo '~~~~'
+              head -c 100000 "$t"
+              echo
+              echo '~~~~'
+            done
+            for l in stress-out/*.log; do
+              if [ -f "$l" ]; then scripts/ci-kept.sh log "$l"; fi
+            done
+          } | { head -c 900000; cat > /dev/null; } >> "$GITHUB_STEP_SUMMARY" # a step's summary holds 1 MB; read it all, so nothing above is cut off by SIGPIPE
+
+      # 14 days: the summary and the host keep it too. A refused upload is a warning;
+      # the job is already red for the test that failed.
+      - name: upload the failing seed and trace
+        id: upload
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuffled-${{ matrix.suite }}
+          path: stress-out/
+          retention-days: 14
+
+      - name: say a refused upload
+        if: failure() && steps.upload.outcome == 'failure'
+        run: echo "::warning::shuffled-${{ matrix.suite }} was not uploaded (the artifact storage may be spent for the month); the failure is in this run's summary and kept on the runner, which is gone when the job ends (the path is in the summary)"

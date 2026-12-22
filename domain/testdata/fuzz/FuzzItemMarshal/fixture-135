@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call\",\"status\":\"completed\",\"callId\":\"call-1-4\",\"name\":\"join\",\"arguments\":\"{\\\"child_ids\\\":[\\\"r1\\\",\\\"r2\\\",\\\"r3\\\"],\\\"timeout_seconds\\\":600}\"}")

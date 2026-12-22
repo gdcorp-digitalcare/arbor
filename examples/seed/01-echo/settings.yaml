@@ -1,0 +1,5 @@
+# Settings for seed 01 (echo). No model block: the node's --model defaults apply.
+name: seed-echo
+role: { user: [anonymous, customer, employee] }
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session

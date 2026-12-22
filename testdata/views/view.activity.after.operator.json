@@ -1,0 +1,654 @@
+{
+  "as_of": "2026-10-04T12:00:13Z",
+  "served": {
+    "by": "fold"
+  },
+  "head": {
+    "id": "fixtures.00000000-0000-4000-8000-000000000001",
+    "app": "fixtures",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "fixtures",
+    "status": "running",
+    "state": "idle",
+    "kind": "live",
+    "created_at": "2026-10-04T12:00:00Z",
+    "elapsed_ms": 13000,
+    "last_activity_at": "2026-10-04T12:00:13Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "id": "p1",
+      "subject": "arbortest",
+      "role": "gm",
+      "audience": "service"
+    },
+    {
+      "id": "p2",
+      "subject": "ana",
+      "name": "Ana",
+      "role": "player",
+      "audience": "player"
+    },
+    {
+      "id": "p3",
+      "subject": "bo",
+      "name": "Bo",
+      "role": "player",
+      "audience": "player"
+    }
+  ],
+  "actors": [
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "name": "table",
+      "kind": "agent"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000011",
+      "name": "north-door",
+      "kind": "agent",
+      "parent_id": "fixtures.00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000006",
+      "name": "whisperer[player]",
+      "kind": "actor"
+    }
+  ],
+  "activities": [
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000002:5",
+      "actor": "fixtures.00000000-0000-4000-8000-000000000002",
+      "name": "table",
+      "n": 5,
+      "pos": 60,
+      "causes": [
+        {
+          "kind": "person",
+          "from": "p2",
+          "type": "user_msg",
+          "preview": "send a scout to the north door"
+        }
+      ],
+      "started_at": "2026-10-04T12:00:09Z",
+      "ended_at": "2026-10-04T12:00:13Z",
+      "turns": [
+        {
+          "epoch": 5,
+          "woke": {
+            "kind": "message"
+          },
+          "outcome": "handed",
+          "steps": 4,
+          "first_step": 16,
+          "last_step": 19,
+          "started_at": "2026-10-04T12:00:09Z",
+          "ended_at": "2026-10-04T12:00:11Z",
+          "cost_micros": 2468
+        },
+        {
+          "epoch": 6,
+          "woke": {
+            "kind": "message",
+            "from_agent": "fixtures.00000000-0000-4000-8000-000000000011"
+          },
+          "outcome": "replied",
+          "steps": 2,
+          "first_step": 22,
+          "last_step": 23,
+          "started_at": "2026-10-04T12:00:12Z",
+          "ended_at": "2026-10-04T12:00:13Z",
+          "cost_micros": 1234
+        }
+      ],
+      "steps": 6,
+      "cost_micros": 3702,
+      "tokens_in": 360,
+      "tokens_out": 90,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 4000,
+      "outcome": "replied",
+      "acts": [
+        {
+          "key": "45",
+          "kind": "heard",
+          "at": "2026-10-04T12:00:10Z",
+          "turn": 5,
+          "session_step": 16,
+          "pos": 45,
+          "steps": [
+            {
+              "from": 16,
+              "to": 16
+            }
+          ],
+          "lead": {
+            "act": "heard",
+            "verb": "Read",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "k": "person",
+                "v": "Ana",
+                "id": "p2"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "send a scout to the north door"
+              }
+            ]
+          },
+          "rest": [],
+          "cause": true,
+          "from": "p2",
+          "type": "user_msg",
+          "preview": "send a scout to the north door"
+        },
+        {
+          "key": "45.1",
+          "kind": "said",
+          "at": "2026-10-04T12:00:10Z",
+          "turn": 5,
+          "session_step": 16,
+          "pos": 45,
+          "steps": [
+            {
+              "from": 16,
+              "to": 16
+            }
+          ],
+          "lead": {
+            "act": "said",
+            "verb": "Asked the model",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ called "
+              },
+              {
+                "k": "tool",
+                "v": "spawn"
+              }
+            ]
+          },
+          "rest": [],
+          "model": "scripted-1",
+          "provider": "scripted",
+          "tokens_in": 120,
+          "tokens_out": 30,
+          "cost_micros": 1234,
+          "calls": [
+            "spawn"
+          ],
+          "refs": {
+            "exchange": "art_2b7178a843e0e516e0c594082d32994bbf8bd9ba8860fb68d61808c0c9d62b05"
+          }
+        },
+        {
+          "key": "45.2",
+          "kind": "started",
+          "at": "2026-10-04T12:00:10Z",
+          "turn": 5,
+          "session_step": 16,
+          "pos": 46,
+          "steps": [
+            {
+              "from": 16,
+              "to": 17
+            }
+          ],
+          "lead": {
+            "act": "started",
+            "verb": "Started",
+            "parts": [
+              {
+                "k": "actor",
+                "v": "north-door",
+                "id": "fixtures.00000000-0000-4000-8000-000000000011"
+              },
+              {
+                "k": "text",
+                "v": " ("
+              },
+              {
+                "k": "code",
+                "v": "scout"
+              },
+              {
+                "k": "text",
+                "v": ")"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "Look at the north door."
+              }
+            ]
+          },
+          "rest": [
+            {
+              "act": "bound",
+              "verb": "Bound",
+              "parts": [
+                {
+                  "k": "code",
+                  "v": "fixtures.00000000-0000-4000-8000-000000000011"
+                }
+              ],
+              "mechanical": true
+            }
+          ],
+          "tool": "spawn",
+          "call_id": "call-5-1",
+          "args_preview": "{\"name\":\"north-door\",\"task\":\"Look at the north door.\",\"template\":\"scout\"}",
+          "result_preview": "{\"child_id\":\"fixtures.00000000-0000-4000-8000-000000000011\",\"name\":\"north-door\",\"template\":\"scout\"}",
+          "duration_ms": 0,
+          "to": "fixtures.00000000-0000-4000-8000-000000000011",
+          "type": "scout",
+          "preview": "Look at the north door.",
+          "activity": "fixtures.00000000-0000-4000-8000-000000000011:1",
+          "refs": {
+            "exchange": "art_2b7178a843e0e516e0c594082d32994bbf8bd9ba8860fb68d61808c0c9d62b05",
+            "call_id": "call-5-1"
+          }
+        },
+        {
+          "key": "49",
+          "kind": "said",
+          "at": "2026-10-04T12:00:11Z",
+          "turn": 5,
+          "session_step": 18,
+          "pos": 49,
+          "steps": [
+            {
+              "from": 18,
+              "to": 18
+            }
+          ],
+          "lead": {
+            "act": "said",
+            "verb": "Asked the model",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ called "
+              },
+              {
+                "k": "tool",
+                "v": "join"
+              }
+            ]
+          },
+          "rest": [],
+          "duration_ms": 1000,
+          "model": "scripted-1",
+          "provider": "scripted",
+          "tokens_in": 120,
+          "tokens_out": 30,
+          "cost_micros": 1234,
+          "calls": [
+            "join"
+          ],
+          "refs": {
+            "exchange": "art_ec2dfeda4ce09f9c9d6e25845874a893b20ec3df8f582310cba55b54f60c5874"
+          }
+        },
+        {
+          "key": "49.1",
+          "kind": "waited",
+          "at": "2026-10-04T12:00:11Z",
+          "turn": 5,
+          "session_step": 18,
+          "pos": 60,
+          "steps": [
+            {
+              "from": 18,
+              "to": 19
+            },
+            {
+              "from": 23,
+              "to": 23
+            }
+          ],
+          "lead": {
+            "act": "waited",
+            "verb": "Waited for",
+            "parts": [
+              {
+                "k": "actor",
+                "v": "north-door",
+                "id": "fixtures.00000000-0000-4000-8000-000000000011"
+              },
+              {
+                "k": "text",
+                "v": " to report back"
+              }
+            ]
+          },
+          "rest": [
+            {
+              "act": "waited",
+              "verb": "All reported",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "after 2.0s"
+                }
+              ]
+            }
+          ],
+          "tool": "join",
+          "call_id": "call-6-1",
+          "args_preview": "{\"child_ids\":[\"north-door\"]}",
+          "result_preview": "{\"deadline\":\"2026-10-04T12:02:11Z\",\"waiting\":[\"north-door\"]}",
+          "duration_ms": 0,
+          "waited_ms": 2000,
+          "children": [
+            "north-door"
+          ],
+          "ended": "reported",
+          "refs": {
+            "exchange": "art_ec2dfeda4ce09f9c9d6e25845874a893b20ec3df8f582310cba55b54f60c5874",
+            "call_id": "call-6-1"
+          }
+        },
+        {
+          "key": "59",
+          "kind": "heard",
+          "at": "2026-10-04T12:00:13Z",
+          "turn": 6,
+          "session_step": 22,
+          "pos": 59,
+          "steps": [
+            {
+              "from": 22,
+              "to": 22
+            }
+          ],
+          "lead": {
+            "act": "heard",
+            "verb": "Read",
+            "parts": [
+              {
+                "k": "actor",
+                "v": "north-door",
+                "id": "fixtures.00000000-0000-4000-8000-000000000011"
+              },
+              {
+                "k": "text",
+                "v": "'s report: "
+              },
+              {
+                "k": "quote",
+                "v": "Report: two guards at the north door."
+              }
+            ]
+          },
+          "rest": [],
+          "from": "fixtures.00000000-0000-4000-8000-000000000011",
+          "type": "child_report",
+          "preview": "Report: two guards at the north door."
+        },
+        {
+          "key": "59.1",
+          "kind": "said",
+          "at": "2026-10-04T12:00:13Z",
+          "turn": 6,
+          "session_step": 22,
+          "pos": 59,
+          "steps": [
+            {
+              "from": 22,
+              "to": 22
+            }
+          ],
+          "lead": {
+            "act": "said",
+            "verb": "Asked the model",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ]
+          },
+          "rest": [],
+          "model": "scripted-1",
+          "provider": "scripted",
+          "tokens_in": 120,
+          "tokens_out": 30,
+          "cost_micros": 1234,
+          "refs": {
+            "exchange": "art_0c57a8685286aec690ab77f553be337ed8ea863476b5197b24787cd9d6cba83d"
+          }
+        },
+        {
+          "key": "60",
+          "kind": "replied",
+          "at": "2026-10-04T12:00:13Z",
+          "turn": 6,
+          "session_step": 22,
+          "pos": 60,
+          "steps": [
+            {
+              "from": 22,
+              "to": 23
+            }
+          ],
+          "lead": {
+            "act": "replied",
+            "verb": "Replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "The scout is back: two guards hold the north door."
+              }
+            ]
+          },
+          "rest": [
+            {
+              "act": "withdrew",
+              "verb": "Withdrew",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "the join's deadline"
+                }
+              ],
+              "mechanical": true
+            }
+          ],
+          "text": "The scout is back: two guards hold the north door.",
+          "type": "reply",
+          "preview": "The scout is back: two guards hold the north door.",
+          "refs": {
+            "exchange": "art_0c57a8685286aec690ab77f553be337ed8ea863476b5197b24787cd9d6cba83d"
+          }
+        }
+      ],
+      "quiet": []
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000011:1",
+      "actor": "fixtures.00000000-0000-4000-8000-000000000011",
+      "name": "north-door",
+      "n": 1,
+      "pos": 54,
+      "causes": [
+        {
+          "kind": "actor",
+          "from": "fixtures.00000000-0000-4000-8000-000000000002",
+          "type": "boot",
+          "preview": "Look at the north door."
+        }
+      ],
+      "started_at": "2026-10-04T12:00:10Z",
+      "ended_at": "2026-10-04T12:00:12Z",
+      "turns": [
+        {
+          "epoch": 1,
+          "woke": {
+            "kind": "boot"
+          },
+          "outcome": "replied",
+          "steps": 2,
+          "first_step": 20,
+          "last_step": 21,
+          "started_at": "2026-10-04T12:00:10Z",
+          "ended_at": "2026-10-04T12:00:12Z",
+          "cost_micros": 1234
+        }
+      ],
+      "steps": 2,
+      "cost_micros": 1234,
+      "tokens_in": 120,
+      "tokens_out": 30,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 2000,
+      "outcome": "replied",
+      "acts": [
+        {
+          "key": "53",
+          "kind": "heard",
+          "at": "2026-10-04T12:00:12Z",
+          "turn": 1,
+          "session_step": 20,
+          "pos": 53,
+          "steps": [
+            {
+              "from": 20,
+              "to": 20
+            }
+          ],
+          "lead": {
+            "act": "heard",
+            "verb": "Started by",
+            "parts": [
+              {
+                "k": "actor",
+                "v": "table",
+                "id": "fixtures.00000000-0000-4000-8000-000000000002"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "Look at the north door."
+              }
+            ]
+          },
+          "rest": [],
+          "cause": true,
+          "from": "fixtures.00000000-0000-4000-8000-000000000002",
+          "type": "boot",
+          "preview": "Look at the north door."
+        },
+        {
+          "key": "53.1",
+          "kind": "said",
+          "at": "2026-10-04T12:00:12Z",
+          "turn": 1,
+          "session_step": 20,
+          "pos": 53,
+          "steps": [
+            {
+              "from": 20,
+              "to": 20
+            }
+          ],
+          "lead": {
+            "act": "said",
+            "verb": "Asked the model",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ]
+          },
+          "rest": [],
+          "model": "scripted-1",
+          "provider": "scripted",
+          "tokens_in": 120,
+          "tokens_out": 30,
+          "cost_micros": 1234,
+          "refs": {
+            "exchange": "art_8d9f680b0d3cc5ece372fecc1094f2ae6de51069b198745618ea1c90a23f4c19"
+          }
+        },
+        {
+          "key": "54",
+          "kind": "replied",
+          "at": "2026-10-04T12:00:12Z",
+          "turn": 1,
+          "session_step": 20,
+          "pos": 54,
+          "steps": [
+            {
+              "from": 20,
+              "to": 21
+            }
+          ],
+          "lead": {
+            "act": "replied",
+            "verb": "Reported back to",
+            "parts": [
+              {
+                "k": "actor",
+                "v": "table",
+                "id": "fixtures.00000000-0000-4000-8000-000000000002"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "Report: two guards at the north door."
+              }
+            ]
+          },
+          "rest": [],
+          "text": "Report: two guards at the north door.",
+          "to": "fixtures.00000000-0000-4000-8000-000000000002",
+          "type": "child_report",
+          "preview": "Report: two guards at the north door.",
+          "refs": {
+            "exchange": "art_8d9f680b0d3cc5ece372fecc1094f2ae6de51069b198745618ea1c90a23f4c19"
+          }
+        }
+      ],
+      "quiet": []
+    }
+  ],
+  "newer": {
+    "after": 62,
+    "state": "89ccba3d8a0d5dd5b7101349"
+  },
+  "total": {
+    "activities": 8,
+    "mechanical": 2
+  }
+}

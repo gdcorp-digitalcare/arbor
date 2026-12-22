@@ -1,0 +1,22 @@
+/*
+ * The page's base, before any component: border-box sizing everywhere, no
+ * margin on the body, controls in the text's font, the page's paper and ink
+ * behind and under everything (the scheme on <html> picks them, theme.css).
+ * The console stood on another kit's reset until 2026-11-11; this is the part
+ * of it the kit relied on (text outside a Text at the small step, near what it
+ * inherited there).
+ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+input, button, textarea, select { font: inherit; }
+button, select { text-transform: none; }

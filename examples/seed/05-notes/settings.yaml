@@ -1,0 +1,7 @@
+# Settings for seed 05 (notes). No model block: the node's --model defaults apply.
+# Settings cannot seed notes: the house_style app note is written through the
+# admin API or the app page (see README.md).
+name: seed-notes
+role: { user: [anonymous, customer, employee] }
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session

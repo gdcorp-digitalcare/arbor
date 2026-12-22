@@ -1,0 +1,138 @@
+/*
+ * The topology graph: a canvas on the page's paper, a quiet dot grid that pans and zooms with the drawing, the boxes
+ * Panel-like on the paper, the edges hairlines in the muted ink, the accent only on messages nothing declares. The
+ * view's buttons at its top right, the hover card on the floating paper, the legend one line under it. Its height is
+ * the page's (the caller sizes .graph's parent; the canvas takes what is left after the legend).
+ */
+.graph { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; min-width: 0; min-height: 0; }
+
+.canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--paper);
+  border: var(--border-1) solid var(--panel-edge);
+  border-radius: var(--radius-surface);
+  touch-action: none;
+  cursor: grab;
+}
+.canvas[data-dragging] { cursor: grabbing; }
+.svg { display: block; width: 100%; height: 100%; user-select: none; }
+.ground { pointer-events: none; }
+.dot { fill: var(--rule); }
+.empty { display: flex; align-items: center; justify-content: center; height: 100%; }
+
+/* the view's buttons: top right, on the paper so the drawing passes under them */
+.controls {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  gap: var(--space-05);
+  padding: var(--space-05);
+  background: var(--paper);
+  border: var(--border-1) solid var(--panel-edge);
+  border-radius: var(--radius-surface);
+}
+
+/* ---- a node: the box on the paper, its text the kit's atoms in a foreignObject ---- */
+.node { transition: opacity var(--dur) var(--ease); }
+.node[data-clickable] { cursor: pointer; }
+.node[data-dim] { opacity: 0.3; }
+.node:focus { outline: none; }
+.box { fill: var(--paper); stroke: var(--panel-edge); stroke-width: var(--border-1); vector-effect: non-scaling-stroke; }
+.node[data-kind="gateway"] .box { fill: var(--paper-soft); stroke: var(--rule-strong); }
+.node[data-tone="warn"] .box { stroke: var(--warn-ink); }
+.node[data-tone="bad"] .box { stroke: var(--bad-ink); }
+.node[data-hot] .box { stroke: var(--ink-soft); }
+.node:focus-visible .box { stroke: var(--accent); stroke-width: var(--border-2); }
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-05);
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+}
+.body[data-centred] { align-items: center; text-align: center; }
+.nameLine { display: flex; align-items: center; gap: var(--space-15); min-width: 0; }
+.needs { display: inline-flex; margin-inline-start: auto; color: var(--warn-ink); }
+.needs[data-needs="failed"] { color: var(--bad-ink); }
+.meta { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- an opened group: a dashed frame around its members, its head folding them back ---- */
+.frameBox { fill: none; stroke: var(--rule-strong); stroke-width: var(--border-1); stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.frameLabel { font-family: var(--font-sans); font-size: var(--text-2xs); fill: var(--ink-mute); }
+.frameHead { cursor: pointer; }
+.frameHead:hover .frameLabel, .frameHead:focus-visible .frameLabel { fill: var(--accent-ink); }
+.frameHead:focus { outline: none; }
+.node[data-kind="group"] .box { stroke-dasharray: 4 3; }
+
+/* ---- an edge: a hairline in the muted ink, its kind in its dash; messages nothing declares in the accent ---- */
+.edge { transition: opacity var(--dur) var(--ease); }
+.edge[data-dim] { opacity: 0.2; }
+.line { fill: none; stroke: var(--ink-mute); stroke-width: var(--border-1); vector-effect: non-scaling-stroke; }
+.head { fill: var(--ink-mute); }
+.edge[data-kind="taps"] .line { stroke-dasharray: 6 4; }
+.edge[data-kind="binds"] .line { stroke-dasharray: 8 3 2 3; }
+.edge[data-kind="flow"] .line { stroke: var(--accent); stroke-dasharray: 2 3; }
+.edge[data-kind="flow"] .head { fill: var(--accent); }
+.edge[data-active] .line { stroke: var(--ink-soft); }
+.edge[data-active] .head { fill: var(--ink-soft); }
+.edge[data-hot] .line { stroke-width: var(--border-2); }
+/* a peer binding is drawn only while its binder or its edge is hovered; its box names it on the stub line */
+.edge[data-kind="binds"]:not([data-hot]) { display: none; }
+/* the hit area: a wide transparent stroke along the curve */
+.hit { fill: none; stroke: transparent; stroke-width: var(--space-3); cursor: help; }
+.edgeLabel {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  fill: var(--ink-mute);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: var(--space-1);
+  stroke-linejoin: round;
+  cursor: help;
+}
+.edge[data-kind="flow"] .edgeLabel { fill: var(--accent-ink); }
+.edge[data-hot] .edgeLabel { fill: var(--ink); }
+
+/* ---- the hover card: at the pointer (--card-x, --card-y), away from the nearer edges ---- */
+.card {
+  position: absolute;
+  left: var(--card-x);
+  top: var(--card-y);
+  z-index: 1;
+  width: var(--width-rail);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-15);
+  padding: var(--space-3);
+  background: var(--paper-float);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+}
+.card[data-side="left"] { transform: translateX(-100%); }
+.card[data-up] { transform: translateY(-100%); }
+.card[data-side="left"][data-up] { transform: translate(-100%, -100%); }
+.cardHead { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-15); min-width: 0; }
+.cardState { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.cardList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-05); }
+.facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--space-1) var(--space-3); }
+.facts dd { margin: 0; min-width: 0; }
+
+/* ---- the legend: one quiet line ---- */
+.legend { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.legendItem { display: inline-flex; align-items: center; gap: var(--space-15); }
+.swatch { width: var(--space-6); height: var(--space-2); flex: none; overflow: visible; }
+.swatchLine { fill: none; stroke: var(--ink-mute); stroke-width: var(--border-1); vector-effect: non-scaling-stroke; }
+.swatchHead { fill: var(--ink-mute); }
+.swatch[data-kind="taps"] .swatchLine { stroke-dasharray: 4 3; }
+.swatch[data-kind="binds"] .swatchLine { stroke-dasharray: 6 2 2 2; }
+.swatch[data-kind="flow"] .swatchLine { stroke: var(--accent); stroke-dasharray: 2 2; }
+.swatch[data-kind="flow"] .swatchHead { fill: var(--accent); }

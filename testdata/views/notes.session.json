@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "key": "house",
+      "text": "Describe rooms in two sentences.",
+      "description": "the standing guidance",
+      "scope": "app/all",
+      "across": "app",
+      "among": "all",
+      "declared": true,
+      "by": "fixtures.00000000-0000-4000-8000-000000000002",
+      "version": 1,
+      "updated_at": "2026-10-04T12:00:06Z"
+    },
+    {
+      "key": "clue",
+      "text": "The players noticed the cold hearth.",
+      "scope": "session/actor",
+      "across": "session",
+      "among": "actor",
+      "owner": "fixtures.00000000-0000-4000-8000-000000000002",
+      "session": "fixtures.00000000-0000-4000-8000-000000000001",
+      "declared": false,
+      "by": "fixtures.00000000-0000-4000-8000-000000000002",
+      "version": 1,
+      "updated_at": "2026-10-04T12:00:06Z"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+/* An entity reference: the surrounding text's face, a hairline underline, the accent on hover. */
+.ref {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: var(--border-1);
+  text-underline-offset: var(--space-05);
+}
+.ref[data-weight='medium'] { font-weight: var(--weight-medium); }
+.ref:hover, .ref:focus-visible { color: var(--accent-ink); text-decoration-color: currentColor; }
+.ref:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }

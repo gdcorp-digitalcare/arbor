@@ -1,0 +1,613 @@
+{
+ "session": {
+  "ID": "brief.00000000-0000-4000-8000-000000000001",
+  "Placement": "brief",
+  "ExternalID": "schedule:morning:2026-10-12T07:00:00Z",
+  "EntryAgent": "brief.00000000-0000-4000-8000-000000000002",
+  "App": "brief",
+  "Release": "0.1.0-dev.1",
+  "Revision": 2,
+  "Partition": "acme",
+  "PartitionMode": "one",
+  "Build": "407ff3c520bf34f70e21b8376da9cc548d2839ee63b30e5a4189ebe0884a7798",
+  "Manifest": {
+   "app": "brief",
+   "roots": [
+    "desk"
+   ],
+   "session": {
+    "partition": {
+     "by": "customer",
+     "mode": "one",
+     "from": "identity.subject"
+    },
+    "exposed": [
+     {
+      "root": "desk"
+     }
+    ]
+   },
+   "agents": {
+    "desk": {
+     "kind": "actor",
+     "modules": {
+      "wake": {
+       "debounce": "300ms",
+       "debounceInitial": "0ms",
+       "debounceAfterTurns": 1,
+       "mergeMidTurn": true,
+       "maxSteps": 25
+      }
+     },
+     "initial_state": {}
+    }
+   },
+   "inputs": {
+    "customer": {
+     "type": "string"
+    }
+   },
+   "schedules": {
+    "morning": {
+     "description": "the morning brief",
+     "text": "brief me",
+     "root": "desk"
+    }
+   }
+  },
+  "Params": {
+   "inputs": {
+    "customer": "acme"
+   },
+   "models": {
+    "desk": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "roles": {
+    "user": [
+     "employee"
+    ]
+   },
+   "sources": {
+    "settings": "5227564875bca1cc263045305ab7f4d2305948fb007a7c04daf627c3e73b7f8a",
+    "base": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "vars": {}
+  },
+  "Status": "running",
+  "Kind": "live",
+  "Grants": [
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "app:brief"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "app:brief"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "brief.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "brief.00000000-0000-4000-8000-000000000002"
+   }
+  ],
+  "Labels": {
+   "arbor.ingress": "latest"
+  },
+  "Meter": {
+   "steps": 2
+  },
+  "Caps": null,
+  "CreatedAt": "2026-10-12T07:00:00Z",
+  "ClosedAt": null,
+  "ForkedFrom": null,
+  "Participants": [
+   {
+    "id": "p1",
+    "role": "user",
+    "subject": "app:brief",
+    "audience": "service",
+    "joined_at": "2026-10-12T07:00:00Z"
+   }
+  ],
+  "Archive": null,
+  "Successor": "",
+  "Predecessor": "",
+  "ClockOffset": 0
+ },
+ "agents": [
+  {
+   "ID": "brief.00000000-0000-4000-8000-000000000002",
+   "SessionID": "brief.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/brief.00000000-0000-4000-8000-000000000002",
+   "DefinitionURN": "brief:desk:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "employee"
+     ]
+    },
+    "wake": {
+     "debounce": "300ms",
+     "debounceInitial": "0ms",
+     "debounceAfterTurns": 1,
+     "mergeMidTurn": true,
+     "maxSteps": 25
+    }
+   },
+   "Status": "running",
+   "State": {},
+   "Projection": null,
+   "Epoch": 2,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-10-12T07:00:30Z",
+   "LastTurnAt": "2026-10-12T07:00:00Z",
+   "TurnCount": 2,
+   "FailedTurns": 0,
+   "FinalEpoch": 2,
+   "Meter": {
+    "steps": 2
+   },
+   "Subtree": {
+    "steps": 2
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-10-12T13:00:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "desk",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 5,
+   "CreatedAt": "2026-10-12T07:00:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  }
+ ],
+ "now": "2026-10-12T07:00:00Z",
+ "rows": [
+  {
+   "Pos": 1,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "brief.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-10-12T07:00:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 2,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p1",
+    "role": "user",
+    "subject": "app:brief",
+    "audience": "service"
+   },
+   "At": "2026-10-12T07:00:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 3,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "brief.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "brief me"
+   },
+   "At": "2026-10-12T07:00:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 4,
+   "Entry": "event",
+   "Kind": "schedule_fired",
+   "FromAgent": "brief.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "schedule": "morning",
+    "tick": "2026-10-12T07:00:00Z",
+    "seq": 3
+   },
+   "At": "2026-10-12T07:00:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 5,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "brief.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-10-12T07:00:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 6,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "brief.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-10-12T07:00:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "brief.00000000-0000-4000-8000-000000000002",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 6,
+    "Entries": [],
+    "Processed": [
+     1
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+       "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+     }
+    ],
+    "CommittedAt": "2026-10-12T07:00:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 7,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "brief.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "brief me"
+   },
+   "At": "2026-10-12T07:00:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 8,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "brief.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-10-12T07:00:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "brief.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 8,
+    "Entries": [],
+    "Processed": [
+     3
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+       "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+     }
+    ],
+    "CommittedAt": "2026-10-12T07:00:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 9,
+   "Entry": "outbox",
+   "Kind": "reply",
+   "FromAgent": "brief.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "text": "on it: brief me"
+   },
+   "At": "2026-10-12T07:00:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  }
+ ],
+ "actors": [
+  {
+   "id": "brief.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "kind": "actor"
+  }
+ ],
+ "activities": [
+  {
+   "id": "brief.00000000-0000-4000-8000-000000000002:1",
+   "actor": "brief.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 1,
+   "pos": 6,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-10-12T07:00:00Z",
+   "ended_at": "2026-10-12T07:00:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 1,
+     "last_step": 1,
+     "started_at": "2026-10-12T07:00:00Z",
+     "ended_at": "2026-10-12T07:00:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "6",
+     "kind": "heard",
+     "at": "2026-10-12T07:00:00Z",
+     "turn": 1,
+     "session_step": 1,
+     "pos": 6,
+     "steps": [
+      {
+       "from": 1,
+       "to": 1
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "brief.00000000-0000-4000-8000-000000000002:2",
+   "actor": "brief.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 2,
+   "pos": 8,
+   "causes": [
+    {
+     "kind": "schedule",
+     "from": "p1",
+     "schedule": "morning",
+     "type": "user_msg",
+     "preview": "brief me"
+    }
+   ],
+   "started_at": "2026-10-12T07:00:00Z",
+   "ended_at": "2026-10-12T07:00:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "replied",
+     "steps": 1,
+     "first_step": 2,
+     "last_step": 2,
+     "started_at": "2026-10-12T07:00:00Z",
+     "ended_at": "2026-10-12T07:00:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "replied",
+   "acts": [
+    {
+     "key": "8",
+     "kind": "heard",
+     "at": "2026-10-12T07:00:00Z",
+     "turn": 2,
+     "session_step": 2,
+     "pos": 8,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "the schedule "
+       },
+       {
+        "k": "code",
+        "v": "morning"
+       },
+       {
+        "k": "text",
+        "v": "'s "
+       },
+       {
+        "k": "code",
+        "v": "user_msg"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "brief me"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "brief me"
+    },
+    {
+     "key": "8.1",
+     "kind": "replied",
+     "at": "2026-10-12T07:00:00Z",
+     "turn": 2,
+     "session_step": 2,
+     "pos": 8,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "replied",
+      "verb": "Replied",
+      "parts": [
+       {
+        "k": "quote",
+        "v": "on it: brief me"
+       }
+      ]
+     },
+     "rest": [],
+     "text": "on it: brief me",
+     "type": "reply",
+     "preview": "on it: brief me"
+    }
+   ],
+   "quiet": []
+  }
+ ]
+}

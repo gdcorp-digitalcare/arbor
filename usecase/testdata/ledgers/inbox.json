@@ -1,0 +1,2343 @@
+{
+ "session": {
+  "ID": "inbox.00000000-0000-4000-8000-000000000001",
+  "Placement": "inbox",
+  "ExternalID": "",
+  "EntryAgent": "inbox.00000000-0000-4000-8000-000000000002",
+  "App": "inbox",
+  "Release": "0.1.0-dev.1",
+  "Revision": 2,
+  "Partition": "",
+  "PartitionMode": "",
+  "Build": "999aef8c0c9e91ba864be0c8a0d3505a2b5020b2c69f46a44f41f641c3eae804",
+  "Manifest": {
+   "app": "inbox",
+   "roots": [
+    "desk",
+    "counter"
+   ],
+   "session": {
+    "roles": {
+     "customer": {
+      "max": 1,
+      "principal": true,
+      "join": "self"
+     },
+     "employee": {
+      "max": 3,
+      "join": "self"
+     }
+    },
+    "exposed": [
+     {
+      "root": "desk"
+     },
+     {
+      "root": "counter"
+     }
+    ]
+   },
+   "agents": {
+    "desk": {
+     "instructions": "Desk: help.",
+     "modules": {},
+     "participants": [
+      "customer",
+      "employee"
+     ]
+    },
+    "counter": {
+     "kind": "actor",
+     "modules": {},
+     "initial_state": {
+      "n": 0
+     },
+     "participants": [
+      "customer",
+      "employee"
+     ]
+    }
+   }
+  },
+  "Params": {
+   "inputs": {},
+   "models": {
+    "counter": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    },
+    "desk": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "roles": {
+    "customer": [
+     "customer"
+    ],
+    "employee": [
+     "employee",
+     "staff"
+    ]
+   },
+   "sources": {
+    "settings": "151381bebf3b756925a27de74dbb9d4a29ae08b1bc8d6e2cb714f48d51a9ae06",
+    "base": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "vars": {}
+  },
+  "Status": "running",
+  "Kind": "live",
+  "Grants": [
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "ops"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "ops"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "inbox.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "customer"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "inbox.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "employee"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "inbox.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "customer"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "inbox.00000000-0000-4000-8000-000000000003"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "employee"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "inbox.00000000-0000-4000-8000-000000000003"
+   }
+  ],
+  "Labels": {
+   "arbor.ingress": "latest"
+  },
+  "Meter": {
+   "model_calls": 1,
+   "steps": 9,
+   "tokens_in": 137,
+   "tokens_out": 1,
+   "unpriced_calls": 1
+  },
+  "Caps": null,
+  "CreatedAt": "2026-11-11T15:34:00Z",
+  "ClosedAt": null,
+  "ForkedFrom": null,
+  "Participants": [
+   {
+    "id": "p1",
+    "role": "employee",
+    "subject": "ops",
+    "audience": "employee",
+    "scopes": [
+     "admin:write",
+     "sessions:create",
+     "sessions:read",
+     "sessions:read_all",
+     "sessions:write"
+    ],
+    "joined_at": "2026-11-11T15:34:00Z"
+   },
+   {
+    "id": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "scopes": [
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:write"
+    ],
+    "name": "ana",
+    "joined_at": "2026-11-11T15:34:00Z"
+   },
+   {
+    "id": "p3",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "scopes": [
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:write"
+    ],
+    "name": "sam",
+    "joined_at": "2026-11-11T15:34:00Z"
+   }
+  ],
+  "Archive": null,
+  "Successor": "",
+  "Predecessor": "",
+  "ClockOffset": 0
+ },
+ "agents": [
+  {
+   "ID": "inbox.00000000-0000-4000-8000-000000000002",
+   "SessionID": "inbox.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/inbox.00000000-0000-4000-8000-000000000002",
+   "DefinitionURN": "inbox:desk:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "customer",
+      "employee",
+      "staff"
+     ]
+    }
+   },
+   "Status": "running",
+   "State": {
+    "arbor": {
+     "inbox": {
+      "refuse": [
+       "customer"
+      ],
+      "reason": "resolved",
+      "message": "This conversation is closed.",
+      "at": "2026-11-11T15:34:00Z",
+      "by": "self",
+      "refused": {
+       "count": 1,
+       "role": "customer",
+       "at": "2026-11-11T15:34:00Z"
+      }
+     }
+    }
+   },
+   "Projection": {
+    "inbox": {
+     "refuse": [
+      "customer"
+     ],
+     "reason": "resolved",
+     "message": "This conversation is closed.",
+     "at": "2026-11-11T15:34:00Z",
+     "by": "self",
+     "refused": {
+      "count": 1,
+      "role": "customer",
+      "at": "2026-11-11T15:34:00Z"
+     }
+    }
+   },
+   "Epoch": 6,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T15:34:30Z",
+   "LastTurnAt": "2026-11-11T15:34:00Z",
+   "TurnCount": 6,
+   "FailedTurns": 0,
+   "FinalEpoch": 6,
+   "Meter": {
+    "model_calls": 1,
+    "steps": 7,
+    "tokens_in": 137,
+    "tokens_out": 1,
+    "unpriced_calls": 1
+   },
+   "Subtree": {
+    "model_calls": 1,
+    "steps": 7,
+    "tokens_in": 137,
+    "tokens_out": 1,
+    "unpriced_calls": 1
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "desk",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 19,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  },
+  {
+   "ID": "inbox.00000000-0000-4000-8000-000000000003",
+   "SessionID": "inbox.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/inbox.00000000-0000-4000-8000-000000000003",
+   "DefinitionURN": "inbox:counter:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "customer",
+      "employee",
+      "staff"
+     ]
+    }
+   },
+   "Status": "running",
+   "State": {
+    "n": 0
+   },
+   "Projection": {
+    "n": 0
+   },
+   "Epoch": 2,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T15:34:30Z",
+   "LastTurnAt": "2026-11-11T15:34:00Z",
+   "TurnCount": 2,
+   "FailedTurns": 0,
+   "FinalEpoch": 2,
+   "Meter": {
+    "steps": 2
+   },
+   "Subtree": {
+    "steps": 2
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "counter",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 5,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  }
+ ],
+ "now": "2026-11-11T15:34:00Z",
+ "rows": [
+  {
+   "Pos": 1,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 2,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000003",
+   "Seq": 2,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 3,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p1",
+    "role": "employee",
+    "subject": "ops",
+    "audience": "employee"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 4,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 5,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 5,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 6,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000003",
+   "Seq": 6,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 7,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p3",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 8,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 8,
+   "Payload": {
+    "participant": "p3",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 9,
+   "Entry": "message",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000003",
+   "Seq": 9,
+   "Payload": {
+    "participant": "p3",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 10,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000003",
+   "Seq": 2,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 11,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000003",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "inbox.00000000-0000-4000-8000-000000000003",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 11,
+    "Entries": [],
+    "Processed": [
+     2
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "f3013f933b9fb80ab6d995e7ad9da36f683837ba1d81e950c943d40111eac2f0",
+       "before": "f3013f933b9fb80ab6d995e7ad9da36f683837ba1d81e950c943d40111eac2f0"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 12,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 13,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "inbox.00000000-0000-4000-8000-000000000002",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 13,
+    "Entries": [
+     {
+      "kind": "boot",
+      "payload": {},
+      "role": "user",
+      "seq": 1
+     }
+    ],
+    "Processed": [
+     1
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 14,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000003",
+   "Seq": 6,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 15,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000003",
+   "Seq": 9,
+   "Payload": {
+    "participant": "p3",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 16,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000003",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "inbox.00000000-0000-4000-8000-000000000003",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 16,
+    "Entries": [],
+    "Processed": [
+     6,
+     9
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "f3013f933b9fb80ab6d995e7ad9da36f683837ba1d81e950c943d40111eac2f0",
+       "before": "f3013f933b9fb80ab6d995e7ad9da36f683837ba1d81e950c943d40111eac2f0"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 17,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 5,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "subject": "ana",
+    "audience": "customer",
+    "name": "ana"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 18,
+   "Entry": "processed",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 8,
+   "Payload": {
+    "participant": "p3",
+    "role": "employee",
+    "subject": "sam",
+    "audience": "staff",
+    "name": "sam"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 19,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "inbox.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 19,
+    "Entries": [
+     {
+      "type": "message",
+      "role": "user",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\",\"type\":\"participant_joined\"}"
+       }
+      ],
+      "arbor": {
+       "kind": "client_event",
+       "seq": 5
+      }
+     },
+     {
+      "type": "message",
+      "role": "user",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "{\"participant\":\"p3\",\"role\":\"employee\",\"subject\":\"sam\",\"audience\":\"staff\",\"name\":\"sam\",\"type\":\"participant_joined\"}"
+       }
+      ],
+      "arbor": {
+       "kind": "client_event",
+       "seq": 8
+      }
+     },
+     {
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+       {
+        "type": "output_text",
+        "text": "ok"
+       }
+      ],
+      "arbor": {
+       "served": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "rank": 0
+       },
+       "usage": {
+        "input": 137,
+        "output": 1,
+        "cache_read": 0,
+        "cache_write": 0,
+        "reasoning": 0
+       },
+       "cost": {
+        "priced": false,
+        "total_micros": null,
+        "source": "unpriced"
+       },
+       "exchange": "art_90c385255a1304068f3e68b18a74a86683659490dd14ea2548ac75f93a5c8946",
+       "digest": {
+        "context_hash": "0b2838ff80c25ebe2ab9e5cd0a6373c8",
+        "tools_hash": "fe1e7f416a470c87d834a7278332b209",
+        "items": {
+         "history": 0,
+         "journal": 0,
+         "pending": 2,
+         "total": 3
+        },
+        "chars": 343,
+        "tools": [
+         "get_time"
+        ],
+        "tool_schemas": [
+         "efddc7bd8bbcef73"
+        ],
+        "candidates": [
+         "scripted-1"
+        ]
+       }
+      }
+     }
+    ],
+    "Processed": [
+     5,
+     8
+    ],
+    "Meter": {
+     "model_calls": 1,
+     "steps": 1,
+     "tokens_in": 137,
+     "tokens_out": 1,
+     "unpriced_calls": 1
+    },
+    "Final": false,
+    "Notes": [
+     {
+      "type": "loop.tools_changed",
+      "body": {
+       "agent_id": "inbox.00000000-0000-4000-8000-000000000002",
+       "added": [
+        {
+         "name": "get_time",
+         "schema_hash": "efddc7bd8bbcef73"
+        }
+       ],
+       "removed": [],
+       "hash": "fe1e7f416a470c87d834a7278332b209"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 20,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "inbox.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 2,
+    "Pos": 20,
+    "Entries": [
+     {
+      "role": "hook",
+      "name": "beforeTurn",
+      "answered": false
+     }
+    ],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 21,
+   "Entry": "outbox",
+   "Kind": "reply",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "text": "ok"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 22,
+   "Entry": "message",
+   "Kind": "inbox",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 22,
+   "Payload": {
+    "refuse": [
+     "customer"
+    ],
+    "reason": "handed to a person"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 23,
+   "Entry": "processed",
+   "Kind": "inbox",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 22,
+   "Payload": {
+    "refuse": [
+     "customer"
+    ],
+    "reason": "handed to a person"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 24,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "inbox.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 1,
+    "Pos": 24,
+    "Entries": [],
+    "Processed": [
+     22
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "a479bdeed5e2ff678161ba18906c1d7315fd751ef5b0bc5a2933decc7b34eba3",
+       "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 25,
+   "Entry": "event",
+   "Kind": "inbox",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "agent_id": "inbox.00000000-0000-4000-8000-000000000002",
+    "refuse": [
+     "customer"
+    ],
+    "reason": "handed to a person",
+    "by": "operator",
+    "at": "2026-11-11T15:34:00Z"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 26,
+   "Entry": "message",
+   "Kind": "inbox",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 26,
+   "Payload": {
+    "refuse": []
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 27,
+   "Entry": "processed",
+   "Kind": "inbox",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 26,
+   "Payload": {
+    "refuse": []
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 28,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "inbox.00000000-0000-4000-8000-000000000002",
+    "Epoch": 4,
+    "Step": 1,
+    "Pos": 28,
+    "Entries": [],
+    "Processed": [
+     26
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+       "before": "a479bdeed5e2ff678161ba18906c1d7315fd751ef5b0bc5a2933decc7b34eba3"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 29,
+   "Entry": "event",
+   "Kind": "inbox",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "agent_id": "inbox.00000000-0000-4000-8000-000000000002",
+    "refuse": [],
+    "by": "operator",
+    "at": "2026-11-11T15:34:00Z"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 30,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 30,
+   "Payload": {
+    "text": "close"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p2",
+    "role": "customer"
+   }
+  },
+  {
+   "Pos": 31,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 30,
+   "Payload": {
+    "text": "close"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 32,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "inbox.00000000-0000-4000-8000-000000000002",
+    "Epoch": 5,
+    "Step": 1,
+    "Pos": 32,
+    "Entries": [
+     {
+      "kind": "user_msg",
+      "payload": {
+       "text": "close"
+      },
+      "role": "user",
+      "seq": 30
+     },
+     {
+      "role": "hook",
+      "name": "beforeTurn",
+      "answered": true
+     },
+     {
+      "role": "assistant",
+      "text": "closed"
+     }
+    ],
+    "Processed": [
+     30
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "2390bea35697c5e55af9143b6f16680f0b78911c61175b7b33cb3004104862ec",
+       "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 33,
+   "Entry": "outbox",
+   "Kind": "reply",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "text": "closed"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false,
+   "Speaker": {
+    "participant": "p2",
+    "role": "customer"
+   }
+  },
+  {
+   "Pos": 34,
+   "Entry": "event",
+   "Kind": "inbox",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "agent_id": "inbox.00000000-0000-4000-8000-000000000002",
+    "refuse": [
+     "customer"
+    ],
+    "reason": "resolved",
+    "message": "This conversation is closed.",
+    "by": "self",
+    "at": "2026-11-11T15:34:00Z"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 35,
+   "Entry": "message",
+   "Kind": "inbox_refused",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 35,
+   "Payload": {
+    "role": "customer",
+    "at": "2026-11-11T15:34:00Z"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 6,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 36,
+   "Entry": "event",
+   "Kind": "refused_at_door",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p2",
+    "role": "customer",
+    "reason": "resolved",
+    "message": "This conversation is closed.",
+    "at": "2026-11-11T15:34:00Z"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 37,
+   "Entry": "processed",
+   "Kind": "inbox_refused",
+   "FromAgent": "",
+   "ToAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "Seq": 35,
+   "Payload": {
+    "role": "customer",
+    "at": "2026-11-11T15:34:00Z"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 6,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 38,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "inbox.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 6,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "inbox.00000000-0000-4000-8000-000000000002",
+    "Epoch": 6,
+    "Step": 1,
+    "Pos": 38,
+    "Entries": [],
+    "Processed": [
+     35
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "58891950bd606af1f4f521fb4e278db4bcfde955141946f6270b11be7167e22d",
+       "before": "2390bea35697c5e55af9143b6f16680f0b78911c61175b7b33cb3004104862ec"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  }
+ ],
+ "actors": [
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "kind": "agent"
+  },
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000003",
+   "name": "counter",
+   "kind": "actor"
+  }
+ ],
+ "activities": [
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000003:1",
+   "actor": "inbox.00000000-0000-4000-8000-000000000003",
+   "name": "counter",
+   "n": 1,
+   "pos": 11,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 1,
+     "last_step": 1,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "11",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 1,
+     "pos": 11,
+     "steps": [
+      {
+       "from": 1,
+       "to": 1
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000002:1",
+   "actor": "inbox.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 1,
+   "pos": 13,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 2,
+     "last_step": 2,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "13",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 2,
+     "pos": 13,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000003:2",
+   "actor": "inbox.00000000-0000-4000-8000-000000000003",
+   "name": "counter",
+   "n": 2,
+   "pos": 16,
+   "causes": [
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "ana joined as customer"
+    },
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "sam joined as employee"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 3,
+     "last_step": 3,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "16",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 3,
+     "pos": 16,
+     "steps": [
+      {
+       "from": 3,
+       "to": 3
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\"}"
+    },
+    {
+     "key": "16.1",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 3,
+     "pos": 16,
+     "steps": [
+      {
+       "from": 3,
+       "to": 3
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "sam",
+        "id": "p3"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "employee"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p3\",\"role\":\"employee\",\"subject\":\"sam\",\"audience\":\"staff\",\"name\":\"sam\"}"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000002:2",
+   "actor": "inbox.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 2,
+   "pos": 20,
+   "causes": [
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "ana joined as customer"
+    },
+    {
+     "kind": "service",
+     "type": "participant_joined",
+     "preview": "sam joined as employee"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "replied",
+     "steps": 2,
+     "first_step": 4,
+     "last_step": 5,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 2,
+   "cost_micros": 0,
+   "tokens_in": 137,
+   "tokens_out": 1,
+   "model_calls": 1,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "replied",
+   "acts": [
+    {
+     "key": "19",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 4,
+     "pos": 19,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\"}"
+    },
+    {
+     "key": "19.1",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 4,
+     "pos": 19,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "person",
+        "v": "sam",
+        "id": "p3"
+       },
+       {
+        "k": "text",
+        "v": " joined"
+       },
+       {
+        "k": "text",
+        "v": " as "
+       },
+       {
+        "k": "code",
+        "v": "employee"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "participant_joined",
+     "preview": "{\"participant\":\"p3\",\"role\":\"employee\",\"subject\":\"sam\",\"audience\":\"staff\",\"name\":\"sam\"}"
+    },
+    {
+     "key": "19.2",
+     "kind": "said",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 4,
+     "pos": 19,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "said",
+      "verb": "Asked the model",
+      "parts": [
+       {
+        "k": "text",
+        "v": "→ replied"
+       }
+      ]
+     },
+     "rest": [],
+     "model": "scripted-1",
+     "provider": "scripted",
+     "tokens_in": 137,
+     "tokens_out": 1,
+     "refs": {
+      "exchange": "art_90c385255a1304068f3e68b18a74a86683659490dd14ea2548ac75f93a5c8946"
+     }
+    },
+    {
+     "key": "20",
+     "kind": "replied",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 4,
+     "pos": 20,
+     "steps": [
+      {
+       "from": 4,
+       "to": 5
+      }
+     ],
+     "lead": {
+      "act": "replied",
+      "verb": "Replied",
+      "parts": [
+       {
+        "k": "quote",
+        "v": "ok"
+       }
+      ]
+     },
+     "rest": [],
+     "text": "ok",
+     "type": "reply",
+     "preview": "ok",
+     "refs": {
+      "exchange": "art_90c385255a1304068f3e68b18a74a86683659490dd14ea2548ac75f93a5c8946"
+     }
+    }
+   ],
+   "quiet": []
+  },
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000002:3",
+   "actor": "inbox.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 3,
+   "pos": 24,
+   "causes": [
+    {
+     "kind": "service",
+     "type": "inbox",
+     "preview": "set it to refuse the role customer: handed to a person"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 3,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 6,
+     "last_step": 6,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "24",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 3,
+     "session_step": 6,
+     "pos": 24,
+     "steps": [
+      {
+       "from": 6,
+       "to": 6
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "An operator set",
+      "parts": [
+       {
+        "k": "actor",
+        "v": "desk",
+        "id": "inbox.00000000-0000-4000-8000-000000000002"
+       },
+       {
+        "k": "text",
+        "v": " to refuse the role "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "handed to a person"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "status",
+       "verb": "Set",
+       "parts": [
+        {
+         "k": "text",
+         "v": "its inbox"
+        },
+        {
+         "k": "text",
+         "v": " to refuse the role "
+        },
+        {
+         "k": "code",
+         "v": "customer"
+        },
+        {
+         "k": "text",
+         "v": ": "
+        },
+        {
+         "k": "quote",
+         "v": "handed to a person"
+        }
+       ],
+       "mechanical": true
+      }
+     ],
+     "cause": true,
+     "type": "inbox",
+     "inbox": {
+      "refuse": [
+       "customer"
+      ],
+      "reason": "handed to a person"
+     }
+    }
+   ],
+   "quiet": []
+  },
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000002:4",
+   "actor": "inbox.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 4,
+   "pos": 28,
+   "causes": [
+    {
+     "kind": "service",
+     "type": "inbox",
+     "preview": "set it to accept everyone again"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 4,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 7,
+     "last_step": 7,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "28",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 4,
+     "session_step": 7,
+     "pos": 28,
+     "steps": [
+      {
+       "from": 7,
+       "to": 7
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "An operator set",
+      "parts": [
+       {
+        "k": "actor",
+        "v": "desk",
+        "id": "inbox.00000000-0000-4000-8000-000000000002"
+       },
+       {
+        "k": "text",
+        "v": " to accept everyone again"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "status",
+       "verb": "Set",
+       "parts": [
+        {
+         "k": "text",
+         "v": "its inbox"
+        },
+        {
+         "k": "text",
+         "v": " to accept everyone again"
+        }
+       ],
+       "mechanical": true
+      }
+     ],
+     "cause": true,
+     "type": "inbox",
+     "inbox": {
+      "refuse": []
+     }
+    }
+   ],
+   "quiet": []
+  },
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000002:5",
+   "actor": "inbox.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 5,
+   "pos": 32,
+   "causes": [
+    {
+     "kind": "person",
+     "from": "p2",
+     "type": "user_msg",
+     "preview": "close"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 5,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "replied",
+     "steps": 1,
+     "first_step": 8,
+     "last_step": 8,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "replied",
+   "acts": [
+    {
+     "key": "32",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 5,
+     "session_step": 8,
+     "pos": 32,
+     "steps": [
+      {
+       "from": 8,
+       "to": 8
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "close"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "status",
+       "verb": "Set",
+       "parts": [
+        {
+         "k": "text",
+         "v": "its inbox"
+        },
+        {
+         "k": "text",
+         "v": " to refuse the role "
+        },
+        {
+         "k": "code",
+         "v": "customer"
+        },
+        {
+         "k": "text",
+         "v": ": "
+        },
+        {
+         "k": "quote",
+         "v": "resolved"
+        }
+       ]
+      }
+     ],
+     "cause": true,
+     "from": "p2",
+     "type": "user_msg",
+     "preview": "close"
+    },
+    {
+     "key": "32.1",
+     "kind": "replied",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 5,
+     "session_step": 8,
+     "pos": 32,
+     "steps": [
+      {
+       "from": 8,
+       "to": 8
+      }
+     ],
+     "lead": {
+      "act": "replied",
+      "verb": "Replied",
+      "parts": [
+       {
+        "k": "quote",
+        "v": "closed"
+       }
+      ]
+     },
+     "rest": [],
+     "text": "closed",
+     "type": "reply",
+     "preview": "closed"
+    }
+   ],
+   "quiet": []
+  },
+  {
+   "id": "inbox.00000000-0000-4000-8000-000000000002:6",
+   "actor": "inbox.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 6,
+   "pos": 38,
+   "causes": [
+    {
+     "kind": "service",
+     "type": "inbox_refused",
+     "preview": "a message the door refused from the role customer"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 6,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 9,
+     "last_step": 9,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "36",
+     "kind": "refused",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 6,
+     "session_step": 9,
+     "pos": 38,
+     "steps": [
+      {
+       "from": 9,
+       "to": 9
+      }
+     ],
+     "lead": {
+      "act": "refused",
+      "verb": "Refused",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "ana",
+        "id": "p2"
+       },
+       {
+        "k": "text",
+        "v": " at the door"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "resolved"
+       }
+      ],
+      "tone": "warn"
+     },
+     "rest": [],
+     "from": "p2",
+     "type": "inbox",
+     "role": "customer",
+     "reason": "resolved"
+    },
+    {
+     "key": "38",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 6,
+     "session_step": 9,
+     "pos": 38,
+     "steps": [
+      {
+       "from": 9,
+       "to": 9
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Counted",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message the door refused"
+       },
+       {
+        "k": "text",
+        "v": " from the role "
+       },
+       {
+        "k": "code",
+        "v": "customer"
+       }
+      ],
+      "mechanical": true
+     },
+     "rest": [],
+     "mechanical": true,
+     "cause": true,
+     "type": "inbox_refused",
+     "role": "customer"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  }
+ ]
+}

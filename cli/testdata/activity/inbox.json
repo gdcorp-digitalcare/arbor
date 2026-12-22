@@ -1,0 +1,809 @@
+{
+  "activities": [
+    {
+      "actor": "inbox.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "13",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 13,
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "inbox.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 13,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 2,
+          "last_step": 2,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "inbox.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "19",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p2",
+                "k": "person",
+                "v": "ana"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "customer"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 19,
+          "preview": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\"}",
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "19.1",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p3",
+                "k": "person",
+                "v": "sam"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "employee"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 19,
+          "preview": "{\"participant\":\"p3\",\"role\":\"employee\",\"subject\":\"sam\",\"audience\":\"staff\",\"name\":\"sam\"}",
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "19.2",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 19,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_90c385255a1304068f3e68b18a74a86683659490dd14ea2548ac75f93a5c8946"
+          },
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "tokens_in": 137,
+          "tokens_out": 1,
+          "turn": 2
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "20",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "ok"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 20,
+          "preview": "ok",
+          "refs": {
+            "exchange": "art_90c385255a1304068f3e68b18a74a86683659490dd14ea2548ac75f93a5c8946"
+          },
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 5
+            }
+          ],
+          "text": "ok",
+          "turn": 2,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "service",
+          "preview": "ana joined as customer",
+          "type": "participant_joined"
+        },
+        {
+          "kind": "service",
+          "preview": "sam joined as employee",
+          "type": "participant_joined"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "inbox.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 1,
+      "n": 2,
+      "name": "desk",
+      "outcome": "replied",
+      "pos": 20,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 2,
+      "tokens_in": 137,
+      "tokens_out": 1,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 4,
+          "last_step": 5,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 2,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "inbox.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "inbox": {
+            "reason": "handed to a person",
+            "refuse": [
+              "customer"
+            ]
+          },
+          "key": "24",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "inbox.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "desk"
+              },
+              {
+                "k": "text",
+                "v": " to refuse the role "
+              },
+              {
+                "k": "code",
+                "v": "customer"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "handed to a person"
+              }
+            ],
+            "verb": "An operator set"
+          },
+          "pos": 24,
+          "rest": [
+            {
+              "act": "status",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "its inbox"
+                },
+                {
+                  "k": "text",
+                  "v": " to refuse the role "
+                },
+                {
+                  "k": "code",
+                  "v": "customer"
+                },
+                {
+                  "k": "text",
+                  "v": ": "
+                },
+                {
+                  "k": "quote",
+                  "v": "handed to a person"
+                }
+              ],
+              "verb": "Set"
+            }
+          ],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "turn": 3,
+          "type": "inbox"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "service",
+          "preview": "set it to refuse the role customer: handed to a person",
+          "type": "inbox"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "inbox.00000000-0000-4000-8000-000000000002:3",
+      "model_calls": 0,
+      "n": 3,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 24,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 3,
+          "first_step": 6,
+          "last_step": 6,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "inbox.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "inbox": {
+            "refuse": []
+          },
+          "key": "28",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "inbox.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "desk"
+              },
+              {
+                "k": "text",
+                "v": " to accept everyone again"
+              }
+            ],
+            "verb": "An operator set"
+          },
+          "pos": 28,
+          "rest": [
+            {
+              "act": "status",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "its inbox"
+                },
+                {
+                  "k": "text",
+                  "v": " to accept everyone again"
+                }
+              ],
+              "verb": "Set"
+            }
+          ],
+          "session_step": 7,
+          "steps": [
+            {
+              "from": 7,
+              "to": 7
+            }
+          ],
+          "turn": 4,
+          "type": "inbox"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "service",
+          "preview": "set it to accept everyone again",
+          "type": "inbox"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "inbox.00000000-0000-4000-8000-000000000002:4",
+      "model_calls": 0,
+      "n": 4,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 28,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 4,
+          "first_step": 7,
+          "last_step": 7,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "inbox.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p2",
+          "key": "32",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p2",
+                "k": "person",
+                "v": "ana"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "close"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 32,
+          "preview": "close",
+          "rest": [
+            {
+              "act": "status",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "its inbox"
+                },
+                {
+                  "k": "text",
+                  "v": " to refuse the role "
+                },
+                {
+                  "k": "code",
+                  "v": "customer"
+                },
+                {
+                  "k": "text",
+                  "v": ": "
+                },
+                {
+                  "k": "quote",
+                  "v": "resolved"
+                }
+              ],
+              "verb": "Set"
+            }
+          ],
+          "session_step": 8,
+          "steps": [
+            {
+              "from": 8,
+              "to": 8
+            }
+          ],
+          "turn": 5,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "32.1",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "closed"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 32,
+          "preview": "closed",
+          "rest": [],
+          "session_step": 8,
+          "steps": [
+            {
+              "from": 8,
+              "to": 8
+            }
+          ],
+          "text": "closed",
+          "turn": 5,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p2",
+          "kind": "person",
+          "preview": "close",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "inbox.00000000-0000-4000-8000-000000000002:5",
+      "model_calls": 0,
+      "n": 5,
+      "name": "desk",
+      "outcome": "replied",
+      "pos": 32,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 5,
+          "first_step": 8,
+          "last_step": 8,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "inbox.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "from": "p2",
+          "key": "36",
+          "kind": "refused",
+          "lead": {
+            "act": "refused",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p2",
+                "k": "person",
+                "v": "ana"
+              },
+              {
+                "k": "text",
+                "v": " at the door"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "resolved"
+              }
+            ],
+            "tone": "warn",
+            "verb": "Refused"
+          },
+          "pos": 38,
+          "reason": "resolved",
+          "rest": [],
+          "role": "customer",
+          "session_step": 9,
+          "steps": [
+            {
+              "from": 9,
+              "to": 9
+            }
+          ],
+          "turn": 6,
+          "type": "inbox"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "38",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message the door refused"
+              },
+              {
+                "k": "text",
+                "v": " from the role "
+              },
+              {
+                "k": "code",
+                "v": "customer"
+              }
+            ],
+            "verb": "Counted"
+          },
+          "mechanical": true,
+          "pos": 38,
+          "rest": [],
+          "role": "customer",
+          "session_step": 9,
+          "steps": [
+            {
+              "from": 9,
+              "to": 9
+            }
+          ],
+          "turn": 6,
+          "type": "inbox_refused"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "service",
+          "preview": "a message the door refused from the role customer",
+          "type": "inbox_refused"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "inbox.00000000-0000-4000-8000-000000000002:6",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 6,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 38,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 6,
+          "first_step": 9,
+          "last_step": 9,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "inbox.00000000-0000-4000-8000-000000000002",
+      "kind": "agent",
+      "name": "desk"
+    },
+    {
+      "id": "inbox.00000000-0000-4000-8000-000000000003",
+      "kind": "actor",
+      "name": "counter"
+    }
+  ],
+  "as_of": "2026-11-11T15:34:00Z",
+  "head": {
+    "app": "inbox",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 0,
+    "id": "inbox.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:34:00Z",
+    "placement": "inbox",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "idle",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "employee",
+      "id": "p1",
+      "role": "employee",
+      "subject": "ops"
+    },
+    {
+      "audience": "customer",
+      "id": "p2",
+      "name": "ana",
+      "role": "customer",
+      "subject": "ana"
+    },
+    {
+      "audience": "staff",
+      "id": "p3",
+      "name": "sam",
+      "role": "employee",
+      "subject": "sam"
+    }
+  ],
+  "total": {
+    "activities": 6,
+    "mechanical": 2
+  }
+}

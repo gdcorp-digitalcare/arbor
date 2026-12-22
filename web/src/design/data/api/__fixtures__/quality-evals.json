@@ -1,0 +1,84 @@
+{
+  "env": "local",
+  "window": {
+    "name": "7d",
+    "since": "2026-11-02T22:44:07.64159Z",
+    "until": "2026-11-09T22:44:07.64159Z",
+    "prior_since": "2026-10-26T22:44:07.64159Z"
+  },
+  "revisions": [
+    {
+      "revision": 2,
+      "ingresses": [
+        "latest"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "eval": "closes-cleanly",
+      "version": 1,
+      "threshold": 0.7,
+      "readable_n": 10,
+      "monitors": [
+        "live"
+      ],
+      "experiment_open": false,
+      "cells": [
+        {
+          "revision": 2,
+          "grade": {
+            "mean": 1,
+            "n": 1
+          },
+          "cost_micros": 0,
+          "tier": "passing"
+        }
+      ]
+    },
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "threshold": 0.7,
+      "readable_n": 3,
+      "monitors": [
+        "live",
+        "nextday"
+      ],
+      "experiment_open": true,
+      "cells": [
+        {
+          "revision": 2,
+          "grade": {
+            "mean": 0.5833333333333334,
+            "n": 12
+          },
+          "cost_micros": 8786,
+          "tier": "failing"
+        }
+      ]
+    },
+    {
+      "eval": "polite-first",
+      "version": 1,
+      "threshold": 0.7,
+      "readable_n": 10,
+      "monitors": [],
+      "experiment_open": false,
+      "cells": [
+        {
+          "revision": 2,
+          "grade": {
+            "mean": 0,
+            "n": 0
+          },
+          "cost_micros": 0,
+          "tier": "not_run"
+        }
+      ]
+    }
+  ],
+  "unmonitored": [
+    "polite-first"
+  ]
+}

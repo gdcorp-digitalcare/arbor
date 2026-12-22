@@ -1,0 +1,1337 @@
+name: CI
+
+on:
+  # main, and the release branch store-fixes (owner, 2026-12-15): a merge there
+  # gets the same light run, which a v* tag on its commit needs before
+  # release.yml publishes it (its `decide` asks for the commit's push run)
+  push:
+    branches: [main, store-fixes]
+  pull_request:
+  # main's whole suites run here, twice a day on main's head, and not on every
+  # merge (owner, 2026-11-17: November's AWS spend stays within $150); a
+  # merge's run keeps the light jobs. Integration and the plan survey run only
+  # here and by dispatch, never on a pull request (owner, 2026-11-19: a pull
+  # request's checks finish within 15 minutes; a release tag requires a green
+  # integration run, release.yml). The dispatch timer (scripts/ci-dispatch) dispatches the
+  # run at 06:23 and 18:23 UTC, since GitHub starts this
+  # org's crons seven to nine hours late. This cron is the fallback: it skips
+  # when a dispatched run started in the eleven hours before it (job
+  # `changes`, "covered by a dispatched run"). A red run opens or updates one
+  # issue (job `scheduled`) naming the merges since the last green one; the
+  # first of them to have broken it fixes it first.
+  schedule:
+    - cron: "23 6,18 * * *"
+  # By hand or by the timer: main's whole run. With only=integration, the
+  # integration job alone (and the plan survey when the stores changed since
+  # main's last green full run) on the ref given: the review step tsar asks
+  # for before merging a pull request that touches a store, a schema or a
+  # procedure, and the run release.yml starts when a tag has none.
+  #   gh workflow run ci.yml -R loaapp/arbor --ref <branch> -f only=integration
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "integration: run the integration job alone (empty: the whole run)"
+        type: string
+        default: ""
+  # release.yml calls this workflow on a v* tag with only=integration and the
+  # tag as ref: the release gate in the release's own run, so no event has to
+  # cross between two runs (a run GITHUB_TOKEN starts fires no workflow_run,
+  # 2026-11-21). In a call github.event_name is the caller's (push for a tag),
+  # so the jobs below ask inputs.only, never the event, whether they run.
+  workflow_call:
+    inputs:
+      only:
+        type: string
+        default: ""
+      ref:
+        description: "the commit integration checks out (a release's tag); empty: the run's own"
+        type: string
+        default: ""
+
+# A pull request's newer commit cancels its older run: only the newest matters.
+# A run on main or on the release branch (store-fixes) is never cancelled and
+# never replaced: each push there is a group of its own (its commit), so every
+# merge gets a completed answer, the one a release tag on it waits for.
+# Sharing one group for main was not enough: GitHub keeps one run going and
+# one waiting in a group, and a newer waiting run replaces the older one, so
+# while a run on main sat in the queue the next three merges' runs were
+# cancelled unseen (2026-11-12).
+concurrency:
+  group: ${{ github.workflow }}-${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/store-fixes') && format('{0}-{1}', github.event_name, github.sha) || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/store-fixes' }}
+
+permissions:
+  contents: read
+
+env:
+  PNPM_VERSION: "10.33.0"
+  NODE_VERSION: "22"
+  # The walks of usecase: the tests that walk the activity assembler's harness,
+  # nearly all of that package's time under -race. The walks leg runs them and
+  # the rest leg the package without them (go-suite). The name is a contract,
+  # pinned by TestTheWalksAreNamedTestWalk (usecase/walks_named_test.go): a
+  # walk is named TestWalk…, and every TestWalk… is a walk. The check and this
+  # value change together.
+  USECASE_WALKS: "^TestWalk"
+
+jobs:
+  # What the change touches, decided once for the run. A change of documents
+  # only (every changed path is docs/**/*.md, or CLAUDE.md, README.md or
+  # LICENSE.md at the root) runs the one job `documents` in place of the
+  # suites: nothing the Go, SDK, client or web jobs compile or read moves with
+  # such a change except through the packages that job tests
+  # (internal/boundaries keeps that true: its docsReaders list). Any other
+  # Markdown file is not a document here: the binary embeds client/README.md
+  # and the examples', apps/quality's version covers its own, and docs/embed.go
+  # is code. Decided from GitHub's list of the change's files, so no instance
+  # of ours is asked for; when the list cannot be read, or is empty, or is
+  # truncated, the answer is the whole suite.
+  #
+  # It also answers, for a push to main, whether this exact tree has been
+  # tested already. A pull request's run tests the merge of its head with
+  # main as main then was, and names that merge's tree (a cache entry,
+  # tested-tree-<tree hash>-<run id>; never an artifact, see the build job).
+  # A pull request's cache is scoped to its merge ref, where a restore on main
+  # cannot see it, so the push run looks for the key through the API, which
+  # lists the caches of every ref. When the pull request is merged and main had
+  # not moved, the merge commit on main has that same tree: the same bytes,
+  # which a green run has tested. Then every job below is skipped for the
+  # push and `go` passes naming the run it relies on. The comparison is of
+  # git tree hashes, never of times. When main did move, the trees differ and
+  # main's run is whole: it is the backstop for two changes that were each
+  # green alone. When the run cannot be found, was not green, or anything
+  # here fails, main's run is whole.
+  changes:
+    name: changes
+    # the always-on light runners only (loa-light-1 and loa-light-2, label
+    # loa-light), which no heavy job can ask for: on a heavy runner it waited
+    # behind the jobs that hold them, and every run with it; on GitHub's
+    # runners it was paid (the repository variable CI_LIGHT_LANE, a JSON list
+    # of labels, moves this job and the two other light jobs of this file to
+    # AWS loa-ci while the light runners are down; unset, loa-light)
+    runs-on: ${{ fromJSON(vars.CI_LIGHT_LANE || '["self-hosted","linux","x64","loa-light"]') }}
+    timeout-minutes: 10
+    permissions:
+      actions: read # a pull request's runs and the caches of every ref
+      contents: read
+      pull-requests: read
+    outputs:
+      documents_only: ${{ steps.files.outputs.documents_only }}
+      # a push's tree a green pull request run tested, or the dispatched run
+      # that covers a scheduled one: every suite is skipped for it
+      tested_by: ${{ steps.tested.outputs.tested_by || steps.covered.outputs.by }}
+      # what the go suite tests (scripts/affected): "all", or the import paths
+      # a pull request's change reaches, space-separated (empty: none); every
+      # run that is not a pull request's tests everything, and integration
+      # (never a pull request's) always tests everything
+      go_select: ${{ steps.select.outputs.go }}
+      # the go suite's legs that have a package to test (the rest leg always:
+      # it holds gofmt and vet), and whether the two packages goshard splits ran
+      go_legs: ${{ steps.select.outputs.legs }}
+      root_selected: ${{ steps.select.outputs.root }}
+      usecase_selected: ${{ steps.select.outputs.usecase }}
+      sqlite_selected: ${{ steps.select.outputs.sqlite }}
+      # a scheduled run's plan survey: store/postgres or store/plantest changed
+      # since the last green scheduled run (unknown: true)
+      survey: ${{ steps.select.outputs.survey }}
+    steps:
+      # the two always-on light runners (loa-light-1 and loa-light-2, label loa-light),
+      # never one of the ephemeral heavy runners (loa-ci-*, label loa-ci)
+      - name: on the light runner
+        run: |
+          case "$RUNNER_NAME" in
+          loa-light-*) echo "light lane: $RUNNER_NAME" ;;
+          loa-ci-*) echo "light lane on AWS, CI_LIGHT_LANE while the light runners are down: $RUNNER_NAME" ;;
+          *) echo "::error title=a light job on ${RUNNER_NAME}::this job asks for loa-light, the two always-on light runners (loa-light-1 and loa-light-2); ${RUNNER_NAME} carries that label too, so heavy and light work could meet. Take loa-light off it."; exit 1 ;;
+          esac
+      # the light runners carry no gh, which every step below calls; without
+      # it they answered unknown (every suite, the whole plan survey, main's
+      # runs never skipped) and passed, so fail here instead. The script is
+      # read through the API, never checked out: this job checks nothing out,
+      # and a sparse checkout here stays in the runner's workspace and leaves
+      # the next job's checkout without its files (2026-11-17). Retried: a
+      # fetch that timed out on hyperv-i9-5 failed PR 548's run (2026-11-21)
+      - name: gh on this runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          curl -sSf --max-time 30 --retry 3 --retry-all-errors --retry-delay 5 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github.raw' \
+            "$GITHUB_API_URL/repos/$REPO/contents/scripts/ensure-gh.sh?ref=$SHA" -o "$RUNNER_TEMP/ensure-gh.sh"
+          bash "$RUNNER_TEMP/ensure-gh.sh"
+
+      # a dispatch names its run: only= the whole run, only=integration that job alone
+      - name: the dispatch's input
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          case "$ONLY" in
+          ""|integration) echo "dispatched: ${ONLY:-the whole run}" | tee -a "$GITHUB_STEP_SUMMARY" ;;
+          *) echo "::error title=only=${ONLY}::only takes integration, or nothing for the whole run"; exit 1 ;;
+          esac
+
+      - name: is this a change of documents only
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          only=false
+          if [ -n "$PR" ]; then
+            # a pull request: its files against its base (paged, up to 3000)
+            files="$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')" || files=""
+            # the listing stops at 3000 files without saying so: that many is unknown
+            if [ "$(printf '%s\n' "$files" | wc -l)" -ge 3000 ]; then files=""; fi
+          else
+            # a push (main or store-fixes): the commits it added; the comparison lists at most 300 files
+            files="$(gh api "repos/$REPO/compare/$BEFORE...$SHA" --jq 'if (.files | length) >= 300 then empty else .files[] | .filename, (.previous_filename // empty) end')" || files=""
+          fi
+          # grep reads the whole list (no -q): a grep that stops at the first
+          # match leaves printf writing to a closed pipe, and under pipefail
+          # (a workflow-wide `shell: bash` turns it on) that SIGPIPE makes the
+          # pipeline fail, the `!` true, and the answer documents only, which
+          # skips every suite (docs/ci-verdicts.md). Do not assume pipefail is
+          # harmless here.
+          if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -vE '^(docs/.*\.md|CLAUDE\.md|README\.md|LICENSE\.md)$' >/dev/null; then
+            only=true
+          fi
+          echo "documents_only=$only" >> "$GITHUB_OUTPUT"
+          # for the selection below; an unknown list (empty) tests everything
+          printf '%s\n' "$files" > "$RUNNER_TEMP/changed.txt"
+          {
+            echo "documents only: $only"
+            printf '%s\n' "$files" | sed -n '1,50p' # reads it all: head would SIGPIPE printf
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # A pull request's Go packages: those its change reaches through the
+      # import graph and the listed readers (scripts/affected, its test pins the
+      # rules). go list reads the module's own import edges; the module setup
+      # is the suites' own. Every other run tests everything.
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request' && steps.files.outputs.documents_only != 'true'
+        with:
+          path: src
+
+      - uses: actions/setup-go@v5
+        if: github.event_name == 'pull_request' && steps.files.outputs.documents_only != 'true'
+        with:
+          go-version-file: src/go.mod
+          cache: false
+
+      - uses: ./src/.github/actions/loa-modules
+        if: github.event_name == 'pull_request' && steps.files.outputs.documents_only != 'true'
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      - name: what the change reaches
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          DOCUMENTS_ONLY: ${{ steps.files.outputs.documents_only }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          go_sel=all
+          if [ "$EVENT" = pull_request ] && [ "$DOCUMENTS_ONLY" != true ] && [ -n "$(tr -d '[:space:]' < "$RUNNER_TEMP/changed.txt")" ]; then
+            go_sel="$(cd src && go run ./scripts/affected < "$RUNNER_TEMP/changed.txt")"
+          fi
+          module="$(sed -n 's/^module //p' src/go.mod 2>/dev/null || true)"
+          picked() { [ "$go_sel" = all ] || printf '%s\n' $go_sel | grep -qx "$1"; }
+          root=false; usecase=false; scenarios=false; tests=false; sqlite=false
+          picked "$module" && root=true
+          picked "$module/usecase" && usecase=true
+          picked "$module/store/sqlite" && sqlite=true
+          if [ "$go_sel" = all ] || printf '%s\n' $go_sel | grep -q "^$module/tests/scenarios\(/\|\$\)"; then scenarios=true; fi
+          if [ "$go_sel" = all ] || printf '%s\n' $go_sel | grep "^$module/tests/" | grep -vq "^$module/tests/scenarios\(/\|\$\)"; then tests=true; fi
+          legs=()
+          [ "$root" = true ] && legs+=('"root-1"' '"root-2"')
+          [ "$tests" = true ] && legs+=('"tests"')
+          [ "$usecase" = true ] && legs+=('"walks"')
+          [ "$scenarios" = true ] && legs+=('"scenarios"')
+          [ "$sqlite" = true ] && legs+=('"sqlite-1"' '"sqlite-2"')
+          legs+=('"rest"')
+          legs_json="[$(IFS=,; echo "${legs[*]}")]"
+          # a scheduled run's plan survey: whether the stores changed since the
+          # last green scheduled or dispatched run (the comparison lists at
+          # most 300 files: more is unknown, and unknown is true)
+          survey=false
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ]; then
+            last="$( { gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=schedule&status=success&per_page=1" --jq '.workflow_runs[] | [.created_at, .head_sha] | @tsv'
+                       gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=workflow_dispatch&status=success&per_page=1" --jq '.workflow_runs[] | [.created_at, .head_sha] | @tsv'
+                     } 2>/dev/null | sort -r | head -1 | cut -f2)"
+            survey=true
+            if [ -n "$last" ]; then
+              changed="$(gh api "repos/$REPO/compare/$last...$SHA" --jq 'if (.files | length) >= 300 then "unknown" else .files[].filename end' 2>/dev/null)" || changed=unknown
+              if [ "$changed" != unknown ] && ! printf '%s\n' "$changed" | grep -E '^store/(postgres|plantest)/' >/dev/null; then survey=false; fi
+            fi
+            echo "scheduled: the last green full run tested $last; the plan survey runs: $survey" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo "go=$go_sel"
+            echo "legs=$legs_json"
+            echo "root=$root"
+            echo "usecase=$usecase"
+            echo "sqlite=$sqlite"
+            echo "survey=$survey"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "go suite: $( [ "$go_sel" = all ] && echo everything || echo "$(printf '%s\n' $go_sel | grep -c .) packages") on the legs $legs_json"
+            [ "$go_sel" = all ] || printf '%s\n' $go_sel | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # a pull request's run: name the tree it tests (github.sha is the merge
+      # of the head with main, the commit every job of the run checks out)
+      - name: name the tree this run tests
+        if: github.event_name == 'pull_request'
+        id: tree
+        continue-on-error: true # unnamed, main's run for the merge is whole
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          tree="$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha)"
+          echo "$tree" > tested-tree.txt
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "this run tests tree $tree (commit $SHA)" >> "$GITHUB_STEP_SUMMARY"
+
+      # the key is the record (its file is never read back); a cache entry
+      # unused for 7 days is evicted, as the artifact once expired after 14
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'pull_request' && steps.tree.outputs.tree != ''
+        continue-on-error: true
+        with:
+          path: tested-tree.txt
+          key: tested-tree-${{ steps.tree.outputs.tree }}-${{ github.run_id }}
+
+      # a push to main: a green pull request run of one of this commit's
+      # parents (the merged head) that named this commit's tree
+      - name: has a green run tested this tree
+        if: github.event_name == 'push' && inputs.only != 'integration'
+        id: tested
+        continue-on-error: true # undecided is untested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          tree="$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha)"
+          # the runs that named this tree, on any ref (the key matches as a prefix)
+          keys="$(gh api "repos/$REPO/actions/caches?key=tested-tree-$tree-&per_page=100" --jq '.actions_caches[].key')"
+          # the pull request run that named this tree, whatever its state
+          named=""
+          for head in $(gh api "repos/$REPO/git/commits/$SHA" --jq '.parents[].sha'); do
+            for run in $(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$head&event=pull_request&per_page=30" --jq '.workflow_runs[].id'); do
+              if printf '%s\n' "$keys" | grep -qxF "tested-tree-$tree-$run"; then
+                named="$run"
+                break 2
+              fi
+            done
+          done
+          # it counts only once it has completed green. A merge lands the
+          # moment the required checks pass, a few seconds before the run is
+          # marked complete, so an unfinished run is given a minute and a half.
+          by=""
+          if [ -n "$named" ]; then
+            for _ in 1 2 3 4 5 6 7 8 9; do
+              state="$(gh api "repos/$REPO/actions/runs/$named" --jq '[.status, .conclusion // ""] | join(" ")')"
+              case "$state" in
+              "completed success") by="$named"; break ;;
+              completed*) break ;;
+              esac
+              sleep 10
+            done
+            echo "run $named named this tree and is: $state" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "tested_by=$by" >> "$GITHUB_OUTPUT"
+          if [ -n "$by" ]; then
+            echo "tree $tree was tested by run $by (green): this push's jobs are skipped" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "tree $tree has no green run of its own: the whole suite runs" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # the fallback cron (see the triggers): a full run dispatched on main in
+      # the eleven hours before this one, by the host's timer or by hand, and
+      # not cancelled, answers for it, so the two never both run the suites.
+      # Undecided is uncovered: the suites run.
+      - name: covered by a dispatched run
+        if: github.event_name == 'schedule'
+        id: covered
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          since="$(date -u -d '11 hours ago' +%FT%TZ)"
+          by="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=workflow_dispatch&created=>=$since&per_page=20" \
+            --jq '[.workflow_runs[] | select(.conclusion != "cancelled")][0].id // empty')"
+          echo "by=$by" >> "$GITHUB_OUTPUT"
+          if [ -n "$by" ]; then
+            echo "scheduled: run $by, dispatched on main since $since, answers for this one: its suites are skipped" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "scheduled: no dispatched run on main since $since: the whole suite runs" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # Where the jobs run: the go shards, integration, plan-ledger, documents,
+  # sdk, client, web and build run on the Loa CI runners on AWS (label loa-ci,
+  # an ephemeral arm64 instance per job); changes, go and scheduled run on the
+  # always-on light runners (loa-light). No repository variable chooses a pool
+  # any more (CI_HEAVY_RUNNERS and CI_LIGHT_RUNNERS are unused; only
+  # CI_LIGHT_LANE, the light jobs' override, is read). The job must give the
+  # same verdict on arm64; .github/actions/pool says which pool took a job.
+  #
+  # go is the required check. The suite under -race runs in the jobs it needs:
+  # on the Loa CI runners up to eight legs, each on its own instance, the
+  # ones the change reaches. A pull request's checks finish within 15 minutes,
+  # queue included (owner, 2026-11-19), so no leg may be long: integration left
+  # the pull request's path, and the legs went from four back to eight, the
+  # longest about ten minutes at p90 on AWS (an instance's three minutes of
+  # boot and shutdown cost a little more than four legs did). The shards
+  # partition the suite: the root package's tests and store/sqlite's (12 to 14
+  # minutes under -race alone, 2026-11-19) are each dealt out in two by
+  # scripts/goshard.go from the package's own list (no hand-kept pattern);
+  # ./tests/scenarios/... is one leg, the other packages under ./tests/
+  # another, and "rest" every package that is none of these, each by
+  # construction. usecase is cut in two by name: its walks (USECASE_WALKS) are
+  # the leg walks, and the rest of it a step of its own in the rest leg
+  # (goshard runsplit, one side each). go then fails unless every shard passed
+  # and, for the root package, usecase and store/sqlite, the shards together
+  # ran its list exactly, each test once (goshard verify). The shards' records reach `go` as job outputs,
+  # one name per record: a matrix job's output of one name is the last leg's
+  # to write it, and only the leg that owns a name sets it. A failed job rerun
+  # keeps the outputs of the legs that passed, so a rerun of one shard leaves
+  # the other's record from the attempt before.
+  go-suite:
+    name: go (${{ matrix.shard }})
+    needs: changes
+    # not on a merge to main (main's whole suite runs on the schedule), nor on
+    # a dispatch of integration alone
+    if: ${{ !cancelled() && github.event_name != 'push' && inputs.only != 'integration' && needs.changes.outputs.documents_only != 'true' && needs.changes.outputs.tested_by == '' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # an AWS instance lives under the hour from its boot; no test's timeout is
+    # raised by this number
+    timeout-minutes: 45
+    outputs:
+      record_root_1: ${{ steps.record.outputs.record_root_1 }}
+      record_root_2: ${{ steps.record.outputs.record_root_2 }}
+      record_usecase_walks: ${{ steps.record.outputs.record_usecase_walks }}
+      record_usecase_rest: ${{ steps.record.outputs.record_usecase_rest }}
+      record_sqlite_1: ${{ steps.record.outputs.record_sqlite_1 }}
+      record_sqlite_2: ${{ steps.record.outputs.record_sqlite_2 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.changes.outputs.go_legs) }}
+    env:
+      # the packages to test (scripts/affected): "all", or import paths
+      SELECT: ${{ needs.changes.outputs.go_select }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm # six runners share one home: never one install dir
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # the builder test typechecks an app through the SDK's tsc
+      - name: install the SDK's toolchain
+        working-directory: sdk
+        run: pnpm install --frozen-lockfile --store-dir "$HOME/.pnpm-store/${{ runner.name }}"
+
+      # script/tsgen embeds the SDK's declarations, which are generated and
+      # not committed: without them TestDeclarationsTypecheck skips ("SDK
+      # declarations not built"), and it did on every run until 2026-11-14
+      # (docs/ci-verdicts.md). Built in every job that compiles the package,
+      # so its build is the same in each.
+      - name: build the SDK's declarations
+        run: make sdk-types
+
+      # the coding module's bubblewrap sandbox runs for real on Linux, and its
+      # tests skip where bwrap is missing or refused: a runner that cannot
+      # sandbox fails here, by name, and never skips them unseen
+      - uses: ./.github/actions/must-sandbox
+
+      # bubblewrap reaches a workspace's proxy through the helper, an arbor
+      # binary (sandbox-helper): built here so the root package's confined
+      # coding tests (TestCodingAFailedBrowserStartKeepsNoSecret) run under
+      # bubblewrap and do not skip, ARBOR_TEST_CODING_HELPER naming it
+      - name: the coding sandbox's helper
+        if: matrix.shard == 'all' || startsWith(matrix.shard, 'root-')
+        run: |
+          go build -o "$RUNNER_TEMP/arbor-helper" ./cmd/arbor
+          echo "ARBOR_TEST_CODING_HELPER=$RUNNER_TEMP/arbor-helper" >> "$GITHUB_ENV"
+
+      # the tools this job's setup provides are proved by running them, and the tests are told they must be there (a skip is unseen: docs/ci-verdicts.md)
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,node,bash,python3,tsc,sdk-types
+
+      # nothing on loa-ci (an instance runs one job; .github/actions/heavy-lane
+      # only refuses the light runners now)
+      - uses: ./.github/actions/heavy-lane
+
+      - name: gofmt
+        if: matrix.shard == 'all' || matrix.shard == 'rest'
+        run: |
+          # the list first: a failing git ls-files inside the call would leave gofmt nothing to check
+          go_files="$(git ls-files '*.go')"
+          test -n "$go_files"
+          fmt_out="$(gofmt -l $go_files)"
+          if [ -n "$fmt_out" ]; then
+            echo "gofmt needs to be run on:"
+            echo "$fmt_out"
+            exit 1
+          fi
+
+      - name: go vet
+        if: matrix.shard == 'all' || matrix.shard == 'rest'
+        run: go vet -tags integration ./...
+
+      # The whole suite in one job is the host's (a push to main's, or every
+      # run's when the heavy jobs are there), where it shares 16 cores with
+      # the light jobs of other runs. At the lowest priority: those jobs' tests
+      # get the processor first, and the suite loses nothing when the host is
+      # otherwise idle. Without it a console test that waits a second for the
+      # page missed its wait beside this step (main, run 43872483890,
+      # 2026-11-16, docs/flakes.md).
+      - name: go test (race)
+        if: matrix.shard == 'all'
+        run: |
+          if [ "$SELECT" = all ]; then pkgs=./...; else pkgs="$SELECT"; fi
+          if [ -z "$pkgs" ]; then echo "the change reaches no Go package"; exit 0; fi
+          nice -n 19 go test -race -timeout 20m $pkgs
+
+      # the root package, half its tests: goshard records what it listed and ran
+      - name: go test (race), the root package's shard
+        if: startsWith(matrix.shard, 'root-')
+        run: |
+          if [ "${{ needs.changes.outputs.root_selected }}" != true ]; then echo "the change does not reach the root package"; exit 0; fi
+          shard="${{ matrix.shard }}"
+          n="${shard#root-}"; n="${n%%-*}"
+          go run scripts/goshard.go run "$n" 2 "goshard-root-${n}" . -- -timeout 20m
+
+      - name: go test (race), ./tests/scenarios/...
+        if: matrix.shard == 'scenarios'
+        run: |
+          go list ./tests/scenarios/... > scenarios.txt
+          if [ "$SELECT" != all ]; then printf '%s\n' $SELECT | grep -xF -f scenarios.txt > picked.txt || true; mv picked.txt scenarios.txt; fi
+          if [ ! -s scenarios.txt ]; then echo "the change reaches no package under tests/scenarios"; exit 0; fi
+          go test -race -timeout 20m $(cat scenarios.txt)
+
+      # every package under tests/ but the scenarios, a leg of its own
+      - name: go test (race), the other packages under ./tests/
+        if: matrix.shard == 'tests'
+        run: |
+          root="$(go list .)"
+          go list ./tests/... | grep -v -E "^$root/tests/scenarios(/|\$)" > tests.txt
+          test -s tests.txt
+          if [ "$SELECT" != all ]; then printf '%s\n' $SELECT | grep -xF -f tests.txt > picked.txt || true; mv picked.txt tests.txt; fi
+          if [ ! -s tests.txt ]; then echo "the change reaches no other package under tests/"; exit 0; fi
+          go test -race -timeout 20m $(cat tests.txt)
+
+      # usecase's walks, the side of its list that USECASE_WALKS matches: goshard
+      # records what it listed and ran, and fails when the pattern matches none
+      # of the package's tests or all of them
+      - name: go test (race), usecase's walks
+        if: matrix.shard == 'walks'
+        run: go run scripts/goshard.go runsplit "$USECASE_WALKS" match goshard-usecase-walks ./usecase/ -- -timeout 20m
+
+      # store/sqlite, half its tests each: one package of 12 to 14 minutes
+      # under -race, which alone set the rest leg's length (2026-11-19);
+      # goshard records what it listed and ran
+      - name: go test (race), store/sqlite's shard
+        if: startsWith(matrix.shard, 'sqlite-')
+        run: |
+          shard="${{ matrix.shard }}"
+          go run scripts/goshard.go run "${shard#sqlite-}" 2 "goshard-${shard}" ./store/sqlite/ -- -timeout 20m
+
+      # every package that is neither the root package, nor usecase (the step
+      # after this one), nor store/sqlite (its two legs), nor under tests/.
+      # usecase and store/sqlite leave the list by their exact import paths, so
+      # a package beside them (a usecasetest) stays; and not by a -skip here,
+      # which would reach every package of the list, now and later.
+      - name: go test (race), the rest
+        if: matrix.shard == 'rest'
+        run: |
+          root="$(go list .)"
+          usecase="$(go list ./usecase/)"
+          sqlite="$(go list ./store/sqlite/)"
+          go list ./... | grep -v -x "$root" | grep -v -x "$usecase" | grep -v -x "$sqlite" | grep -v "^$root/tests/" > rest.txt
+          test -s rest.txt
+          if [ "$SELECT" != all ]; then printf '%s\n' $SELECT | grep -xF -f rest.txt > picked.txt || true; mv picked.txt rest.txt; fi
+          if [ ! -s rest.txt ]; then echo "the change reaches no package of the rest"; exit 0; fi
+          go test -race -timeout 20m $(cat rest.txt)
+
+      # usecase but its walks, the side of its list that USECASE_WALKS does
+      # not match; the walks leg runs the other side
+      - name: go test (race), usecase without its walks
+        if: matrix.shard == 'rest' && needs.changes.outputs.usecase_selected == 'true'
+        run: go run scripts/goshard.go runsplit "$USECASE_WALKS" rest goshard-usecase-rest ./usecase/ -- -timeout 20m
+
+      # The record travels to the `go` job as this leg's output, never as an
+      # artifact: no required check may depend on an artifact upload, since the
+      # organization's artifact storage ran out on 2026-11-13 and every upload
+      # was refused, these records among them. A record (two lists of test
+      # names) goes as a gzipped tar in base64 on one line: a root shard's
+      # about 11 KB (2026-11-13), a side of usecase's about 14 KB (2026-11-14),
+      # the four about 50 KB against the 1 MB a job's outputs may hold, and its
+      # test names need no escaping in transit; base64 of gzip never carries a
+      # secret's text, which would make the runner drop the output. Each record
+      # has one leg that keeps it: root-1 and root-2 the root package's halves,
+      # walks usecase's walks, rest usecase's other side, sqlite-1 and sqlite-2
+      # store/sqlite's halves.
+      - name: keep the shard's record
+        id: record
+        if: always() && (startsWith(matrix.shard, 'root-') || startsWith(matrix.shard, 'sqlite-') || matrix.shard == 'walks' || matrix.shard == 'rest')
+        run: |
+          case "${{ matrix.shard }}" in
+          walks) names="usecase-walks" ;;
+          rest) names="usecase-rest" ;;
+          *) names="${{ matrix.shard }}" ;;
+          esac
+          for name in $names; do
+            mkdir -p "goshard-${name}"
+            echo "$GITHUB_RUN_ATTEMPT" > "goshard-${name}/attempt"
+            record="$(tar -czf - "goshard-${name}" | base64 -w0)"
+            echo "the record of ${name}: $(du -sb "goshard-${name}" | cut -f1) bytes, ${#record} as the output"
+            echo "record_${name//-/_}=${record}" >> "$GITHUB_OUTPUT"
+          done
+
+      - uses: ./.github/actions/heavy-lane
+        if: always()
+        with:
+          at: end
+
+      - uses: ./.github/actions/pool
+        if: always()
+        with:
+          at: end
+
+  go:
+    name: go
+    needs: [changes, go-suite, documents]
+    # always, a cancelled run included: a skipped required check counts as
+    # passed, and a run cancelled after its other jobs passed must not merge
+    # with the suite unrun. It runs on the host's light runner: about half a
+    # minute of work that must not wait behind the heavy lane (a cancelled run
+    # could not finish, or be rerun, until this job found one; see `changes`).
+    #
+    # It is also the required check that answers for a change of documents
+    # only: the suites are skipped there, `documents` is not a required check
+    # of its own, and this job fails unless it passed.
+    if: always()
+    runs-on: ${{ fromJSON(vars.CI_LIGHT_LANE || '["self-hosted","linux","x64","loa-light"]') }}
+    timeout-minutes: 10
+    env:
+      DOCUMENTS_ONLY: ${{ needs.changes.outputs.documents_only == 'true' }}
+      TESTED_BY: ${{ needs.changes.outputs.tested_by }}
+      MERGE: ${{ github.event_name == 'push' && inputs.only != 'integration' }}
+      ONLY: ${{ inputs.only }}
+      ROOT_SELECTED: ${{ needs.changes.outputs.root_selected }}
+      USECASE_SELECTED: ${{ needs.changes.outputs.usecase_selected }}
+      SQLITE_SELECTED: ${{ needs.changes.outputs.sqlite_selected }}
+    steps:
+      # the two always-on light runners (loa-light-1 and loa-light-2, label loa-light),
+      # never one of the ephemeral heavy runners (loa-ci-*, label loa-ci)
+      - name: on the light runner
+        run: |
+          case "$RUNNER_NAME" in
+          loa-light-*) echo "light lane: $RUNNER_NAME" ;;
+          loa-ci-*) echo "light lane on AWS, CI_LIGHT_LANE while the light runners are down: $RUNNER_NAME" ;;
+          *) echo "::error title=a light job on ${RUNNER_NAME}::this job asks for loa-light, the two always-on light runners (loa-light-1 and loa-light-2); ${RUNNER_NAME} carries that label too, so heavy and light work could meet. Take loa-light off it."; exit 1 ;;
+          esac
+      # a merge to main: the suites run on the schedule, never here
+      - name: "skipped: main's suites run on a schedule"
+        if: env.MERGE == 'true'
+        run: |
+          echo "skipped: a merge's run tests no Go suite; main's whole suite and integration run at 06:23 and 18:23 UTC (dispatched by the timer, scripts/ci-dispatch)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # a dispatch of integration alone: the job integration answers for it
+      - name: "skipped: a dispatch of integration alone"
+        if: env.MERGE != 'true' && env.ONLY == 'integration'
+        run: |
+          echo "skipped: this run was dispatched with only=$ONLY; the go suite did not run, and the job integration is its verdict" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # a push to main whose tree a green pull request run tested, or the
+      # fallback cron when a dispatched run covers it: nothing ran here, and
+      # this says which run answers for it
+      - name: "skipped: this tree was tested"
+        if: env.MERGE != 'true' && env.ONLY != 'integration' && env.TESTED_BY != ''
+        run: |
+          if [ "${{ github.event_name }}" = schedule ]; then
+            echo "skipped: the fallback cron; run $TESTED_BY, dispatched in the eleven hours before it, is main's full run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/$TESTED_BY" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "skipped: this commit's tree was tested by run $TESTED_BY, which passed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/$TESTED_BY" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: "skipped: documents only"
+        if: env.MERGE != 'true' && env.ONLY != 'integration' && env.TESTED_BY == '' && env.DOCUMENTS_ONLY == 'true'
+        run: |
+          echo "documents: ${{ needs.documents.result }}"
+          test "${{ needs.documents.result }}" = success
+          echo "skipped: documents only. The suites did not run; the job documents passed." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: every shard passed
+        if: env.MERGE != 'true' && env.ONLY != 'integration' && env.TESTED_BY == '' && env.DOCUMENTS_ONLY != 'true'
+        run: |
+          echo "go-suite: ${{ needs.go-suite.result }}"
+          test "${{ needs.go-suite.result }}" = success
+
+      - uses: actions/checkout@v4
+        if: env.MERGE != 'true' && env.ONLY != 'integration' && env.TESTED_BY == '' && env.DOCUMENTS_ONLY != 'true'
+
+      - uses: actions/setup-go@v5
+        if: env.MERGE != 'true' && env.ONLY != 'integration' && env.TESTED_BY == '' && env.DOCUMENTS_ONLY != 'true'
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # each shard's newest record of this run, from go-suite's outputs (see
+      # "keep the shard's record"): the root package's two, usecase's two and
+      # store/sqlite's two
+      - name: the shards' records
+        if: env.MERGE != 'true' && env.ONLY != 'integration' && env.TESTED_BY == '' && env.DOCUMENTS_ONLY != 'true'
+        env:
+          RECORD_ROOT_1: ${{ needs.go-suite.outputs.record_root_1 }}
+          RECORD_ROOT_2: ${{ needs.go-suite.outputs.record_root_2 }}
+          RECORD_USECASE_WALKS: ${{ needs.go-suite.outputs.record_usecase_walks }}
+          RECORD_USECASE_REST: ${{ needs.go-suite.outputs.record_usecase_rest }}
+          RECORD_SQLITE_1: ${{ needs.go-suite.outputs.record_sqlite_1 }}
+          RECORD_SQLITE_2: ${{ needs.go-suite.outputs.record_sqlite_2 }}
+        run: |
+          shards=""
+          [ "$ROOT_SELECTED" = true ] && shards="root-1 root-2"
+          [ "$USECASE_SELECTED" = true ] && shards="$shards usecase-walks usecase-rest"
+          [ "$SQLITE_SELECTED" = true ] && shards="$shards sqlite-1 sqlite-2"
+          [ -n "$shards" ] || echo "neither the root package, usecase nor store/sqlite was reached: no record to read"
+          for shard in $shards; do
+            var="RECORD_${shard//-/_}"
+            var="${var^^}"
+            if [ -z "${!var}" ]; then
+              echo "::error::go-suite gave no record of the shard ${shard}"
+              exit 1
+            fi
+            printf '%s' "${!var}" | base64 -d | tar -xzf -
+            echo "the record of ${shard}, from attempt $(cat "goshard-${shard}/attempt") of this run: $(wc -l < "goshard-${shard}/listed.txt") tests listed, $(wc -l < "goshard-${shard}/ran.txt") ran"
+          done
+
+      - name: the root package's shards ran its tests exactly, each once
+        if: env.MERGE != 'true' && env.ONLY != 'integration' && env.TESTED_BY == '' && env.DOCUMENTS_ONLY != 'true' && env.ROOT_SELECTED == 'true'
+        run: go run scripts/goshard.go verify 2 goshard-root-1 goshard-root-2
+
+      # usecase's split by name: its walks and the rest of it ran its list
+      # exactly, each once (verify never asks how the names were dealt)
+      - name: usecase's walks and the rest of it ran its tests exactly, each once
+        if: env.MERGE != 'true' && env.ONLY != 'integration' && env.TESTED_BY == '' && env.DOCUMENTS_ONLY != 'true' && env.USECASE_SELECTED == 'true'
+        run: go run scripts/goshard.go verify 2 goshard-usecase-walks goshard-usecase-rest
+
+      - name: store/sqlite's shards ran its tests exactly, each once
+        if: env.MERGE != 'true' && env.ONLY != 'integration' && env.TESTED_BY == '' && env.DOCUMENTS_ONLY != 'true' && env.SQLITE_SELECTED == 'true'
+        run: go run scripts/goshard.go verify 2 goshard-sqlite-1 goshard-sqlite-2
+
+  # The one job of a change of documents only (see `changes`): what such a
+  # change can break, and nothing else.
+  #   - conflict markers, as the sdk job checks them;
+  #   - the docs package still compiles, so its go:embed patterns still match
+  #     (the binary embeds docs/*.md and docs/scenarios/*.md and nothing else
+  #     of what this job admits, so the build job's other inputs are those of
+  #     the commit before);
+  #   - the tests of every package allowed to read a document or the
+  #     repository's root files (internal/boundaries' docsReaders): the
+  #     shipped documents, the docs package's own, the boundaries, loop's
+  #     pipeline table and ui. Without the race detector: what a document
+  #     changes in them is what they read, not how they interleave.
+  # Not a required check by name: `go` requires it.
+  documents:
+    name: documents
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.documents_only == 'true' && needs.changes.outputs.tested_by == '' && inputs.only != 'integration' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - name: no conflict markers in tracked files
+        run: |
+          if git grep -nE '^(<{7} |>{7} |\|{7} |={7}$)' -- . ; then
+            echo "::error::conflict markers in the files above"
+            exit 1
+          fi
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm # six runners share one home: never one install dir
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # a test that boots a node builds its app through the SDK
+      - name: install the SDK's toolchain
+        working-directory: sdk
+        run: pnpm install --frozen-lockfile --store-dir "$HOME/.pnpm-store/${{ runner.name }}"
+
+      # script/tsgen embeds the SDK's declarations, which are generated and
+      # not committed: without them TestDeclarationsTypecheck skips ("SDK
+      # declarations not built"), and it did on every run until 2026-11-14
+      # (docs/ci-verdicts.md). Built in every job that compiles the package,
+      # so its build is the same in each.
+      - name: build the SDK's declarations
+        run: make sdk-types
+
+      # the tools this job's setup provides are proved by running them, and the tests are told they must be there (a skip is unseen: docs/ci-verdicts.md)
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,node,bash,python3,tsc,sdk-types
+
+      - name: the documents still embed
+        run: go build ./docs/
+
+      - name: the tests that read the documents
+        run: go test -timeout 20m ./docs/... ./tests/shipped/... ./internal/boundaries/... ./loop/... ./ui/...
+
+  integration:
+    name: integration
+    needs: changes
+    # main's full run (schedule, the timer's dispatch) and a dispatch only:
+    # never on a pull request, whose checks finish within 15 minutes (owner,
+    # 2026-11-19), nor on a merge to main. A release tag requires a green run
+    # of this job on its commit (release.yml), and tsar asks for one, by
+    # dispatch, on a pull request that touches a store, a schema or a
+    # procedure before giving the merge word (`workflow_dispatch`, above). A
+    # skipped required check counts as passed.
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.only == 'integration') && needs.changes.outputs.tested_by == '' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # The job's own clock, above what a run with the plan survey needs on the
+    # slowest runner (setup, the ordinary step, then the plan survey's step
+    # with its two tests: about 45 minutes on a Graviton2, 25 to 30 on the
+    # others), so that such a run ends by a test's verdict or a package's
+    # own timeout and never by this number. Below 60: an AWS runner lives an
+    # hour from its boot. No test's timeout is raised by it.
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }} # a release's tag (workflow_call); empty: the run's own
+
+      - uses: ./.github/actions/pool
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      # ~/.embedded-postgres-go persists on the self-hosted runner, so no cache step
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm # six runners share one home: never one install dir
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # the builder test typechecks an app through the SDK's tsc
+      - name: install the SDK's toolchain
+        working-directory: sdk
+        run: pnpm install --frozen-lockfile --store-dir "$HOME/.pnpm-store/${{ runner.name }}"
+
+      # script/tsgen embeds the SDK's declarations, which are generated and
+      # not committed: without them TestDeclarationsTypecheck skips ("SDK
+      # declarations not built"), and it did on every run until 2026-11-14
+      # (docs/ci-verdicts.md). Built in every job that compiles the package,
+      # so its build is the same in each.
+      - name: build the SDK's declarations
+        run: make sdk-types
+
+      # the coding module's bubblewrap sandbox runs for real on Linux, and its
+      # tests skip where bwrap is missing or refused: a runner that cannot
+      # sandbox fails here, by name, and never skips them unseen
+      - uses: ./.github/actions/must-sandbox
+
+      # the coding sandbox's helper, as in go-suite: the root package runs here too
+      - name: the coding sandbox's helper
+        run: |
+          go build -o "$RUNNER_TEMP/arbor-helper" ./cmd/arbor
+          echo "ARBOR_TEST_CODING_HELPER=$RUNNER_TEMP/arbor-helper" >> "$GITHUB_ENV"
+
+      # the tools this job's setup provides are proved by running them, and the tests are told they must be there (a skip is unseen: docs/ci-verdicts.md)
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,node,bash,python3,tsc,sdk-types
+
+      # The store contract suites against embedded Postgres, SQLite and
+      # miniredis, and the end-to-end scenarios. No race detector here: the
+      # unit job runs it, and the race-enabled integration suite runs nightly
+      # in stress.yml (shuffled, three times). Under the race detector this
+      # job took three times as long and its clock-sensitive tests flaked when
+      # the six runners and a local gate shared the laptop (2026-11-06).
+      # An AWS instance is new for each job, so ~/.embedded-postgres-go is
+      # empty, and every store package's test binary unpacks the Postgres
+      # archive into that one directory when it starts. They start together,
+      # and a package that looked while another was still unpacking found
+      # initdb without postgres beside it and failed without running a test
+      # (three times by 2026-11-16, docs/flakes.md). So one test process starts
+      # a server alone first, and the suite finds the directory whole.
+      # nothing on loa-ci (an instance runs one job; .github/actions/heavy-lane)
+      - uses: ./.github/actions/heavy-lane
+
+      # The Redis store's real-server suites (store/redis, telemetry/fleet,
+      # the root's TestRedisClient_) skip without ARBOR_VALKEY_SERVER, and did
+      # on every run until K-1 (2026-11-17). The server is built from source
+      # by scripts/build-valkey.sh (about 22 s on an AWS runner) and kept under
+      # ~/.cache/loa-valkey by the script's hash: an AWS instance is new
+      # for each job and builds it every time. The build goes to this job's
+      # own directory and is moved into place, so two jobs building at once
+      # never see half a binary.
+      # The job runs its own copy, so the check after the tests can tell its
+      # servers from another job's.
+      - name: a real Valkey server for the Redis suites
+        run: |
+          key="$(sha256sum scripts/build-valkey.sh | cut -c1-16)"
+          kept="$HOME/.cache/loa-valkey/$key/valkey-server"
+          if [ -x "$kept" ]; then
+            echo "valkey-server kept from an earlier job: $kept"
+          else
+            built="$(bash scripts/build-valkey.sh "$RUNNER_TEMP/valkey-build" | tail -1)"
+            [ -x "$built" ] || { echo "::error::no valkey-server was built"; exit 1; }
+            mkdir -p "$(dirname "$kept")"
+            cp "$built" "$kept.$RUNNER_NAME" && mv -f "$kept.$RUNNER_NAME" "$kept"
+            rm -rf "$RUNNER_TEMP/valkey-build"
+          fi
+          bin="$RUNNER_TEMP/valkey/valkey-server"
+          mkdir -p "$(dirname "$bin")" && cp "$kept" "$bin"
+          "$bin" --version || { echo "::error::valkey-server does not run"; exit 1; }
+          echo "ARBOR_VALKEY_SERVER=$bin" >> "$GITHUB_ENV"
+          # the Redis suites fail, not skip, without the server from here on (RequireValkey, pull request 839)
+          echo "ARBOR_REQUIRE_VALKEY=1" >> "$GITHUB_ENV"
+
+      - name: unpack the embedded Postgres once, before the packages start together
+        run: |
+          go test -tags integration -count=1 -run '^TestAStartOnATakenPortIsTriedAgainOnAnother$' ./store/integtest/
+          bin="$(ls -d "$HOME"/.embedded-postgres-go/bin-*/bin | head -1)"
+          for b in postgres initdb pg_ctl; do
+            [ -x "$bin/$b" ] || { echo "::error::the embedded Postgres is not whole: no $b in $bin"; exit 1; }
+          done
+          echo "the embedded Postgres is unpacked in $bin"
+
+      # on the host at the lowest priority, as the one-job suite and for its
+      # reason; on an AWS instance the job is alone and the nice changes nothing
+      - name: go test -tags integration
+        run: nice -n 19 go test -tags integration -timeout 20m ./...
+
+      # The plan survey's whole grid (262 s on an AWS runner, measured on pull
+      # request 196; 77 to 119 s on the M5; the step above runs its subset).
+      # Runs only when the step above passed (the default success()) and the
+      # stores changed since main's last green full run, or that is unknown
+      # (see `changes`, survey). The script's verdict is the test's, and a test
+      # that did not run fails it. A failure is a changed plan: the test
+      # asserts a checked-in list of cells (docs/ci-verdicts.md). The nightly
+      # stress run surveys the whole grid every night as well (stress.yml).
+      - name: plan survey, whole grid (the stores changed)
+        if: ${{ needs.changes.outputs.survey == 'true' }}
+        run: scripts/plan-survey.sh 60m
+
+      # the harness ends each server it starts; one of this job's left running
+      # is a leak (the host's other jobs run their own copies, not counted)
+      - name: nothing of this job's Valkey is left running
+        if: ${{ always() && env.ARBOR_VALKEY_SERVER != '' }}
+        run: |
+          left=""
+          for pid in $(pgrep -x valkey-server || true); do
+            [ "$(readlink "/proc/$pid/exe" 2>/dev/null)" = "$ARBOR_VALKEY_SERVER" ] && left="$left $pid"
+          done
+          if [ -n "$left" ]; then
+            echo "::error::this job's valkey-server is still running:$left"
+            kill $left 2>/dev/null || true
+            exit 1
+          fi
+          echo "no valkey-server of this job's is running"
+
+      - uses: ./.github/actions/heavy-lane
+        if: always()
+        with:
+          at: end
+
+      - uses: ./.github/actions/pool
+        if: always()
+        with:
+          at: end
+
+  # The actor ledger's page on every state of the statistics at 10,000 and
+  # 30,000 rows (scripts/plan-survey.sh's ledger part,
+  # TestAnActorLedgerPageIsReadFirstOnEveryStatisticsState, K-76; its 1,000-row
+  # cells run in integration's ordinary step). 700 s on the M5 Pro, so a job of
+  # its own on its own instance, beside integration and never after it: main's
+  # full run and a dispatch, not only=integration, never a pull request. The
+  # script's verdict is the test's, and a test that did not run fails it. A
+  # failure is a ledger page that reads the ledger; owner backend.
+  plan-ledger:
+    name: plan survey, the ledger's page
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && inputs.only != 'integration' && needs.changes.outputs.tested_by == '' }}
+    # on an AWS instance (an m8g, disk-bound seeding) the test ran past 50
+    # minutes (2026-11-20), and an instance lives under the hour: when the
+    # first runs on loa-ci say so, devops sets this job's timeout and the
+    # test's own from them
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # the test's own 60 and setup (the heavy lane's wait is gone with the hyperv host); the
+    # instance's own lifetime (330) is only a backstop
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      # git and bash are proved by running them, and the tests are told they must be there (a skip is unseen: docs/ci-verdicts.md)
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,bash
+
+      # the heavy lane (.github/actions/heavy-lane) does nothing on loa-ci
+      - uses: ./.github/actions/heavy-lane
+        with:
+          wait-minutes: "360"
+
+      # one package, -p 1: the embedded Postgres is unpacked by this test alone
+      - name: plan survey, the ledger's page
+        run: scripts/plan-survey.sh 60m ledger
+
+      - uses: ./.github/actions/heavy-lane
+        if: always()
+        with:
+          at: end
+
+      - uses: ./.github/actions/pool
+        if: always()
+        with:
+          at: end
+
+  sdk:
+    name: sdk
+    needs: changes
+    # not for a change of documents only (the job `documents` runs instead) nor
+    # for a tree a green run has tested (see `changes`); a skipped required
+    # check counts as passed
+    if: ${{ !cancelled() && needs.changes.outputs.documents_only != 'true' && needs.changes.outputs.tested_by == '' && inputs.only != 'integration' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      # A merge's conflict markers must not land: they reached main in
+      # docs/tasks.md through a merge commit (2026-11-12). The fourth marker is
+      # diff3's base line (||||||| ), which this machine's git writes. This is the cheapest
+      # required job, so the guard lives here though it is not about the SDK.
+      # It reads every tracked file; a fixture that needs such a line gets an
+      # exclusion here, by path.
+      - name: no conflict markers in tracked files
+        run: |
+          if git grep -nE '^(<{7} |>{7} |\|{7} |={7}$)' -- . ; then
+            echo "::error::conflict markers in the files above"
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm # six runners share one home: never one install dir
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: install
+        working-directory: sdk
+        run: pnpm install --frozen-lockfile --store-dir "$HOME/.pnpm-store/${{ runner.name }}"
+
+      - name: typecheck
+        working-directory: sdk
+        run: pnpm -s typecheck
+
+      - name: test
+        working-directory: sdk
+        run: pnpm -s test
+
+  client:
+    name: client
+    needs: changes
+    # not for a change of documents only (the job `documents` runs instead) nor
+    # for a tree a green run has tested (see `changes`); a skipped required
+    # check counts as passed
+    if: ${{ !cancelled() && needs.changes.outputs.documents_only != 'true' && needs.changes.outputs.tested_by == '' && inputs.only != 'integration' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm # six runners share one home: never one install dir
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: install
+        working-directory: client
+        run: pnpm install --frozen-lockfile --store-dir "$HOME/.pnpm-store/${{ runner.name }}"
+
+      - name: typecheck
+        working-directory: client
+        run: pnpm -s typecheck
+
+      - name: test
+        working-directory: client
+        run: pnpm -s test
+
+      - name: build
+        working-directory: client
+        run: pnpm -s build
+
+  web:
+    name: web
+    needs: changes
+    # not for a change of documents only (the job `documents` runs instead) nor
+    # for a tree a green run has tested (see `changes`); a skipped required
+    # check counts as passed
+    if: ${{ !cancelled() && needs.changes.outputs.documents_only != 'true' && needs.changes.outputs.tested_by == '' && inputs.only != 'integration' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm # six runners share one home: never one install dir
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: install
+        working-directory: web
+        run: pnpm install --frozen-lockfile --store-dir "$HOME/.pnpm-store/${{ runner.name }}"
+
+      - name: typecheck
+        working-directory: web
+        run: pnpm -s typecheck
+
+      - name: test
+        working-directory: web
+        run: pnpm -s vitest run
+
+  build:
+    name: build
+    needs: changes
+    # not for a change of documents only (the job `documents` runs instead) nor
+    # for a tree a green run has tested (see `changes`); a skipped required
+    # check counts as passed
+    if: ${{ !cancelled() && needs.changes.outputs.documents_only != 'true' && needs.changes.outputs.tested_by == '' && inputs.only != 'integration' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/pool
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm # six runners share one home: never one install dir
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # make build: builds web/ (tsc + vite into ui/dist, which the binary
+      # embeds), emits the SDK's .d.ts into script/tsgen/sdkdts, then
+      # go builds cmd/arbor.
+      - name: make build
+        run: make build
+
+      # The binary is built and thrown away: the job proves the build. It was
+      # uploaded as an artifact until 2026-11-13, 72 MB a run with nothing
+      # reading it, and 29 GB of those filled the organization's artifact
+      # storage: every upload in every job then failed ("Artifact storage quota
+      # has been hit"), the shards' records among them, and main went red.
+      # A release is built by release.yml from its tag.
+      # ... and carries the SDK's declarations (its --version says so): the
+      # same check release.yml makes on a tag, made here so a change that
+      # stops the declarations reaching the binary is red before it merges.
+      - name: the binary runs and carries the SDK's declarations
+        run: |
+          reported="$(./bin/arbor --version)"
+          echo "$reported"
+          case "$reported" in
+            *"sdk-types: embedded"*) ;;
+            *) echo "::error::the binary has no SDK declarations"; exit 1 ;;
+          esac
+
+
+  # A scheduled (or dispatched) run on main is main's whole suite. Red, it
+  # opens one issue labelled ci-scheduled, or comments on the open one, naming
+  # the merges since the last green full run: the first of them to have broken
+  # it fixes it first. Green, it closes that issue. devops's watch tells tsar
+  # either way. Red only because jobs lost their runner or their turn on the
+  # heavy lane, so that no test failed (scripts/rerun-lost-runner.sh decides
+  # which), it opens nothing on the first attempt: rerun-lost-runner.yml reruns
+  # those jobs when the run completes (a run cannot rerun its own jobs while it
+  # runs), and this job runs again with them. On a later attempt it opens the
+  # issue naming the runners or the lane, never the merges.
+  scheduled:
+    name: scheduled verdict
+    needs: [changes, go, integration, plan-ledger]
+    # not for the fallback cron covered by a dispatched run, whose own verdict counts
+    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && inputs.only != 'integration' && needs.changes.outputs.tested_by == '' }}
+    runs-on: ${{ fromJSON(vars.CI_LIGHT_LANE || '["self-hosted","linux","x64","loa-light"]') }}
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read # a failed job's annotations, to tell a lane timeout from a test
+      contents: read
+      issues: write
+    steps:
+      # the two always-on light runners (loa-light-1 and loa-light-2, label loa-light),
+      # never one of the ephemeral heavy runners (loa-ci-*, label loa-ci)
+      - name: on the light runner
+        run: |
+          case "$RUNNER_NAME" in
+          loa-light-*) echo "light lane: $RUNNER_NAME" ;;
+          loa-ci-*) echo "light lane on AWS, CI_LIGHT_LANE while the light runners are down: $RUNNER_NAME" ;;
+          *) echo "::error title=a light job on ${RUNNER_NAME}::this job asks for loa-light, the two always-on light runners (loa-light-1 and loa-light-2); ${RUNNER_NAME} carries that label too, so heavy and light work could meet. Take loa-light off it."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+      - name: gh on this runner # the light runners carry none
+        run: scripts/ensure-gh.sh
+      - name: open, update or close the issue
+        # bash, so pipefail is on
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          SHA: ${{ github.sha }}
+          GO: ${{ needs.go.result }}
+          INTEGRATION: ${{ needs.integration.result }}
+          PLAN_LEDGER: ${{ needs.plan-ledger.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label=ci-scheduled
+          open="$(gh issue list -R "$REPO" --label "$label" --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)"
+          if [ "$GO" = success ] && [ "$INTEGRATION" = success ] && [ "$PLAN_LEDGER" = success ]; then
+            echo "main's whole suite is green at $SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ -n "$open" ]; then gh issue close "$open" -R "$REPO" -c "Green again at ${SHA:0:8}: $RUN_URL"; fi
+            exit 0
+          fi
+          # red: did any test fail, or did jobs only lose their runner or their turn on the lane?
+          # (a classification that could not be made counts as a failure: the issue names the merges)
+          classified="$(CLASSIFY=1 scripts/rerun-lost-runner.sh "$RUN_ID" "$ATTEMPT")" || classified="not classified"
+          printf '%s\n' "$classified" | tee -a "$GITHUB_STEP_SUMMARY"
+          lost=0 lane=0 other=""
+          read -r lost lane other < <(printf '%s\n' "$classified" | tail -1 |
+            sed -n 's/^classified: lost=\([0-9]*\) lane=\([0-9]*\) other=\([0-9]*\)$/\1 \2 \3/p') || true
+          if [ -n "$other" ] && [ "$other" = 0 ] && [ $((lost + lane)) -gt 0 ]; then
+            if [ "$ATTEMPT" = 1 ]; then
+              echo "no test failed at $SHA: $lost job(s) lost a runner, $lane had no turn on the heavy lane; rerun-lost-runner.yml reruns them, so no issue" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            body="$(printf 'Main'"'"'s scheduled full run is red at %s on attempt %s, and no test failed: %s job(s) lost a runner and %s had no turn on the heavy lane, again after the rerun, so nothing of their suites ran.\n\n%s\n\n%s\n\nNot a merge'"'"'s failure: the runners or the lane (devops; .github/actions/heavy-lane, docs/scheduled-work.md).' \
+              "${SHA:0:8}" "$ATTEMPT" "$lost" "$lane" "$RUN_URL" "$classified")"
+          else
+          # the commit the last green full run tested, scheduled or dispatched
+          last="$( { gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=schedule&status=success&per_page=1" --jq '.workflow_runs[] | [.created_at, .head_sha] | @tsv'
+                     gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=workflow_dispatch&status=success&per_page=1" --jq '.workflow_runs[] | [.created_at, .head_sha] | @tsv'
+                   } 2>/dev/null | sort -r | head -1 | cut -f2)"
+          if [ -n "$last" ]; then
+            merges="$(gh api "repos/$REPO/compare/$last...$SHA" --jq '.commits[] | select(.parents | length > 1) | "- \(.sha[0:8]) \(.commit.message | split("\n")[0])"' 2>/dev/null || true)"
+            since="since the last green full run at ${last:0:8}"
+          else
+            merges=""
+            since="(no green full run is on record yet)"
+          fi
+          body="$(printf 'Main'"'"'s scheduled full run is red at %s: go %s, integration %s, the ledger'"'"'s plan survey %s.\n\n%s\n\nThe merges %s:\n%s\n\nThe first merge that broke it fixes it first (CLAUDE.md, \"Landing a change\").' \
+            "${SHA:0:8}" "$GO" "$INTEGRATION" "$PLAN_LEDGER" "$RUN_URL" "$since" "${merges:-- none listed}")"
+          fi
+          gh label create "$label" -R "$REPO" --color B60205 --description "main's scheduled full run is red" 2>/dev/null || true
+          if [ -n "$open" ]; then
+            gh issue comment "$open" -R "$REPO" -b "$body"
+          else
+            gh issue create -R "$REPO" -t "Main's scheduled full run is red" -l "$label" -b "$body"
+          fi
+          printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"

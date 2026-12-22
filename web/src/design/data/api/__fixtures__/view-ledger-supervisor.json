@@ -1,0 +1,348 @@
+{
+  "as_of": "2026-11-09T20:09:32.389228-08:00",
+  "head": {
+    "env": "local",
+    "id": "seed-supervisor.caa1c1d3-2b0d-4d15-bccf-75c5bbffbb57",
+    "app": "seed-supervisor",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-supervisor",
+    "status": "running",
+    "state": "parked",
+    "kind": "live",
+    "created_at": "2026-11-10T00:59:30.527524Z",
+    "elapsed_ms": 11401861,
+    "last_activity_at": "2026-11-10T00:59:40.787306Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 9
+  },
+  "actors": [
+    {
+      "id": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "name": "front",
+      "kind": "agent",
+      "instanced": false,
+      "created_at": "2026-11-10T00:59:30.527524Z"
+    },
+    {
+      "id": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "name": "supervisor",
+      "kind": "agent",
+      "instanced": false,
+      "created_at": "2026-11-10T00:59:30.527524Z"
+    },
+    {
+      "id": "seed-supervisor.8b539077-07de-4694-bb47-1d4159c768c5",
+      "name": "watcher",
+      "kind": "agent",
+      "instanced": false,
+      "created_at": "2026-11-10T00:59:30.527524Z"
+    }
+  ],
+  "rows": [
+    {
+      "session_step": 1,
+      "pos": 1701,
+      "at": "2026-11-10T00:59:30.540514Z",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "epoch": 1,
+      "step": 1,
+      "final": true,
+      "kind": "consumed",
+      "consumed": [
+        {
+          "kind": "boot",
+          "seq": 1694
+        }
+      ],
+      "calls": [],
+      "sent": [],
+      "marks": [],
+      "notes": [],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1701
+    },
+    {
+      "session_step": 2,
+      "pos": 1703,
+      "at": "2026-11-10T00:59:30.540546Z",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 1,
+      "step": 1,
+      "final": true,
+      "kind": "consumed",
+      "consumed": [
+        {
+          "kind": "boot",
+          "seq": 1692
+        }
+      ],
+      "calls": [],
+      "sent": [],
+      "marks": [],
+      "notes": [],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1703
+    },
+    {
+      "session_step": 3,
+      "pos": 1705,
+      "at": "2026-11-10T00:59:30.540566Z",
+      "agent": "seed-supervisor.8b539077-07de-4694-bb47-1d4159c768c5",
+      "actor": "watcher",
+      "epoch": 1,
+      "step": 1,
+      "final": true,
+      "kind": "consumed",
+      "consumed": [
+        {
+          "kind": "boot",
+          "seq": 1693
+        }
+      ],
+      "calls": [],
+      "sent": [],
+      "marks": [],
+      "notes": [],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1705
+    },
+    {
+      "session_step": 4,
+      "pos": 1715,
+      "at": "2026-11-10T00:59:30.546063Z",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 2,
+      "step": 1,
+      "final": false,
+      "kind": "failed",
+      "consumed": [],
+      "calls": [],
+      "sent": [
+        {
+          "kind": "turn_crashed",
+          "pos": 1717,
+          "to_agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc"
+        }
+      ],
+      "marks": [
+        {
+          "kind": "failed",
+          "detail": "turn_crashed",
+          "open": true
+        }
+      ],
+      "notes": [],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1717
+    },
+    {
+      "session_step": 5,
+      "pos": 1718,
+      "at": "2026-11-10T00:59:30.606894Z",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 3,
+      "step": 1,
+      "final": false,
+      "kind": "failed",
+      "consumed": [],
+      "calls": [],
+      "sent": [
+        {
+          "kind": "turn_crashed",
+          "pos": 1720,
+          "to_agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc"
+        }
+      ],
+      "marks": [
+        {
+          "kind": "failed",
+          "detail": "turn_crashed",
+          "open": true
+        }
+      ],
+      "notes": [],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1720
+    },
+    {
+      "session_step": 6,
+      "pos": 1721,
+      "at": "2026-11-10T00:59:31.544917Z",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 4,
+      "step": 1,
+      "final": false,
+      "kind": "failed",
+      "consumed": [],
+      "calls": [],
+      "sent": [
+        {
+          "kind": "turn_crashed",
+          "pos": 1723,
+          "to_agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc"
+        }
+      ],
+      "marks": [
+        {
+          "kind": "failed",
+          "detail": "turn_crashed",
+          "open": true
+        }
+      ],
+      "notes": [],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1723
+    },
+    {
+      "session_step": 7,
+      "pos": 1726,
+      "at": "2026-11-10T00:59:32.542098Z",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 5,
+      "step": 1,
+      "final": true,
+      "kind": "parked",
+      "consumed": [
+        {
+          "kind": "user_msg",
+          "seq": 1696
+        },
+        {
+          "kind": "user_msg",
+          "seq": 1697
+        }
+      ],
+      "calls": [],
+      "sent": [
+        {
+          "kind": "error",
+          "pos": 1727,
+          "outbox": true
+        },
+        {
+          "kind": "park",
+          "pos": 1729,
+          "to_agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc"
+        }
+      ],
+      "marks": [
+        {
+          "kind": "park",
+          "detail": "park",
+          "open": true
+        }
+      ],
+      "notes": [],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1729
+    },
+    {
+      "session_step": 8,
+      "pos": 1824,
+      "at": "2026-11-10T00:59:40.780561Z",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "epoch": 2,
+      "step": 1,
+      "final": false,
+      "kind": "called",
+      "consumed": [
+        {
+          "kind": "turn_crashed",
+          "seq": 1717,
+          "from_agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+          "from_step": 4
+        },
+        {
+          "kind": "turn_crashed",
+          "seq": 1720,
+          "from_agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+          "from_step": 5
+        },
+        {
+          "kind": "turn_crashed",
+          "seq": 1723,
+          "from_agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+          "from_step": 6
+        },
+        {
+          "kind": "park",
+          "seq": 1729,
+          "from_agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+          "from_step": 7
+        }
+      ],
+      "calls": [
+        {
+          "tool": "supervisor.inspect",
+          "call_id": "chatcmpl-tool-8e586a4df6306a5a",
+          "state": "held"
+        },
+        {
+          "tool": "supervisor.diagnosis",
+          "call_id": "chatcmpl-tool-bce39f59ae6e9554",
+          "state": "held"
+        },
+        {
+          "tool": "supervisor.note",
+          "call_id": "chatcmpl-tool-a4ca1e799770e561",
+          "state": "held"
+        }
+      ],
+      "sent": [],
+      "marks": [],
+      "notes": [
+        "loop.tools_changed",
+        "arbor.state"
+      ],
+      "cost_micros": 313,
+      "fork_point": true,
+      "fork_at": 1824
+    },
+    {
+      "session_step": 9,
+      "pos": 1825,
+      "at": "2026-11-10T00:59:40.787306Z",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "epoch": 2,
+      "step": 2,
+      "final": true,
+      "kind": "consumed",
+      "consumed": [],
+      "calls": [],
+      "sent": [],
+      "marks": [],
+      "notes": [
+        "loop.supervisor.diagnosis",
+        "arbor.state"
+      ],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1826
+    }
+  ],
+  "grades": []
+}

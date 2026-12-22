@@ -1,0 +1,42 @@
+{
+  "env": "local",
+  "as_of": "2026-11-09T17:16:12.9338-08:00",
+  "app": "care",
+  "releases": [
+    {
+      "version": "0.1.0-dev.2",
+      "digest": "919b70ff5169484045b61a086bad34940a4beb245b947be64b92a3dab45fcd69",
+      "note": "",
+      "created_at": "2026-11-10T00:57:54.264639Z",
+      "created_by": "arbor-node",
+      "revisions": [
+        3
+      ],
+      "labels": [
+        "latest"
+      ],
+      "unpublished": false,
+      "check": {
+        "blocking": 0,
+        "warnings": 0
+      }
+    },
+    {
+      "version": "0.1.0-dev.1",
+      "digest": "e614e1c29a3bdc3c4c4a58484b725c5b92427234288763404a6d70dbf96f5e9d",
+      "note": "",
+      "created_at": "2026-11-09T22:20:58.020531Z",
+      "created_by": "arbor-node",
+      "revisions": [
+        1,
+        2
+      ],
+      "labels": [],
+      "unpublished": false,
+      "check": {
+        "blocking": 0,
+        "warnings": 0
+      }
+    }
+  ]
+}

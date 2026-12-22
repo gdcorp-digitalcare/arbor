@@ -1,0 +1,1480 @@
+{
+ "session": {
+  "ID": "withdraw.00000000-0000-4000-8000-000000000001",
+  "Placement": "withdraw",
+  "ExternalID": "",
+  "EntryAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+  "App": "withdraw",
+  "Release": "0.1.0-dev.1",
+  "Revision": 2,
+  "Partition": "",
+  "PartitionMode": "",
+  "Build": "472980252606bcd117d54b35a2aa55c9f6b900a7b5bf268efbc09a0a0028e2eb",
+  "Manifest": {
+   "app": "withdraw",
+   "roots": [
+    "desk"
+   ],
+   "session": {
+    "exposed": [
+     {
+      "root": "desk"
+     }
+    ]
+   },
+   "agents": {
+    "desk": {
+     "instructions": "DESK: you help.",
+     "modules": {
+      "wake": {
+       "debounce": "300ms",
+       "debounceInitial": "0ms",
+       "debounceAfterTurns": 1,
+       "mergeMidTurn": true,
+       "maxSteps": 25
+      },
+      "subagents": {
+       "templates": [
+        {
+         "template": "reporter"
+        },
+        {
+         "template": "silent"
+        }
+       ]
+      },
+      "pick_slot": {},
+      "refund": {}
+     },
+     "client_tools": [
+      {
+       "name": "pick_slot",
+       "description": "Ask the customer for a slot.",
+       "params": {
+        "type": "object"
+       }
+      }
+     ],
+     "tool_params": {
+      "pick_slot": [],
+      "refund": []
+     }
+    },
+    "reporter": {
+     "instructions": "REPORTER: you report one line.",
+     "modules": {}
+    },
+    "silent": {
+     "kind": "actor",
+     "modules": {}
+    }
+   }
+  },
+  "Params": {
+   "inputs": {},
+   "models": {
+    "desk": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    },
+    "reporter": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    },
+    "silent": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "roles": {
+    "user": [
+     "service",
+     "employee"
+    ]
+   },
+   "sources": {
+    "settings": "ed46d8461b05bff47f3f2eb93b729e5c481726ffdb5004beb980803cff3cbc14",
+    "base": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "vars": {}
+  },
+  "Status": "running",
+  "Kind": "live",
+  "Grants": [
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "arbortest"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "arbortest"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "withdraw.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "withdraw.00000000-0000-4000-8000-000000000002"
+   }
+  ],
+  "Labels": {
+   "arbor.ingress": "latest"
+  },
+  "Meter": {
+   "model_calls": 2,
+   "steps": 7,
+   "tokens_in": 1407,
+   "tokens_out": 7,
+   "unpriced_calls": 2
+  },
+  "Caps": null,
+  "CreatedAt": "2026-11-11T15:34:00Z",
+  "ClosedAt": null,
+  "ForkedFrom": null,
+  "Participants": [
+   {
+    "id": "p1",
+    "role": "user",
+    "subject": "arbortest",
+    "audience": "service",
+    "scopes": [
+     "admin:read",
+     "admin:write",
+     "bundles:publish",
+     "identities:write",
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:read_all",
+     "sessions:write",
+     "settings:write"
+    ],
+    "joined_at": "2026-11-11T15:34:00Z"
+   }
+  ],
+  "Archive": null,
+  "Successor": "",
+  "Predecessor": "",
+  "ClockOffset": 0
+ },
+ "agents": [
+  {
+   "ID": "withdraw.00000000-0000-4000-8000-000000000002",
+   "SessionID": "withdraw.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/withdraw.00000000-0000-4000-8000-000000000002",
+   "DefinitionURN": "withdraw:desk:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "service",
+      "employee"
+     ]
+    },
+    "pick_slot": {},
+    "refund": {},
+    "subagents": {
+     "templates": [
+      {
+       "template": "reporter"
+      },
+      {
+       "template": "silent"
+      }
+     ]
+    },
+    "wake": {
+     "debounce": "300ms",
+     "debounceInitial": "0ms",
+     "debounceAfterTurns": 1,
+     "mergeMidTurn": true,
+     "maxSteps": 25
+    }
+   },
+   "Status": "running",
+   "State": {
+    "arbor": {
+     "calls": {
+      "count": 1
+     }
+    }
+   },
+   "Projection": {},
+   "Epoch": 4,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T15:34:30Z",
+   "LastTurnAt": "2026-11-11T15:34:00Z",
+   "TurnCount": 4,
+   "FailedTurns": 0,
+   "FinalEpoch": 4,
+   "Meter": {
+    "model_calls": 2,
+    "steps": 7,
+    "tokens_in": 1407,
+    "tokens_out": 7,
+    "unpriced_calls": 2
+   },
+   "Subtree": {
+    "model_calls": 2,
+    "steps": 7,
+    "tokens_in": 1407,
+    "tokens_out": 7,
+    "unpriced_calls": 2
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "desk",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 16,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  }
+ ],
+ "now": "2026-11-11T15:34:00Z",
+ "rows": [
+  {
+   "Pos": 1,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 2,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p1",
+    "role": "user",
+    "subject": "arbortest",
+    "audience": "service"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 3,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "pick_slot please"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 4,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 5,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "withdraw.00000000-0000-4000-8000-000000000002",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 5,
+    "Entries": [
+     {
+      "kind": "boot",
+      "payload": {},
+      "role": "user",
+      "seq": 1
+     }
+    ],
+    "Processed": [
+     1
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 6,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "pick_slot please"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 7,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "withdraw.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 7,
+    "Entries": [
+     {
+      "type": "message",
+      "role": "user",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "pick_slot please"
+       }
+      ],
+      "arbor": {
+       "kind": "user_msg",
+       "seq": 3,
+       "speaker": {
+        "participant": "p1",
+        "role": "user"
+       }
+      }
+     },
+     {
+      "type": "function_call",
+      "status": "completed",
+      "callId": "call-1-1",
+      "name": "pick_slot",
+      "arguments": "{}",
+      "arbor": {
+       "served": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "rank": 0
+       },
+       "usage": {
+        "input": 638,
+        "output": 1,
+        "cache_read": 0,
+        "cache_write": 0,
+        "reasoning": 0
+       },
+       "cost": {
+        "priced": false,
+        "total_micros": null,
+        "source": "unpriced"
+       },
+       "exchange": "art_797885f482957c61b08809929e6505f39e23f2edfe145616de82d3a0f3b49edd",
+       "digest": {
+        "context_hash": "4f924574d98e9f3bf1b7c24cb970b2fd",
+        "tools_hash": "7958e5b0268472e3b86a41ee915f55ce",
+        "items": {
+         "history": 0,
+         "journal": 0,
+         "pending": 1,
+         "total": 1
+        },
+        "chars": 2472,
+        "tools": [
+         "get_time",
+         "spawn",
+         "join",
+         "close",
+         "send",
+         "pick_slot",
+         "refund"
+        ],
+        "tool_schemas": [
+         "efddc7bd8bbcef73",
+         "42d29ebc846e6b5c",
+         "29c7035f2b64c9ee",
+         "1fab07d3bee9859b",
+         "3c566edeb1840c6f",
+         "a2c799262a3ce3c1",
+         "a2c799262a3ce3c1"
+        ],
+        "candidates": [
+         "scripted-1"
+        ]
+       }
+      }
+     }
+    ],
+    "Processed": [
+     3
+    ],
+    "Meter": {
+     "model_calls": 1,
+     "steps": 1,
+     "tokens_in": 638,
+     "tokens_out": 1,
+     "unpriced_calls": 1
+    },
+    "Final": false,
+    "Notes": [
+     {
+      "type": "loop.tools_changed",
+      "body": {
+       "agent_id": "withdraw.00000000-0000-4000-8000-000000000002",
+       "added": [
+        {
+         "name": "get_time",
+         "schema_hash": "efddc7bd8bbcef73"
+        },
+        {
+         "name": "spawn",
+         "schema_hash": "42d29ebc846e6b5c"
+        },
+        {
+         "name": "join",
+         "schema_hash": "29c7035f2b64c9ee"
+        },
+        {
+         "name": "close",
+         "schema_hash": "1fab07d3bee9859b"
+        },
+        {
+         "name": "send",
+         "schema_hash": "3c566edeb1840c6f"
+        },
+        {
+         "name": "pick_slot",
+         "schema_hash": "a2c799262a3ce3c1"
+        },
+        {
+         "name": "refund",
+         "schema_hash": "a2c799262a3ce3c1"
+        }
+       ],
+       "removed": [],
+       "hash": "7958e5b0268472e3b86a41ee915f55ce"
+      }
+     },
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "1c585136d2252951eb832cd282012078e9714465542b5374103847056679a0f5",
+       "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 8,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "withdraw.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 2,
+    "Pos": 8,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "loop.call_requested",
+      "body": {
+       "call_id": "call-1-1",
+       "expires_at": "2026-11-11T15:44:00Z",
+       "reason": "client",
+       "to": {
+        "participant": "p1"
+       },
+       "tool": "pick_slot"
+      }
+     },
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "1fad70cfdcb9b8dc2251570e3e894fa2ce20c1ea2c247a1617d9c15c536a0936",
+       "before": "1c585136d2252951eb832cd282012078e9714465542b5374103847056679a0f5"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 9,
+   "Entry": "message",
+   "Kind": "wake",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 9,
+   "Payload": {
+    "call_id": "call-1-1",
+    "kind": "call_timeout",
+    "text": "nobody answered pick_slot in time"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   },
+   "DeliverAt": "2026-11-11T15:44:00Z"
+  },
+  {
+   "Pos": 10,
+   "Entry": "outbox",
+   "Kind": "call_waiting",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "agent_id": "withdraw.00000000-0000-4000-8000-000000000002",
+    "arguments": {},
+    "call_id": "call-1-1",
+    "expires_at": "2026-11-11T15:44:00Z",
+    "params": {
+     "type": "object"
+    },
+    "reason": "client",
+    "to": {
+     "participant": "p1"
+    },
+    "tool": "pick_slot"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 11,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 11,
+   "Payload": {
+    "text": "are you there?"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 12,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 11,
+   "Payload": {
+    "text": "are you there?"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 13,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "withdraw.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 1,
+    "Pos": 13,
+    "Entries": [],
+    "Processed": [
+     11
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "c88a13eb3775ecfbf46939171c4db771430a807b150a200577b2099a2c6c3263",
+       "before": "1fad70cfdcb9b8dc2251570e3e894fa2ce20c1ea2c247a1617d9c15c536a0936"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 14,
+   "Entry": "message",
+   "Kind": "client_event",
+   "FromAgent": "",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 14,
+   "Payload": {
+    "subtype": "call_answer",
+    "call_id": "call-1-1",
+    "kind": "result",
+    "result": {
+     "slot": "fri"
+    },
+    "by": "arbortest"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 15,
+   "Entry": "processed",
+   "Kind": "client_event",
+   "FromAgent": "",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 14,
+   "Payload": {
+    "subtype": "call_answer",
+    "call_id": "call-1-1",
+    "kind": "result",
+    "result": {
+     "slot": "fri"
+    },
+    "by": "arbortest"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 16,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "withdraw.00000000-0000-4000-8000-000000000002",
+    "Epoch": 4,
+    "Step": 1,
+    "Pos": 16,
+    "Entries": [
+     {
+      "type": "function_call_result",
+      "status": "completed",
+      "callId": "call-1-1",
+      "name": "pick_slot",
+      "output": "{\"slot\":\"fri\"}"
+     }
+    ],
+    "Processed": [
+     14
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": [
+     {
+      "type": "loop.call_answered",
+      "body": {
+       "by": "arbortest",
+       "call_id": "call-1-1",
+       "kind": "result",
+       "reason": "client",
+       "to": {
+        "participant": "p1"
+       },
+       "tool": "pick_slot"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 17,
+   "Entry": "withdrawn",
+   "Kind": "wake",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "Seq": 9,
+   "Payload": {
+    "call_id": "call-1-1",
+    "kind": "call_timeout",
+    "text": "nobody answered pick_slot in time"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 18,
+   "Entry": "outbox",
+   "Kind": "call_settled",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "agent_id": "withdraw.00000000-0000-4000-8000-000000000002",
+    "call_id": "call-1-1",
+    "reason": "client",
+    "settled": "answered",
+    "to": {
+     "participant": "p1"
+    },
+    "tool": "pick_slot"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 19,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "withdraw.00000000-0000-4000-8000-000000000002",
+    "Epoch": 4,
+    "Step": 2,
+    "Pos": 19,
+    "Entries": [
+     {
+      "type": "message",
+      "role": "user",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "are you there?"
+       }
+      ],
+      "arbor": {
+       "kind": "user_msg",
+       "seq": 11,
+       "speaker": {
+        "participant": "p1",
+        "role": "user"
+       }
+      }
+     },
+     {
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+       {
+        "type": "output_text",
+        "text": "result: {\"slot\":\"fri\"}"
+       }
+      ],
+      "arbor": {
+       "served": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "rank": 0
+       },
+       "usage": {
+        "input": 769,
+        "output": 6,
+        "cache_read": 0,
+        "cache_write": 0,
+        "reasoning": 0
+       },
+       "cost": {
+        "priced": false,
+        "total_micros": null,
+        "source": "unpriced"
+       },
+       "exchange": "art_c2c6b4e4aed62474bfe71cfe782c035986a0042406ede772baff28ef589dc0c7",
+       "digest": {
+        "context_hash": "73b2b69aadd5f7f809545068dfcb51a5",
+        "tools_hash": "7958e5b0268472e3b86a41ee915f55ce",
+        "prefix_hash": "4f924574d98e9f3bf1b7c24cb970b2fd",
+        "items": {
+         "history": 2,
+         "journal": 1,
+         "pending": 1,
+         "total": 4
+        },
+        "chars": 2511,
+        "tools": [
+         "get_time",
+         "spawn",
+         "join",
+         "close",
+         "send",
+         "pick_slot",
+         "refund"
+        ],
+        "tool_schemas": [
+         "efddc7bd8bbcef73",
+         "42d29ebc846e6b5c",
+         "29c7035f2b64c9ee",
+         "1fab07d3bee9859b",
+         "3c566edeb1840c6f",
+         "a2c799262a3ce3c1",
+         "a2c799262a3ce3c1"
+        ],
+        "candidates": [
+         "scripted-1"
+        ]
+       }
+      }
+     }
+    ],
+    "Processed": null,
+    "Meter": {
+     "model_calls": 1,
+     "steps": 1,
+     "tokens_in": 769,
+     "tokens_out": 6,
+     "unpriced_calls": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 20,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "withdraw.00000000-0000-4000-8000-000000000002",
+    "Epoch": 4,
+    "Step": 3,
+    "Pos": 20,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "1c585136d2252951eb832cd282012078e9714465542b5374103847056679a0f5",
+       "before": "c88a13eb3775ecfbf46939171c4db771430a807b150a200577b2099a2c6c3263"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 21,
+   "Entry": "outbox",
+   "Kind": "reply",
+   "FromAgent": "withdraw.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "text": "result: {\"slot\":\"fri\"}"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  }
+ ],
+ "actors": [
+  {
+   "id": "withdraw.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "kind": "agent"
+  }
+ ],
+ "activities": [
+  {
+   "id": "withdraw.00000000-0000-4000-8000-000000000002:1",
+   "actor": "withdraw.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 1,
+   "pos": 5,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 1,
+     "last_step": 1,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "5",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 1,
+     "pos": 5,
+     "steps": [
+      {
+       "from": 1,
+       "to": 1
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "withdraw.00000000-0000-4000-8000-000000000002:2",
+   "actor": "withdraw.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 2,
+   "pos": 20,
+   "causes": [
+    {
+     "kind": "person",
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "pick_slot please"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "waiting",
+     "steps": 2,
+     "first_step": 2,
+     "last_step": 3,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    },
+    {
+     "epoch": 3,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 4,
+     "last_step": 4,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    },
+    {
+     "epoch": 4,
+     "woke": {
+      "kind": "answer",
+      "call_id": "call-1-1",
+      "tool": "pick_slot"
+     },
+     "outcome": "replied",
+     "steps": 3,
+     "first_step": 5,
+     "last_step": 7,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 6,
+   "cost_micros": 0,
+   "tokens_in": 1407,
+   "tokens_out": 7,
+   "model_calls": 2,
+   "tool_calls": 1,
+   "duration_ms": 0,
+   "outcome": "replied",
+   "acts": [
+    {
+     "key": "7",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 2,
+     "pos": 7,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "a user",
+        "id": "p1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "pick_slot please"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "pick_slot please"
+    },
+    {
+     "key": "7.1",
+     "kind": "said",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 2,
+     "pos": 7,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "said",
+      "verb": "Asked the model",
+      "parts": [
+       {
+        "k": "text",
+        "v": "→ called "
+       },
+       {
+        "k": "tool",
+        "v": "pick_slot"
+       }
+      ]
+     },
+     "rest": [],
+     "model": "scripted-1",
+     "provider": "scripted",
+     "tokens_in": 638,
+     "tokens_out": 1,
+     "calls": [
+      "pick_slot"
+     ],
+     "refs": {
+      "exchange": "art_797885f482957c61b08809929e6505f39e23f2edfe145616de82d3a0f3b49edd"
+     }
+    },
+    {
+     "key": "7.2",
+     "kind": "asked_person",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 2,
+     "pos": 16,
+     "steps": [
+      {
+       "from": 2,
+       "to": 3
+      },
+      {
+       "from": 5,
+       "to": 5
+      }
+     ],
+     "lead": {
+      "act": "asked_person",
+      "verb": "Asked",
+      "parts": [
+       {
+        "k": "person",
+        "v": "a user",
+        "id": "p1"
+       },
+       {
+        "k": "text",
+        "v": " to answer "
+       },
+       {
+        "k": "tool",
+        "v": "pick_slot"
+       },
+       {
+        "k": "text",
+        "v": " → "
+       },
+       {
+        "k": "quote",
+        "v": "{\"slot\":\"fri\"}"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "asked_person",
+       "verb": "Answered",
+       "parts": [
+        {
+         "k": "text",
+         "v": "by arbortest"
+        },
+        {
+         "k": "text",
+         "v": " after 0ms"
+        }
+       ]
+      },
+      {
+       "act": "withdrew",
+       "verb": "Withdrew",
+       "parts": [
+        {
+         "k": "text",
+         "v": "pick_slot's timeout"
+        }
+       ],
+       "mechanical": true
+      }
+     ],
+     "tool": "pick_slot",
+     "call_id": "call-1-1",
+     "args_preview": "{}",
+     "result_preview": "{\"slot\":\"fri\"}",
+     "duration_ms": 0,
+     "waited_ms": 0,
+     "answered_by": "arbortest",
+     "answer": "answered",
+     "refs": {
+      "exchange": "art_797885f482957c61b08809929e6505f39e23f2edfe145616de82d3a0f3b49edd",
+      "call_id": "call-1-1"
+     }
+    },
+    {
+     "key": "13",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 3,
+     "session_step": 4,
+     "pos": 13,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "a user",
+        "id": "p1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "are you there?"
+       }
+      ]
+     },
+     "rest": [],
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "are you there?"
+    },
+    {
+     "key": "19",
+     "kind": "said",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 4,
+     "session_step": 6,
+     "pos": 19,
+     "steps": [
+      {
+       "from": 6,
+       "to": 6
+      }
+     ],
+     "lead": {
+      "act": "said",
+      "verb": "Asked the model",
+      "parts": [
+       {
+        "k": "text",
+        "v": "→ replied"
+       }
+      ]
+     },
+     "rest": [],
+     "duration_ms": 0,
+     "model": "scripted-1",
+     "provider": "scripted",
+     "tokens_in": 769,
+     "tokens_out": 6,
+     "refs": {
+      "exchange": "art_c2c6b4e4aed62474bfe71cfe782c035986a0042406ede772baff28ef589dc0c7"
+     }
+    },
+    {
+     "key": "20",
+     "kind": "replied",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 4,
+     "session_step": 6,
+     "pos": 20,
+     "steps": [
+      {
+       "from": 6,
+       "to": 7
+      }
+     ],
+     "lead": {
+      "act": "replied",
+      "verb": "Replied",
+      "parts": [
+       {
+        "k": "quote",
+        "v": "result: {\"slot\":\"fri\"}"
+       }
+      ]
+     },
+     "rest": [],
+     "text": "result: {\"slot\":\"fri\"}",
+     "type": "reply",
+     "preview": "result: {\"slot\":\"fri\"}",
+     "refs": {
+      "exchange": "art_c2c6b4e4aed62474bfe71cfe782c035986a0042406ede772baff28ef589dc0c7"
+     }
+    }
+   ],
+   "quiet": []
+  }
+ ]
+}

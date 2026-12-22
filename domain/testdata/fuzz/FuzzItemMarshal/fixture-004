@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"compaction\",\"id\":\"cmp_1\",\"encrypted_content\":\"abc123\",\"created_by\":\"server\"}")

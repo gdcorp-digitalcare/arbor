@@ -1,0 +1,97 @@
+{
+    "recipes": [
+        {
+            "name": "atlassian",
+            "kind": "oauth2",
+            "authorize_url": "https://auth.atlassian.com/authorize",
+            "token_url": "https://auth.atlassian.com/oauth/token",
+            "scopes": [
+                "read:jira-work",
+                "write:jira-work",
+                "read:jira-user",
+                "manage:jira-project",
+                "read:confluence-content.all",
+                "write:confluence-content",
+                "read:me",
+                "offline_access"
+            ],
+            "token_auth": "post",
+            "authorize_params": {
+                "audience": "api.atlassian.com",
+                "prompt": "consent"
+            },
+            "shipped": true,
+            "note": "Atlassian Cloud (Jira, Confluence) REST APIs: register an OAuth 2.0 (3LO) app at developer.atlassian.com",
+            "complete": false
+        },
+        {
+            "name": "atlassian-mcp",
+            "kind": "mcp",
+            "url": "https://mcp.atlassian.com/v2/mcp",
+            "shipped": true,
+            "note": "Atlassian's remote MCP server (Jira, Confluence)",
+            "complete": true
+        },
+        {
+            "name": "github",
+            "kind": "oauth2",
+            "authorize_url": "https://github.com/login/oauth/authorize",
+            "token_url": "https://github.com/login/oauth/access_token",
+            "scopes": [
+                "repo",
+                "read:user",
+                "user:email",
+                "read:org",
+                "workflow",
+                "gist"
+            ],
+            "token_auth": "post",
+            "shipped": true,
+            "note": "GitHub: register an OAuth app (or a GitHub App) at github.com/settings/developers",
+            "complete": false
+        },
+        {
+            "name": "google",
+            "kind": "oauth2",
+            "authorize_url": "https://accounts.google.com/o/oauth2/v2/auth",
+            "token_url": "https://oauth2.googleapis.com/token",
+            "revoke_url": "https://oauth2.googleapis.com/revoke",
+            "scopes": [
+                "openid",
+                "email",
+                "profile",
+                "https://www.googleapis.com/auth/drive.readonly",
+                "https://www.googleapis.com/auth/calendar.readonly",
+                "https://www.googleapis.com/auth/gmail.readonly"
+            ],
+            "token_auth": "post",
+            "authorize_params": {
+                "access_type": "offline",
+                "prompt": "consent"
+            },
+            "shipped": true,
+            "note": "Google: create an OAuth client (web application) in the Google Cloud console",
+            "complete": false
+        },
+        {
+            "name": "microsoft",
+            "kind": "oauth2",
+            "authorize_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+            "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+            "scopes": [
+                "openid",
+                "profile",
+                "email",
+                "offline_access",
+                "User.Read",
+                "Mail.Read",
+                "Calendars.Read",
+                "Files.Read"
+            ],
+            "token_auth": "post",
+            "shipped": true,
+            "note": "Microsoft 365: register an application in Entra ID (App registrations)",
+            "complete": false
+        }
+    ]
+}

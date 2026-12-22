@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"id\":\"h1\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"with v1 extras\"}],\"_feedback\":\"thumbs-up\",\"_turnAttribution\":[{\"callId\":\"k\",\"input\":10,\"model\":\"gpt-x\",\"output\":2,\"total\":12}],\"stats\":{\"cost\":{\"currency\":\"USD\",\"value\":0.0004},\"modelUsage\":{\"model\":\"gpt-x\",\"tokens\":{\"input\":10,\"output\":2}}}}")

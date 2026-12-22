@@ -1,0 +1,29 @@
+{
+  "name": "@arbor/rpg-game",
+  "version": "1.2.0",
+  "description": "The typed client of the Arbor app rpg-game, generated from its contract.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./contract.json": "./contract.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "contract.json",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "peerDependencies": {
+    "@arbor/client": "^0.1.0"
+  },
+  "arbor": {
+    "app": "rpg-game",
+    "contract": "070b3ee55d6b6959f732de24907cc03b684f16c44904bbfb8356812d06d0106b"
+  }
+}

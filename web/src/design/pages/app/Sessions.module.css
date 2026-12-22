@@ -1,0 +1,155 @@
+/*
+ * An app's Sessions: the app's head, then the filter column beside the list, the strip over it (SessionsStrip.module.css)
+ * and the list as one dense table in the rest of the width, ruled with a hairline between its rows (--row-edge), never
+ * above the first; wide data scrolls in the list's own frame. The column collapses on the shell's 768 (the rail's own);
+ * the table's columns drop by the list's own width.
+ */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+/* The fact line's parts (the head is the kit's PageHead). */
+.parts { display: block; overflow: hidden; }
+.partsIn { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: var(--space-05); margin-inline-start: calc(var(--space-4) * -1); }
+.partsIn > *::before { content: "·"; display: inline-block; width: var(--space-4); text-align: center; color: var(--ink-mute); text-decoration: none; }
+
+/* The filter column, then the strip and the list in the rest of the width. */
+.columns {
+  display: grid;
+  grid-template-columns: calc(var(--space-8) * 6) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  min-width: 0;
+}
+.column { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.columnIn { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.disclose { display: none; }
+.main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+
+.group { display: flex; flex-direction: column; gap: var(--space-15); min-width: 0; }
+.group > * { min-width: 0; }
+.search { display: flex; min-width: 0; }
+.search > * { flex: 1; }
+.options { display: flex; flex-direction: column; gap: var(--space-05); margin: 0; padding: 0; list-style: none; }
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-sm);
+  margin: 0;
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.option > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.option:hover { background: var(--hover-surface); color: var(--ink); }
+.option:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-1) * -1); }
+.option[aria-pressed="true"], .option[aria-checked="true"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: var(--weight-medium); }
+.count { color: var(--ink-mute); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.option[aria-pressed="true"] .count { color: var(--accent-ink); }
+/* the stuck ones carry the hazard's ink in their count: the waiting and parked sessions, one click away */
+.option[data-state="waiting"] .count, .option[data-state="parked"] .count { color: var(--warn-ink); }
+.switches { display: flex; flex-direction: column; gap: var(--space-2); }
+.clear { display: flex; }
+
+/* The list: one table; its own frame scrolls sideways when what is left of it is still wider than the room. */
+.list { container: sessionslist / inline-size; min-width: 0; }
+.frame { overflow-x: auto; min-width: 0; }
+.table { width: 100%; border-collapse: collapse; table-layout: auto; }
+.table th {
+  padding: 0 var(--space-2) var(--space-15);
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: var(--border-1) solid var(--rule-strong);
+}
+.table td {
+  padding: var(--space-15) var(--space-2);
+  vertical-align: middle;
+  white-space: nowrap;
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.table thead + tbody tr:first-child td { border-top: 0; }
+.table th:first-child, .table td:first-child { padding-inline-start: 0; }
+.table th:last-child, .table td:last-child { padding-inline-end: 0; }
+.num { text-align: end; }
+.table th.num { text-align: end; }
+
+.row { cursor: pointer; }
+.row:hover td { background: var(--hover-surface); }
+/* an archived row is the index of what was: greyed */
+.row[data-archived] td { opacity: var(--opacity-disabled); }
+
+.stateIn { display: flex; align-items: center; gap: var(--space-15); }
+/* the needs-me mark's room is kept on every row, so the states line up */
+.needIcon { display: inline-flex; width: var(--icon-sm); color: var(--warn-ink); }
+.needBad { color: var(--bad-ink); }
+.hidden { position: absolute; width: var(--border-1); height: var(--border-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The session's column takes the room left, but never less than its head: a node's long ids (an external id of
+   `key:` and 32 hex) once squeezed it to nothing and its head ran over the next (cast 4's screenshots). */
+.cSession { width: 100%; max-width: 0; min-width: 16ch; }
+/* an external id is the caller's and may be long: cut, whole in its title */
+.externalIn { display: block; max-width: 18ch; overflow: hidden; }
+.sessionIn { display: flex; align-items: center; min-width: 0; }
+.label { display: inline-flex; min-width: 0; color: inherit; text-decoration: none; border-radius: var(--radius-control); }
+.label:hover { text-decoration: underline; }
+.label:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+/* the peek control at the row's end: as narrow as its button */
+.table .cPeek { width: var(--control-sm); padding-block: 0; }
+
+.people { display: inline-flex; align-items: center; gap: var(--space-15); }
+.stack { display: inline-flex; }
+.stack > * { box-shadow: 0 0 0 var(--border-2) var(--paper); }
+.stack > * + * { margin-inline-start: calc(var(--control-sm) / -4); }
+.ingressIn { display: inline-flex; align-items: baseline; gap: var(--space-15); }
+
+/* The foot: how many of how many, and More. */
+.table .foot td { border-top: var(--border-1) solid var(--rule-strong); padding-top: var(--space-3); }
+.footIn { display: flex; align-items: center; gap: var(--space-3); }
+.empty td { padding-block: var(--space-6); }
+.emptyIn { display: flex; align-items: center; gap: var(--space-3); }
+
+/* The list's columns drop by its own width (1440: about 930 beside the column): steps and opened go (the strip says when). */
+@container sessionslist (max-width: 960px) {
+  .cSteps, .cOpened { display: none; }
+}
+/* 768 (about 730, the column collapsed): participants, placement, partition and the id go. */
+@container sessionslist (max-width: 760px) {
+  .cPeople, .cPlacement, .cPartition, .cId { display: none; }
+}
+/* 1024 (about 520 beside the column): the external id, the ingress and the revision go. */
+@container sessionslist (max-width: 600px) {
+  .cExternal, .cIngress, .cRevision { display: none; }
+}
+/* 390: spent and the kind go. */
+@container sessionslist (max-width: 420px) {
+  .cSpent, .cKind { display: none; }
+}
+
+/* 768 and under (the shell's own, where its rail collapses): the column is a disclosure above the strip. */
+@container shell (max-width: 768px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .disclose { display: flex; }
+  .columnIn { display: none; }
+  .columnIn[data-shown] { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-5) var(--space-8); }
+  .columnIn[data-shown] > .group { flex: 1 1 calc(var(--space-8) * 5); }
+}
+@container shell (max-width: 520px) {
+  .page { gap: var(--space-5); }
+  /* stacked, a group's basis would be a height: each takes its own */
+  .columnIn[data-shown] { flex-direction: column; }
+  .columnIn[data-shown] > .group { flex: none; }
+}

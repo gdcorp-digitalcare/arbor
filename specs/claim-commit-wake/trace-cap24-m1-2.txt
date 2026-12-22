@@ -1,0 +1,2106 @@
+TLC2 Version 2026.12.13.190036 (rev: 5b5eae3)
+Running breadth-first search Model-Checking with fp 54 and seed -133092187470620601 with 4 workers on 18 cores with 14564MB heap and 64MB offheap memory [pid: 1722] (Mac OS X 27.0.1 aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file ./MC.tla
+Parsing file ./ClaimCommitWake.tla
+Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-7907549529136857900/TLC.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-7907549529136857900/Integers.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/Integers.tla)
+Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-7907549529136857900/FiniteSets.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-7907549529136857900/Naturals.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-7907549529136857900/Sequences.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module ClaimCommitWake
+Semantic processing of module MC
+Linting of module ClaimCommitWake
+Linting of module MC
+Starting... (2026-12-13 22:38:14)
+Computing initial states...
+Computed 2 initial states...
+Computed 4 initial states...
+Computed 8 initial states...
+Computed 16 initial states...
+Computed 32 initial states...
+Finished computing initial states: 64 distinct states generated at 2026-12-13 22:38:14.
+Progress(12) at 2026-12-13 22:38:17: 647,398 states generated (647,398 s/min), 169,246 distinct states found (169,246 ds/min), 43,118 states left on queue.
+Error: Invariant NoTwoInTurn is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ wdEp = 0
+/\ epoch = (a1 :> 0 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "none", ep |-> 0, at |-> 0],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> -1 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> none @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 0
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 2] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 2: <Post("p1",n1) line 155, col 5 to line 167, col 106 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 0 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> -1 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> none @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 0
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 2] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {<<n1, a1>>, <<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 3: <Claim(n1,a1,"notice") line 196, col 5 to line 211, col 75 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 0
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 2] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 4: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 1
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 2] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 5: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 2
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 2] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 6: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 3
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 2] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 7: <TickStart(n1) line 364, col 5 to line 367, col 83 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 3
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 2, ph |-> "call", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 8: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 4
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 2, ph |-> "call", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 9: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 5
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 2, ph |-> "call", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 10: <RenewEnd(n1,{},"ok") line 383, col 5 to line 396, col 90 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 5
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 7] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 11: <TickStart(n2) line 364, col 5 to line 367, col 83 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 5
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 10] @@
+  n2 :> [now |-> 7, ph |-> "call", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 12: <RenewEnd(n2,{},"ok") line 383, col 5 to line 396, col 90 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 5
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 13: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 6
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 14: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 7
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 15: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 8
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 16: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 9
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 17: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 10
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 18: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 11
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 10] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 19: <TickStart(n1) line 364, col 5 to line 367, col 83 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 11
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 10, ph |-> "call", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 20: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 12
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 10, ph |-> "call", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 21: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 13
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 10, ph |-> "call", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 22: <RenewEnd(n1,{},"ok") line 383, col 5 to line 396, col 90 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 13
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 15] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 23: <TickStart(n2) line 364, col 5 to line 367, col 83 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 13
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 18] @@
+  n2 :> [now |-> 15, ph |-> "call", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 24: <RenewEnd(n2,{},"ok") line 383, col 5 to line 396, col 90 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 13
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 25: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 14
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 26: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 15
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 27: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 16
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 28: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 17
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 29: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 18
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 30: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 19
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 0, ph |-> "wait", next |-> 18] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 31: <TickStart(n1) line 364, col 5 to line 367, col 83 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 19
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 18, ph |-> "call", next |-> 26] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 32: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 20
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 18, ph |-> "call", next |-> 26] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 33: <Advance line 428, col 5 to line 433, col 52 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 1 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 23 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n1 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 21
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 0 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 18, ph |-> "call", next |-> 26] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {<<n2, a1>>}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+State 34: <Claim(n2,a1,"notice") line 196, col 5 to line 211, col 75 of module ClaimCommitWake>
+/\ wdEp = 0
+/\ epoch = (a1 :> 2 @@ a2 :> 0)
+/\ off = (n1 :> -1 @@ n2 :> 2)
+/\ msg = [ p1 |-> [st |-> "pending", ep |-> 0, at |-> -1],
+  x |-> [st |-> "none", ep |-> 0, at |-> 0],
+  t |-> [st |-> "none", ep |-> 0, at |-> 0],
+  p2 |-> [st |-> "none", ep |-> 0, at |-> 0] ]
+/\ clockRead = (n1 :> TRUE @@ n2 :> TRUE)
+/\ dupStep = FALSE
+/\ stepRows = (a1 :> {} @@ a2 :> {})
+/\ lostReplies = 0
+/\ inserts = [p1 |-> 1, x |-> 0, t |-> 0, p2 |-> 0]
+/\ oddRefusal = FALSE
+/\ dropped = 0
+/\ exp = (a1 :> 47 @@ a2 :> -1)
+/\ twoNodes = FALSE
+/\ holder = (a1 :> n2 @@ a2 :> none)
+/\ res = ( n1 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 1,
+              proven |-> -1,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) @@
+  n2 :>
+      ( a1 :>
+            [ st |-> "turn",
+              ep |-> 2,
+              proven |-> 23,
+              step |-> 1,
+              batch |-> {"p1"},
+              lr |-> FALSE ] @@
+        a2 :>
+            [ st |-> "none",
+              ep |-> 0,
+              proven |-> 0,
+              step |-> 0,
+              batch |-> {},
+              lr |-> FALSE ] ) )
+/\ rt = 21
+/\ consumeCount = [p1 |-> 0, x |-> 0, t |-> 0, p2 |-> 0]
+/\ retryApplied = FALSE
+/\ evicts = (n1 :> (a1 :> 2 @@ a2 :> 0) @@ n2 :> (a1 :> 0 @@ a2 :> 0))
+/\ tick = ( n1 :> [now |-> 18, ph |-> "call", next |-> 26] @@
+  n2 :> [now |-> 0, ph |-> "wait", next |-> 23] )
+/\ notices = {}
+/\ postRetries = 0
+/\ crashes = (n1 :> 0 @@ n2 :> 0)
+/\ committer = (a1 :> <<none, none>> @@ a2 :> <<none, none>>)
+/\ failedCommits = 0
+/\ badCommit = FALSE
+
+13414348 states generated, 2903709 distinct states found, 226769 states left on queue.
+The depth of the complete state graph search is 34.
+Finished in 45s at (2026-12-13 22:38:59)

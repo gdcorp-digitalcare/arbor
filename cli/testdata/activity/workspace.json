@@ -1,0 +1,739 @@
+{
+  "activities": [
+    {
+      "actor": "coding-e2e.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "5",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 5,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "coding-e2e.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "fixer",
+      "outcome": "done",
+      "pos": 5,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "coding-e2e.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "7",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "run the script"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 7,
+          "preview": "run the script",
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 2,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "calls": [
+            "spawn"
+          ],
+          "key": "7.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ called "
+              },
+              {
+                "k": "tool",
+                "v": "spawn"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 7,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_42e00a48ce90e2ecb08d69126cb735da3f5f09f787596393afd5aeb1248022fa"
+          },
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "tokens_in": 3796,
+          "tokens_out": 1,
+          "turn": 2
+        },
+        {
+          "args_preview": "{\"name\":\"repo\",\"task\":\"app\",\"template\":\"workspace\"}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-1-1",
+          "duration_ms": 0,
+          "key": "7.2",
+          "kind": "started",
+          "lead": {
+            "act": "started",
+            "parts": [
+              {
+                "k": "text",
+                "v": "the workspace "
+              },
+              {
+                "id": "coding-e2e.00000000-0000-4000-8000-000000000006",
+                "k": "actor",
+                "v": "repo"
+              },
+              {
+                "k": "text",
+                "v": " on "
+              },
+              {
+                "k": "code",
+                "v": "app"
+              },
+              {
+                "k": "text",
+                "v": " at "
+              },
+              {
+                "k": "code",
+                "v": "arbor/00000001/repo"
+              }
+            ],
+            "verb": "Opened"
+          },
+          "pos": 19,
+          "refs": {
+            "call_id": "call-1-1",
+            "exchange": "art_42e00a48ce90e2ecb08d69126cb735da3f5f09f787596393afd5aeb1248022fa"
+          },
+          "rest": [
+            {
+              "act": "started",
+              "mechanical": true,
+              "parts": [
+                {
+                  "id": "coding-e2e.00000000-0000-4000-8000-000000000006",
+                  "k": "actor",
+                  "v": "repo"
+                },
+                {
+                  "k": "text",
+                  "v": " in 2 steps"
+                }
+              ],
+              "verb": "Served by"
+            },
+            {
+              "act": "bound",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "code",
+                  "v": "coding-e2e.00000000-0000-4000-8000-000000000006"
+                }
+              ],
+              "verb": "Bound"
+            }
+          ],
+          "result_preview": "{\"child_id\":\"coding-e2e.00000000-0000-4000-8000-000000000006\",\"name\":\"repo\",\"template\":\"workspace\"}",
+          "served": {
+            "actor": "coding-e2e.00000000-0000-4000-8000-000000000006",
+            "from_step": 6,
+            "name": "repo",
+            "steps": 2,
+            "to_step": 7
+          },
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 3
+            }
+          ],
+          "to": "coding-e2e.00000000-0000-4000-8000-000000000006",
+          "tool": "spawn",
+          "turn": 2,
+          "type": "workspace",
+          "workspace": {
+            "base": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+            "branch": "arbor/00000001/repo",
+            "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+            "repo": "app"
+          }
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "calls": [
+            "ws_shell"
+          ],
+          "duration_ms": 0,
+          "key": "11",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ "
+              },
+              {
+                "k": "quote",
+                "v": "Let me run it."
+              },
+              {
+                "k": "text",
+                "v": ", then called "
+              },
+              {
+                "k": "tool",
+                "v": "ws_shell"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 11,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_4d7963af6510ed8635a3553ab5dd33ad2d51df2598c080b8eb5cb41dd68a3cf5"
+          },
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "text": "Let me run it.",
+          "tokens_in": 3978,
+          "tokens_out": 4,
+          "turn": 2
+        },
+        {
+          "answer": "answered",
+          "answered_by": "coding",
+          "args_preview": "{\"command\":\"printf 'one\\\\ntwo\\\\nthree\\\\nfour\\\\nfive\\\\n'; exit 1\",\"workspace\":\"repo\"}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-2-1",
+          "duration_ms": 0,
+          "key": "11.1",
+          "kind": "asked",
+          "lead": {
+            "act": "asked",
+            "parts": [
+              {
+                "id": "coding-e2e.00000000-0000-4000-8000-000000000006",
+                "k": "actor",
+                "v": "repo"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "tool",
+                "v": "shell"
+              },
+              {
+                "k": "text",
+                "v": " "
+              },
+              {
+                "k": "code",
+                "v": "printf 'one\\ntwo\\nthree\\nfour\\nfive\\n'; exit 1"
+              },
+              {
+                "k": "text",
+                "v": " → exit "
+              },
+              {
+                "k": "code",
+                "v": "1"
+              }
+            ],
+            "tone": "warn",
+            "verb": "Asked"
+          },
+          "output": [
+            "one",
+            "two",
+            "three"
+          ],
+          "output_more": 2,
+          "pos": 28,
+          "refs": {
+            "call_id": "call-2-1",
+            "exchange": "art_4d7963af6510ed8635a3553ab5dd33ad2d51df2598c080b8eb5cb41dd68a3cf5"
+          },
+          "rest": [
+            {
+              "act": "asked",
+              "mechanical": true,
+              "parts": [
+                {
+                  "id": "coding-e2e.00000000-0000-4000-8000-000000000006",
+                  "k": "actor",
+                  "v": "repo"
+                },
+                {
+                  "k": "text",
+                  "v": " in 3 steps"
+                }
+              ],
+              "verb": "Served by"
+            },
+            {
+              "act": "withdrew",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "ws_shell's timeout"
+                }
+              ],
+              "verb": "Withdrew"
+            }
+          ],
+          "result_preview": "one two three four five [exit code 1]",
+          "served": {
+            "actor": "coding-e2e.00000000-0000-4000-8000-000000000006",
+            "from_step": 8,
+            "name": "repo",
+            "steps": 3,
+            "to_step": 10
+          },
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 5
+            },
+            {
+              "from": 11,
+              "to": 11
+            }
+          ],
+          "to": "coding-e2e.00000000-0000-4000-8000-000000000006",
+          "tool": "ws_shell",
+          "turn": 2,
+          "type": "shell"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "calls": [
+            "ws_read"
+          ],
+          "duration_ms": 0,
+          "key": "31",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ called "
+              },
+              {
+                "k": "tool",
+                "v": "ws_read"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 31,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_3acf80c466849579316fe5b10dbcfc67bce30011bac4a5cb79b877dc8bf9726b"
+          },
+          "rest": [],
+          "session_step": 12,
+          "steps": [
+            {
+              "from": 12,
+              "to": 12
+            }
+          ],
+          "tokens_in": 4180,
+          "tokens_out": 1,
+          "turn": 3
+        },
+        {
+          "answer": "answered",
+          "answered_by": "coding",
+          "args_preview": "{\"path\":\"../../etc/passwd\",\"workspace\":\"repo\"}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-3-1",
+          "duration_ms": 0,
+          "error": "paths are relative to the workspace's root /workspace/repo …",
+          "key": "31.1",
+          "kind": "asked",
+          "lead": {
+            "act": "asked",
+            "parts": [
+              {
+                "id": "coding-e2e.00000000-0000-4000-8000-000000000006",
+                "k": "actor",
+                "v": "repo"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "tool",
+                "v": "read"
+              },
+              {
+                "k": "text",
+                "v": " "
+              },
+              {
+                "k": "code",
+                "v": "../../etc/passwd"
+              },
+              {
+                "k": "text",
+                "v": " → failed: "
+              },
+              {
+                "k": "quote",
+                "v": "paths are relative to the workspace's root /workspace/repo …"
+              }
+            ],
+            "tone": "bad",
+            "verb": "Asked"
+          },
+          "pos": 42,
+          "refs": {
+            "call_id": "call-3-1",
+            "exchange": "art_3acf80c466849579316fe5b10dbcfc67bce30011bac4a5cb79b877dc8bf9726b"
+          },
+          "rest": [
+            {
+              "act": "asked",
+              "mechanical": true,
+              "parts": [
+                {
+                  "id": "coding-e2e.00000000-0000-4000-8000-000000000006",
+                  "k": "actor",
+                  "v": "repo"
+                },
+                {
+                  "k": "text",
+                  "v": " in 3 steps"
+                }
+              ],
+              "tone": "bad",
+              "verb": "Served by"
+            },
+            {
+              "act": "withdrew",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "ws_read's timeout"
+                }
+              ],
+              "verb": "Withdrew"
+            }
+          ],
+          "served": {
+            "actor": "coding-e2e.00000000-0000-4000-8000-000000000006",
+            "failed": true,
+            "from_step": 14,
+            "name": "repo",
+            "steps": 3,
+            "to_step": 16
+          },
+          "session_step": 12,
+          "steps": [
+            {
+              "from": 12,
+              "to": 13
+            },
+            {
+              "from": 17,
+              "to": 17
+            }
+          ],
+          "to": "coding-e2e.00000000-0000-4000-8000-000000000006",
+          "tool": "ws_read",
+          "turn": 3,
+          "type": "read"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "duration_ms": 0,
+          "key": "45",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 45,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_fabf1d11bd9015f281f7edbbed21399f2c07c9cc84b1a90478016e44abfc47a4"
+          },
+          "rest": [],
+          "session_step": 18,
+          "steps": [
+            {
+              "from": 18,
+              "to": 18
+            }
+          ],
+          "tokens_in": 4386,
+          "tokens_out": 2,
+          "turn": 4
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "46",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "done"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 46,
+          "preview": "done",
+          "refs": {
+            "exchange": "art_fabf1d11bd9015f281f7edbbed21399f2c07c9cc84b1a90478016e44abfc47a4"
+          },
+          "rest": [],
+          "session_step": 18,
+          "steps": [
+            {
+              "from": 18,
+              "to": 19
+            }
+          ],
+          "text": "done",
+          "turn": 4,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "run the script",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "coding-e2e.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 4,
+      "n": 2,
+      "name": "fixer",
+      "outcome": "replied",
+      "pos": 46,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 10,
+      "tokens_in": 16340,
+      "tokens_out": 8,
+      "tool_calls": 3,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 2,
+          "last_step": 5,
+          "outcome": "waiting",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 4,
+          "woke": {
+            "kind": "message"
+          }
+        },
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 3,
+          "first_step": 11,
+          "last_step": 13,
+          "outcome": "waiting",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 3,
+          "woke": {
+            "call_id": "call-2-1",
+            "kind": "answer",
+            "tool": "ws_shell"
+          }
+        },
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 4,
+          "first_step": 17,
+          "last_step": 19,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 3,
+          "woke": {
+            "call_id": "call-3-1",
+            "kind": "answer",
+            "tool": "ws_read"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "coding-e2e.00000000-0000-4000-8000-000000000002",
+      "kind": "agent",
+      "name": "fixer"
+    },
+    {
+      "id": "coding-e2e.00000000-0000-4000-8000-000000000006",
+      "inline": true,
+      "kind": "workspace",
+      "name": "repo",
+      "parent_id": "coding-e2e.00000000-0000-4000-8000-000000000002"
+    }
+  ],
+  "as_of": "2026-11-11T15:34:00Z",
+  "head": {
+    "app": "coding-e2e",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 0,
+    "id": "coding-e2e.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:34:00Z",
+    "placement": "coding-e2e",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "idle",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "customer",
+      "id": "p1",
+      "role": "user",
+      "subject": "cust"
+    }
+  ],
+  "total": {
+    "activities": 2,
+    "mechanical": 1
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "as_of": "2026-10-04T12:00:15Z",
+  "head": {
+    "name": "till"
+  },
+  "window": "24h",
+  "cut": "actor",
+  "strip": [
+    {
+      "window": "24h",
+      "spent_micros": 1234,
+      "prior_micros": 0
+    },
+    {
+      "window": "72h",
+      "spent_micros": 1234,
+      "prior_micros": 0
+    },
+    {
+      "window": "7d",
+      "spent_micros": 1234,
+      "prior_micros": 0
+    },
+    {
+      "window": "14d",
+      "spent_micros": 1234,
+      "prior_micros": 0
+    },
+    {
+      "window": "1m",
+      "spent_micros": 1234,
+      "prior_micros": 0
+    }
+  ],
+  "rate": {
+    "per_hour_micros": 0,
+    "month_to_date_micros": 1234,
+    "month_projected_micros": 6081,
+    "last_month_micros": 0
+  },
+  "unit": {
+    "median_micros": {
+      "value": 1234,
+      "prior": 0
+    },
+    "p95_micros": {
+      "value": 1234,
+      "prior": 0
+    },
+    "per_turn_micros": {
+      "value": 617,
+      "prior": 0
+    },
+    "sessions": {
+      "value": 1,
+      "prior": 0
+    },
+    "turns": {
+      "value": 2,
+      "prior": 0
+    }
+  },
+  "quality": {
+    "beside_micros": 0,
+    "beside_prior_micros": 0,
+    "components": [
+      {
+        "name": "monitors",
+        "spent_micros": 0,
+        "prior_micros": 0
+      },
+      {
+        "name": "experiment_runs",
+        "spent_micros": 0,
+        "prior_micros": 0
+      },
+      {
+        "name": "holdout_runs",
+        "spent_micros": 0,
+        "prior_micros": 0
+      },
+      {
+        "name": "benchmark_runs",
+        "spent_micros": 0,
+        "prior_micros": 0
+      },
+      {
+        "name": "probes",
+        "spent_micros": 0,
+        "prior_micros": 0
+      },
+      {
+        "name": "on_demand",
+        "spent_micros": 0,
+        "prior_micros": 0
+      }
+    ]
+  },
+  "cap_hits": {
+    "lines": [],
+    "sessions": 0
+  },
+  "limits": {
+    "revision": 2,
+    "caps": [],
+    "actors": {}
+  },
+  "split": {
+    "model_micros": 1234,
+    "tool_micros": 0
+  },
+  "unpriced": 0,
+  "chart": {
+    "start": "2026-10-03T13:00:00Z",
+    "bucket_ms": 3600000,
+    "series": [
+      {
+        "key": "till",
+        "label": "till",
+        "buckets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1234
+        ],
+        "prior": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "key": "till",
+      "label": "till",
+      "spent_micros": 1234,
+      "prior_micros": 0,
+      "tokens_in": 120,
+      "tokens_out": 30,
+      "calls": 1
+    }
+  ],
+  "tools": [],
+  "top": [
+    {
+      "id": "till.00000000-0000-4000-8000-000000000015",
+      "revision": 2,
+      "actors": 1,
+      "steps": 4,
+      "spent_micros": 1234,
+      "capped": false,
+      "live": true,
+      "per_step_micros": [
+        0,
+        1234,
+        0,
+        0
+      ],
+      "labels": [
+        {
+          "key": "arbor.ingress",
+          "value": "latest"
+        },
+        {
+          "key": "name",
+          "value": "the coffee"
+        }
+      ]
+    }
+  ]
+}

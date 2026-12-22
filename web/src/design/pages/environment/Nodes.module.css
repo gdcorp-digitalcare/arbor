@@ -1,0 +1,171 @@
+/*
+ * The environment's Nodes: the page's head (the kit's PageHead), the trouble line, the nodes as one table at the full width, then the
+ * stores, the placements and the activity, each a table or a list ruled between its rows (--row-edge), never above the
+ * first or under the last. Space sets the blocks apart.
+ */
+
+.page {
+  container: envnodes / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+
+/* The fact line's parts (the head is the kit's PageHead). */
+.parts { display: block; overflow: hidden; }
+.partsIn { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: var(--space-05); margin-inline-start: calc(var(--space-4) * -1); }
+.partsIn > *::before { content: "·"; display: inline-block; width: var(--space-4); text-align: center; color: var(--ink-mute); text-decoration: none; }
+
+.block { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.blockHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+
+/* The trouble line: the nodes gone quiet or lost, named first, on the hazard's surface. */
+.trouble {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper-soft);
+  border-radius: var(--radius-surface);
+  border-inline-start: var(--border-2) solid var(--warn-ink);
+}
+
+/* The tables. */
+.table { width: 100%; border-collapse: collapse; table-layout: auto; }
+.table th {
+  padding: 0 var(--space-2) var(--space-15);
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: var(--border-1) solid var(--rule-strong);
+}
+.table td {
+  padding: var(--space-2);
+  vertical-align: top;
+  white-space: nowrap;
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.table tbody tr:first-child td { border-top: 0; }
+.table th:first-child, .table td:first-child { padding-inline-start: 0; }
+.table th:last-child, .table td:last-child { padding-inline-end: 0; }
+.num { text-align: end; }
+.table th.num { text-align: end; }
+
+.row { cursor: pointer; }
+.row:hover td { background: var(--hover-surface); }
+
+.cNode { width: 100%; }
+.stack { display: flex; flex-direction: column; gap: var(--space-05); }
+.nodeLine { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.id {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+.id:hover { text-decoration: underline; }
+.id:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.storage { display: inline-flex; gap: var(--space-3); }
+.version { display: inline-flex; }
+/* a unit a column's header says at the full width, said in the row when the header is gone */
+.unit { display: none; }
+.reach { display: inline-flex; }
+
+.cAddress { width: 100%; max-width: 0; }
+/* the backlog's session id takes what is left and truncates at every width (its whole id on its title) */
+.cSession { width: 100%; max-width: 0; }
+.health { display: inline-flex; align-items: center; gap: var(--space-2); }
+.cRule { width: 100%; white-space: normal; }
+
+/* Model provider health: a model a row (its stopped state, what the breaker did, where and since). */
+.circuits { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.circuit { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-block: var(--space-15); border-top: var(--border-1) solid var(--row-edge); }
+.circuit:first-child { border-top: 0; }
+.inlineLink { color: var(--accent-ink); text-decoration: none; border-radius: var(--radius-control); }
+.inlineLink:hover { text-decoration: underline; }
+.inlineLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* The activity: a row an event (when, the node's name, what, its fields). */
+.events { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.event {
+  display: grid;
+  grid-template-columns: var(--space-16) auto minmax(0, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-15);
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.event:first-child { border-top: 0; }
+.eWhat { display: flex; min-width: 0; }
+/* the drawer's own events carry no node's tag */
+.peekEvents .event { grid-template-columns: var(--space-16) minmax(0, max-content) minmax(0, 1fr); }
+
+/* The drawer: its warnings, the reflections, the stores it reaches. */
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--paper-soft);
+  border-radius: var(--radius-surface);
+  border-inline-start: var(--border-2) solid var(--warn-ink);
+}
+.warning { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); }
+.series { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.seriesOne { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.seriesHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.spark { display: block; width: 100%; height: var(--space-10); overflow: visible; }
+.spark polyline { fill: none; stroke: var(--accent); stroke-width: var(--border-2); stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--accent); }
+.reachList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.reachItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-15);
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.reachItem:first-child { border-top: 0; }
+.storageLine { display: flex; }
+
+/* 1100: placements, uptime and storage go (the drawer has them). */
+@container envnodes (max-width: 1100px) {
+  .cPlacements, .cUp, .cStorage { display: none; }
+}
+
+/* 860 (the card's 768): the row keeps state, id, heard, residents, steps/s and the stores; CPU and memory go. */
+@container envnodes (max-width: 860px) {
+  .cCpu, .cMemory { display: none; }
+}
+
+/* 520 (390): a node on two lines, the id and the state; heard and steps/s. The other tables lose their address and rule. */
+@container envnodes (max-width: 520px) {
+  .page { gap: var(--space-8); }
+  .table[aria-label="Nodes"], .table[aria-label="Nodes"] tbody { display: block; }
+  .table[aria-label="Nodes"] thead { display: none; }
+  .table[aria-label="Nodes"] tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    row-gap: var(--space-05);
+    padding-block: var(--space-2);
+    border-top: var(--border-1) solid var(--row-edge);
+  }
+  .table[aria-label="Nodes"] tbody tr:first-child { border-top: 0; }
+  .table[aria-label="Nodes"] td { display: none; border-top: 0; padding: 0; }
+  .table[aria-label="Nodes"] .cNode { display: block; grid-column: 1; grid-row: 1; width: auto; }
+  .table[aria-label="Nodes"] .cState { display: block; grid-column: 2; grid-row: 1; justify-self: end; }
+  .table[aria-label="Nodes"] .cHeard { display: block; grid-column: 1; grid-row: 2; text-align: start; }
+  .table[aria-label="Nodes"] .cSteps { display: block; grid-column: 2; grid-row: 2; }
+  .cAddress, .cRule { display: none; }
+  .version { display: none; }
+  .unit { display: inline; }
+  .series { grid-template-columns: minmax(0, 1fr); }
+  .event { grid-template-columns: var(--space-16) auto minmax(0, 1fr); }
+  .eWhat { grid-column: 2 / -1; }
+}

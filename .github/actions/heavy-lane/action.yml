@@ -1,0 +1,100 @@
+name: heavy lane
+description: >-
+  Retired with the hyperv host: on the Loa CI runners (an AWS instance runs
+  one job) and anywhere else this does nothing, and it refuses the loa-light
+  runners. What follows is what it did on the hyperv host, one heavy suite at
+  a time, kept for a runner that carries a hyperv-* name. The host's four runners were
+  one machine of 15 to 16 GB: the integration suite needs about 10 GB of it,
+  and beside another suite it swaps and fails tests that pass alone (the trial
+  of 2026-11-14: 20 to 22 minutes and a failure in every run, against 6.5
+  minutes with the host to itself). A job calls this before its heavy steps.
+  On the host it waits for a lock on the host's own disk (the runners share
+  one user and one home) and holds it for the rest of the job; on any other
+  runner (an AWS instance runs one job) it does nothing. The lock is a flock,
+  the kernel's: it is gone the moment its holder's process ends, and a restart
+  of the host clears it. The holder is a process of the job's own that ends
+  itself within five seconds of the job's worker process ending (a cancel, a
+  timeout, a runner that died), and after six hours whatever happens; the
+  `end` call ends it at once. So no lock outlives its job, and none is ever
+  cleared by hand. The wait is printed, and a job that waits holds its runner
+  meanwhile. A scheduled workflow's legs that were measured to fit together
+  ask with `share` and hold the lane with each other; a CI suite asks without
+  it and waits for all of them, as they wait for it.
+inputs:
+  at:
+    description: start (wait for the lane and hold it) or end (let it go)
+    default: start
+  wait-minutes:
+    description: how long to wait for the lane before failing the job
+    default: "150"
+  share:
+    description: >-
+      true for a job of a scheduled workflow whose legs were measured to fit
+      on the host together (the nightly's stress legs): such jobs hold the
+      lane with each other, and a job that asks without it (a CI suite) has
+      the host's heavy work to itself, after the last of them has ended
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: the host's heavy lane
+      if: inputs.at == 'start'
+      shell: bash
+      env:
+        WAIT_MINUTES: ${{ inputs.wait-minutes }}
+        SHARE: ${{ inputs.share }}
+      run: |
+        case "$RUNNER_NAME" in
+        loa-light-*) echo "::error title=heavy lane on the light runner ${RUNNER_NAME}::the always-on runners for light jobs (label loa-light) take no heavy suite; this job asked for a label set they carry, and they must carry loa-light alone, never loa-ci"; exit 1 ;;
+        hyperv-*) ;;
+        *) echo "heavy lane: not a hyperv runner ($RUNNER_NAME), nothing to wait for"; exit 0 ;;
+        esac
+        command -v flock > /dev/null || { echo "::error title=heavy lane: no flock on ${RUNNER_NAME}::the host's heavy suites cannot be kept apart without it (util-linux)"; exit 1; }
+        lock="$HOME/.loa-ci-heavy-lane.lock"
+        held="$RUNNER_TEMP/heavy-lane.held"
+        rm -f "$held" "$RUNNER_TEMP/heavy-lane.pid"
+        # the job's worker: the nearest ancestor that is the runner's
+        # Runner.Worker, a process that lives exactly as long as this job
+        worker=""; p=$$
+        while [ "$p" -gt 1 ]; do
+          if [ "$(cat "/proc/$p/comm" 2>/dev/null)" = "Runner.Worker" ]; then worker=$p; break; fi
+          p="$(awk '{print $4}' "/proc/$p/stat" 2>/dev/null || echo 1)"
+        done
+        [ -n "$worker" ] || { echo "::error title=heavy lane: no Runner.Worker above this step on ${RUNNER_NAME}::the lock's holder would not know when the job ends, so none is taken and nothing of this job's suite ran"; exit 1; }
+        # one process takes the lock, says so, and holds it while the worker
+        # lives (six hours at most: the nightly's longest leg is about four);
+        # its sleeps do not carry the lock
+        how=-x; tag=""
+        if [ "$SHARE" = true ]; then how=-s; tag=" (shared)"; fi
+        nohup bash -c 'exec 9>>"$0"; flock "$4" 9; echo "$2 $(date -u +%FT%TZ)" > "$0.holder"; touch "$1"; n=0; while kill -0 "$3" 2>/dev/null && [ "$n" -lt 4320 ]; do sleep 5 9>&-; n=$((n+1)); done' "$lock" "$held" "$RUNNER_NAME $GITHUB_REPOSITORY $GITHUB_RUN_ID $GITHUB_JOB$tag" "$worker" "$how" > /dev/null 2>&1 &
+        echo $! > "$RUNNER_TEMP/heavy-lane.pid"
+        start=$(date +%s)
+        said=""
+        until [ -e "$held" ]; do
+          waited=$(( $(date +%s) - start ))
+          if [ -z "$said" ] && [ "$waited" -ge 5 ]; then
+            echo "heavy lane: waiting; held by: $(cat "$lock.holder" 2>/dev/null || echo unknown)"
+            said=1
+          fi
+          if [ "$waited" -ge $(( WAIT_MINUTES * 60 )) ]; then
+            kill "$(cat "$RUNNER_TEMP/heavy-lane.pid")" 2>/dev/null || true
+            echo "::error title=heavy lane: no turn in ${WAIT_MINUTES} minutes on ${RUNNER_NAME}::still held by: $(cat "$lock.holder" 2>/dev/null || echo unknown). Nothing of this job's suite ran; the host's heavy suites run one at a time."
+            exit 1
+          fi
+          kill -0 "$(cat "$RUNNER_TEMP/heavy-lane.pid")" 2>/dev/null || { echo "::error title=heavy lane: the lock's holder ended before it had the lock on ${RUNNER_NAME}::nothing of this job's suite ran"; exit 1; }
+          sleep 2
+        done
+        line="heavy lane: ${RUNNER_NAME} has the host's heavy lane after $(( $(date +%s) - start )) s of waiting"
+        echo "$line"; echo "$line" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: the host's heavy lane, let go
+      if: inputs.at == 'end'
+      shell: bash
+      run: |
+        pid="$(cat "$RUNNER_TEMP/heavy-lane.pid" 2>/dev/null || true)"
+        if [ -n "$pid" ]; then
+          kill "$pid" 2>/dev/null && echo "heavy lane: let go" || echo "heavy lane: its holder had already ended"
+          rm -f "$RUNNER_TEMP/heavy-lane.pid" "$RUNNER_TEMP/heavy-lane.held"
+        else
+          echo "heavy lane: none was held by this job"
+        fi

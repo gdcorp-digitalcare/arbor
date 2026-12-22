@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"status\":\"completed\",\"callId\":\"call-2-1\",\"name\":\"ws_shell\",\"output\":\"{\\\"chars\\\":24,\\\"cwd\\\":\\\".\\\",\\\"exit\\\":1,\\\"output\\\":\\\"one\\\\ntwo\\\\nthree\\\\nfour\\\\nfive\\\\n\\\",\\\"sandbox\\\":\\\"none\\\",\\\"text\\\":\\\"one\\\\ntwo\\\\nthree\\\\nfour\\\\nfive\\\\n[exit code 1]\\\\n\\\"}\"}")

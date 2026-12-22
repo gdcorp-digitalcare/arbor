@@ -1,0 +1,5 @@
+/* ActorName: a lane dot, the name, the definition. Only the dot carries colour (--lane, set inline as data). */
+.actor { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; vertical-align: bottom; }
+.dot { flex: none; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); background: var(--lane); }
+.name { display: inline-flex; min-width: 0; }
+.definition { display: inline-flex; min-width: 0; flex: 0 1 auto; }

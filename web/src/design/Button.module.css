@@ -1,0 +1,46 @@
+/* Button and IconButton. Named by tier (web/AGENTS.md §1): one primary per page. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-15);
+  margin: 0;
+  border: var(--border-1) solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.button:active { transform: translateY(var(--space-px)); }
+.button:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--space-05); }
+.button:disabled { opacity: var(--opacity-disabled); pointer-events: none; }
+
+.sm { height: var(--control-sm); padding-inline: var(--space-2); font-size: var(--text-xs); line-height: var(--leading-xs); }
+.md { height: var(--control-md); padding-inline: var(--space-3); font-size: var(--text-sm); line-height: var(--leading-sm); }
+
+.primary { background: var(--accent); color: var(--on-accent); }
+.primary:hover { background: var(--accent-hover); }
+
+.secondary { background: var(--secondary-surface); border-color: var(--secondary-edge); color: var(--ink); }
+.secondary:hover { background: var(--secondary-hover); }
+
+.tertiary { color: var(--ink-soft); }
+.tertiary:hover { background: var(--paper-soft); color: var(--ink); }
+
+.danger, .danger:hover { color: var(--bad-ink); }
+.danger:hover { background: var(--bad-soft); }
+
+/* IconButton: a square, so its width is its height and it has no inline padding. */
+.square { padding-inline: 0; }
+.square.sm { width: var(--control-sm); }
+.square.md { width: var(--control-md); }
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+  .button:active { transform: none; }
+}

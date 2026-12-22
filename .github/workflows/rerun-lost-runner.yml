@@ -1,0 +1,52 @@
+name: Rerun lost runner
+
+# When a CI run fails only because a runner was lost (AWS took a spot instance
+# back, or a runner process died: a job with no failed step and
+# no log), or because a job had no turn on a heavy lane in its
+# wait (nothing of its suite ran), rerun its failed jobs once. ci.yml's
+# scheduled verdict then opens no issue on the first attempt. What counts as a
+# lost runner or a lane timeout, and why a real failure is never rerun, is in
+# scripts/rerun-lost-runner.sh. A workflow_run workflow is read from the
+# default branch, so a pull request cannot change what this does to its own run.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    # decided before a runner is asked for: a green run and a second attempt cost nothing
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    # on a light runner (loa-light), as ci.yml's `go` check (2026-11-19;
+    # GitHub's runners were refused by the Actions budget 2026-11-17). It watches
+    # AWS's spot runners chiefly; when the host itself slept, this waits for it
+    # to come back and then reruns
+    runs-on: [self-hosted, linux, x64, loa-light]
+    timeout-minutes: 5
+    # this job alone may rerun: the workflow grants nothing
+    permissions:
+      actions: write # to rerun the failed jobs
+      checks: read # to read a job's annotations
+      contents: read
+    steps:
+      # the two always-on light runners (loa-light-1 and loa-light-2, label loa-light),
+      # never one of the ephemeral heavy runners (loa-ci-*, label loa-ci)
+      - name: on the light runner
+        run: |
+          case "$RUNNER_NAME" in
+          loa-light-*) echo "light lane: $RUNNER_NAME" ;;
+          *) echo "::error title=a light job on ${RUNNER_NAME}::this job asks for loa-light, the two always-on light runners (loa-light-1 and loa-light-2); ${RUNNER_NAME} carries that label too, so heavy and light work could meet. Take loa-light off it."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+      - name: gh on this runner # the light runners carry none
+        run: scripts/ensure-gh.sh
+      - name: rerun the failed jobs if every one lost its runner
+        # bash, so pipefail is on: the step's status is the script's, not tee's
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: scripts/rerun-lost-runner.sh "$RUN" "$ATTEMPT" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,239 @@
+{
+  "as_of": "2026-11-09T17:00:12.652921-08:00",
+  "head": {
+    "env": "local",
+    "id": "seed-held-calls.daf94f3b-eb55-4009-b9d7-3debbe6d6df5",
+    "app": "seed-held-calls",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-held-calls",
+    "status": "running",
+    "state": "waiting",
+    "kind": "live",
+    "created_at": "2026-11-10T00:59:24.475735Z",
+    "elapsed_ms": 48177,
+    "last_activity_at": "2026-11-10T00:59:26.735192Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 3
+  },
+  "dev": {
+    "on": true
+  },
+  "you": {
+    "subject": "richard",
+    "audience": "employee"
+  },
+  "roles": [
+    {
+      "name": "customer",
+      "admits": [
+        "anonymous",
+        "customer",
+        "service"
+      ],
+      "join": "self",
+      "max": 1
+    },
+    {
+      "name": "friend",
+      "admits": [
+        "anonymous",
+        "customer"
+      ],
+      "join": "self",
+      "max": 1
+    },
+    {
+      "name": "staff",
+      "admits": [
+        "employee"
+      ],
+      "join": "invite",
+      "max": 2
+    }
+  ],
+  "roots": [
+    {
+      "name": "front",
+      "agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "kind": "agent",
+      "instanced": false,
+      "refuses": [],
+      "post": "roots.post"
+    }
+  ],
+  "actors": [
+    {
+      "id": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "name": "front",
+      "kind": "agent",
+      "instanced": false,
+      "root": true
+    }
+  ],
+  "participants": [
+    {
+      "id": "p1",
+      "subject": "customer-dk",
+      "audience": "customer",
+      "role": "customer",
+      "joined_at": "2026-11-09T16:59:24.475735-08:00",
+      "last_active_at": "2026-11-10T00:59:26.735192Z"
+    }
+  ],
+  "conversations": [
+    {
+      "root": "front",
+      "agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "items": [
+        {
+          "id": "p1629",
+          "pos": 1629,
+          "at": "2026-11-10T00:59:24.480107Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+          "speaker": {
+            "participant": "p1",
+            "role": "customer"
+          },
+          "text": "Hi, I was overcharged.",
+          "payload": {
+            "text": "Hi, I was overcharged."
+          }
+        },
+        {
+          "id": "p1634",
+          "pos": 1634,
+          "at": "2026-11-10T00:59:24.48558Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+          "speaker": {
+            "participant": "p1",
+            "role": "customer"
+          },
+          "text": "Please refund order 8, it was $250",
+          "payload": {
+            "text": "Please refund order 8, it was $250"
+          }
+        }
+      ]
+    }
+  ],
+  "streams": [
+    {
+      "actor": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "inbox": [
+        {
+          "id": "p1629",
+          "pos": 1629,
+          "at": "2026-11-10T00:59:24.480107Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+          "speaker": {
+            "participant": "p1",
+            "role": "customer"
+          },
+          "text": "Hi, I was overcharged.",
+          "payload": {
+            "text": "Hi, I was overcharged."
+          }
+        },
+        {
+          "id": "p1634",
+          "pos": 1634,
+          "at": "2026-11-10T00:59:24.48558Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+          "speaker": {
+            "participant": "p1",
+            "role": "customer"
+          },
+          "text": "Please refund order 8, it was $250",
+          "payload": {
+            "text": "Please refund order 8, it was $250"
+          }
+        },
+        {
+          "id": "p1672",
+          "pos": 1672,
+          "at": "2026-11-10T00:59:26.735192Z",
+          "what": "message",
+          "kind": "wake",
+          "from_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+          "to_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+          "speaker": {
+            "participant": "p1",
+            "role": "customer"
+          },
+          "text": "nobody answered the approval of refund in time",
+          "payload": {
+            "call_id": "chatcmpl-tool-859992d27c4d4c4e",
+            "kind": "approval_timeout",
+            "text": "nobody answered the approval of refund in time"
+          }
+        }
+      ],
+      "outbox": [
+        {
+          "id": "p1670:chatcmpl-tool-859992d27c4d4c4e",
+          "pos": 1670,
+          "at": "2026-11-10T00:59:26.733655Z",
+          "what": "call",
+          "kind": "function_call",
+          "session_step": 2,
+          "from_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+          "payload": {
+            "order": "8",
+            "amount": 250
+          },
+          "tool": "refund"
+        },
+        {
+          "id": "p1673",
+          "pos": 1673,
+          "at": "2026-11-10T00:59:26.735192Z",
+          "what": "held",
+          "kind": "call_waiting",
+          "session_step": 3,
+          "from_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+          "speaker": {
+            "participant": "p1",
+            "role": "customer"
+          },
+          "payload": {
+            "agent_id": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+            "arguments": {
+              "order": "8",
+              "amount": 250
+            },
+            "call_id": "chatcmpl-tool-859992d27c4d4c4e",
+            "expires_at": "2026-11-09T17:59:26.734959-08:00",
+            "prompt": "a refund of $250 is over $100",
+            "reason": "approval",
+            "to": {
+              "operators": true
+            },
+            "tool": "refund"
+          },
+          "tool": "refund"
+        }
+      ]
+    }
+  ]
+}

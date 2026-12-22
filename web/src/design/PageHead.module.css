@@ -1,0 +1,38 @@
+/* The page's head: the text (eyebrow, title row, facts, intro), the optional banner at its right. As tall as its text. */
+.head { display: flex; align-items: flex-start; gap: var(--space-6); min-width: 0; }
+.text { flex: 0 1 auto; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.titleRow { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); min-width: 0; }
+.titleBlock { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); min-width: 0; }
+.actions { display: inline-flex; align-items: center; gap: var(--space-2); }
+.facts { min-width: 0; }
+
+/*
+ * The banner: the page's ground, not a box in the head (owner, 2026-11-11). The slot takes no room, so the text has
+ * the head's whole width and the head is as tall as its text; what it holds (the page's plate) places itself against
+ * the content's top right corner, behind the page. Gone with the rail a drawer.
+ */
+.banner { display: contents; }
+@container shell (max-width: 768px) {
+  .banner { display: none; }
+}
+
+/*
+ * The intro: a quiet note, Needs me's sibling in the neutral ink (a rule at its start, the soft paper under it), the
+ * text at about 80 characters a line; compact, so it never pushes the page down.
+ */
+.intro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  max-width: calc(var(--width-prose) * 1.2);
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper-soft);
+  border-inline-start: var(--border-2) solid var(--rule-strong);
+  border-radius: var(--radius-surface);
+}
+.intro > p { margin: 0; min-width: 0; }
+/* the glyph sits on the first line's centre */
+.introMark { flex: none; display: inline-flex; align-items: center; height: var(--leading-sm); color: var(--ink-mute); }

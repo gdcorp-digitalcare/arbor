@@ -1,0 +1,49 @@
+name: spend gate
+description: >-
+  Fails the job, and so the run, when the Loa CI AWS account's month-to-date
+  actual spend (the budget loa-ci-monthly) is at or past this workflow's line,
+  or when the spend cannot be read. Never passes on a figure it did not read.
+  The line "none" never stops the run: it says the figure, or that it could not read it.
+inputs:
+  line:
+    description: The month-to-date dollars at which this run must not start, or "none" (never stopped here).
+    required: true
+  what:
+    description: What stops, in the failure's sentence ("stress on main", "the store branch's stress", "the mutation sweep").
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: the month's AWS spend against this run's line
+      shell: bash
+      env:
+        LINE: ${{ inputs.line }}
+        WHAT: ${{ inputs.what }}
+      run: |
+        # The light runner's instance role reads the budget (budgets:ViewBudget,
+        # loaapp/loa-ci runners/light.tf). The owner's ceiling is $250 a month (2026-12-17);
+        # the AWS budget's own limit, which the owner raises as spend nears it, is read here.
+        # The lines are conductor's (2026-12-17): main's stress stops at $220, the release
+        # branch's never ("none"), the mutation sweep and stress-branch at $200 (the first to stop),
+        # other branches' stress at $140, pull-request CI never here.
+        set -uo pipefail
+        acct="$(aws sts get-caller-identity --query Account --output text 2>/dev/null)"
+        read -r spend limit < <(aws budgets describe-budget --account-id "$acct" --budget-name loa-ci-monthly \
+          --query '[Budget.CalculatedSpend.ActualSpend.Amount,Budget.BudgetLimit.Amount]' --output text 2>/dev/null)
+        if ! [[ "${spend:-}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+          if [ "$LINE" = none ]; then
+            echo "::warning::spend guard blind: the budget loa-ci-monthly could not be read; $WHAT has no line and runs"
+            exit 0
+          fi
+          echo "::error::spend guard blind: the budget loa-ci-monthly could not be read, so $WHAT does not start"
+          exit 1
+        fi
+        if [ "$LINE" = none ]; then
+          printf 'spend guard: $%.2f of the budget'"'"'s $%.0f; %s has no line and is never stopped here\n' "$spend" "$limit" "$WHAT" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        if awk -v s="$spend" -v l="$LINE" 'BEGIN{exit !(s>=l)}'; then
+          printf '::error::spend guard: $%.2f of the budget'"'"'s $%.0f, %s is off until the month turns (its line is $%s)\n' "$spend" "$limit" "$WHAT" "$LINE"
+          exit 1
+        fi
+        printf 'spend guard: $%.2f of the budget'"'"'s $%.0f, under %s'"'"'s line of $%s\n' "$spend" "$limit" "$WHAT" "$LINE" | tee -a "$GITHUB_STEP_SUMMARY"

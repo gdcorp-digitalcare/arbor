@@ -1,0 +1,6 @@
+/* Retry: a Status's anatomy, the mark in the state's ink and the word in the ink, so the tone never carries the meaning alone. */
+.retry { display: inline-flex; align-items: center; gap: var(--space-15); color: var(--ink); font-weight: var(--weight-medium); white-space: nowrap; }
+.md { font-size: var(--text-sm); line-height: var(--leading-sm); }
+.sm { font-size: var(--text-xs); line-height: var(--leading-xs); }
+.mark { display: inline-flex; flex: none; color: var(--warn-ink); }
+.retry[data-retry="exhausted"] .mark { color: var(--bad-ink); }

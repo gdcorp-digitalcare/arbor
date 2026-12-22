@@ -1,0 +1,44 @@
+SESSION activity-team.00000000-0000-4000-8000-000000000001   app activity-team   closed
+actors: front (agent), r1 (agent of front), r2 (agent of front), r3 (agent of front)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+front · activity 2 · 15:34:00 · 0ms · 4 steps in 2 turns · 2 model calls, 4 tool calls, 1809 tokens in, 8 out · $0 · replied
+  ▸ Read a message from a user: “three questions”
+
+    Asked the model → called spawn, spawn, spawn, join
+    Started r1 (`researcher`) with the task “q1”
+      r1 · activity 1 · 15:34:00 · 0ms · 4 steps in 2 turns · 1 model call, 0 tool calls, 275 tokens in, 14 out · $0 · replied
+        ▸ Started by front with the task “q1”
+
+          Asked the model → replied
+          ◂ 15:34:00 Reported back to front: “answer: Task from activity-team:front:0.1.0-dev.1: q1”
+          Closed itself: its work was done
+          Closed
+            Told front it closed
+    Started r2 (`researcher`) with the task “q2”
+      r2 · activity 1 · 15:34:00 · 0ms · 4 steps in 2 turns · 1 model call, 0 tool calls, 275 tokens in, 14 out · $0 · replied
+        ▸ Started by front with the task “q2”
+
+          Asked the model → replied
+          ◂ 15:34:00 Reported back to front: “answer: Task from activity-team:front:0.1.0-dev.1: q2”
+          Closed itself: its work was done
+          Closed
+            Told front it closed
+    Started r3 (`researcher`) with the task “q3”
+      r3 · activity 1 · 15:34:00 · 0ms · 4 steps in 2 turns · 1 model call, 0 tool calls, 275 tokens in, 14 out · $0 · replied
+        ▸ Started by front with the task “q3”
+
+          Asked the model → replied
+          ◂ 15:34:00 Reported back to front: “answer: Task from activity-team:front:0.1.0-dev.1: q3”
+          Closed itself: its work was done
+          Closed
+            Told front it closed
+    Waited for r1, r2, r3 to report back
+      All reported after 0ms
+    Read r2's report: “answer: Task from activity-team:front:0.1.0-dev.1: q2”
+    Read r3's report: “answer: Task from activity-team:front:0.1.0-dev.1: q3”
+    Read r1's report: “answer: Task from activity-team:front:0.1.0-dev.1: q1”
+    Asked the model → replied
+    ◂ 15:34:00 Replied “combined the three reports”
+
+3 bookkeeping activities hidden; --mechanics shows them

@@ -1,0 +1,11 @@
+# Settings for seed 16 (artifacts). No model block: the node's --model defaults apply.
+name: seed-artifacts
+role:
+  gm: [employee, service]
+  player: [anonymous, customer]
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session
+  # The caps on artifacts are settings, per kind (defaults: 256 KB a structured
+  # version, 2 MB a text one, 1000 names a scope):
+  artifacts:
+    sheet: { max_bytes: 16384, max_count: 50 }

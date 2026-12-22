@@ -1,0 +1,15 @@
+# Settings for seed 10 (prompts). No model block: the node's --model defaults apply.
+name: seed-prompts
+role: { user: [anonymous, customer, employee] }
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session, the supervisor's spend included
+  guardrails:
+    rules:
+      - match: refund
+        action: warn
+        reason: refunds are reviewed in the weekly audit
+    per_turn_cap:
+      refund: 1
+  # What the supervisor may do: observe diagnoses and leaves notes; heal may also
+  # steer a parent, terminate a parked agent, or answer the user for a parked root.
+  supervisor: { mode: observe }

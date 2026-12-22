@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"join timed out after 1m0s; not every child has reported. Answer with what you have.\"}],\"arbor\":{\"kind\":\"wake\",\"from\":\"activity-team.00000000-0000-4000-8000-000000000002\",\"seq\":16}}")

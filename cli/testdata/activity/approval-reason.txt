@@ -1,0 +1,12 @@
+SESSION held-reason.00000000-0000-4000-8000-000000000001   app held-reason   waiting
+actors: desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 2 steps in 1 turn · 1 model call, 1 tool call, 82 tokens in, 1 out · $0 · waiting_on_person
+  ▸ Read a message from a customer: “refund please”
+
+    Asked the model → called refund
+    ⏸ Waiting on an operator to approve refund: “a refund of $250 is over $100”
+  ⏸ needs a person: approval for refund: “a refund of $250 is over $100” · an operator may answer
+
+1 bookkeeping activity hidden; --mechanics shows them

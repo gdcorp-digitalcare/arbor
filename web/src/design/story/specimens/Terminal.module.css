@@ -1,0 +1,248 @@
+/*
+ * The Terminal specimen's local parts (the status bar, the tab strip, the actor
+ * grid, the log tail, the transcript, the command line); they become kit
+ * components as the console moves to the kit. The mono face is the interface face
+ * here (a layout decision, so named here and not by a theme). Every line is --text-sm on its
+ * leading; a hint is --text-xs. Separation is a hairline (--rule) or space.
+ * Full-bleed parts reach the frame's edge through its padding (--space-8, and
+ * --space-4 on a narrow screen, as story.module.css sets it).
+ */
+.specimen {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--ink);
+}
+
+.statusbar, .meta, .strip, .bleed, .command {
+  margin-inline: calc(var(--space-8) * -1);
+  padding-inline: var(--space-8);
+}
+
+/* The status bar: one line, ruled above and below. */
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-6);
+  row-gap: var(--space-1);
+  min-height: var(--control-md);
+  padding-block: var(--space-1);
+  box-sizing: border-box;
+  border-block: var(--border-1) solid var(--rule);
+}
+.ident { display: inline-flex; align-items: baseline; gap: var(--space-2); }
+.name { font-weight: var(--weight-heavy); color: var(--ink); }
+.cell { display: inline-flex; align-items: baseline; gap: var(--space-15); white-space: nowrap; }
+.cell-value { display: inline-flex; align-items: baseline; gap: var(--space-15); }
+.push { margin-inline-start: auto; }
+
+.meter { display: inline-block; align-self: center; width: var(--space-12); height: var(--space-1); background: var(--rule); overflow: hidden; }
+.fill { display: block; height: 100%; width: var(--value); background: var(--accent); }
+
+/* The metadata line: tertiary, unruled, tight under the status bar. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-6);
+  row-gap: var(--space-05);
+  padding-block: var(--space-1);
+}
+
+/* The tab strip: keys before names; the current one in ink, underlined in the accent. */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-6);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.tabs { display: flex; gap: var(--space-5); overflow-x: auto; scrollbar-width: none; }
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-15);
+  height: var(--control-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-mute);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-normal);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab:hover { color: var(--ink-soft); }
+.tab:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+.tab-key { color: var(--ink-mute); }
+.current, .current:hover { color: var(--ink); font-weight: var(--weight-heavy); }
+.current .tab-key { color: var(--accent-ink); }
+.current::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--border-1) * -1);
+  height: var(--border-2);
+  background: var(--accent);
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-block: var(--space-05); }
+
+/* A key hint: the mono at hint size, in a hairline box. */
+.key {
+  display: inline-block;
+  padding-inline: var(--space-05);
+  border: var(--border-1) solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-normal);
+  color: var(--ink-mute);
+}
+
+/* A section: a label, its count and a rule to the end, then its tools. */
+.section { margin-top: var(--space-6); min-width: 0; }
+.head { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-md); margin-bottom: var(--space-1); }
+.rule { flex: 1; min-width: var(--space-6); border-top: var(--border-1) solid var(--rule); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+
+/* The actor grid: fixed columns, full-bleed, ruled rows, one cursor row. */
+.bleed { overflow-x: auto; padding-inline: 0; }
+.grid { min-width: 100ch; outline: 0; }
+.grid:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+.gridrow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2ch 26ch 10ch minmax(22ch, 1fr) 9ch 10ch 6ch 16ch;
+  align-items: center;
+  column-gap: var(--space-4);
+  min-height: var(--control-md);
+  padding-inline: calc(var(--space-8) - 2ch - var(--space-4)) var(--space-8);
+  box-sizing: border-box;
+  border-bottom: var(--border-1) solid var(--row-edge);
+  cursor: default;
+}
+.gridhead { min-height: var(--control-sm); border-bottom-color: var(--rule-strong); white-space: nowrap; }
+.cursor { background: var(--paper-soft); }
+.cursor::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--border-2);
+  background: var(--accent);
+}
+.mark { color: var(--accent-ink); text-align: center; }
+.num { text-align: end; justify-self: end; }
+.actor { display: flex; align-items: center; gap: var(--space-15); min-width: 0; }
+.branch { flex: none; color: var(--ink-mute); }
+
+/* Two panes side by side, a hairline between them; one above the other when narrow. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  column-gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+.pane { min-width: 0; }
+.pane-end { padding-inline-start: var(--space-6); border-inline-start: var(--border-1) solid var(--rule); }
+
+/* The log tail: time, actor in its lane colour, what happened. Unruled; newest last. */
+.log { margin: 0; padding: 0; list-style: none; }
+.logrow {
+  display: grid;
+  grid-template-columns: 12ch 18ch minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: baseline;
+  padding-block: var(--space-05);
+}
+.log-actor { display: flex; min-width: 0; }
+.log-what { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); min-width: 0; }
+.held { color: var(--warn-ink); font-weight: var(--weight-medium); white-space: nowrap; }
+.held::before { content: "▲ "; }
+
+/* The transcript: the speaker as a label, the words in the prose face. */
+.transcript { display: flex; flex-direction: column; gap: var(--space-5); padding-top: var(--space-1); }
+.turn { display: flex; flex-direction: column; gap: var(--space-1); max-width: var(--width-prose); }
+.prose { margin: 0; font-family: var(--font-prose); font-size: var(--text-base); line-height: var(--leading-base); color: var(--ink); }
+
+/* The command line: a prompt, the input, Send; the page's keys beneath. */
+.command { margin-top: var(--space-8); border-top: var(--border-1) solid var(--rule); }
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  padding-block: var(--space-15);
+  border-bottom: var(--border-1) solid transparent;
+}
+.prompt:focus-within { border-bottom-color: var(--accent); }
+.caret { flex: none; color: var(--ink-mute); font-weight: var(--weight-heavy); cursor: text; }
+.prompt:focus-within .caret { color: var(--accent-ink); }
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.input::placeholder { color: var(--ink-mute); opacity: 1; }
+.hints {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
+  row-gap: var(--space-1);
+  margin: 0;
+  padding-block: var(--space-1) 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--ink-mute);
+}
+.hints > span { display: inline-flex; align-items: baseline; gap: var(--space-05); }
+.hints .key { margin-inline-end: var(--space-05); }
+
+.visuallyHidden {
+  position: absolute;
+  width: var(--space-px);
+  height: var(--space-px);
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@container (max-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-8); }
+  .pane-end { padding-inline-start: 0; border-inline-start: 0; }
+  .push { margin-inline-start: 0; }
+}
+@container (max-width: 560px) {
+  .statusbar, .meta { column-gap: var(--space-4); }
+  .head { flex-wrap: wrap; }
+  .rule { display: none; }
+  .tools { width: 100%; }
+  .logrow { grid-template-columns: 12ch minmax(0, 1fr); }
+  .log-what { grid-column: 1 / -1; }
+}
+
+/* The frame's padding drops to --space-4 on a narrow screen (story.module.css); the bleed follows it. */
+@media (max-width: 720px) {
+  .statusbar, .meta, .strip, .command { margin-inline: calc(var(--space-4) * -1); padding-inline: var(--space-4); }
+  .bleed { margin-inline: calc(var(--space-4) * -1); }
+  .gridrow { padding-inline: 0 var(--space-4); column-gap: var(--space-3); }
+}

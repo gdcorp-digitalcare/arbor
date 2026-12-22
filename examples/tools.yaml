@@ -1,0 +1,17 @@
+# Tool sources for a node (docs/model.md §6): what a bundle's selectors
+# resolve against beyond the platform's built-ins. Pass with
+# `arbor serve --tools examples/tools.yaml`. Each MCP server's tools are
+# offered as <name>.<tool>, so `.tools('filesystem.*')` in a bundle selects
+# every tool of the server named filesystem, and `.tools('github.search_repositories')`
+# exactly one. Annotations come from the server; a tool with an explicit
+# destructive hint, like one with none, reads "outcome unknown" on a resume and is not run
+# again (set `interrupted` for the server to ask a person or park instead).
+mcp:
+  - name: filesystem
+    command: [npx, -y, "@modelcontextprotocol/server-filesystem", "/tmp/arbor-sandbox"]
+  # - name: github
+  #   command: [npx, -y, "@modelcontextprotocol/server-github"]
+  #   env: {GITHUB_PERSONAL_ACCESS_TOKEN: "..."}
+  # - name: docs
+  #   url: https://mcp.example.com/mcp
+  #   headers: {Authorization: "Bearer ..."}

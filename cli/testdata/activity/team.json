@@ -1,0 +1,1246 @@
+{
+  "activities": [
+    {
+      "actor": "activity-team.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "5",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 5,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-team.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "front",
+      "outcome": "done",
+      "pos": 5,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-team.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "7",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "three questions"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 7,
+          "preview": "three questions",
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 2,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "calls": [
+            "spawn",
+            "spawn",
+            "spawn",
+            "join"
+          ],
+          "key": "7.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ called "
+              },
+              {
+                "k": "tool",
+                "v": "spawn"
+              },
+              {
+                "k": "text",
+                "v": ", "
+              },
+              {
+                "k": "tool",
+                "v": "spawn"
+              },
+              {
+                "k": "text",
+                "v": ", "
+              },
+              {
+                "k": "tool",
+                "v": "spawn"
+              },
+              {
+                "k": "text",
+                "v": ", "
+              },
+              {
+                "k": "tool",
+                "v": "join"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 7,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_38127e5afc18551f6ecd0b177a8d7808584b37fb0580fd79814fa4d7533ca684"
+          },
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "tokens_in": 617,
+          "tokens_out": 1,
+          "turn": 2
+        },
+        {
+          "activity": "activity-team.00000000-0000-4000-8000-000000000008:1",
+          "args_preview": "{\"name\":\"r1\",\"task\":\"q1\",\"template\":\"researcher\"}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-1-1",
+          "duration_ms": 0,
+          "key": "7.2",
+          "kind": "started",
+          "lead": {
+            "act": "started",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000008",
+                "k": "actor",
+                "v": "r1"
+              },
+              {
+                "k": "text",
+                "v": " ("
+              },
+              {
+                "k": "code",
+                "v": "researcher"
+              },
+              {
+                "k": "text",
+                "v": ")"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "q1"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 8,
+          "preview": "q1",
+          "refs": {
+            "call_id": "call-1-1",
+            "exchange": "art_38127e5afc18551f6ecd0b177a8d7808584b37fb0580fd79814fa4d7533ca684"
+          },
+          "rest": [
+            {
+              "act": "bound",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "code",
+                  "v": "activity-team.00000000-0000-4000-8000-000000000008"
+                }
+              ],
+              "verb": "Bound"
+            },
+            {
+              "act": "bound",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "code",
+                  "v": "activity-team.00000000-0000-4000-8000-000000000009"
+                }
+              ],
+              "verb": "Bound"
+            },
+            {
+              "act": "bound",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "code",
+                  "v": "activity-team.00000000-0000-4000-8000-000000000006"
+                }
+              ],
+              "verb": "Bound"
+            }
+          ],
+          "result_preview": "{\"child_id\":\"activity-team.00000000-0000-4000-8000-000000000008\",\"name\":\"r1\",\"template\":\"researcher\"}",
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 3
+            }
+          ],
+          "to": "activity-team.00000000-0000-4000-8000-000000000008",
+          "tool": "spawn",
+          "turn": 2,
+          "type": "researcher"
+        },
+        {
+          "activity": "activity-team.00000000-0000-4000-8000-000000000009:1",
+          "args_preview": "{\"name\":\"r2\",\"task\":\"q2\",\"template\":\"researcher\"}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-1-2",
+          "duration_ms": 0,
+          "key": "7.3",
+          "kind": "started",
+          "lead": {
+            "act": "started",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000009",
+                "k": "actor",
+                "v": "r2"
+              },
+              {
+                "k": "text",
+                "v": " ("
+              },
+              {
+                "k": "code",
+                "v": "researcher"
+              },
+              {
+                "k": "text",
+                "v": ")"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "q2"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 8,
+          "preview": "q2",
+          "refs": {
+            "call_id": "call-1-2",
+            "exchange": "art_38127e5afc18551f6ecd0b177a8d7808584b37fb0580fd79814fa4d7533ca684"
+          },
+          "rest": [],
+          "result_preview": "{\"child_id\":\"activity-team.00000000-0000-4000-8000-000000000009\",\"name\":\"r2\",\"template\":\"researcher\"}",
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 3
+            }
+          ],
+          "to": "activity-team.00000000-0000-4000-8000-000000000009",
+          "tool": "spawn",
+          "turn": 2,
+          "type": "researcher"
+        },
+        {
+          "activity": "activity-team.00000000-0000-4000-8000-000000000006:1",
+          "args_preview": "{\"name\":\"r3\",\"task\":\"q3\",\"template\":\"researcher\"}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-1-3",
+          "duration_ms": 0,
+          "key": "7.4",
+          "kind": "started",
+          "lead": {
+            "act": "started",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000006",
+                "k": "actor",
+                "v": "r3"
+              },
+              {
+                "k": "text",
+                "v": " ("
+              },
+              {
+                "k": "code",
+                "v": "researcher"
+              },
+              {
+                "k": "text",
+                "v": ")"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "q3"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 8,
+          "preview": "q3",
+          "refs": {
+            "call_id": "call-1-3",
+            "exchange": "art_38127e5afc18551f6ecd0b177a8d7808584b37fb0580fd79814fa4d7533ca684"
+          },
+          "rest": [],
+          "result_preview": "{\"child_id\":\"activity-team.00000000-0000-4000-8000-000000000006\",\"name\":\"r3\",\"template\":\"researcher\"}",
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 3
+            }
+          ],
+          "to": "activity-team.00000000-0000-4000-8000-000000000006",
+          "tool": "spawn",
+          "turn": 2,
+          "type": "researcher"
+        },
+        {
+          "args_preview": "{\"child_ids\":[\"r1\",\"r2\",\"r3\"],\"timeout_seconds\":600}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-1-4",
+          "children": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "duration_ms": 0,
+          "ended": "reported",
+          "key": "7.5",
+          "kind": "waited",
+          "lead": {
+            "act": "waited",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000008",
+                "k": "actor",
+                "v": "r1"
+              },
+              {
+                "k": "text",
+                "v": ", "
+              },
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000009",
+                "k": "actor",
+                "v": "r2"
+              },
+              {
+                "k": "text",
+                "v": ", "
+              },
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000006",
+                "k": "actor",
+                "v": "r3"
+              },
+              {
+                "k": "text",
+                "v": " to report back"
+              }
+            ],
+            "verb": "Waited for"
+          },
+          "pos": 38,
+          "refs": {
+            "call_id": "call-1-4",
+            "exchange": "art_38127e5afc18551f6ecd0b177a8d7808584b37fb0580fd79814fa4d7533ca684"
+          },
+          "rest": [
+            {
+              "act": "waited",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "after 0ms"
+                }
+              ],
+              "verb": "All reported"
+            }
+          ],
+          "result_preview": "{\"deadline\":\"2026-11-11T15:44:00Z\",\"waiting\":[\"r1\",\"r2\",\"r3\"]}",
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 3
+            },
+            {
+              "from": 11,
+              "to": 11
+            }
+          ],
+          "tool": "join",
+          "turn": 2,
+          "waited_ms": 0
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "from": "activity-team.00000000-0000-4000-8000-000000000008",
+          "key": "37",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000008",
+                "k": "actor",
+                "v": "r1"
+              },
+              {
+                "k": "text",
+                "v": "'s report: "
+              },
+              {
+                "k": "quote",
+                "v": "answer: Task from activity-team:front:0.1.0-dev.1: q1"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 37,
+          "preview": "answer: Task from activity-team:front:0.1.0-dev.1: q1",
+          "rest": [],
+          "session_step": 10,
+          "steps": [
+            {
+              "from": 10,
+              "to": 10
+            }
+          ],
+          "turn": 3,
+          "type": "child_report"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "from": "activity-team.00000000-0000-4000-8000-000000000006",
+          "key": "37.1",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000006",
+                "k": "actor",
+                "v": "r3"
+              },
+              {
+                "k": "text",
+                "v": "'s report: "
+              },
+              {
+                "k": "quote",
+                "v": "answer: Task from activity-team:front:0.1.0-dev.1: q3"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 37,
+          "preview": "answer: Task from activity-team:front:0.1.0-dev.1: q3",
+          "rest": [],
+          "session_step": 10,
+          "steps": [
+            {
+              "from": 10,
+              "to": 10
+            }
+          ],
+          "turn": 3,
+          "type": "child_report"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "from": "activity-team.00000000-0000-4000-8000-000000000009",
+          "key": "37.2",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000009",
+                "k": "actor",
+                "v": "r2"
+              },
+              {
+                "k": "text",
+                "v": "'s report: "
+              },
+              {
+                "k": "quote",
+                "v": "answer: Task from activity-team:front:0.1.0-dev.1: q2"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 37,
+          "preview": "answer: Task from activity-team:front:0.1.0-dev.1: q2",
+          "rest": [],
+          "session_step": 10,
+          "steps": [
+            {
+              "from": 10,
+              "to": 10
+            }
+          ],
+          "turn": 3,
+          "type": "child_report"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "37.3",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 37,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_a2a88f52bae677445de3cca192670b0be7ceb43d9b6407f5e937eb54ce0c069a"
+          },
+          "rest": [],
+          "session_step": 10,
+          "steps": [
+            {
+              "from": 10,
+              "to": 10
+            }
+          ],
+          "tokens_in": 1251,
+          "tokens_out": 7,
+          "turn": 3
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "38",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "combined the three reports"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 38,
+          "preview": "combined the three reports",
+          "refs": {
+            "exchange": "art_a2a88f52bae677445de3cca192670b0be7ceb43d9b6407f5e937eb54ce0c069a"
+          },
+          "rest": [
+            {
+              "act": "withdrew",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "the join's deadline"
+                }
+              ],
+              "verb": "Withdrew"
+            }
+          ],
+          "session_step": 10,
+          "steps": [
+            {
+              "from": 10,
+              "to": 11
+            }
+          ],
+          "text": "combined the three reports",
+          "turn": 3,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "three questions",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-team.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 2,
+      "n": 2,
+      "name": "front",
+      "outcome": "replied",
+      "pos": 38,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 4,
+      "tokens_in": 1868,
+      "tokens_out": 8,
+      "tool_calls": 4,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 2,
+          "last_step": 3,
+          "outcome": "handed",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 2,
+          "woke": {
+            "kind": "message"
+          }
+        },
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 3,
+          "first_step": 10,
+          "last_step": 11,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 2,
+          "woke": {
+            "from_agent": "activity-team.00000000-0000-4000-8000-000000000008",
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-team.00000000-0000-4000-8000-000000000008",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "activity-team.00000000-0000-4000-8000-000000000002",
+          "key": "17",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "front"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "q1"
+              }
+            ],
+            "verb": "Started by"
+          },
+          "pos": 17,
+          "preview": "q1",
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "17.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 17,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_655a94e8c3d72c58c04b2f927654ebca196c11bb2ac0ebeaf4463ad8b431babb"
+          },
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "tokens_in": 275,
+          "tokens_out": 14,
+          "turn": 1
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "22",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "front"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "answer: Task from activity-team:front:0.1.0-dev.1: q1"
+              }
+            ],
+            "verb": "Reported back to"
+          },
+          "pos": 22,
+          "preview": "answer: Task from activity-team:front:0.1.0-dev.1: q1",
+          "refs": {
+            "exchange": "art_655a94e8c3d72c58c04b2f927654ebca196c11bb2ac0ebeaf4463ad8b431babb"
+          },
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            },
+            {
+              "from": 7,
+              "to": 7
+            }
+          ],
+          "text": "answer: Task from activity-team:front:0.1.0-dev.1: q1",
+          "to": "activity-team.00000000-0000-4000-8000-000000000002",
+          "turn": 1,
+          "type": "child_report"
+        }
+      ],
+      "causes": [
+        {
+          "from": "activity-team.00000000-0000-4000-8000-000000000002",
+          "kind": "actor",
+          "preview": "q1",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-team.00000000-0000-4000-8000-000000000008:1",
+      "model_calls": 1,
+      "n": 1,
+      "name": "r1",
+      "outcome": "replied",
+      "pos": 22,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 2,
+      "tokens_in": 275,
+      "tokens_out": 14,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 4,
+          "last_step": 7,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 2,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-team.00000000-0000-4000-8000-000000000006",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "activity-team.00000000-0000-4000-8000-000000000002",
+          "key": "19",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "front"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "q3"
+              }
+            ],
+            "verb": "Started by"
+          },
+          "pos": 19,
+          "preview": "q3",
+          "rest": [],
+          "session_step": 5,
+          "steps": [
+            {
+              "from": 5,
+              "to": 5
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "19.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 19,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_782122e697123b1ab5973650f8fc0c1933b223be9e4e6059be31ca411b02c8c2"
+          },
+          "rest": [],
+          "session_step": 5,
+          "steps": [
+            {
+              "from": 5,
+              "to": 5
+            }
+          ],
+          "tokens_in": 275,
+          "tokens_out": 14,
+          "turn": 1
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "26",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "front"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "answer: Task from activity-team:front:0.1.0-dev.1: q3"
+              }
+            ],
+            "verb": "Reported back to"
+          },
+          "pos": 26,
+          "preview": "answer: Task from activity-team:front:0.1.0-dev.1: q3",
+          "refs": {
+            "exchange": "art_782122e697123b1ab5973650f8fc0c1933b223be9e4e6059be31ca411b02c8c2"
+          },
+          "rest": [],
+          "session_step": 5,
+          "steps": [
+            {
+              "from": 5,
+              "to": 5
+            },
+            {
+              "from": 8,
+              "to": 8
+            }
+          ],
+          "text": "answer: Task from activity-team:front:0.1.0-dev.1: q3",
+          "to": "activity-team.00000000-0000-4000-8000-000000000002",
+          "turn": 1,
+          "type": "child_report"
+        }
+      ],
+      "causes": [
+        {
+          "from": "activity-team.00000000-0000-4000-8000-000000000002",
+          "kind": "actor",
+          "preview": "q3",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-team.00000000-0000-4000-8000-000000000006:1",
+      "model_calls": 1,
+      "n": 1,
+      "name": "r3",
+      "outcome": "replied",
+      "pos": 26,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 2,
+      "tokens_in": 275,
+      "tokens_out": 14,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 5,
+          "last_step": 8,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 2,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-team.00000000-0000-4000-8000-000000000009",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "activity-team.00000000-0000-4000-8000-000000000002",
+          "key": "21",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "front"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "q2"
+              }
+            ],
+            "verb": "Started by"
+          },
+          "pos": 21,
+          "preview": "q2",
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "21.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 21,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_f8c1a8fc5952cece115b0b868de4bc7ae9b8e77779ee36ae3e3bdede6660ec7e"
+          },
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "tokens_in": 275,
+          "tokens_out": 14,
+          "turn": 1
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "30",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "front"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "answer: Task from activity-team:front:0.1.0-dev.1: q2"
+              }
+            ],
+            "verb": "Reported back to"
+          },
+          "pos": 30,
+          "preview": "answer: Task from activity-team:front:0.1.0-dev.1: q2",
+          "refs": {
+            "exchange": "art_f8c1a8fc5952cece115b0b868de4bc7ae9b8e77779ee36ae3e3bdede6660ec7e"
+          },
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            },
+            {
+              "from": 9,
+              "to": 9
+            }
+          ],
+          "text": "answer: Task from activity-team:front:0.1.0-dev.1: q2",
+          "to": "activity-team.00000000-0000-4000-8000-000000000002",
+          "turn": 1,
+          "type": "child_report"
+        }
+      ],
+      "causes": [
+        {
+          "from": "activity-team.00000000-0000-4000-8000-000000000002",
+          "kind": "actor",
+          "preview": "q2",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-team.00000000-0000-4000-8000-000000000009:1",
+      "model_calls": 1,
+      "n": 1,
+      "name": "r2",
+      "outcome": "replied",
+      "pos": 30,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 2,
+      "tokens_in": 275,
+      "tokens_out": 14,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 6,
+          "last_step": 9,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 2,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "activity-team.00000000-0000-4000-8000-000000000002",
+      "kind": "agent",
+      "name": "front"
+    },
+    {
+      "id": "activity-team.00000000-0000-4000-8000-000000000006",
+      "kind": "agent",
+      "name": "r3",
+      "parent_id": "activity-team.00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "id": "activity-team.00000000-0000-4000-8000-000000000008",
+      "kind": "agent",
+      "name": "r1",
+      "parent_id": "activity-team.00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "id": "activity-team.00000000-0000-4000-8000-000000000009",
+      "kind": "agent",
+      "name": "r2",
+      "parent_id": "activity-team.00000000-0000-4000-8000-000000000002"
+    }
+  ],
+  "as_of": "2026-11-11T15:34:00Z",
+  "head": {
+    "app": "activity-team",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 0,
+    "id": "activity-team.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:34:00Z",
+    "placement": "activity-team",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "idle",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "customer",
+      "id": "p1",
+      "role": "user",
+      "subject": "cust"
+    }
+  ],
+  "total": {
+    "activities": 5,
+    "mechanical": 1
+  }
+}

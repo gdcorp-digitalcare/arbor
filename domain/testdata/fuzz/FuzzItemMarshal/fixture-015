@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call\",\"id\":\"msg-005\",\"providerData\":{},\"status\":\"completed\",\"callId\":\"action-001\",\"name\":\"get_weather\",\"arguments\":\"{\\\"location\\\":\\\"San Francisco\\\"}\"}")

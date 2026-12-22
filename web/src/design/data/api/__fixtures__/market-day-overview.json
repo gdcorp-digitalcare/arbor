@@ -1,0 +1,1488 @@
+{
+ "as_of": "2026-11-21T22:05:26.887181-08:00",
+ "head": {
+  "id": "market-day.49f38ebe-d6d6-4e03-85f2-1d1695c2d1b1",
+  "external_id": "key:41555c1fe179f5629efee97058a824a7",
+  "app": "market-day",
+  "release": "0.1.7",
+  "revision": 2,
+  "ingress": "latest",
+  "placement": "market-day",
+  "status": "running",
+  "state": "idle",
+  "kind": "live",
+  "created_at": "2026-11-22T04:45:57.297055Z",
+  "elapsed_ms": 4769590,
+  "last_activity_at": "2026-11-22T05:59:11.406559Z"
+ },
+ "labels": [
+  {
+   "key": "arbor.ingress",
+   "value": "latest"
+  }
+ ],
+ "spend": {
+  "spent_micros": 118921,
+  "budget_micros": 10000000,
+  "series": [
+   118921,
+   118921,
+   118921,
+   118921
+  ],
+  "mode": "normal",
+  "on_exhausted": "refuse",
+  "cap_lines": [
+   {
+    "kind": "money",
+    "counter": "cost_micros",
+    "limit": 10000000,
+    "used": 118921,
+    "soft": 8000000,
+    "wrap_up": 9500000,
+    "thresholds": [
+     {
+      "at": 8000000,
+      "action": "notify"
+     },
+     {
+      "at": 9500000,
+      "action": "notify"
+     },
+     {
+      "at": 10000000,
+      "action": "refuse"
+     },
+     {
+      "at": 10100001,
+      "action": "notify"
+     }
+    ]
+   }
+  ]
+ },
+ "steps": {
+  "count": 932,
+  "turn": {
+   "agent": "market-day.7b9f01b9-f409-4496-bcaf-d6bd985f965c",
+   "actor": "scribe",
+   "epoch": 171,
+   "step": 1,
+   "session_step": 932,
+   "receiving": false
+  }
+ },
+ "needs_me": [],
+ "errors": {
+  "count": 0,
+  "since": "2026-11-22T05:17:56.857701Z"
+ },
+ "participants": [
+  {
+   "id": "p1",
+   "subject": "customer-1",
+   "audience": "customer",
+   "role": "customer",
+   "joined_at": "2026-11-21T20:45:57.297055-08:00"
+  },
+  {
+   "id": "p2",
+   "subject": "customer-2",
+   "audience": "customer",
+   "role": "customer",
+   "joined_at": "2026-11-21T20:45:57.321306-08:00"
+  },
+  {
+   "id": "p3",
+   "subject": "customer-3",
+   "audience": "customer",
+   "role": "customer",
+   "joined_at": "2026-11-21T20:45:57.340948-08:00"
+  },
+  {
+   "id": "p4",
+   "subject": "customer-4",
+   "audience": "customer",
+   "role": "customer",
+   "joined_at": "2026-11-21T20:45:57.35846-08:00"
+  },
+  {
+   "id": "p5",
+   "subject": "customer-5",
+   "audience": "customer",
+   "role": "customer",
+   "joined_at": "2026-11-21T20:45:57.375448-08:00"
+  },
+  {
+   "id": "p6",
+   "subject": "customer-6",
+   "audience": "customer",
+   "role": "customer",
+   "joined_at": "2026-11-21T20:45:57.393041-08:00"
+  },
+  {
+   "id": "p7",
+   "subject": "customer-7",
+   "audience": "customer",
+   "role": "customer",
+   "joined_at": "2026-11-21T20:45:57.410291-08:00"
+  },
+  {
+   "id": "p8",
+   "subject": "customer-8",
+   "audience": "customer",
+   "role": "customer",
+   "joined_at": "2026-11-21T20:45:57.428717-08:00"
+  },
+  {
+   "id": "p9",
+   "subject": "staff-1",
+   "audience": "staff",
+   "role": "staff",
+   "joined_at": "2026-11-21T20:45:57.446089-08:00"
+  },
+  {
+   "id": "p10",
+   "subject": "staff-2",
+   "audience": "staff",
+   "role": "staff",
+   "joined_at": "2026-11-21T20:45:57.462987-08:00"
+  }
+ ],
+ "actors": [
+  {
+   "id": "market-day.0b31c257-5344-4850-b02d-7fcbff93dbef",
+   "name": "inventory",
+   "definition": "inventory",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "status": "running",
+   "receiving": false,
+   "epoch": 10,
+   "held": [],
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 10
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:45:57.297055Z",
+   "last_turn_at": "2026-11-22T04:46:19.938051Z"
+  },
+  {
+   "id": "market-day.39048c50-eb4c-4a95-b109-ad6ab53d26c1",
+   "name": "clock",
+   "definition": "clock",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "status": "running",
+   "receiving": false,
+   "epoch": 143,
+   "held": [],
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 143
+   },
+   "last": {
+    "session_step": 931,
+    "at": "2026-11-22T05:59:11.099033Z"
+   },
+   "traffic": {
+    "sent": 156,
+    "received": 78
+   },
+   "inbox": {
+    "waiting": 1
+   },
+   "created_at": "2026-11-22T04:45:57.297055Z",
+   "last_turn_at": "2026-11-22T05:59:11.099033Z"
+  },
+  {
+   "id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "name": "desk",
+   "definition": "desk",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "status": "running",
+   "receiving": false,
+   "epoch": 159,
+   "held": [],
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 107352,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 159
+   },
+   "last": {
+    "session_step": 780,
+    "at": "2026-11-22T05:18:47.183297Z"
+   },
+   "traffic": {
+    "sent": 0,
+    "received": 5
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:45:57.297055Z",
+   "last_turn_at": "2026-11-22T05:18:47.183297Z"
+  },
+  {
+   "id": "market-day.39f17e7d-6894-4648-87fd-46cae3af4953",
+   "name": "case-p8",
+   "definition": "case",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 16,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "case of p8"
+   },
+   "spend": {
+    "own_micros": 6975,
+    "inclusive_micros": 13662,
+    "calls": 4,
+    "tokens_in": 6584,
+    "tokens_out": 1254,
+    "steps": 20
+   },
+   "last": {
+    "session_step": 768,
+    "at": "2026-11-22T05:17:56.857701Z"
+   },
+   "traffic": {
+    "sent": 1,
+    "received": 0
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:03.153563Z",
+   "last_turn_at": "2026-11-22T05:17:56.857701Z"
+  },
+  {
+   "id": "market-day.83eb9d41-ff08-4fd3-8a7c-b10d8203dd4a",
+   "name": "stock",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.39f17e7d-6894-4648-87fd-46cae3af4953",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 5,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "stock and price lookup"
+   },
+   "spend": {
+    "own_micros": 3147,
+    "inclusive_micros": 3147,
+    "calls": 4,
+    "tokens_in": 3303,
+    "tokens_out": 519,
+    "steps": 9
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:03.164934Z",
+   "last_turn_at": "2026-11-22T05:02:36.689936Z"
+  },
+  {
+   "id": "market-day.213f7d27-c4a6-46d3-b529-8357e11e504f",
+   "name": "shipping",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.39f17e7d-6894-4648-87fd-46cae3af4953",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 5,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "shipping and returns lookup"
+   },
+   "spend": {
+    "own_micros": 3540,
+    "inclusive_micros": 3540,
+    "calls": 4,
+    "tokens_in": 3322,
+    "tokens_out": 639,
+    "steps": 9
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:03.16511Z",
+   "last_turn_at": "2026-11-22T05:02:46.70194Z"
+  },
+  {
+   "id": "market-day.5fd1b0f8-6ff6-49a8-a282-774b4f97fb9e",
+   "name": "cart-p8",
+   "definition": "cart",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 3,
+   "held": [],
+   "says": {
+    "status": "closed"
+   },
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 3
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:03.153761Z",
+   "last_turn_at": "2026-11-22T05:01:06.62103Z"
+  },
+  {
+   "id": "market-day.0b0da5a1-3348-402f-9a19-ec6faff5ed08",
+   "name": "case-p4",
+   "definition": "case",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 16,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "case of p4"
+   },
+   "spend": {
+    "own_micros": 5224,
+    "inclusive_micros": 11669,
+    "calls": 4,
+    "tokens_in": 6671,
+    "tokens_out": 694,
+    "steps": 20
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:03.809249Z",
+   "last_turn_at": "2026-11-22T05:17:46.851628Z"
+  },
+  {
+   "id": "market-day.64275789-a330-419b-89eb-5567ee1763ec",
+   "name": "stock",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.0b0da5a1-3348-402f-9a19-ec6faff5ed08",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 5,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "stock and price lookup"
+   },
+   "spend": {
+    "own_micros": 2951,
+    "inclusive_micros": 2951,
+    "calls": 4,
+    "tokens_in": 3326,
+    "tokens_out": 454,
+    "steps": 9
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:03.824766Z",
+   "last_turn_at": "2026-11-22T05:02:16.681764Z"
+  },
+  {
+   "id": "market-day.3d652848-eb2e-42b1-8e9b-188a6c94f3e0",
+   "name": "shipping",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.0b0da5a1-3348-402f-9a19-ec6faff5ed08",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 5,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "shipping and returns lookup"
+   },
+   "spend": {
+    "own_micros": 3494,
+    "inclusive_micros": 3494,
+    "calls": 4,
+    "tokens_in": 3318,
+    "tokens_out": 625,
+    "steps": 9
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:03.82503Z",
+   "last_turn_at": "2026-11-22T05:02:36.689986Z"
+  },
+  {
+   "id": "market-day.c2876ebb-3eac-4ce6-a5e3-42b768359925",
+   "name": "cart-p4",
+   "definition": "cart",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 3,
+   "held": [],
+   "says": {
+    "status": "closed"
+   },
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 3
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:03.809522Z",
+   "last_turn_at": "2026-11-22T05:01:06.62103Z"
+  },
+  {
+   "id": "market-day.0782f095-0274-471d-8a72-bd1fd99df872",
+   "name": "case-p1",
+   "definition": "case",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 17,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "case of p1"
+   },
+   "spend": {
+    "own_micros": 8263,
+    "inclusive_micros": 15373,
+    "calls": 5,
+    "tokens_in": 8614,
+    "tokens_out": 1371,
+    "steps": 22
+   },
+   "last": {
+    "session_step": 779,
+    "at": "2026-11-22T05:18:46.869954Z"
+   },
+   "traffic": {
+    "sent": 2,
+    "received": 1
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:06.120561Z",
+   "last_turn_at": "2026-11-22T05:18:46.869954Z"
+  },
+  {
+   "id": "market-day.09b80338-39a2-4c60-9f32-a46f2cab0320",
+   "name": "stock",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.0782f095-0274-471d-8a72-bd1fd99df872",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 6,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "stock and price lookup"
+   },
+   "spend": {
+    "own_micros": 3381,
+    "inclusive_micros": 3381,
+    "calls": 5,
+    "tokens_in": 4284,
+    "tokens_out": 454,
+    "steps": 11
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:06.131672Z",
+   "last_turn_at": "2026-11-22T05:03:36.72436Z"
+  },
+  {
+   "id": "market-day.8ad0965e-b65d-4f25-8d46-8eb669df6846",
+   "name": "shipping",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.0782f095-0274-471d-8a72-bd1fd99df872",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 6,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "shipping and returns lookup"
+   },
+   "spend": {
+    "own_micros": 3729,
+    "inclusive_micros": 3729,
+    "calls": 5,
+    "tokens_in": 4303,
+    "tokens_out": 560,
+    "steps": 11
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:06.131865Z",
+   "last_turn_at": "2026-11-22T05:03:36.723522Z"
+  },
+  {
+   "id": "market-day.7709ee5f-02d5-44c0-9d79-ec9e4874f490",
+   "name": "cart-p1",
+   "definition": "cart",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 3,
+   "held": [],
+   "says": {
+    "status": "closed"
+   },
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 3
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:06.12075Z",
+   "last_turn_at": "2026-11-22T05:01:16.638595Z"
+  },
+  {
+   "id": "market-day.de25c933-46ef-4f8c-9381-ea63aaa3233a",
+   "name": "case-p7",
+   "definition": "case",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 16,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "case of p7"
+   },
+   "spend": {
+    "own_micros": 5623,
+    "inclusive_micros": 13168,
+    "calls": 5,
+    "tokens_in": 8662,
+    "tokens_out": 539,
+    "steps": 21
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:15.300376Z",
+   "last_turn_at": "2026-11-22T05:04:36.737219Z"
+  },
+  {
+   "id": "market-day.6023ce37-ef71-45dd-ae46-dc4c6d6d9efc",
+   "name": "stock",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.de25c933-46ef-4f8c-9381-ea63aaa3233a",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 6,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "stock and price lookup"
+   },
+   "spend": {
+    "own_micros": 3799,
+    "inclusive_micros": 3799,
+    "calls": 5,
+    "tokens_in": 4312,
+    "tokens_out": 581,
+    "steps": 11
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:15.313942Z",
+   "last_turn_at": "2026-11-22T05:04:36.737189Z"
+  },
+  {
+   "id": "market-day.d04f5676-4b63-44b9-ab78-e5def3c0fee2",
+   "name": "shipping",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.de25c933-46ef-4f8c-9381-ea63aaa3233a",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 6,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "shipping and returns lookup"
+   },
+   "spend": {
+    "own_micros": 3746,
+    "inclusive_micros": 3746,
+    "calls": 5,
+    "tokens_in": 4347,
+    "tokens_out": 559,
+    "steps": 11
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:15.314201Z",
+   "last_turn_at": "2026-11-22T05:04:36.737163Z"
+  },
+  {
+   "id": "market-day.7dc42535-29f9-404f-8cad-68081c9ffc8f",
+   "name": "cart-p7",
+   "definition": "cart",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 3,
+   "held": [],
+   "says": {
+    "status": "closed"
+   },
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 3
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:15.30067Z",
+   "last_turn_at": "2026-11-22T05:01:16.638595Z"
+  },
+  {
+   "id": "market-day.b5d199bf-5a60-4d69-ac18-75a7acf3c9a0",
+   "name": "case-p2",
+   "definition": "case",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 16,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "case of p2"
+   },
+   "spend": {
+    "own_micros": 5910,
+    "inclusive_micros": 12333,
+    "calls": 4,
+    "tokens_in": 6631,
+    "tokens_out": 914,
+    "steps": 20
+   },
+   "last": {
+    "session_step": 773,
+    "at": "2026-11-22T05:18:06.864276Z"
+   },
+   "traffic": {
+    "sent": 2,
+    "received": 1
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:17.743013Z",
+   "last_turn_at": "2026-11-22T05:18:06.864276Z"
+  },
+  {
+   "id": "market-day.72c7ce3b-6cb3-47cb-8c40-cafcac63edfc",
+   "name": "stock",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.b5d199bf-5a60-4d69-ac18-75a7acf3c9a0",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 5,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "stock and price lookup"
+   },
+   "spend": {
+    "own_micros": 2862,
+    "inclusive_micros": 2862,
+    "calls": 4,
+    "tokens_in": 3299,
+    "tokens_out": 430,
+    "steps": 9
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:17.755694Z",
+   "last_turn_at": "2026-11-22T05:02:56.71142Z"
+  },
+  {
+   "id": "market-day.57856fcc-7183-46d6-8d13-d5deeaa71ae6",
+   "name": "shipping",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.b5d199bf-5a60-4d69-ac18-75a7acf3c9a0",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 5,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "shipping and returns lookup"
+   },
+   "spend": {
+    "own_micros": 3561,
+    "inclusive_micros": 3561,
+    "calls": 4,
+    "tokens_in": 3338,
+    "tokens_out": 643,
+    "steps": 9
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:17.756391Z",
+   "last_turn_at": "2026-11-22T05:02:36.689948Z"
+  },
+  {
+   "id": "market-day.296ec7e8-bc00-42c5-bcab-641dafb05a2d",
+   "name": "cart-p2",
+   "definition": "cart",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 3,
+   "held": [],
+   "says": {
+    "status": "closed"
+   },
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 3
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:17.743305Z",
+   "last_turn_at": "2026-11-22T05:01:26.654587Z"
+  },
+  {
+   "id": "market-day.f84bad38-805a-484d-86e7-4f790610eb31",
+   "name": "case-p3",
+   "definition": "case",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 18,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "case of p3"
+   },
+   "spend": {
+    "own_micros": 6383,
+    "inclusive_micros": 14329,
+    "calls": 5,
+    "tokens_in": 8823,
+    "tokens_out": 754,
+    "steps": 23
+   },
+   "last": {
+    "session_step": 772,
+    "at": "2026-11-22T05:18:06.864276Z"
+   },
+   "traffic": {
+    "sent": 2,
+    "received": 1
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:18.066007Z",
+   "last_turn_at": "2026-11-22T05:18:06.864276Z"
+  },
+  {
+   "id": "market-day.f3bbc377-c53e-464f-9dac-78074bd9304f",
+   "name": "stock",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.f84bad38-805a-484d-86e7-4f790610eb31",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 6,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "stock and price lookup"
+   },
+   "spend": {
+    "own_micros": 4050,
+    "inclusive_micros": 4050,
+    "calls": 5,
+    "tokens_in": 4380,
+    "tokens_out": 650,
+    "steps": 11
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:18.077549Z",
+   "last_turn_at": "2026-11-22T05:02:56.710938Z"
+  },
+  {
+   "id": "market-day.02c455ad-c4d7-434a-ba14-a8d3ea7ebcd1",
+   "name": "shipping",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.f84bad38-805a-484d-86e7-4f790610eb31",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 6,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "shipping and returns lookup"
+   },
+   "spend": {
+    "own_micros": 3896,
+    "inclusive_micros": 3896,
+    "calls": 5,
+    "tokens_in": 4365,
+    "tokens_out": 604,
+    "steps": 11
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:18.077806Z",
+   "last_turn_at": "2026-11-22T05:02:46.701939Z"
+  },
+  {
+   "id": "market-day.f6d9c5ed-190b-402a-9999-ac58db19e670",
+   "name": "cart-p3",
+   "definition": "cart",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 3,
+   "held": [],
+   "says": {
+    "status": "closed"
+   },
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 3
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:18.066512Z",
+   "last_turn_at": "2026-11-22T05:01:26.654462Z"
+  },
+  {
+   "id": "market-day.9f97a3f2-b90d-4abf-a276-da26e32e7b2a",
+   "name": "case-p6",
+   "definition": "case",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 15,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "case of p6"
+   },
+   "spend": {
+    "own_micros": 5412,
+    "inclusive_micros": 11768,
+    "calls": 4,
+    "tokens_in": 6750,
+    "tokens_out": 742,
+    "steps": 19
+   },
+   "last": {
+    "session_step": 775,
+    "at": "2026-11-22T05:18:26.866038Z"
+   },
+   "traffic": {
+    "sent": 2,
+    "received": 1
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:18.386617Z",
+   "last_turn_at": "2026-11-22T05:18:26.866038Z"
+  },
+  {
+   "id": "market-day.eccd3231-351f-47a9-89e6-594baf6c6a44",
+   "name": "stock",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.9f97a3f2-b90d-4abf-a276-da26e32e7b2a",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 5,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "stock and price lookup"
+   },
+   "spend": {
+    "own_micros": 2919,
+    "inclusive_micros": 2919,
+    "calls": 4,
+    "tokens_in": 3333,
+    "tokens_out": 444,
+    "steps": 9
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:18.398625Z",
+   "last_turn_at": "2026-11-22T05:03:16.71356Z"
+  },
+  {
+   "id": "market-day.7700f6cb-1f40-4041-b731-fbd1fdfdb29b",
+   "name": "shipping",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.9f97a3f2-b90d-4abf-a276-da26e32e7b2a",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 5,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "shipping and returns lookup"
+   },
+   "spend": {
+    "own_micros": 3437,
+    "inclusive_micros": 3437,
+    "calls": 4,
+    "tokens_in": 3379,
+    "tokens_out": 599,
+    "steps": 9
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:18.398871Z",
+   "last_turn_at": "2026-11-22T05:03:16.71356Z"
+  },
+  {
+   "id": "market-day.6c312ec9-7572-49a8-a63b-dd6b9b089389",
+   "name": "cart-p6",
+   "definition": "cart",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 3,
+   "held": [],
+   "says": {
+    "status": "closed"
+   },
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 3
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:18.386899Z",
+   "last_turn_at": "2026-11-22T05:01:26.654748Z"
+  },
+  {
+   "id": "market-day.6018e7f9-bb9d-4402-9f4d-a1a2934e1d37",
+   "name": "case-p5",
+   "definition": "case",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 16,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "case of p5"
+   },
+   "spend": {
+    "own_micros": 8538,
+    "inclusive_micros": 15050,
+    "calls": 5,
+    "tokens_in": 8717,
+    "tokens_out": 1442,
+    "steps": 21
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:19.622329Z",
+   "last_turn_at": "2026-11-22T05:03:36.722997Z"
+  },
+  {
+   "id": "market-day.a9457d03-9a8c-495b-babc-6f64202f7722",
+   "name": "stock",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.6018e7f9-bb9d-4402-9f4d-a1a2934e1d37",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 6,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "stock and price lookup"
+   },
+   "spend": {
+    "own_micros": 3536,
+    "inclusive_micros": 3536,
+    "calls": 5,
+    "tokens_in": 4359,
+    "tokens_out": 492,
+    "steps": 11
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:19.638731Z",
+   "last_turn_at": "2026-11-22T05:03:36.724118Z"
+  },
+  {
+   "id": "market-day.3aef7f56-252a-4428-b925-81463a814a54",
+   "name": "shipping",
+   "definition": "lookup",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.6018e7f9-bb9d-4402-9f4d-a1a2934e1d37",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 6,
+   "held": [],
+   "says": {
+    "status": "closed",
+    "summary": "shipping and returns lookup"
+   },
+   "spend": {
+    "own_micros": 2976,
+    "inclusive_micros": 2976,
+    "calls": 5,
+    "tokens_in": 4272,
+    "tokens_out": 329,
+    "steps": 11
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:19.639051Z",
+   "last_turn_at": "2026-11-22T05:03:36.724607Z"
+  },
+  {
+   "id": "market-day.fb6ed594-c182-40c4-a818-38fcf5d17088",
+   "name": "cart-p5",
+   "definition": "cart",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "parent_id": "market-day.4229a166-32e6-4c2b-8b4f-cb11c16e3fd8",
+   "status": "closed",
+   "receiving": false,
+   "epoch": 3,
+   "held": [],
+   "says": {
+    "status": "closed"
+   },
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 3
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:46:19.62269Z",
+   "last_turn_at": "2026-11-22T05:01:26.654648Z"
+  },
+  {
+   "id": "market-day.490caaee-e2c3-4899-acc4-6e49e0d292a8",
+   "name": "queue",
+   "definition": "queue",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "status": "running",
+   "receiving": false,
+   "epoch": 11,
+   "held": [],
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 11
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:45:57.297055Z",
+   "last_turn_at": "2026-11-22T04:49:01.091578Z"
+  },
+  {
+   "id": "market-day.67adafb5-7e36-4497-bd1d-949da100d92b",
+   "name": "audit",
+   "definition": "audit",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "status": "running",
+   "receiving": false,
+   "epoch": 53,
+   "held": [],
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 53
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:45:57.297055Z",
+   "last_turn_at": "2026-11-22T04:49:01.399796Z"
+  },
+  {
+   "id": "market-day.7b9f01b9-f409-4496-bcaf-d6bd985f965c",
+   "name": "scribe",
+   "definition": "scribe",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "status": "running",
+   "receiving": false,
+   "epoch": 171,
+   "held": [],
+   "spend": {
+    "own_micros": 5805,
+    "inclusive_micros": 5805,
+    "calls": 4,
+    "tokens_in": 1229,
+    "tokens_out": 1641,
+    "steps": 175
+   },
+   "last": {
+    "session_step": 932,
+    "at": "2026-11-22T05:59:11.406559Z"
+   },
+   "traffic": {
+    "sent": 0,
+    "received": 78
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:45:57.297055Z",
+   "last_turn_at": "2026-11-22T05:59:11.406559Z"
+  },
+  {
+   "id": "market-day.a93c73e6-0ff1-4362-a9b7-63269a0dd822",
+   "name": "staffroom",
+   "definition": "staffroom",
+   "kind": "agent",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "status": "running",
+   "receiving": false,
+   "epoch": 13,
+   "held": [],
+   "spend": {
+    "own_micros": 5764,
+    "inclusive_micros": 5764,
+    "calls": 5,
+    "tokens_in": 622,
+    "tokens_out": 1714,
+    "steps": 18
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:45:57.297055Z",
+   "last_turn_at": "2026-11-22T04:49:44.354726Z"
+  },
+  {
+   "id": "market-day.e46a2207-bdfb-452e-ab79-ae5352a4ffad",
+   "name": "orders",
+   "definition": "orders",
+   "kind": "actor",
+   "instanced": false,
+   "principal": {
+    "kind": "app"
+   },
+   "status": "running",
+   "receiving": false,
+   "epoch": 13,
+   "held": [],
+   "spend": {
+    "own_micros": 0,
+    "inclusive_micros": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "steps": 13
+   },
+   "inbox": {
+    "waiting": 0
+   },
+   "created_at": "2026-11-22T04:45:57.297055Z",
+   "last_turn_at": "2026-11-22T04:48:29.496775Z"
+  }
+ ],
+ "activity": [
+  {
+   "pos": 3358,
+   "at": "2026-11-22T05:59:11.406559Z",
+   "entry": "step",
+   "from_agent": "market-day.7b9f01b9-f409-4496-bcaf-d6bd985f965c",
+   "epoch": 171,
+   "step": 1,
+   "session_step": 932,
+   "final": true
+  },
+  {
+   "pos": 3357,
+   "at": "2026-11-22T05:59:11.406559Z",
+   "entry": "processed",
+   "kind": "tick",
+   "from_agent": "market-day.39048c50-eb4c-4a95-b109-ad6ab53d26c1",
+   "to_agent": "market-day.7b9f01b9-f409-4496-bcaf-d6bd985f965c",
+   "epoch": 171
+  },
+  {
+   "pos": 3356,
+   "at": "2026-11-22T05:59:11.099033Z",
+   "entry": "message",
+   "kind": "tick_self",
+   "from_agent": "market-day.39048c50-eb4c-4a95-b109-ad6ab53d26c1",
+   "to_agent": "market-day.39048c50-eb4c-4a95-b109-ad6ab53d26c1"
+  },
+  {
+   "pos": 3355,
+   "at": "2026-11-22T05:59:11.099033Z",
+   "entry": "message",
+   "kind": "tick",
+   "from_agent": "market-day.39048c50-eb4c-4a95-b109-ad6ab53d26c1",
+   "to_agent": "market-day.7b9f01b9-f409-4496-bcaf-d6bd985f965c",
+   "epoch": 171
+  }
+ ]
+}

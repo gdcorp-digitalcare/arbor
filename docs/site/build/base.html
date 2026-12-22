@@ -1,0 +1,898 @@
+<title>Arbor Architecture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Layout: one reading column of prose; each figure breaks out to the full
+   wrapper. Three colors carry one meaning everywhere: committed, in flight, lost. */
+:root {
+  --bg: #F3F6F4; --surface: #FFFFFF; --ink: #14201B; --muted: #586A62; --rule: #CFD9D3;
+  --commit: #1B7A55; --commit-soft: #D9EEE4;
+  --flight: #A9690B; --flight-soft: #F5E6CA;
+  --lost: #BC3A2A; --lost-soft: #F6DDD8;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Source Serif 4", Charter, Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1513; --surface: #171F1C; --ink: #E3EAE6; --muted: #94A49C; --rule: #2B3732;
+    --commit: #4FC592; --commit-soft: #153629;
+    --flight: #E2A64A; --flight-soft: #392B12;
+    --lost: #F07E6C; --lost-soft: #3F201B;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1513; --surface: #171F1C; --ink: #E3EAE6; --muted: #94A49C; --rule: #2B3732;
+  --commit: #4FC592; --commit-soft: #153629;
+  --flight: #E2A64A; --flight-soft: #392B12;
+  --lost: #F07E6C; --lost-soft: #3F201B;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+/* A scrolling plate, a code block or a table never widens the page: on a
+   narrow screen each scrolls inside its own box, and the column stays the
+   width of the screen. The flex chain's children would otherwise take their
+   content's minimum width. */
+.page, .page > *, section > *, figure > *, .two > *, .prose > *, .plate, pre, .mxwrap { min-width: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.6; }
+.page { width: 100%; max-width: 1080px; margin-inline: auto; padding-block: 56px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 88px; }
+p { margin: 0; max-width: 66ch; }
+a { color: var(--commit); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--commit); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: 0.86em; }
+
+/* header */
+.top { display: flex; flex-direction: column; gap: 28px; }
+.kicker, .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0; max-width: none; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(56px, 11vw, 124px); line-height: 0.9; letter-spacing: -0.04em; margin: 0; }
+.lede { font-family: var(--display); font-weight: 500; font-size: clamp(24px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -0.015em; max-width: 22ch; text-wrap: balance; }
+.intro { display: flex; flex-direction: column; gap: 14px; }
+.claims { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); border-top: 1px solid var(--ink); }
+.claims li { min-width: 0; padding: 18px 20px 20px 0; border-bottom: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
+.claims b { display: block; font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: -0.01em; margin-bottom: 4px; }
+.claims a { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.sw { width: 18px; height: 12px; border: 1.5px solid var(--ink); background: var(--surface); flex: none; }
+.sw.commit { border-color: var(--commit); background: var(--commit-soft); }
+.sw.flight { border-color: var(--flight); background: var(--flight-soft); }
+.sw.lost { border-color: var(--lost); background: var(--lost-soft); border-style: dashed; }
+
+/* sections */
+section { display: flex; flex-direction: column; gap: 22px; scroll-margin-top: 24px; }
+h2 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 4.6vw, 46px); line-height: 1.04; letter-spacing: -0.025em; margin: 0; max-width: 20ch; text-wrap: balance; }
+.prose { display: flex; flex-direction: column; gap: 14px; }
+
+/* figures */
+figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.plate { background: var(--surface); border: 1px solid var(--rule); overflow-x: auto; padding: 18px; }
+.plate svg { display: block; width: 100%; min-width: 860px; height: auto; color: var(--ink); }
+figcaption { font-size: 15px; line-height: 1.5; color: var(--muted); max-width: 78ch; }
+svg text { font-family: var(--mono); font-size: 12px; fill: var(--ink); }
+svg .t-s { font-size: 11px; }
+svg .t-b { font-weight: 600; }
+svg .t-m { fill: var(--muted); }
+svg .t-h { font-family: var(--display); font-size: 15px; font-weight: 700; }
+svg .t-cap { font-size: 11px; letter-spacing: 0.1em; fill: var(--muted); }
+svg .c-commit { fill: var(--commit); } svg .c-flight { fill: var(--flight); } svg .c-lost { fill: var(--lost); }
+svg .s-box { fill: var(--surface); stroke: var(--ink); stroke-width: 1.25; }
+svg .s-soft { fill: var(--bg); stroke: var(--ink); stroke-width: 1.25; }
+svg .s-commit { fill: var(--commit-soft); stroke: var(--commit); stroke-width: 1.5; }
+svg .s-flight { fill: var(--flight-soft); stroke: var(--flight); stroke-width: 1.5; stroke-dasharray: 5 3; }
+svg .s-lost { fill: var(--lost-soft); stroke: var(--lost); stroke-width: 1.5; stroke-dasharray: 5 3; }
+svg .s-ghost { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .s-held { fill: var(--bg); stroke: var(--ink); stroke-width: 1.25; }
+svg .ln { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+svg .ln-commit { fill: none; stroke: var(--commit); stroke-width: 1.5; }
+svg .ln-lost { fill: none; stroke: var(--lost); stroke-width: 1.5; }
+svg .ln-flight { fill: none; stroke: var(--flight); stroke-width: 1.5; stroke-dasharray: 5 3; }
+svg .ln-muted { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 4; }
+svg .mk { fill: var(--ink); } svg .mk-commit { fill: var(--commit); } svg .mk-lost { fill: var(--lost); } svg .mk-flight { fill: var(--flight); }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* the step: four slots in one write */
+.write { border: 1.5px solid var(--commit); background: var(--surface); }
+.write-head { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--commit); background: var(--commit-soft); padding: 9px 16px; margin: 0; max-width: none; }
+.slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.slots li { min-width: 0; padding: 18px 16px 20px; border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); font-size: 15px; line-height: 1.45; }
+.slots b { display: block; font-family: var(--display); font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.slots span { color: var(--muted); }
+.write-foot { font-size: 15px; color: var(--muted); padding: 12px 16px; border-top: 1px solid var(--rule); margin: 0; max-width: none; }
+
+/* the crash replay */
+.replay { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.replay button { font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--surface); border: 1.5px solid var(--ink); padding: 8px 14px; cursor: pointer; }
+.replay button:hover { background: var(--commit-soft); border-color: var(--commit); }
+.replay button:disabled { color: var(--muted); border-color: var(--rule); cursor: default; background: var(--surface); }
+.replay output { font-family: var(--mono); font-size: 13px; line-height: 1.45; min-width: 0; flex: 1 1 300px; }
+[data-f] { transition: opacity 0.25s ease; }
+[data-f].off { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { [data-f] { transition: none; } }
+
+/* the path in */
+.path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); counter-reset: hop; border: 1px solid var(--rule); background: var(--surface); }
+.path li { min-width: 0; counter-increment: hop; padding: 16px 16px 18px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.45; }
+.path li::before { content: counter(hop); font-family: var(--mono); font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+.path b { display: block; font-family: var(--display); font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.path span { color: var(--muted); }
+
+pre { margin: 0; background: var(--surface); border: 1px solid var(--rule); padding: 18px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
+pre .cm { color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+
+/* joined cells: lineage, views, status */
+.cells { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border: 1px solid var(--rule); background: var(--surface); }
+.cells li { min-width: 0; padding: 16px 16px 18px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; gap: 6px; }
+.cells b.h { font-family: var(--display); font-size: 17px; font-weight: 700; }
+.cells span { color: var(--muted); }
+.cells .tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px 40px; }
+.lists > div { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.lists h3 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+.lists h3.built { color: var(--commit); border-color: var(--commit); }
+.lists h3.open { color: var(--flight); border-color: var(--flight); }
+.lists ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.45; }
+.note { font-family: var(--mono); font-size: 12px; color: var(--muted); max-width: none; }
+/* the comparison table */
+.mxwrap { padding: 0; }
+table.mx { border-collapse: separate; border-spacing: 0; min-width: 1000px; width: 100%; font-size: 13.5px; line-height: 1.35; }
+.mx th, .mx td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+.mx thead th { font-family: var(--display); font-size: 14px; font-weight: 700; vertical-align: bottom; border-bottom: 1.5px solid var(--ink); background: var(--surface); }
+.mx thead th.corner { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mx th[scope="row"], .mx thead th.corner { position: sticky; left: 0; z-index: 1; background: var(--surface); width: 206px; min-width: 206px; font-weight: 600; border-right: 1px solid var(--rule); }
+.mx th[scope="row"] { font-family: var(--body); }
+.mx tr.grp th { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); background: var(--bg); padding: 7px 12px; position: sticky; left: 0; }
+.mx td { min-width: 108px; }
+.mx .us { background: var(--commit-soft); }
+.mx thead th.us { color: var(--commit); border-bottom-color: var(--commit); }
+.mx .nt, .mx .tx { color: var(--muted); }
+.mx .us .nt, .mx .us .tx { color: var(--ink); }
+.mx .nt { display: block; margin-top: 3px; }
+i.v { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--muted); vertical-align: -1px; flex: none; }
+i.v.y { background: var(--commit); border-color: var(--commit); }
+i.v.p { border-color: var(--flight); background: linear-gradient(90deg, var(--flight) 50%, transparent 50%); }
+i.tag-h, i.tag-u { font-style: normal; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 5px; border: 1px solid var(--muted); color: var(--muted); }
+i.tag-h { border-color: var(--lost); color: var(--lost); }
+dl.terms { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0 28px; border-top: 1px solid var(--ink); }
+dl.terms div { min-width: 0; padding: 12px 0 14px; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.45; }
+dl.terms dt { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+dl.terms dd { margin: 2px 0 0; color: var(--muted); }
+footer { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.6; }
+</style>
+
+<svg class="defs" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker>
+    <marker id="ah-commit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-commit"/></marker>
+    <marker id="ah-lost" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-lost"/></marker>
+    <marker id="ah-flight" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-flight"/></marker>
+  </defs>
+</svg>
+
+<div class="page">
+
+<header class="top">
+  <p class="kicker">Architecture, for engineers and the people who work with them</p>
+  <h1>Arbor</h1>
+  <p class="lede">A durable runtime for trees of actors.</p>
+  <div class="intro">
+    <p>An AI agent in production is a long conversation. It has to survive restarts, stay inside a budget, and be explainable afterwards. Arbor runs each agent as an <b>actor</b>: a small durable unit that moves forward only by saving its work, one step at a time.</p>
+    <p>The whole design follows from that one rule. This page shows the rule and what it buys. It also shows <a href="#compare">how Arbor compares</a> with six open source frameworks and <a href="#limits">where it does not fit</a>.</p>
+  </div>
+  <ul class="claims">
+    <li><b>A crash costs one step.</b>Work is saved after every step, so another machine continues from the last one. <a href="#crash">See the crash</a></li>
+    <li><b>A quiet conversation costs nothing.</b>Between messages an actor is rows in a database. No process waits for it. <a href="#idle">See the timeline</a></li>
+    <li><b>Nothing is handled twice or lost quietly.</b>A step takes its messages and saves its results in the same write. <a href="#step">See the step</a></li>
+    <li><b>Spend is exact.</b>Cost is counted in the write that did the work, so a cap holds. <a href="#step">See the step</a></li>
+    <li><b>A real conversation is a test case.</b>The record can be copied to any point and continued under a change. <a href="#change">See the fork</a></li>
+    <li><b>An agent is an ordinary actor.</b>A plain function and an LLM loop sit in the same tree. The core knows nothing about models. <a href="#layers">See the layers</a></li>
+  </ul>
+  <ul class="legend" aria-label="Colors used in every figure">
+    <li><span class="sw commit"></span>committed: saved, permanent</li>
+    <li><span class="sw flight"></span>in flight: running, not saved</li>
+    <li><span class="sw lost"></span>lost, refused or returned</li>
+    <li><span class="sw"></span>at rest</li>
+  </ul>
+</header>
+
+<section id="actor">
+  <p class="eyebrow">The unit</p>
+  <h2>An actor is four parts</h2>
+  <div class="prose">
+    <p>Messages arrive in the <b>inbox</b> from a person, another actor, or a timer. The <b>behavior</b> is a function that handles the next batch. The <b>ledger</b> is the actor's own record of everything it has done. The <b>outbox</b> is what it says to the world.</p>
+    <p>An <b>agent</b> is an actor whose behavior is an LLM loop: build a context window, call the model, run the tools it asks for, repeat until it replies. The simplest actor is a few lines of plain code.</p>
+  </div>
+  <figure>
+    <div class="plate">
+      <svg viewBox="0 0 1080 334" role="img" aria-label="An actor: messages from a person, another actor or a timer land in the inbox; a batch wakes the behavior, which reads and commits steps to a private ledger and sends through the outbox; bindings carry the outbox to clients, the parent or a subscriber.">
+        <text class="t-cap" x="82" y="52" text-anchor="middle">FROM</text>
+        <rect class="s-soft" x="16" y="70" width="132" height="36" rx="2"/><text x="82" y="93" text-anchor="middle">a person</text>
+        <rect class="s-soft" x="16" y="140" width="132" height="36" rx="2"/><text x="82" y="163" text-anchor="middle">another actor</text>
+        <rect class="s-soft" x="16" y="210" width="132" height="36" rx="2"/><text x="82" y="233" text-anchor="middle">a timer</text>
+        <line class="ln" x1="148" y1="88" x2="214" y2="128" marker-end="url(#ah)"/>
+        <line class="ln" x1="148" y1="158" x2="214" y2="160" marker-end="url(#ah)"/>
+        <line class="ln" x1="148" y1="228" x2="214" y2="192" marker-end="url(#ah)"/>
+
+        <text class="t-cap" x="280" y="80" text-anchor="middle">INBOX</text>
+        <rect class="s-box" x="216" y="92" width="128" height="176" rx="2"/>
+        <rect class="s-soft" x="230" y="108" width="100" height="26" rx="2"/><text class="t-s" x="280" y="125" text-anchor="middle">message</text>
+        <rect class="s-soft" x="230" y="142" width="100" height="26" rx="2"/><text class="t-s" x="280" y="159" text-anchor="middle">message</text>
+        <rect class="s-soft" x="230" y="176" width="100" height="26" rx="2"/><text class="t-s" x="280" y="193" text-anchor="middle">message</text>
+        <text class="t-s t-m" x="280" y="238" text-anchor="middle">waiting, as rows</text>
+
+        <line class="ln" x1="344" y1="160" x2="468" y2="160" marker-end="url(#ah)"/>
+        <text class="t-s" x="406" y="151" text-anchor="middle">a batch wakes it</text>
+
+        <text class="t-cap" x="565" y="100" text-anchor="middle">BEHAVIOR</text>
+        <rect class="s-box" x="470" y="112" width="190" height="96" rx="2"/>
+        <text class="t-b" x="565" y="156" text-anchor="middle">receive(ledger, batch)</text>
+        <text class="t-s t-m" x="565" y="178" text-anchor="middle">plain code, or an LLM loop</text>
+
+        <line class="ln" x1="545" y1="258" x2="545" y2="210" marker-end="url(#ah)"/>
+        <text class="t-s" x="537" y="238" text-anchor="end">reads</text>
+        <line class="ln-commit" x1="585" y1="208" x2="585" y2="257" marker-end="url(#ah-commit)"/>
+        <text class="t-s c-commit" x="594" y="238">commits a step</text>
+        <rect class="s-commit" x="452" y="260" width="36" height="30" rx="2"/>
+        <rect class="s-commit" x="490" y="260" width="36" height="30" rx="2"/>
+        <rect class="s-commit" x="528" y="260" width="36" height="30" rx="2"/>
+        <rect class="s-commit" x="566" y="260" width="36" height="30" rx="2"/>
+        <rect class="s-commit" x="604" y="260" width="36" height="30" rx="2"/>
+        <rect class="s-flight" x="642" y="260" width="36" height="30" rx="2"/>
+        <text class="t-s t-m" x="565" y="316" text-anchor="middle">the ledger: every committed step, private to this actor</text>
+
+        <line class="ln" x1="660" y1="160" x2="758" y2="160" marker-end="url(#ah)"/>
+        <text class="t-s" x="709" y="151" text-anchor="middle">sends</text>
+
+        <text class="t-cap" x="824" y="80" text-anchor="middle">OUTBOX</text>
+        <rect class="s-box" x="760" y="92" width="128" height="176" rx="2"/>
+        <rect class="s-commit" x="774" y="108" width="100" height="26" rx="2"/><text class="t-s" x="824" y="125" text-anchor="middle">entry</text>
+        <rect class="s-commit" x="774" y="142" width="100" height="26" rx="2"/><text class="t-s" x="824" y="159" text-anchor="middle">entry</text>
+        <text class="t-s t-m" x="824" y="238" text-anchor="middle">emitted, typed</text>
+
+        <text class="t-cap" x="997" y="52" text-anchor="middle">TO, THROUGH BINDINGS</text>
+        <line class="ln" x1="888" y1="128" x2="928" y2="90" marker-end="url(#ah)"/>
+        <line class="ln" x1="888" y1="160" x2="928" y2="158" marker-end="url(#ah)"/>
+        <line class="ln" x1="888" y1="192" x2="928" y2="226" marker-end="url(#ah)"/>
+        <rect class="s-soft" x="930" y="70" width="134" height="36" rx="2"/><text x="997" y="93" text-anchor="middle">clients</text>
+        <rect class="s-soft" x="930" y="140" width="134" height="36" rx="2"/><text x="997" y="163" text-anchor="middle">its parent</text>
+        <rect class="s-soft" x="930" y="210" width="134" height="36" rx="2"/><text x="997" y="233" text-anchor="middle">a subscriber</text>
+      </svg>
+    </div>
+    <figcaption>An actor emits without knowing who listens. A <b>binding</b> watches an outbox and pushes what matches to a target. Nobody else reads the ledger.</figcaption>
+  </figure>
+</section>
+
+<section id="step">
+  <p class="eyebrow">The rule</p>
+  <h2>A step is one write</h2>
+  <div class="prose">
+    <p>The behavior works in <b>steps</b>. Each step ends in a single write to the store, and that write holds four things. Either all four are saved or none are. Every guarantee on this page comes from this.</p>
+  </div>
+  <figure>
+    <div class="write">
+      <p class="write-head">One write to the store: all four, or none</p>
+      <ul class="slots">
+        <li><b>Messages consumed</b><span>They are never handled twice.</span></li>
+        <li><b>A recorded call's result</b><span>A model call or a tool call happened once. It may be costly or impossible to repeat, so its answer is kept.</span></li>
+        <li><b>Messages sent</b><span>A reply or a hand-off leaves only if the step that decided it was saved.</span></li>
+        <li><b>New state</b><span>The next step starts from it, on whichever machine runs it.</span></li>
+      </ul>
+      <p class="write-foot">The same write adds to <b>the meter</b>: named counters such as money spent, summed per actor and per session and held to caps. Telemetry may drop or sample. The meter may not, which is why a budget rests on it.</p>
+    </div>
+    <figcaption>What a step commits. A model's answer and the charge for it land together, so the bill and the record cannot disagree.</figcaption>
+  </figure>
+</section>
+
+<section id="crash">
+  <p class="eyebrow">The payoff</p>
+  <h2>A crash costs one step</h2>
+  <div class="prose">
+    <p>A <b>node</b> is a running Arbor process. A node holds nothing between steps, so any node can continue any actor. When one dies mid-turn, the only thing missing is the step it had not yet written.</p>
+  </div>
+  <figure>
+    <div class="plate">
+      <svg id="crashfig" viewBox="0 0 1000 312" role="img" aria-label="A turn across a crash: node A claims the actor and commits steps 1 and 2 to the store; it dies during step 3, which is never committed; node B claims the actor at a new epoch, runs step 3 and step 4 and commits both. The ledger holds steps 1 to 4, each once.">
+        <text class="t-b" x="16" y="85">node A</text>
+        <text class="t-b" x="16" y="172">the store</text>
+        <text class="t-b" x="16" y="259">node B</text>
+        <line class="ln-muted" x1="150" y1="196" x2="970" y2="196"/>
+
+        <g data-f="1">
+          <rect class="s-soft" x="96" y="154" width="40" height="28" rx="2"/>
+          <text class="t-s" x="116" y="172" text-anchor="middle">msg</text>
+          <text class="t-s t-m" x="116" y="146" text-anchor="middle">a message lands</text>
+        </g>
+
+        <g data-f="2">
+          <rect class="s-box" x="150" y="50" width="355" height="5"/>
+          <text class="t-s t-m" x="150" y="42">claim, epoch 7</text>
+        </g>
+        <g data-f="3">
+          <rect class="s-commit" x="160" y="62" width="90" height="38" rx="2"/><text x="205" y="85" text-anchor="middle">step 1</text>
+          <line class="ln-commit" x1="205" y1="100" x2="205" y2="151" marker-end="url(#ah-commit)"/>
+          <rect class="s-commit" x="180" y="154" width="50" height="28" rx="2"/><text class="t-b" x="205" y="172" text-anchor="middle">1</text>
+        </g>
+        <g data-f="4">
+          <rect class="s-commit" x="270" y="62" width="90" height="38" rx="2"/><text x="315" y="85" text-anchor="middle">step 2</text>
+          <line class="ln-commit" x1="315" y1="100" x2="315" y2="151" marker-end="url(#ah-commit)"/>
+          <rect class="s-commit" x="290" y="154" width="50" height="28" rx="2"/><text class="t-b" x="315" y="172" text-anchor="middle">2</text>
+        </g>
+        <g data-f="5" data-u="5" class="off">
+          <rect class="s-flight" x="380" y="62" width="90" height="38" rx="2"/><text x="425" y="85" text-anchor="middle">step 3</text>
+        </g>
+        <g data-f="6">
+          <rect class="s-lost" x="380" y="62" width="90" height="38" rx="2"/><text class="c-lost" x="425" y="85" text-anchor="middle">step 3</text>
+          <text class="t-s c-lost" x="425" y="120" text-anchor="middle">never committed</text>
+          <line class="ln-lost" x1="486" y1="72" x2="504" y2="90"/><line class="ln-lost" x1="504" y1="72" x2="486" y2="90"/>
+          <text class="t-b c-lost" x="514" y="85">node dies</text>
+        </g>
+        <g data-f="7">
+          <text class="t-s t-m" x="552" y="172" text-anchor="middle">lease expires</text>
+          <rect class="s-box" x="600" y="282" width="290" height="5"/>
+          <text class="t-s t-m" x="600" y="304">claim, epoch 8</text>
+        </g>
+        <g data-f="8">
+          <rect class="s-commit" x="620" y="236" width="90" height="38" rx="2"/><text x="665" y="259" text-anchor="middle">step 3</text>
+          <line class="ln-commit" x1="665" y1="236" x2="665" y2="185" marker-end="url(#ah-commit)"/>
+          <rect class="s-commit" x="640" y="154" width="50" height="28" rx="2"/><text class="t-b" x="665" y="172" text-anchor="middle">3</text>
+        </g>
+        <g data-f="9">
+          <rect class="s-commit" x="730" y="236" width="90" height="38" rx="2"/><text x="775" y="259" text-anchor="middle">step 4</text>
+          <line class="ln-commit" x1="775" y1="236" x2="775" y2="185" marker-end="url(#ah-commit)"/>
+          <rect class="s-commit" x="750" y="154" width="50" height="28" rx="2"/><text class="t-b" x="775" y="172" text-anchor="middle">4</text>
+        </g>
+        <g data-f="10">
+          <text class="t-s" x="834" y="259">reply sent, released</text>
+          <text class="t-s t-m" x="180" y="214">the ledger: 1, 2, 3, 4, in order, each once</text>
+        </g>
+      </svg>
+    </div>
+    <div class="replay">
+      <button type="button" id="crash-replay">Replay the crash</button>
+      <output id="crash-say" aria-live="polite">Node A's crash cost one step. The ledger holds steps 1 to 4, each once.</output>
+    </div>
+    <figcaption>Node B starts from the state step 2 left. It does not repeat the model calls of steps 1 and 2, because their results are in the ledger. If node A was only slow and tries to commit late, the store refuses the write: its epoch is stale.</figcaption>
+  </figure>
+</section>
+
+<section id="idle">
+  <p class="eyebrow">The consequence</p>
+  <h2>Nothing runs between messages</h2>
+  <div class="prose">
+    <p>A common way to build an agent keeps a process in memory for as long as the conversation lives. That ties the conversation to one machine and to that machine's uptime.</p>
+    <p>In Arbor a turn is a short burst of work. When it ends, the node releases the actor and the conversation is only data. A customer who answers two days later is served by whichever node is free.</p>
+  </div>
+  <figure>
+    <div class="plate">
+      <svg viewBox="0 0 1000 232" role="img" aria-label="Two timelines over three days. A process per conversation is held in memory by one machine the whole time and is gone after a restart. In Arbor the same conversation is three short turns on nodes A, C and B, with only rows in the store between them, so a restart loses nothing.">
+        <line class="ln-muted" x1="180" y1="36" x2="180" y2="196"/>
+        <line class="ln-muted" x1="346" y1="36" x2="346" y2="196"/>
+        <line class="ln-muted" x1="825" y1="36" x2="825" y2="196"/>
+        <text class="t-s t-m" x="180" y="28" text-anchor="middle">Mon 09:14</text>
+        <text class="t-s t-m" x="346" y="28" text-anchor="middle">Mon 09:31</text>
+        <text class="t-s t-m" x="825" y="28" text-anchor="middle">Wed 16:02</text>
+        <text class="t-s t-b c-lost" x="700" y="28" text-anchor="middle">a restart</text>
+
+        <text class="t-b" x="16" y="82">a process per</text>
+        <text class="t-b" x="16" y="98">conversation</text>
+        <rect class="s-flight" x="160" y="70" width="540" height="30"/>
+        <text class="t-s" x="430" y="89" text-anchor="middle">held in memory by one machine</text>
+        <rect class="s-lost" x="700" y="70" width="240" height="30"/>
+        <text class="t-s c-lost" x="820" y="89" text-anchor="middle">gone</text>
+
+        <text class="t-b" x="16" y="179">Arbor</text>
+        <line class="ln-muted" x1="200" y1="175" x2="330" y2="175"/>
+        <line class="ln-muted" x1="362" y1="175" x2="800" y2="175"/>
+        <line class="ln-muted" x1="850" y1="175" x2="940" y2="175"/>
+        <rect class="s-commit" x="160" y="160" width="40" height="30" rx="2"/>
+        <rect class="s-commit" x="330" y="160" width="32" height="30" rx="2"/>
+        <rect class="s-commit" x="800" y="160" width="50" height="30" rx="2"/>
+        <text class="t-s t-m" x="560" y="166" text-anchor="middle">rows in the store, nothing running</text>
+        <text class="t-s" x="180" y="210" text-anchor="middle">node A</text>
+        <text class="t-s" x="346" y="210" text-anchor="middle">node C</text>
+        <text class="t-s" x="825" y="210" text-anchor="middle">node B</text>
+        <text class="t-s t-m" x="700" y="210" text-anchor="middle">nothing to lose</text>
+
+        <line class="ln-lost" x1="700" y1="36" x2="700" y2="196"/>
+      </svg>
+    </div>
+    <figcaption>One conversation of three messages over three days, drawn two ways. Time is not to scale. In Arbor a deploy or a lost machine in the gaps touches nothing, because nothing is running.</figcaption>
+  </figure>
+</section>
+
+<section id="tree">
+  <p class="eyebrow">The shape</p>
+  <h2>A conversation is a tree of actors</h2>
+  <div class="prose">
+    <p>A <b>session</b> is one conversation: a tree of actors. Any actor can spawn a child. Spawning returns the child's address and binds the child's outbox to the parent's inbox, so reports flow up without extra wiring.</p>
+    <p>An actor may send only to addresses it holds. A participant reads what the tree sent outside, never a ledger. A message is never dropped in silence: it is consumed by a turn, refused to its caller, or returned to its sender.</p>
+  </div>
+  <figure>
+    <div class="plate">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="A session: a customer posts through a gateway to the root agent, front, and reads its outbox. Front spawns a researcher, sends it messages and receives its reports through a binding. An observer, a plain actor with no model call, listens to front through a binding. A message front sends to a closed researcher bounces back as undeliverable.">
+        <rect class="s-soft" x="20" y="44" width="120" height="44" rx="2"/><text x="80" y="71" text-anchor="middle">a customer</text>
+        <line class="ln-muted" x1="200" y1="26" x2="200" y2="112"/>
+        <text class="t-cap" x="200" y="18" text-anchor="middle">GATEWAY</text>
+        <line class="ln" x1="140" y1="56" x2="378" y2="56" marker-end="url(#ah)"/>
+        <text class="t-s" x="290" y="48" text-anchor="middle">posts a message</text>
+        <line class="ln" x1="380" y1="78" x2="142" y2="78" marker-end="url(#ah)"/>
+        <text class="t-s" x="290" y="96" text-anchor="middle">reads the outbox</text>
+
+        <rect class="s-box" x="380" y="36" width="200" height="60" rx="2"/>
+        <text class="t-h" x="480" y="62" text-anchor="middle">front</text>
+        <text class="t-s t-m" x="480" y="82" text-anchor="middle">agent, the root</text>
+
+        <line class="ln" x1="580" y1="66" x2="758" y2="66" marker-end="url(#ah)"/>
+        <text class="t-s" x="669" y="58" text-anchor="middle">listens (a binding)</text>
+        <rect class="s-box" x="760" y="36" width="216" height="60" rx="2"/>
+        <text class="t-h" x="868" y="62" text-anchor="middle">observer</text>
+        <text class="t-s t-m" x="868" y="82" text-anchor="middle">plain actor, no model call</text>
+
+        <line class="ln" x1="440" y1="96" x2="291" y2="217" marker-end="url(#ah)"/>
+        <text class="t-s" x="352" y="150" text-anchor="end">spawns, sends</text>
+        <line class="ln" x1="330" y1="218" x2="479" y2="98" marker-end="url(#ah)"/>
+        <text class="t-s" x="414" y="178">reports</text>
+        <rect class="s-box" x="180" y="220" width="200" height="60" rx="2"/>
+        <text class="t-h" x="280" y="246" text-anchor="middle">researcher</text>
+        <text class="t-s t-m" x="280" y="266" text-anchor="middle">agent, working</text>
+
+        <line class="ln-flight" x1="520" y1="96" x2="669" y2="217" marker-end="url(#ah-flight)"/>
+        <text class="t-s" x="574" y="150" text-anchor="end">sends</text>
+        <line class="ln-lost" x1="710" y1="218" x2="561" y2="98" marker-end="url(#ah-lost)"/>
+        <text class="t-s c-lost" x="668" y="170">bounces: undeliverable</text>
+        <rect class="s-ghost" x="580" y="220" width="200" height="60" rx="2"/>
+        <text class="t-h t-m" x="680" y="246" text-anchor="middle">researcher</text>
+        <text class="t-s t-m" x="680" y="266" text-anchor="middle">closed</text>
+      </svg>
+    </div>
+    <figcaption>The shape of the sample app in the repo. The root's outbox is bound to the clients through a <b>gateway</b>, the entrance the app declares. The message to the closed researcher comes back to <code>front</code> in the same write that closed it, carrying the original.</figcaption>
+  </figure>
+</section>
+
+<section id="layers">
+  <p class="eyebrow">The structure</p>
+  <h2>Three layers, and a core that knows nothing about models</h2>
+  <div class="prose">
+    <p>Each layer has a test for what belongs in it. The <b>kernel</b> holds only what must be atomic with a step. The <b>standard library</b> ships with Arbor but uses only what an outside module could use, so the agent loop itself can be swapped. The <b>application</b> is TypeScript, published to a running node with no Go and no redeploy.</p>
+  </div>
+  <figure>
+    <div class="plate">
+      <svg viewBox="0 0 1000 462" role="img" aria-label="Three layers inside a middleware frame: the application on top, the standard library in the middle, the kernel at the bottom. Your own service sits above and calls the API. The catalog sits beside the kernel and pins what runs; the directory says who may sign in. The kernel writes once per step to the coordination store, beside an ephemeral store and a blob store.">
+        <rect class="s-soft" x="360" y="14" width="280" height="46" rx="2"/>
+        <text class="t-h" x="500" y="34" text-anchor="middle">your service</text>
+        <text class="t-s t-m" x="500" y="51" text-anchor="middle">its own process and repo</text>
+        <line class="ln" x1="500" y1="60" x2="500" y2="92" marker-end="url(#ah)"/>
+        <text class="t-s" x="512" y="81">the /v1 API, @arbor/client</text>
+
+        <rect class="s-ghost" x="200" y="94" width="600" height="270" rx="2"/>
+        <text class="t-s t-m" x="216" y="113">middleware at the edges: access, guardrails, pricing, rate limits</text>
+
+        <rect class="s-box" x="216" y="124" width="568" height="56" rx="2"/>
+        <text class="t-h" x="232" y="147">The application</text>
+        <text class="t-s t-m" x="768" y="147" text-anchor="end">published at runtime, no Go</text>
+        <text x="232" y="167">actors, agents, roles, exposure and settings, in TypeScript</text>
+
+        <rect class="s-box" x="216" y="188" width="568" height="70" rx="2"/>
+        <text class="t-h" x="232" y="211">The standard library</text>
+        <text class="t-s t-m" x="768" y="211" text-anchor="end">swappable; uses only what a module could</text>
+        <text x="232" y="231">the agent loop · the model gateway · tools</text>
+        <text x="232" y="248">modules: memory · artifacts · outbound · schedules · evals</text>
+
+        <rect class="s-commit" x="216" y="266" width="568" height="86" rx="2"/>
+        <text class="t-h" x="232" y="290">The kernel</text>
+        <text class="t-s t-m" x="768" y="290" text-anchor="end">atomic with a step; knows nothing about models</text>
+        <text x="232" y="312">forest · actor · inbox · wake policy · claim · step · ledger</text>
+        <text x="232" y="330">outbox · bindings · identity · labels · the meter · telemetry</text>
+
+        <rect class="s-soft" x="16" y="266" width="164" height="86" rx="2"/>
+        <text class="t-h" x="98" y="288" text-anchor="middle">the catalog</text>
+        <text class="t-s t-m" x="98" y="307" text-anchor="middle">what runs: builds,</text>
+        <text class="t-s t-m" x="98" y="322" text-anchor="middle">releases, ingresses,</text>
+        <text class="t-s t-m" x="98" y="337" text-anchor="middle">settings</text>
+        <line class="ln" x1="180" y1="309" x2="214" y2="309" marker-end="url(#ah)"/>
+        <text class="t-s" x="197" y="300" text-anchor="middle">pins</text>
+
+        <rect class="s-soft" x="820" y="124" width="164" height="56" rx="2"/>
+        <text class="t-h" x="902" y="147" text-anchor="middle">the directory</text>
+        <text class="t-s t-m" x="902" y="166" text-anchor="middle">who may sign in</text>
+        <line class="ln" x1="820" y1="152" x2="786" y2="152" marker-end="url(#ah)"/>
+
+        <line class="ln-commit" x1="306" y1="352" x2="306" y2="397" marker-end="url(#ah-commit)"/>
+        <text class="t-s c-commit" x="318" y="386">one write per step</text>
+        <rect class="s-soft" x="216" y="400" width="180" height="48" rx="2"/>
+        <text class="t-b" x="306" y="420" text-anchor="middle">coordination store</text>
+        <text class="t-s t-m" x="306" y="437" text-anchor="middle">Postgres, or SQLite</text>
+        <rect class="s-soft" x="410" y="400" width="180" height="48" rx="2"/>
+        <text class="t-b" x="500" y="420" text-anchor="middle">ephemeral store</text>
+        <text class="t-s t-m" x="500" y="437" text-anchor="middle">Redis: live streams</text>
+        <rect class="s-soft" x="604" y="400" width="180" height="48" rx="2"/>
+        <text class="t-b" x="694" y="420" text-anchor="middle">blob store</text>
+        <text class="t-s t-m" x="694" y="437" text-anchor="middle">S3, or a directory</text>
+      </svg>
+    </div>
+    <figcaption>The catalog and the directory sit beside the kernel and are not layers. The catalog decides what runs and hands the kernel a pinned definition; the kernel executes it and never learns how it was made. Middleware allows, denies or transforms at fixed points and owns no kernel state.</figcaption>
+  </figure>
+  <div class="two">
+    <div class="prose">
+      <p>This is a whole application, trimmed from the sample in the repo. Two agents, one of which may spawn the other, and one exposed root that lets the <code>user</code> role in.</p>
+      <p>The file names model roles such as <code>fast</code>, never a vendor's model. Settings map a role to a model per environment, so the same app runs on a local model in development and a hosted one in production.</p>
+    </div>
+<pre><span class="cm">// examples/care-ts/app.ts, trimmed</span>
+import { agent, bundle, fromVar } from '@arbor/sdk';
+
+const researcher = agent('researcher', {
+  instructions: fromVar('RESEARCHER_PROMPT'),
+  model: 'fast',
+});
+
+const front = agent('front', {
+  instructions: fromVar('FRONT_PROMPT'),
+  model: 'fast',
+})
+  .tools('billing.lookup')
+  .subagents(researcher);
+
+export default bundle({
+  app: 'care',
+  roots: [front],
+  gateways: [{ name: 'front', actor: front, roles: ['user'] }],
+});</pre>
+  </div>
+</section>
+
+<section id="change">
+  <p class="eyebrow">Change</p>
+  <h2>The ledger makes change safe to try</h2>
+  <div class="prose">
+    <p>State is a fold of the ledger. Replaying a conversation reads what was recorded and never re-runs a handler, so a replay calls no model and costs nothing.</p>
+    <p>That makes any real conversation a test case. Cut it at a step, copy the prefix, and let it continue under a different prompt or model. A judge scores each continuation.</p>
+  </div>
+  <figure>
+    <div class="plate">
+      <svg viewBox="0 0 1000 262" role="img" aria-label="A real session's ledger of ten steps is cut at step 7 to make a case. Two trials copy the same seven steps without re-running them and continue: one on the latest configuration, scored 0.62 by a judge, one on a new prompt, scored 0.81 and then promoted.">
+        <text class="t-b" x="16" y="60">the session</text>
+        <text class="t-b" x="16" y="160">trial: latest</text>
+        <text class="t-b" x="16" y="230">trial: new prompt</text>
+        <text class="t-s" x="494" y="20" text-anchor="middle">a case: this session, cut at step 7</text>
+        <line class="ln-muted" x1="494" y1="28" x2="494" y2="246"/>
+
+        <rect class="s-commit" x="160" y="40" width="44" height="30" rx="2"/><rect class="s-commit" x="208" y="40" width="44" height="30" rx="2"/><rect class="s-commit" x="256" y="40" width="44" height="30" rx="2"/><rect class="s-commit" x="304" y="40" width="44" height="30" rx="2"/><rect class="s-commit" x="352" y="40" width="44" height="30" rx="2"/><rect class="s-commit" x="400" y="40" width="44" height="30" rx="2"/><rect class="s-commit" x="448" y="40" width="44" height="30" rx="2"/>
+        <rect class="s-commit" x="496" y="40" width="44" height="30" rx="2"/><rect class="s-commit" x="544" y="40" width="44" height="30" rx="2"/><rect class="s-commit" x="592" y="40" width="44" height="30" rx="2"/>
+        <text class="t-s t-m" x="650" y="60">what really happened</text>
+
+        <text class="t-s t-m" x="326" y="126" text-anchor="middle">the same seven steps, copied, never re-run</text>
+        <rect class="s-ghost" x="160" y="140" width="44" height="30" rx="2"/><rect class="s-ghost" x="208" y="140" width="44" height="30" rx="2"/><rect class="s-ghost" x="256" y="140" width="44" height="30" rx="2"/><rect class="s-ghost" x="304" y="140" width="44" height="30" rx="2"/><rect class="s-ghost" x="352" y="140" width="44" height="30" rx="2"/><rect class="s-ghost" x="400" y="140" width="44" height="30" rx="2"/><rect class="s-ghost" x="448" y="140" width="44" height="30" rx="2"/>
+        <rect class="s-box" x="496" y="140" width="44" height="30" rx="2"/><rect class="s-box" x="544" y="140" width="44" height="30" rx="2"/><rect class="s-box" x="592" y="140" width="44" height="30" rx="2"/>
+        <line class="ln" x1="640" y1="155" x2="698" y2="155" marker-end="url(#ah)"/>
+        <rect class="s-box" x="700" y="140" width="150" height="30" rx="2"/><text x="775" y="159" text-anchor="middle">judge: 0.62</text>
+
+        <rect class="s-ghost" x="160" y="210" width="44" height="30" rx="2"/><rect class="s-ghost" x="208" y="210" width="44" height="30" rx="2"/><rect class="s-ghost" x="256" y="210" width="44" height="30" rx="2"/><rect class="s-ghost" x="304" y="210" width="44" height="30" rx="2"/><rect class="s-ghost" x="352" y="210" width="44" height="30" rx="2"/><rect class="s-ghost" x="400" y="210" width="44" height="30" rx="2"/><rect class="s-ghost" x="448" y="210" width="44" height="30" rx="2"/>
+        <rect class="s-commit" x="496" y="210" width="44" height="30" rx="2"/><rect class="s-commit" x="544" y="210" width="44" height="30" rx="2"/><rect class="s-commit" x="592" y="210" width="44" height="30" rx="2"/>
+        <line class="ln-commit" x1="640" y1="225" x2="697" y2="225" marker-end="url(#ah-commit)"/>
+        <rect class="s-commit" x="700" y="210" width="150" height="30" rx="2"/><text class="t-b" x="775" y="229" text-anchor="middle">judge: 0.81</text>
+        <text class="t-s c-commit" x="864" y="229">then promote</text>
+      </svg>
+    </div>
+    <figcaption>The scores are examples. Promoting a variant stages its settings as a draft for a person to review. It publishes nothing by itself.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>A running session is just as protected. It pins its definition when it is created and keeps it for life, so publishing a new revision never changes a conversation in progress. New sessions find their revision on the way in:</p>
+  </div>
+  <ol class="path">
+    <li><b>A caller</b><span>A browser, or your own service, with a token.</span></li>
+    <li><b>The edge</b><span>Works out who this is and what their role may do.</span></li>
+    <li><b>An ingress</b><span>Picks the revision: a label, one revision, or a split between two. Also carries the protocol, HTTP today.</span></li>
+    <li><b>An exposed root</b><span>The actor the session talks to, one the app lists as reachable from outside.</span></li>
+    <li><b>The session</b><span>Pins that definition and runs on it until it closes.</span></li>
+  </ol>
+</section>
+
+<section id="inside">
+  <p class="eyebrow">Operating it</p>
+  <h2>You can see what happened, what was decided, and what it cost</h2>
+  <div class="prose">
+    <p>Because every step is a commit, three views of a conversation come for free and always agree. The <b>trace</b> shows where the time went. The <b>ledger</b> shows what the actor decided. The <b>meter</b> shows what it cost, to the step.</p>
+  </div>
+  <figure>
+    <div class="plate">
+      <svg viewBox="0 0 1000 318" role="img" aria-label="One turn as a trace: the turn span contains three step spans. Step 1 is a model call that adds 0.0006 dollars to the meter, step 2 a tool call, step 3 a model call that adds 0.0007 dollars. Each step ends in a commit. The turn cost 0.0013 dollars against a session cap of 50 cents.">
+        <text class="t-cap" x="16" y="24">SPAN</text>
+        <text class="t-cap" x="260" y="24">TIME</text>
+        <text class="t-cap" x="984" y="24" text-anchor="end">ADDED TO THE METER</text>
+        <line class="ln-muted" x1="450" y1="34" x2="450" y2="258"/>
+        <line class="ln-muted" x1="600" y1="34" x2="600" y2="258"/>
+        <line class="ln-muted" x1="800" y1="34" x2="800" y2="258"/>
+        <text class="t-s c-commit" x="450" y="272" text-anchor="middle">commit</text>
+        <text class="t-s c-commit" x="600" y="272" text-anchor="middle">commit</text>
+        <text class="t-s c-commit" x="800" y="272" text-anchor="middle">commit</text>
+
+        <text class="t-b" x="16" y="52">arbor.turn</text>
+        <rect class="s-box" x="260" y="38" width="540" height="20" rx="2"/>
+
+        <text x="30" y="86">arbor.turn.step 1</text>
+        <rect class="s-commit" x="260" y="72" width="190" height="20" rx="2"/>
+        <text class="t-m" x="44" y="116">arbor.llm.generate</text>
+        <rect class="s-soft" x="268" y="102" width="172" height="20" rx="2"/>
+        <text x="984" y="116" text-anchor="end">+ $0.0006</text>
+
+        <text x="30" y="150">arbor.turn.step 2</text>
+        <rect class="s-commit" x="456" y="136" width="144" height="20" rx="2"/>
+        <text class="t-m" x="44" y="180">arbor.tool.call</text>
+        <rect class="s-soft" x="464" y="166" width="126" height="20" rx="2"/>
+        <text class="t-s t-m" x="610" y="180">billing.lookup</text>
+        <text x="984" y="180" text-anchor="end">+ $0.0000</text>
+
+        <text x="30" y="214">arbor.turn.step 3</text>
+        <rect class="s-commit" x="606" y="200" width="194" height="20" rx="2"/>
+        <text class="t-m" x="44" y="244">arbor.llm.generate</text>
+        <rect class="s-soft" x="614" y="230" width="176" height="20" rx="2"/>
+        <text x="984" y="244" text-anchor="end">+ $0.0007</text>
+
+        <line class="ln" x1="880" y1="256" x2="984" y2="256"/>
+        <text class="t-b" x="984" y="274" text-anchor="end">turn: $0.0013</text>
+
+        <text x="16" y="302">session spend, against its cap</text>
+        <rect class="s-box" x="260" y="292" width="540" height="10"/>
+        <rect class="s-commit" x="260" y="292" width="5" height="10"/>
+        <text x="984" y="302" text-anchor="end">$0.0013 of $0.50</text>
+      </svg>
+    </div>
+    <figcaption>One turn of an agent: a model call that asks for a tool, the tool, and the model call that replies. The figures are examples. In a live run on 5 November 2026, five turns of the sample app on a small open-weights model cost $0.0024 in total.</figcaption>
+  </figure>
+  <ul class="cells">
+    <li><b class="h">Traces in the open standard</b><span>OpenTelemetry from the first line of code. A turn is one trace. Spans, logs and metrics carry the same labels: session, actor, epoch, step.</span></li>
+    <li><b class="h">A console in the binary</b><span>The operator UI ships inside <code>arbor</code>: sessions, the actor tree, timelines, traces, costs by app, actor and model.</span></li>
+    <li><b class="h">Caps that hold</b><span>A session over its cap stops taking new user messages. The count is exact because it is part of the commit.</span></li>
+    <li><b class="h">Rules on tool calls</b><span>Per app or per agent: allow, warn, block, halt, or hold a call for a person to approve.</span></li>
+  </ul>
+</section>
+
+<section id="deploy">
+  <p class="eyebrow">Running it</p>
+  <h2>One binary, on a laptop or a fleet</h2>
+  <div class="prose">
+    <p>Arbor is one binary. Alone it runs on a SQLite file, which is enough for development, CI and small deployments. As a fleet, every node shares Postgres, Redis and a blob store. Each storage interface has one shared test suite that every implementation must pass, in memory included.</p>
+  </div>
+  <figure>
+    <div class="plate">
+      <svg viewBox="0 0 1000 232" role="img" aria-label="Two deployments of the same binary. One node, started with arbor serve, uses a SQLite file and a directory. Many nodes, started with arbor node, share Postgres, Redis and S3, and any node can claim any actor.">
+        <text class="t-cap" x="60" y="40">ONE NODE</text>
+        <rect class="s-box" x="60" y="96" width="140" height="36" rx="2"/><text class="t-b" x="130" y="119" text-anchor="middle">arbor serve</text>
+        <line class="ln" x1="200" y1="114" x2="268" y2="114" marker-end="url(#ah)"/>
+        <rect class="s-soft" x="270" y="96" width="186" height="36" rx="2"/><text x="363" y="119" text-anchor="middle">SQLite and a directory</text>
+
+        <line class="ln-muted" x1="500" y1="30" x2="500" y2="180"/>
+
+        <text class="t-cap" x="540" y="40">MANY NODES</text>
+        <rect class="s-box" x="540" y="50" width="130" height="36" rx="2"/><text class="t-b" x="605" y="73" text-anchor="middle">arbor node</text>
+        <rect class="s-box" x="540" y="96" width="130" height="36" rx="2"/><text class="t-b" x="605" y="119" text-anchor="middle">arbor node</text>
+        <rect class="s-box" x="540" y="142" width="130" height="36" rx="2"/><text class="t-b" x="605" y="165" text-anchor="middle">arbor node</text>
+        <line class="ln" x1="670" y1="68" x2="750" y2="68"/><line class="ln" x1="670" y1="114" x2="750" y2="114"/><line class="ln" x1="670" y1="160" x2="750" y2="160"/>
+        <line class="ln" x1="750" y1="68" x2="750" y2="160"/>
+        <line class="ln" x1="750" y1="68" x2="828" y2="68" marker-end="url(#ah)"/><line class="ln" x1="750" y1="114" x2="828" y2="114" marker-end="url(#ah)"/><line class="ln" x1="750" y1="160" x2="828" y2="160" marker-end="url(#ah)"/>
+        <rect class="s-soft" x="830" y="50" width="150" height="36" rx="2"/><text x="905" y="73" text-anchor="middle">Postgres</text>
+        <rect class="s-soft" x="830" y="96" width="150" height="36" rx="2"/><text x="905" y="119" text-anchor="middle">Redis</text>
+        <rect class="s-soft" x="830" y="142" width="150" height="36" rx="2"/><text x="905" y="165" text-anchor="middle">S3</text>
+        <text class="t-s t-m" x="760" y="204" text-anchor="middle">any node can claim any actor</text>
+        <text class="t-s t-m" x="258" y="204" text-anchor="middle">the same binary, the same contract tests</text>
+      </svg>
+    </div>
+    <figcaption>Moving from one shape to the other changes flags, not application code.</figcaption>
+  </figure>
+</section>
+
+<section id="lineage">
+  <p class="eyebrow">Lineage</p>
+  <h2>Four known ideas, combined for agents</h2>
+  <div class="prose">
+    <p>Nothing here is a new invention. Arbor joins four proven designs and applies them to work whose latency is dominated by model calls.</p>
+  </div>
+  <ul class="cells">
+    <li><span class="tag">Erlang and OTP</span><b class="h">Processes, mailboxes, and a library of behaviors</b><span>Took: a small core with a standard library on top, and a notice when the process you wrote to is gone. Changed: an Arbor actor is rows in a database and owns no process.</span></li>
+    <li><span class="tag">Virtual actors, as in Orleans</span><b class="h">Always addressable, activated on demand</b><span>Took: an actor exists logically all the time and wakes on any machine when a message arrives. Changed: every activation advances by committed steps.</span></li>
+    <li><span class="tag">Durable execution, as in Temporal</span><b class="h">Record the result of each costly call</b><span>Took: a restart never repeats a finished call. Changed: Arbor rebuilds state by folding the record and never re-runs handler code, so handlers need not be deterministic.</span></li>
+    <li><span class="tag">Event sourcing</span><b class="h">The log is the truth</b><span>Took: state is derived from an ordered record. Applied per actor: each ledger is private to its actor.</span></li>
+  </ul>
+</section>
+
+<section id="compare">
+  <p class="eyebrow">Comparison</p>
+  <h2>Beside six open source agent frameworks</h2>
+  <div class="prose">
+    <p>The rows were chosen to be fair, so they include what Arbor lacks. Each cell for another project comes from that project's own public documentation, read on 5 November 2026, and scores what you can run yourself. A feature that needs the vendor's hosted or licensed product is marked paid.</p>
+  </div>
+  <ul class="legend" aria-label="Marks used in the table">
+    <li><i class="v y"></i>yes</li>
+    <li><i class="v p"></i>partial</li>
+    <li><i class="v n"></i>no</li>
+    <li><i class="tag-h">paid</i>needs the vendor's hosted or licensed product</li>
+    <li><i class="tag-u">n/d</i>not documented, which is not the same as no</li>
+  </ul>
+  <figure>
+    <div class="plate mxwrap" tabindex="0" role="region" aria-label="Feature comparison table, scrolls sideways">
+<table class="mx"><thead><tr><th scope="col" class="corner">Capability</th><th scope="col" class="us">Arbor</th><th scope="col">LangGraph</th><th scope="col">CrewAI</th><th scope="col">OpenAI Agents SDK</th><th scope="col">Microsoft Agent Framework</th><th scope="col">Google ADK</th><th scope="col">Mastra</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="8">Staying alive</th></tr>
+<tr><th scope="row">Finished model and tool calls survive a crash</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">every step</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">per super-step</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">per finished task</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">saved on a pause only</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">per superstep; finer on Azure</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">per event; manual resume</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">beta; may re-bill calls</span></td></tr>
+<tr><th scope="row">Another machine resumes, and a lease stops two running at once</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">lease with an epoch fence</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">resumes; no lease documented</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">resumes; no lease documented</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">you build the owner check</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">resumes; no lease documented</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">row lock, no lease</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">claim and write fencing</span></td></tr>
+<tr><th scope="row">Nothing held in memory between messages</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">rows only</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">loaded per run</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">your app hosts the resume</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">serialized state</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">process lifetime is yours</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">session rows</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">state in storage</span></td></tr>
+<tr><th scope="row">Messages consumed, new state and sends commit as one write</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">one transaction</span></td><td><i class="v n" role="img" aria-label="no"></i><span class="nt">separate writes</span></td><td><i class="v n" role="img" aria-label="no"></i><span class="nt">best-effort writes</span></td><td><i class="v n" role="img" aria-label="no"></i><span class="nt">separate writes</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">state with pending messages</span></td><td><i class="v n" role="img" aria-label="no"></i><span class="nt">documented as not atomic</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">each write fenced</span></td></tr>
+<tr><th scope="row">Timers and schedules</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">delayed sends, cron</span></td><td><i class="tag-h">paid</i><span class="nt">cron in the Agent Server</span></td><td><i class="tag-u">n/d</i><span class="nt">none documented</span></td><td><i class="tag-u">n/d</i><span class="nt">none documented</span></td><td><i class="tag-h">paid</i><span class="nt">Azure Durable Task</span></td><td><i class="v n" role="img" aria-label="no"></i><span class="nt">an outside scheduler</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">cron, marked unstable</span></td></tr>
+<tr class="grp"><th scope="colgroup" colspan="8">Agents together</th></tr>
+<tr><th scope="row">Several agents in one conversation</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">spawned at run time, inboxes</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">calls inside a graph</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">crews, delegation</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">handoffs, agents as tools</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">five orchestration patterns</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">workflow agents, graphs</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">supervisor and subagents</span></td></tr>
+<tr><th scope="row">Agent2Agent (A2A) protocol</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">JSON-RPC, as an opt-in composition</span></td><td><i class="tag-h">paid</i><span class="nt">in the Agent Server</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v n" role="img" aria-label="no"></i><span class="nt">no plans stated</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">experimental</span></td><td><i class="v y" role="img" aria-label="yes"></i></td></tr>
+<tr><th scope="row">MCP: use servers as tools, and serve agents</th><td class="us"><i class="v p" role="img" aria-label="partial"></i><span class="nt">client only</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">client; serving is paid</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">client</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">client</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">both</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">both</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">both</span></td></tr>
+<tr class="grp"><th scope="colgroup" colspan="8">Memory and knowledge</th></tr>
+<tr><th scope="row">Memory across conversations</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">scoped notes, lexical</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">store with embeddings</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">one Memory class</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">files in a sandbox</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">providers in preview</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">in memory only, self-run</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">working and semantic</span></td></tr>
+<tr><th scope="row">Vector retrieval</th><td class="us"><i class="v n" role="img" aria-label="no"></i><span class="nt">lexical search only</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="tag-h">paid</i><span class="nt">OpenAI vector stores</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="tag-h">paid</i><span class="nt">Vertex built-ins</span></td><td><i class="v y" role="img" aria-label="yes"></i></td></tr>
+<tr><th scope="row">Fork a past run and continue it</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">any ledger position</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">any checkpoint</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">history only</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">any checkpoint</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">rewind, no fork</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">re-run from a step</span></td></tr>
+<tr class="grp"><th scope="colgroup" colspan="8">People and modalities</th></tr>
+<tr><th scope="row">Pause for a person, across a restart</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">held calls, approvals</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">limits with database sessions</span></td><td><i class="v y" role="img" aria-label="yes"></i></td></tr>
+<tr><th scope="row">Voice and realtime</th><td class="us"><i class="v n" role="img" aria-label="no"></i><span class="nt">images in only</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">a documented pattern</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">images only</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">through Foundry</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">experimental</span></td><td><i class="v y" role="img" aria-label="yes"></i></td></tr>
+<tr><th scope="row">A sandbox for running code</th><td class="us"><i class="v n" role="img" aria-label="no"></i><span class="nt">not built</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">third party</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">third party</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">provider side</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td></tr>
+<tr><th scope="row">Typed final output</th><td class="us"><i class="v p" role="img" aria-label="partial"></i><span class="nt">JSON mode, tool schemas</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td></tr>
+<tr class="grp"><th scope="colgroup" colspan="8">Operating</th></tr>
+<tr><th scope="row">A hard spend cap</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">exact, in the commit</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">call counts only</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">iterations and time</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">turn count only</span></td><td><i class="tag-u">n/d</i><span class="nt">reporting only</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">call count only</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">dollars, approximate</span></td></tr>
+<tr><th scope="row">OpenTelemetry tracing</th><td class="us"><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">through the LangSmith SDK</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">to CrewAI&#x27;s service</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">an outside package</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td></tr>
+<tr><th scope="row">Evals</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">real sessions, judges</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">judges; datasets are paid</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">grading on the platform</span></td><td><i class="v n" role="img" aria-label="no"></i><span class="nt">none in the SDK</span></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v y" role="img" aria-label="yes"></i></td></tr>
+<tr><th scope="row">End users, roles and what each may read</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">participants, roles</span></td><td><i class="tag-h">paid</i></td><td><i class="tag-h">paid</i></td><td><i class="v n" role="img" aria-label="no"></i><span class="nt">left to the app</span></td><td><i class="tag-h">paid</i><span class="nt">Foundry</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">user ids, tool auth</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">auth open, roles licensed</span></td></tr>
+<tr><th scope="row">Pin a running conversation to its version, and split traffic</th><td class="us"><i class="v y" role="img" aria-label="yes"></i></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">platform revisions</span></td><td><i class="tag-h">paid</i><span class="nt">deploy and rollback</span></td><td><i class="v n" role="img" aria-label="no"></i></td><td><i class="tag-h">paid</i><span class="nt">versions, no split</span></td><td><i class="tag-u">n/d</i></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">versions, no split</span></td></tr>
+<tr><th scope="row">An operator UI you can host yourself</th><td class="us"><i class="v y" role="img" aria-label="yes"></i><span class="nt">in the binary</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">Studio needs LangSmith</span></td><td><i class="tag-h">paid</i></td><td><i class="v n" role="img" aria-label="no"></i></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">a dev sample</span></td><td><i class="v p" role="img" aria-label="partial"></i><span class="nt">dev only</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">Studio</span></td></tr>
+<tr class="grp"><th scope="colgroup" colspan="8">Reach and maturity</th></tr>
+<tr><th scope="row">Languages for writing agents</th><td class="us"><span class="tx">TypeScript, no npm imports</span></td><td><span class="tx">Python, TypeScript</span></td><td><span class="tx">Python</span></td><td><span class="tx">Python, TypeScript</span></td><td><span class="tx">Python, .NET</span></td><td><span class="tx">Python, TypeScript, Go, Java, Kotlin</span></td><td><span class="tx">TypeScript</span></td></tr>
+<tr><th scope="row">Model providers</th><td class="us"><i class="v p" role="img" aria-label="partial"></i><span class="nt">three wire formats</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">broad</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">broad</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">broad</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">broad</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">broad</span></td><td><i class="v y" role="img" aria-label="yes"></i><span class="nt">broad</span></td></tr>
+<tr><th scope="row">Licence</th><td class="us"><span class="tx">MIT</span></td><td><span class="tx">MIT; the server is proprietary</span></td><td><span class="tx">MIT</span></td><td><span class="tx">MIT</span></td><td><span class="tx">MIT</span></td><td><span class="tx">Apache 2.0</span></td><td><span class="tx">Apache 2.0, some enterprise parts</span></td></tr>
+<tr><th scope="row">Maturity</th><td class="us"><span class="tx">pre-release, one maintainer</span></td><td><span class="tx">1.x since Oct 2025</span></td><td><span class="tx">1.x</span></td><td><span class="tx">0.x</span></td><td><span class="tx">1.x since Apr 2026</span></td><td><span class="tx">2.x</span></td><td><span class="tx">1.x since Jan 2026</span></td></tr>
+<tr><th scope="row">GitHub stars, roughly</th><td class="us"><span class="tx">private</span></td><td><span class="tx">44k</span></td><td><span class="tx">60k</span></td><td><span class="tx">30k</span></td><td><span class="tx">14k</span></td><td><span class="tx">22k</span></td><td><span class="tx">29k</span></td></tr>
+<tr><th scope="row">A managed cloud</th><td class="us"><span class="tx">none</span></td><td><span class="tx">LangSmith Deployment</span></td><td><span class="tx">CrewAI AMP</span></td><td><span class="tx">none for SDK agents</span></td><td><span class="tx">Foundry Agent Service</span></td><td><span class="tx">Agent Runtime</span></td><td><span class="tx">Mastra Platform</span></td></tr></tbody></table>
+    </div>
+    <figcaption>Coding agents are left out, since they are a different kind of tool. Letta is left out because it moved its focus to a coding harness in March 2026. These projects ship weekly, so check a cell before relying on it.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><b>How to read it.</b> Arbor is strongest in the first group and in operating, and weakest in reach. That is the shape of a young runtime built around one guarantee.</p>
+    <p><b>The nearest neighbours.</b> Mastra is the closest on durability: it documents a claim with write fencing in open source, and it has a studio and evals you can host. LangGraph has the most proven crash recovery of the six, with checkpoints at each super-step and forking from any of them.</p>
+    <p><b>The row that differs in kind.</b> No other project documents one transaction for the messages consumed, the new state and the messages sent. Most describe separate or best-effort writes, and several ask you to make tools safe to repeat. That single write is where Arbor's exact spend cap comes from, and its guarantee that nothing is handled twice.</p>
+  </div>
+  <p class="note">Sources: <a href="https://docs.langchain.com/oss/python/langgraph/checkpointers.md">LangGraph checkpointers</a> · <a href="https://docs.crewai.com/en/concepts/checkpointing">CrewAI checkpointing</a> · <a href="https://openai.github.io/openai-agents-python/human_in_the_loop/">OpenAI Agents SDK, human in the loop</a> · <a href="https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints">Microsoft Agent Framework checkpoints</a> · <a href="https://adk.dev/sessions/session/rewind/">Google ADK sessions</a> · <a href="https://mastra.ai/docs/long-running-agents/durable-agents.md">Mastra durable agents</a> · <a href="https://mastra.ai/reference/processors/token-cost-control">Mastra cost control</a></p>
+</section>
+
+<section id="limits">
+  <p class="eyebrow">Fit</p>
+  <h2>Where Arbor does not fit</h2>
+  <div class="prose">
+    <p>Arbor suits conversations that last, cost money at every step, involve several agents or people, and have to be explained afterwards. It is the wrong choice in these cases.</p>
+  </div>
+  <ul class="cells">
+    <li><b class="h">You need answers in well under a second</b><span>Every step is a database write. That is nothing beside a model call and too much for live voice or a tight loop.</span></li>
+    <li><b class="h">Your team writes Python</b><span>Apps are TypeScript only. They run in Arbor's own JavaScript engine and cannot import npm packages. They reach the outside through tools, MCP servers and Arbor's modules.</span></li>
+    <li><b class="h">You want a library inside your own process</b><span>Arbor is a server you run and call over an API. It does not embed in your application.</span></li>
+    <li><b class="h">You need vector search or ready-made integrations</b><span>Search is lexical today. There is no catalog of connectors, loaders or vector stores.</span></li>
+    <li><b class="h">You need A2A, voice, or a sandbox for model-written code</b><span>None is built. Several of the frameworks above have them.</span></li>
+    <li><b class="h">You need a vendor behind it</b><span>There is no hosted service, no support contract and no community. It is pre-release with one maintainer, and stored data does not survive a schema change.</span></li>
+    <li><b class="h">The job is one prompt and one answer</b><span>A single stateless call gains little from a durable runtime.</span></li>
+  </ul>
+</section>
+
+
+<section id="status">
+  <p class="eyebrow">Status</p>
+  <h2>Pre-release, with the core built</h2>
+  <div class="lists">
+    <div>
+      <h3 class="built">Built</h3>
+      <ul>
+        <li>The kernel on three stores (in memory, SQLite, Postgres), each held to one contract suite.</li>
+        <li>The agent loop and a model gateway that speaks OpenAI Responses, OpenAI Chat Completions and Anthropic Messages, with pricing, failover and circuit breakers.</li>
+        <li>Modules: memory, artifacts, outbound webhooks, schedules, evals.</li>
+        <li>Tools from MCP servers, guardrail rules, approvals, client-side tools.</li>
+        <li>Versioned releases, pinned sessions, ingress splits, archive and purge.</li>
+        <li>The TypeScript SDK, a browser and Node client, the operator console, and a CLI built for coding agents.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="open">Not built yet</h3>
+      <ul>
+        <li>Vector retrieval. Search is lexical today.</li>
+        <li>A model-written script that batches several tool calls into one turn.</li>
+        <li>An inbox that can refuse new messages while its session stays open.</li>
+        <li>Sharing an artifact with another participant.</li>
+        <li>The evals tuner, harvesting cases from production, and A/B admission.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">About 2,900 Go tests, run with the race detector, plus an integration suite against an embedded Postgres. Schemas still change without migration. The source is released under the MIT License. v0.1.0 is the first published build.</p>
+</section>
+
+<section id="try">
+  <p class="eyebrow">Try it</p>
+  <h2>From a download to a reply</h2>
+  <div class="two">
+    <div class="prose">
+      <p>One binary, no database to install and no model key needed. <code>init</code> writes a plain actor that answers every message, and <code>dev watch</code> starts a local node, publishes the app and rebuilds it on every save.</p>
+      <p>The console is then at <code>http://127.0.0.1:8787/ui/</code>. Swap the actor for an agent by giving it instructions and a model.</p>
+      <p class="note">Needs access to the private repository. Checked against the binary on 5 November 2026.</p>
+    </div>
+<pre><span class="cm"># the binary, for an Apple-silicon Mac</span>
+gh release download v0.1.0 -R loaapp/arbor -p '*darwin-arm64*'
+tar -xzf arbor-v0.1.0-darwin-arm64.tar.gz
+
+<span class="cm"># a project, and its local node</span>
+./arbor init --name hello &amp;&amp; cd hello
+../arbor dev watch
+
+<span class="cm"># in a second terminal, from the project</span>
+../arbor session chat --text "hello" \
+  --session "$(../arbor session open --gateway web)"
+<span class="cm"># hello: hello</span></pre>
+  </div>
+</section>
+
+<section id="terms">
+  <p class="eyebrow">Words</p>
+  <h2>The vocabulary, in one place</h2>
+  <dl class="terms">
+    <div><dt>actor</dt><dd>An inbox, a ledger, a behavior and an outbox. The basic unit.</dd></div>
+    <div><dt>agent</dt><dd>An actor whose behavior is an LLM loop.</dd></div>
+    <div><dt>step</dt><dd>One unit of work, ended by one write. The unit of commit.</dd></div>
+    <div><dt>turn</dt><dd>The steps an actor takes for one batch of messages.</dd></div>
+    <div><dt>ledger</dt><dd>An actor's private, ordered record of its committed steps.</dd></div>
+    <div><dt>session</dt><dd>One conversation: a tree of actors with a pinned definition.</dd></div>
+    <div><dt>node</dt><dd>A running Arbor process. It holds nothing between steps.</dd></div>
+    <div><dt>binding</dt><dd>A rule that carries an outbox to an inbox or to clients.</dd></div>
+    <div><dt>bundle</dt><dd>An application's packaged form, built by Arbor from its sources.</dd></div>
+    <div><dt>exposed root</dt><dd>A root actor the app lists as reachable from outside; any other is internal and unreachable through the API.</dd></div>
+    <div><dt>ingress</dt><dd>A named choice of which revision new sessions get, carrying the protocol they arrive by.</dd></div>
+    <div><dt>meter</dt><dd>Exact counters, such as spend, added to in each commit.</dd></div>
+  </dl>
+</section>
+
+<footer>Drawn from docs/core-model.md and the code at v0.1.0, 5 November 2026. Times, costs and scores in the figures are examples unless a date is given.</footer>
+
+</div>
+
+<script>
+(function () {
+  var fig = document.getElementById('crashfig');
+  var say = document.getElementById('crash-say');
+  var btn = document.getElementById('crash-replay');
+  if (!fig || !say || !btn) return;
+  var els = Array.prototype.slice.call(fig.querySelectorAll('[data-f]'));
+  var lines = [
+    'A turn, from the first message to the reply.',
+    'A message lands in the inbox. It is a row in the store.',
+    'Node A claims the actor. The claim is a lease with an epoch.',
+    'Step 1 runs and commits: one write.',
+    'Step 2 commits. Its model call\'s result is now in the ledger.',
+    'Step 3 is running. Nothing of it is saved yet.',
+    'Node A dies. Step 3 was never committed, so it never happened.',
+    'The lease runs out. Node B claims the actor at a new epoch.',
+    'Node B runs step 3 from the state step 2 left. Steps 1 and 2 are not repeated.',
+    'Step 4 commits and sends the reply.',
+    'Node A\'s crash cost one step. The ledger holds steps 1 to 4, each once.'
+  ];
+  var LAST = lines.length - 1, timer = null;
+  function show(f) {
+    els.forEach(function (el) {
+      var from = +el.getAttribute('data-f');
+      var until = el.hasAttribute('data-u') ? +el.getAttribute('data-u') : 99;
+      el.classList.toggle('off', f < from || f > until);
+    });
+    say.textContent = lines[f];
+  }
+  btn.addEventListener('click', function () {
+    clearInterval(timer);
+    var f = 0;
+    show(0);
+    btn.disabled = true;
+    timer = setInterval(function () {
+      f += 1;
+      show(f);
+      if (f >= LAST) { clearInterval(timer); btn.disabled = false; }
+    }, 1100);
+  });
+  show(LAST);
+})();
+</script>

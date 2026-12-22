@@ -1,0 +1,27 @@
+# Settings for seed 22 (coding). No model block: the node's --model defaults apply.
+name: seed-coding
+role:
+  user: [anonymous, customer, employee]
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session
+# New: the repositories a workspace may clone, by alias. The URL is a bare
+# repository on the node (the README makes it); a real one is an https or
+# ssh URL with auth: secret:<ref> to a token.
+coding:
+  repo:
+    app:
+      url: /tmp/arbor-seed-22/app.git
+      push: branch
+  # New in W2: every command runs under the OS sandbox the node has (auto:
+  # Seatbelt on macOS, bubblewrap on Linux); the browser needs the node's
+  # --coding-browser (playwright-mcp).
+  sandbox: auto
+  browser: "on"
+# New in W3: the extender edits with ws_patch whatever its model (on a GPT
+# model it would without this key).
+actor:
+  extender:
+    coding:
+      tool:
+        patch:
+          enabled: true

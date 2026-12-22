@@ -1,0 +1,48 @@
+{
+  "env": "local",
+  "revisions": [
+    {
+      "revision": 2,
+      "serving": true
+    },
+    {
+      "revision": 1
+    }
+  ],
+  "serving": 2,
+  "rows": [
+    {
+      "benchmark": "care-basics",
+      "note": "The everyday questions: an address change, a refund.",
+      "bands": {
+        "good": 0.8,
+        "acceptable": 0.6
+      },
+      "cells": [
+        {
+          "revision": 2,
+          "state": "done",
+          "run": "5e91979f-3df4-4d91-b2c8-16cbbd3bd014",
+          "score": {
+            "mean": 0.75,
+            "n": 4
+          },
+          "band": "acceptable"
+        },
+        {
+          "revision": 1,
+          "state": "done",
+          "run": "5e91979f-3df4-4d91-b2c8-16cbbd3bd014"
+        }
+      ]
+    }
+  ],
+  "newest": {
+    "revision": 2,
+    "good": 0,
+    "acceptable": 1,
+    "poor": 0,
+    "running": 0,
+    "not_run": 0
+  }
+}

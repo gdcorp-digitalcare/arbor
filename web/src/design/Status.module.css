@@ -1,0 +1,36 @@
+/* Status: the dot carries the state, the word carries the meaning. A running
+   state is drawn in the ink (--live-ink): the accent is kept for the selection
+   and the one action. Motion means exception: only a Status asked to pulse
+   (something changing now) pulses; a steady state is a steady dot. */
+.status { display: inline-flex; align-items: center; gap: var(--space-15); color: var(--ink); font-weight: var(--weight-medium); white-space: nowrap; }
+.md { font-size: var(--text-sm); line-height: var(--leading-sm); }
+.sm { font-size: var(--text-xs); line-height: var(--leading-xs); }
+
+.dot { position: relative; flex: none; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); }
+.live .dot { background: var(--live-ink); }
+.ok .dot { background: var(--ok-ink); }
+/* Each state has a shape of its own, so a state is never told by colour alone:
+   a dot is live or done, a triangle waits on someone, a diamond failed, a ring is at rest. */
+.warn .dot { background: var(--warn-ink); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); transform: scale(1.2); }
+.bad .dot { background: var(--bad-ink); border-radius: 0; transform: rotate(45deg) scale(0.9); }
+.neutral .dot { border: var(--border-1) solid var(--ink-mute); }
+
+.pulse .dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: inherit;
+  animation: pulse 2.4s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.6; transform: scale(1); }
+  70% { opacity: 0; transform: scale(2.6); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+/* Reduced motion: no pulse; the still ink dot and the word carry the state. */
+@media (prefers-reduced-motion: reduce) {
+  .pulse .dot::after { animation: none; display: none; }
+}

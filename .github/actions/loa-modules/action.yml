@@ -1,0 +1,45 @@
+name: Loa private modules
+description: >-
+  Lets the job's Go commands fetch our private modules (github.com/loaapp/workspace):
+  a GitHub App token minted for this job, read-only on that repository, an hour's life,
+  revoked when the job ends. The credential is set through the job's environment only:
+  nothing is written to the runner's git configuration, which the persistent loa-light runners keep
+  between jobs. Does nothing until the organization variable LOA_MODULES_APP_ID is set.
+
+inputs:
+  app-id:
+    description: The Loa Modules App's id (vars.LOA_MODULES_APP_ID); empty turns the action off.
+    required: false
+    default: ""
+  private-key:
+    description: The App's private key (secrets.LOA_MODULES_APP_KEY).
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: a token for loaapp/workspace
+      id: token
+      if: inputs.app-id != ''
+      uses: actions/create-github-app-token@v2
+      with:
+        app-id: ${{ inputs.app-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: loaapp
+        repositories: workspace
+
+    # GOPRIVATE keeps Go off the public proxy and checksum database for our
+    # modules; the rewrite gives git the token for that one repository's URL.
+    - name: point Go and git at it, for this job only
+      if: inputs.app-id != ''
+      shell: bash
+      env:
+        TOKEN: ${{ steps.token.outputs.token }}
+      run: |
+        {
+          echo "GOPRIVATE=github.com/loaapp/*"
+          echo "GIT_CONFIG_COUNT=1"
+          echo "GIT_CONFIG_KEY_0=url.https://x-access-token:${TOKEN}@github.com/loaapp/workspace.insteadOf"
+          echo "GIT_CONFIG_VALUE_0=https://github.com/loaapp/workspace"
+        } >> "$GITHUB_ENV"

@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"id\":\"msg-007\",\"providerData\":{},\"status\":\"completed\",\"callId\":\"tool-001\",\"name\":\"calculator\",\"output\":{\"text\":\"{\\\"answer\\\":3}\",\"type\":\"text\"}}")

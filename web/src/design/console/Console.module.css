@@ -1,0 +1,30 @@
+/* The console's root: the page's ground under the shell. */
+.root { min-height: 100dvh; background: var(--paper); color: var(--ink); }
+.barEnd { display: inline-flex; align-items: center; gap: var(--space-2); }
+.switches { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* The developer's switches leave the bar on a phone (the URL still carries ?source=): the bar must not scroll sideways. */
+@container shell (max-width: 600px) {
+  .switches { display: none; }
+}
+.named { display: inline-flex; align-items: baseline; gap: var(--space-2); }
+.unbuilt { max-width: var(--width-form); }
+.notFound { max-width: var(--width-form); margin: 0 auto; padding: var(--space-8) var(--space-4); display: grid; gap: var(--space-3); }
+.link { color: var(--accent); text-underline-offset: var(--border-2); border-radius: var(--radius-control); }
+.link:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+/* The development node's mark: quiet, beside the switches; it is the first to leave a bar short of room (a deep page's trail at 1024). */
+.devMark { display: inline-flex; }
+/* Acting as someone: who, in the warning's ink, and the way back; on a phone the way back stays and the chip names who. */
+.acting { display: inline-flex; align-items: center; gap: var(--space-2); }
+.actingWho { display: inline-flex; }
+@container shell (max-width: 1100px) {
+  .devMark { display: none; }
+}
+@container shell (max-width: 600px) {
+  .actingWho { display: none; }
+}
+
+/* The operations bar, above every app page but the Overview and Operations. */
+.appBar { margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) var(--space-4); min-width: 0; }
+@container shell (max-width: 768px) {
+  .appBar { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-4); }
+}

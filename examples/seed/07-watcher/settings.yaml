@@ -1,0 +1,5 @@
+# Settings for seed 07 (watcher). No model block: the node's --model defaults apply.
+name: seed-watcher
+role: { user: [anonymous, customer, employee] }
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session; the watcher spends nothing

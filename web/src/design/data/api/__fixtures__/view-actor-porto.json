@@ -1,0 +1,278 @@
+{
+  "as_of": "2026-11-09T17:00:12.659205-08:00",
+  "head": {
+    "env": "local",
+    "id": "seed-team.4ead23a2-b92f-4e3a-ba45-7e25381335ac",
+    "app": "seed-team",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-team",
+    "status": "running",
+    "state": "idle",
+    "kind": "live",
+    "created_at": "2026-11-10T00:59:32.569742Z",
+    "elapsed_ms": 40089,
+    "last_activity_at": "2026-11-10T00:59:40.995227Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 11,
+    "turn": {
+      "agent": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+      "actor": "front",
+      "epoch": 4,
+      "step": 2,
+      "session_step": 11,
+      "receiving": false
+    }
+  },
+  "spend": {
+    "spent_micros": 566,
+    "budget_micros": 100000,
+    "series": [],
+    "mode": "normal",
+    "on_exhausted": "finish",
+    "cap_lines": [
+      {
+        "kind": "money",
+        "counter": "cost_micros",
+        "limit": 100000,
+        "used": 566,
+        "soft": 80000,
+        "wrap_up": 95000,
+        "thresholds": [
+          {
+            "at": 80000,
+            "action": "notify"
+          },
+          {
+            "at": 95000,
+            "action": "notify"
+          },
+          {
+            "at": 100000,
+            "action": "notify"
+          },
+          {
+            "at": 110001,
+            "action": "notify"
+          }
+        ]
+      }
+    ]
+  },
+  "actor": {
+    "id": "seed-team.ff80d297-5909-45b9-a817-324035e5a93e",
+    "name": "porto-climate",
+    "definition": "researcher",
+    "kind": "agent",
+    "instanced": false,
+    "parent_id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+    "status": "running",
+    "receiving": false,
+    "epoch": 1,
+    "says": {
+      "status": "reported",
+      "summary": "Find average spring climate conditions for Porto"
+    },
+    "spend": {
+      "own_micros": 166,
+      "inclusive_micros": 166,
+      "calls": 1,
+      "tokens_in": 994,
+      "tokens_out": 344,
+      "steps": 2
+    },
+    "last": {
+      "session_step": 5,
+      "at": "2026-11-10T00:59:39.441091Z"
+    },
+    "recent": [
+      {
+        "session_step": 5,
+        "epoch": 1,
+        "step": 2,
+        "final": true,
+        "at": "2026-11-10T00:59:39.441091Z",
+        "cost_micros": 0,
+        "consumed": 0
+      },
+      {
+        "session_step": 4,
+        "epoch": 1,
+        "step": 1,
+        "final": false,
+        "at": "2026-11-10T00:59:39.438649Z",
+        "cost_micros": 166,
+        "consumed": 1
+      }
+    ],
+    "traffic": {
+      "sent": 1,
+      "received": 1
+    },
+    "inbox": {
+      "waiting": 0
+    },
+    "created_at": "2026-11-10T00:59:36.985489Z",
+    "last_turn_at": "2026-11-10T00:59:39.441091Z"
+  },
+  "definition_urn": "seed-team:researcher:0.1.0-dev.1",
+  "spawned": {
+    "step": 3,
+    "at": "2026-11-10T00:59:36.985489Z"
+  },
+  "turns": {
+    "count": 1,
+    "failed": 0
+  },
+  "needs": [],
+  "series": [
+    166,
+    166
+  ],
+  "inbox": {
+    "waiting": 0
+  },
+  "outbox": {
+    "by_kind": {
+      "child_report": 2
+    },
+    "since": "2026-11-10T00:59:32.569742Z"
+  },
+  "bindings": {
+    "parent": {
+      "id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+      "hears": [
+        "cap_reached",
+        "child_event",
+        "child_report"
+      ]
+    },
+    "children": [],
+    "peers": [],
+    "subscriptions": []
+  },
+  "claim": {
+    "holder": "Richards-MacBook-Pro.local-33985",
+    "epoch": 1,
+    "expires_at": "2026-11-10T01:00:34.475246Z",
+    "live": true
+  },
+  "lifetime": {
+    "max": "6h0m0s",
+    "on_crash": "retry",
+    "max_retries": 3,
+    "retry_wakes": 5,
+    "max_lifetime_at": "2026-11-10T06:59:36.985489Z"
+  },
+  "state": {
+    "document": {
+      "arbor": {
+        "summary": "Find average spring climate conditions for Porto",
+        "status": {
+          "text": "reported",
+          "at": "2026-11-09T16:59:39.440986-08:00",
+          "by": "platform"
+        }
+      }
+    },
+    "release": "0.1.0-dev.1",
+    "step": 5
+  },
+  "ledger": {
+    "cost_micros": 166,
+    "steps": 2,
+    "held": 0,
+    "failed": 0,
+    "recent": [
+      {
+        "session_step": 4,
+        "pos": 1806,
+        "at": "2026-11-10T00:59:39.438649Z",
+        "agent": "seed-team.ff80d297-5909-45b9-a817-324035e5a93e",
+        "actor": "porto-climate",
+        "epoch": 1,
+        "step": 1,
+        "final": false,
+        "kind": "consumed",
+        "consumed": [
+          {
+            "kind": "boot",
+            "seq": 1798,
+            "from_agent": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+            "from_step": 3
+          }
+        ],
+        "calls": [],
+        "sent": [],
+        "marks": [],
+        "notes": [
+          "loop.tools_changed"
+        ],
+        "cost_micros": 166,
+        "fork_point": true,
+        "fork_at": 1806
+      },
+      {
+        "session_step": 5,
+        "pos": 1807,
+        "at": "2026-11-10T00:59:39.441091Z",
+        "agent": "seed-team.ff80d297-5909-45b9-a817-324035e5a93e",
+        "actor": "porto-climate",
+        "epoch": 1,
+        "step": 2,
+        "final": true,
+        "kind": "replied",
+        "consumed": [],
+        "calls": [],
+        "sent": [
+          {
+            "kind": "child_report",
+            "pos": 1808,
+            "outbox": true
+          },
+          {
+            "kind": "child_report",
+            "pos": 1810,
+            "to_agent": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3"
+          }
+        ],
+        "marks": [],
+        "notes": [
+          "arbor.state"
+        ],
+        "cost_micros": 0,
+        "fork_point": true,
+        "fork_at": 1810
+      }
+    ]
+  },
+  "names": {
+    "seed-team.4fe6ef68-3494-4ce1-9565-a7667168cc4f": "lisbon-climate",
+    "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3": "front",
+    "seed-team.ff80d297-5909-45b9-a817-324035e5a93e": "porto-climate"
+  },
+  "correspondents": {
+    "sent_to": [
+      {
+        "id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+        "name": "front",
+        "messages": 2
+      }
+    ],
+    "heard_from": [
+      {
+        "id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+        "name": "front",
+        "messages": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,1080 @@
+{
+  "activities": [
+    {
+      "actor": "relay.00000000-0000-4000-8000-000000000003",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "17",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 17,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "relay.00000000-0000-4000-8000-000000000003:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "coach",
+      "outcome": "done",
+      "pos": 17,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "relay.00000000-0000-4000-8000-000000000004",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "19",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 19,
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "relay.00000000-0000-4000-8000-000000000004:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 19,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 2,
+          "last_step": 2,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "relay.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "21",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 21,
+          "rest": [],
+          "session_step": 3,
+          "steps": [
+            {
+              "from": 3,
+              "to": 3
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "relay.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "lobby",
+      "outcome": "done",
+      "pos": 21,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 3,
+          "last_step": 3,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "relay.00000000-0000-4000-8000-000000000004",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "25",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p2",
+                "k": "person",
+                "v": "ana"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "customer"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 25,
+          "preview": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\"}",
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "25.1",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p3",
+                "k": "person",
+                "v": "bo"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "customer"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 25,
+          "preview": "{\"participant\":\"p3\",\"role\":\"customer\",\"subject\":\"bo\",\"audience\":\"customer\",\"name\":\"bo\"}",
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "25.2",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p4",
+                "k": "person",
+                "v": "sam"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "employee"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 25,
+          "preview": "{\"participant\":\"p4\",\"role\":\"employee\",\"subject\":\"sam\",\"audience\":\"staff\",\"name\":\"sam\"}",
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "service",
+          "preview": "ana joined as customer",
+          "type": "participant_joined"
+        },
+        {
+          "kind": "service",
+          "preview": "bo joined as customer",
+          "type": "participant_joined"
+        },
+        {
+          "kind": "service",
+          "preview": "sam joined as employee",
+          "type": "participant_joined"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "relay.00000000-0000-4000-8000-000000000004:2",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 2,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 25,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 4,
+          "last_step": 4,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "relay.00000000-0000-4000-8000-000000000003",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "28",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p2",
+                "k": "person",
+                "v": "ana"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "customer"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 28,
+          "preview": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\"}",
+          "rest": [],
+          "session_step": 5,
+          "steps": [
+            {
+              "from": 5,
+              "to": 5
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "28.1",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p3",
+                "k": "person",
+                "v": "bo"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "customer"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 28,
+          "preview": "{\"participant\":\"p3\",\"role\":\"customer\",\"subject\":\"bo\",\"audience\":\"customer\",\"name\":\"bo\"}",
+          "rest": [],
+          "session_step": 5,
+          "steps": [
+            {
+              "from": 5,
+              "to": 5
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "service",
+          "preview": "ana joined as customer",
+          "type": "participant_joined"
+        },
+        {
+          "kind": "service",
+          "preview": "bo joined as customer",
+          "type": "participant_joined"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "relay.00000000-0000-4000-8000-000000000003:2",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 2,
+      "name": "coach",
+      "outcome": "done",
+      "pos": 28,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 5,
+          "last_step": 5,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "relay.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "32",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p2",
+                "k": "person",
+                "v": "ana"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "customer"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 32,
+          "preview": "{\"participant\":\"p2\",\"role\":\"customer\",\"subject\":\"ana\",\"audience\":\"customer\",\"name\":\"ana\"}",
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "32.1",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p3",
+                "k": "person",
+                "v": "bo"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "customer"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 32,
+          "preview": "{\"participant\":\"p3\",\"role\":\"customer\",\"subject\":\"bo\",\"audience\":\"customer\",\"name\":\"bo\"}",
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "32.2",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "mechanical": true,
+            "parts": [
+              {
+                "id": "p4",
+                "k": "person",
+                "v": "sam"
+              },
+              {
+                "k": "text",
+                "v": " joined"
+              },
+              {
+                "k": "text",
+                "v": " as "
+              },
+              {
+                "k": "code",
+                "v": "employee"
+              }
+            ],
+            "verb": "Heard"
+          },
+          "mechanical": true,
+          "pos": 32,
+          "preview": "{\"participant\":\"p4\",\"role\":\"employee\",\"subject\":\"sam\",\"audience\":\"staff\",\"name\":\"sam\"}",
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "turn": 2,
+          "type": "participant_joined"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "service",
+          "preview": "ana joined as customer",
+          "type": "participant_joined"
+        },
+        {
+          "kind": "service",
+          "preview": "bo joined as customer",
+          "type": "participant_joined"
+        },
+        {
+          "kind": "service",
+          "preview": "sam joined as employee",
+          "type": "participant_joined"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "relay.00000000-0000-4000-8000-000000000002:2",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 2,
+      "name": "lobby",
+      "outcome": "done",
+      "pos": 32,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 6,
+          "last_step": 6,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "relay.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p2",
+          "key": "35",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p2",
+                "k": "person",
+                "v": "ana"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "hello lobby"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 35,
+          "preview": "hello lobby",
+          "rest": [],
+          "session_step": 7,
+          "steps": [
+            {
+              "from": 7,
+              "to": 7
+            }
+          ],
+          "turn": 3,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "35.1",
+          "kind": "noted",
+          "lead": {
+            "act": "noted",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "relayed text to everyone"
+              }
+            ],
+            "verb": "Noted"
+          },
+          "pos": 35,
+          "rest": [
+            {
+              "act": "posted",
+              "parts": [
+                {
+                  "k": "code",
+                  "v": "text"
+                },
+                {
+                  "k": "text",
+                  "v": " to the outside"
+                },
+                {
+                  "k": "text",
+                  "v": ": "
+                },
+                {
+                  "k": "quote",
+                  "v": "hello lobby"
+                }
+              ],
+              "verb": "Posted"
+            }
+          ],
+          "session_step": 7,
+          "steps": [
+            {
+              "from": 7,
+              "to": 7
+            }
+          ],
+          "text": "relayed text to everyone",
+          "turn": 3
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "copy": {
+            "from": "p2",
+            "from_kind": "person",
+            "kind": "relay",
+            "type": "text"
+          },
+          "key": "35.2",
+          "kind": "sent",
+          "lead": {
+            "act": "sent",
+            "parts": [
+              {
+                "k": "code",
+                "v": "text"
+              },
+              {
+                "k": "text",
+                "v": " from "
+              },
+              {
+                "id": "p2",
+                "k": "person",
+                "v": "ana"
+              },
+              {
+                "k": "text",
+                "v": " to "
+              },
+              {
+                "id": "relay.00000000-0000-4000-8000-000000000003",
+                "k": "actor",
+                "v": "coach"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "hello lobby"
+              }
+            ],
+            "verb": "Copied"
+          },
+          "pos": 35,
+          "preview": "hello lobby",
+          "rest": [],
+          "session_step": 7,
+          "steps": [
+            {
+              "from": 7,
+              "to": 7
+            }
+          ],
+          "to": "relay.00000000-0000-4000-8000-000000000003",
+          "turn": 3,
+          "type": "text"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p2",
+          "kind": "person",
+          "preview": "hello lobby",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "relay.00000000-0000-4000-8000-000000000002:3",
+      "model_calls": 0,
+      "n": 3,
+      "name": "lobby",
+      "outcome": "done",
+      "pos": 35,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 3,
+          "first_step": 7,
+          "last_step": 7,
+          "outcome": "handed",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "relay.00000000-0000-4000-8000-000000000003",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "copy": {
+            "from": "p2",
+            "from_kind": "person",
+            "kind": "relay",
+            "type": "text"
+          },
+          "from": "relay.00000000-0000-4000-8000-000000000002",
+          "key": "39",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "relay.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "lobby"
+              },
+              {
+                "k": "text",
+                "v": "'s copy of "
+              },
+              {
+                "k": "code",
+                "v": "text"
+              },
+              {
+                "k": "text",
+                "v": " from "
+              },
+              {
+                "id": "p2",
+                "k": "person",
+                "v": "ana"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "hello lobby"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 39,
+          "preview": "hello lobby",
+          "rest": [],
+          "session_step": 8,
+          "steps": [
+            {
+              "from": 8,
+              "to": 8
+            }
+          ],
+          "turn": 3,
+          "type": "text"
+        }
+      ],
+      "causes": [
+        {
+          "from": "relay.00000000-0000-4000-8000-000000000002",
+          "kind": "actor",
+          "preview": "hello lobby",
+          "type": "text"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "relay.00000000-0000-4000-8000-000000000003:3",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 3,
+      "name": "coach",
+      "outcome": "done",
+      "pos": 39,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 3,
+          "first_step": 8,
+          "last_step": 8,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "from_agent": "relay.00000000-0000-4000-8000-000000000002",
+            "kind": "message"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "relay.00000000-0000-4000-8000-000000000002",
+      "kind": "relay",
+      "name": "lobby"
+    },
+    {
+      "id": "relay.00000000-0000-4000-8000-000000000003",
+      "kind": "agent",
+      "name": "coach"
+    },
+    {
+      "id": "relay.00000000-0000-4000-8000-000000000004",
+      "kind": "agent",
+      "name": "desk"
+    }
+  ],
+  "as_of": "2026-11-11T15:34:00Z",
+  "head": {
+    "app": "relay",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 0,
+    "id": "relay.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:34:00Z",
+    "placement": "relay",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "idle",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "employee",
+      "id": "p1",
+      "role": "employee",
+      "subject": "ops"
+    },
+    {
+      "audience": "customer",
+      "id": "p2",
+      "name": "ana",
+      "role": "customer",
+      "subject": "ana"
+    },
+    {
+      "audience": "customer",
+      "id": "p3",
+      "name": "bo",
+      "role": "customer",
+      "subject": "bo"
+    },
+    {
+      "audience": "staff",
+      "id": "p4",
+      "name": "sam",
+      "role": "employee",
+      "subject": "sam"
+    }
+  ],
+  "total": {
+    "activities": 8,
+    "mechanical": 7
+  }
+}

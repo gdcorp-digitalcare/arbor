@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"status\":\"completed\",\"callId\":\"c1\",\"name\":\"lookup\",\"output\":\"plain string output\"}")

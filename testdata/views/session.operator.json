@@ -1,0 +1,305 @@
+{
+  "session": {
+    "id": "fixtures.00000000-0000-4000-8000-000000000001",
+    "entry_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+    "app": "fixtures",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "status": "running",
+    "kind": "live",
+    "labels": {
+      "arbor.ingress": "latest"
+    },
+    "params": {
+      "budget": {
+        "session_micros": 2000000
+      },
+      "exposure": {
+        "whisperer": {
+          "admits": [
+            "player"
+          ]
+        }
+      },
+      "inputs": {},
+      "models": {
+        "scout": {
+          "api": "scripted",
+          "base_url": "http://scripted.invalid",
+          "model": "scripted-1"
+        },
+        "table": {
+          "api": "scripted",
+          "base_url": "http://scripted.invalid",
+          "model": "scripted-1"
+        },
+        "whisperer": {
+          "api": "scripted",
+          "base_url": "http://scripted.invalid",
+          "model": "scripted-1"
+        }
+      },
+      "roles": {
+        "gm": [
+          "player",
+          "service"
+        ],
+        "player": [
+          "player"
+        ]
+      },
+      "uses": {
+        "artifacts": {
+          "kinds": {
+            "handout": {
+              "description": "a handout: a map, a letter",
+              "agents": "all"
+            }
+          }
+        },
+        "memory": {
+          "notes": {
+            "house": {
+              "across": "app",
+              "among": "all",
+              "description": "the standing guidance"
+            }
+          }
+        }
+      },
+      "vars": {}
+    },
+    "budget_micros": 2000000,
+    "meter": {
+      "cost_micros": 9872,
+      "model_calls": 8,
+      "model_micros": 9872,
+      "steps": 23,
+      "tokens_in": 960,
+      "tokens_out": 240,
+      "tool_calls": 6,
+      "unpriced_calls": 6
+    },
+    "caps": [
+      {
+        "counter": "cost_micros",
+        "scope": "session",
+        "thresholds": [
+          {
+            "at": 1600000,
+            "action": "notify"
+          },
+          {
+            "at": 1900000,
+            "action": "notify"
+          },
+          {
+            "at": 2000000,
+            "action": "notify"
+          },
+          {
+            "at": 2200001,
+            "action": "notify"
+          }
+        ]
+      }
+    ],
+    "created_at": "2026-10-04T12:00:00Z",
+    "participants": [
+      {
+        "id": "p1",
+        "role": "gm",
+        "subject": "arbortest",
+        "audience": "service",
+        "joined_at": "2026-10-04T12:00:00Z"
+      },
+      {
+        "id": "p2",
+        "role": "player",
+        "subject": "ana",
+        "audience": "player",
+        "name": "Ana",
+        "joined_at": "2026-10-04T12:00:01Z"
+      },
+      {
+        "id": "p3",
+        "role": "player",
+        "subject": "bo",
+        "audience": "player",
+        "name": "Bo",
+        "joined_at": "2026-10-04T12:00:03Z"
+      }
+    ],
+    "me": {
+      "participant": null,
+      "may": {
+        "post": false,
+        "tail": false,
+        "grant": true
+      },
+      "join": [
+        {
+          "role": "player",
+          "how": "invite"
+        }
+      ]
+    },
+    "roles": {
+      "gm": {
+        "max": 1,
+        "principal": true,
+        "join": "self",
+        "admits": [
+          "player",
+          "service"
+        ]
+      },
+      "player": {
+        "max": 4,
+        "join": "self",
+        "admits": [
+          "player"
+        ]
+      }
+    },
+    "roots": {
+      "table": "fixtures.00000000-0000-4000-8000-000000000002"
+    },
+    "instances": {
+      "whisperer": [
+        {
+          "key": "player",
+          "agent_id": "fixtures.00000000-0000-4000-8000-000000000006",
+          "status": "running"
+        }
+      ]
+    }
+  },
+  "agents": [
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "principal": {
+        "kind": "app"
+      },
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "definition_urn": "fixtures:table:0.1.0-dev.1",
+      "modules": [
+        "artifacts",
+        "http",
+        "note",
+        "subagents",
+        "wake"
+      ],
+      "status": "running",
+      "epoch": 6,
+      "turn_count": 6,
+      "failed_turns": 0,
+      "lease_holder": "node-arbortest",
+      "meter": {
+        "cost_micros": 8638,
+        "model_calls": 7,
+        "model_micros": 8638,
+        "steps": 18,
+        "tokens_in": 840,
+        "tokens_out": 210,
+        "tool_calls": 6,
+        "unpriced_calls": 6
+      },
+      "subtree": {
+        "cost_micros": 9872,
+        "model_calls": 8,
+        "model_micros": 9872,
+        "steps": 20,
+        "tokens_in": 960,
+        "tokens_out": 240,
+        "tool_calls": 6,
+        "unpriced_calls": 6
+      },
+      "last_turn_at": "2026-10-04T12:00:13Z",
+      "created_at": "2026-10-04T12:00:00Z",
+      "name": "table",
+      "projection": {},
+      "receiving": false,
+      "definition": "table"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000006",
+      "principal": {
+        "kind": "app"
+      },
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "definition_urn": "fixtures:whisperer:0.1.0-dev.1",
+      "modules": [
+        "http",
+        "wake"
+      ],
+      "status": "running",
+      "epoch": 2,
+      "turn_count": 2,
+      "failed_turns": 0,
+      "lease_holder": "node-arbortest",
+      "meter": {
+        "steps": 3
+      },
+      "subtree": {
+        "steps": 3
+      },
+      "last_turn_at": "2026-10-04T12:00:08Z",
+      "created_at": "2026-10-04T12:00:08Z",
+      "name": "whisperer[player]",
+      "receiving": false,
+      "definition": "whisperer",
+      "instance_key": "player"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000011",
+      "principal": {
+        "kind": "app"
+      },
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "parent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "definition_urn": "fixtures:scout:0.1.0-dev.1",
+      "modules": [],
+      "status": "running",
+      "epoch": 1,
+      "turn_count": 1,
+      "failed_turns": 0,
+      "lease_holder": "node-arbortest",
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 2,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "subtree": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 2,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "last_turn_at": "2026-10-04T12:00:12Z",
+      "created_at": "2026-10-04T12:00:10Z",
+      "name": "north-door",
+      "summary": "Look at the north door.",
+      "task_status": {
+        "text": "reported",
+        "at": "2026-10-04T12:00:12Z",
+        "by": "platform"
+      },
+      "projection": {
+        "status": {
+          "text": "reported",
+          "at": "2026-10-04T12:00:12Z",
+          "by": "platform"
+        },
+        "summary": "Look at the north door."
+      },
+      "receiving": false,
+      "definition": "scout"
+    }
+  ]
+}

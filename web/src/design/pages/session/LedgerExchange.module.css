@@ -1,0 +1,87 @@
+/*
+ * A call's two panes, Request and Response: stacked in the drawer, side by side where the container has the room
+ * (the step's page). Space, not boxes, sets them apart; a hairline rule above each call.
+ */
+.call {
+  container: ledgercall / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-1) solid var(--rule);
+}
+.callTitle { display: flex; align-items: baseline; gap: var(--space-2); }
+.panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; }
+@container ledgercall (min-width: 720px) {
+  .panes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
+}
+.pane { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+
+/* Long text: a model's words in the Markdown's own face; anything else wrapped as written. */
+.words { min-width: 0; max-height: var(--figure-graph); overflow-y: auto; font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--ink); }
+.plain {
+  margin: 0;
+  max-height: var(--figure-graph);
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--ink);
+}
+.items { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.item { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; padding-inline-start: var(--space-3); border-inline-start: var(--border-1) solid var(--rule); }
+.item[data-role="assistant"] { border-inline-start-color: var(--rule-strong); }
+
+/* The note when no request was kept: a quiet callout, the neutral ink. */
+.notKept {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: var(--border-2) solid var(--rule-strong);
+  background: var(--paper-soft);
+}
+.code { font-family: var(--font-mono); font-size: var(--text-xs); }
+
+/* A disclosure: a row that opens what it names. */
+.disclosure { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-15);
+  width: 100%;
+  padding: var(--space-05) 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--ink-soft);
+  text-align: start;
+  cursor: pointer;
+}
+.toggle:hover { color: var(--ink); }
+.toggle:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.toggleText { flex: 1; min-width: 0; display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1); }
+.disclosed { padding-inline-start: var(--space-5); min-width: 0; }
+.stepLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-05);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.stepLink:hover { text-decoration: underline; }
+.stepLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }

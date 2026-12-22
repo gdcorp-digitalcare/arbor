@@ -1,0 +1,168 @@
+{
+  "as_of": "2026-11-09T17:00:12.645916-08:00",
+  "head": {
+    "env": "local",
+    "id": "seed-held-calls.daf94f3b-eb55-4009-b9d7-3debbe6d6df5",
+    "app": "seed-held-calls",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-held-calls",
+    "status": "running",
+    "state": "waiting",
+    "kind": "live",
+    "created_at": "2026-11-10T00:59:24.475735Z",
+    "elapsed_ms": 48170,
+    "last_activity_at": "2026-11-10T00:59:26.735192Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 3
+  },
+  "actors": [
+    {
+      "id": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "name": "front",
+      "kind": "agent",
+      "instanced": false,
+      "created_at": "2026-11-10T00:59:24.475735Z"
+    }
+  ],
+  "rows": [
+    {
+      "session_step": 1,
+      "pos": 1640,
+      "at": "2026-11-10T00:59:24.500863Z",
+      "agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "actor": "front",
+      "epoch": 1,
+      "step": 1,
+      "final": true,
+      "kind": "consumed",
+      "consumed": [
+        {
+          "kind": "boot",
+          "seq": 1627
+        }
+      ],
+      "calls": [],
+      "sent": [],
+      "marks": [],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1640,
+      "notes": [],
+      "results": [],
+      "woke": {
+        "kind": "boot"
+      }
+    },
+    {
+      "session_step": 2,
+      "pos": 1670,
+      "at": "2026-11-10T00:59:26.733655Z",
+      "agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "actor": "front",
+      "epoch": 2,
+      "step": 1,
+      "final": false,
+      "kind": "called",
+      "consumed": [
+        {
+          "kind": "user_msg",
+          "seq": 1629,
+          "preview": "Hi, I was overcharged."
+        },
+        {
+          "kind": "user_msg",
+          "seq": 1634,
+          "preview": "Please refund order 8, it was $250"
+        }
+      ],
+      "calls": [
+        {
+          "tool": "refund",
+          "call_id": "chatcmpl-tool-859992d27c4d4c4e",
+          "state": "held",
+          "open": true,
+          "args_preview": "{\"order\":\"8\",\"amount\":250}"
+        }
+      ],
+      "sent": [],
+      "marks": [
+        {
+          "kind": "held",
+          "detail": "approval_requested",
+          "open": true,
+          "call_id": "chatcmpl-tool-859992d27c4d4c4e"
+        }
+      ],
+      "notes": [
+        "loop.tools_changed",
+        "arbor.state"
+      ],
+      "cost_micros": 106,
+      "fork_point": true,
+      "fork_at": 1670,
+      "results": [],
+      "woke": {
+        "kind": "message"
+      },
+      "model": {
+        "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+        "tool_calls": [
+          "refund"
+        ],
+        "tokens_in": 706,
+        "tokens_out": 208
+      }
+    },
+    {
+      "session_step": 3,
+      "pos": 1671,
+      "at": "2026-11-10T00:59:26.735192Z",
+      "agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "actor": "front",
+      "epoch": 2,
+      "step": 2,
+      "final": true,
+      "kind": "replied",
+      "consumed": [],
+      "calls": [],
+      "sent": [
+        {
+          "kind": "wake",
+          "pos": 1672,
+          "to_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8"
+        },
+        {
+          "kind": "call_waiting",
+          "pos": 1673,
+          "outbox": true
+        }
+      ],
+      "marks": [
+        {
+          "kind": "held",
+          "detail": "approval_requested",
+          "open": true,
+          "call_id": "chatcmpl-tool-859992d27c4d4c4e"
+        }
+      ],
+      "notes": [
+        "loop.approval_requested",
+        "arbor.state"
+      ],
+      "cost_micros": 0,
+      "fork_point": true,
+      "fork_at": 1673,
+      "results": []
+    }
+  ],
+  "grades": []
+}

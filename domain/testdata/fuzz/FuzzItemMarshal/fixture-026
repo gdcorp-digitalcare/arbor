@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call\",\"status\":\"completed\",\"callId\":\"call-3-4\",\"name\":\"artifact_write\",\"arguments\":\"{\\\"content\\\":\\\"A map of the hall: two doors, one hearth.\\\",\\\"kind\\\":\\\"handout\\\",\\\"name\\\":\\\"hall-map\\\"}\"}")

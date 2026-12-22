@@ -1,0 +1,9 @@
+/* Panel: a block that groups related content. How a surface is told from the page is the theme's. */
+.panel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; box-sizing: border-box; border-radius: var(--radius-surface); }
+.surface-panel { background: var(--panel-surface); border: var(--border-1) solid var(--panel-edge); }
+.surface-well { background: var(--paper-deep); }
+.surface-none { padding: 0; }
+.pad-sm { padding: var(--space-3); }
+.pad-md { padding: var(--space-5); }
+.surface-none.pad-sm, .surface-none.pad-md { padding: 0; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-sm); }

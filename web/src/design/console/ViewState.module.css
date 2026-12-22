@@ -1,0 +1,5 @@
+/* A view's loading and failed states: a column the width of a form, at the top of the content. */
+.state { max-width: var(--width-form); padding-block: var(--space-4); }
+.link { color: var(--accent-ink); text-decoration: none; border-radius: var(--radius-control); }
+.link:hover { text-decoration: underline; }
+.link:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }

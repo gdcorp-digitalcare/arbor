@@ -1,0 +1,150 @@
+{
+  "as_of": "2026-11-09T20:09:32.408078-08:00",
+  "head": {
+    "env": "local",
+    "id": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+    "app": "care",
+    "release": "0.1.0-dev.2",
+    "revision": 3,
+    "ingress": "latest",
+    "placement": "care",
+    "status": "running",
+    "state": "idle",
+    "kind": "live",
+    "created_at": "2026-11-10T00:59:32.551086Z",
+    "elapsed_ms": 11399856,
+    "last_activity_at": "2026-11-10T00:59:43.548725Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 6
+  },
+  "quality": {
+    "session": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+    "evals": [
+      "closes-cleanly",
+      "helpful-reply",
+      "polite-first"
+    ],
+    "grades": [
+      {
+        "id": "care.f26b6b67-b3e9-48f7-84fd-205c46069743/0000000001/00000000000000001751/monitor:live",
+        "eval": "helpful-reply",
+        "version": 1,
+        "threshold": 0.7,
+        "readable_n": 3,
+        "slice": {
+          "from": 1751,
+          "to": 1754,
+          "fork": 1734,
+          "actors": [
+            "care.99b1dee4-c59b-4585-a3ac-a0ba48bcd59c"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 1
+        },
+        "reason": "The reply 'hello from care:front:0.1.0-dev.2' is a generic greeting that does not directly answer a specific customer question, failing the 'score' criterion. The tone is polite and professional, meeting the 'tone' criterion.",
+        "monitor": "live",
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "cost_micros": 971,
+        "matched_at": "2026-11-10T00:59:32.653768Z"
+      },
+      {
+        "id": "care.f26b6b67-b3e9-48f7-84fd-205c46069743/0000000001/00000000000000001782/monitor:live",
+        "eval": "helpful-reply",
+        "version": 1,
+        "threshold": 0.7,
+        "readable_n": 3,
+        "slice": {
+          "from": 1782,
+          "to": 1788,
+          "fork": 1758,
+          "actors": [
+            "care.99b1dee4-c59b-4585-a3ac-a0ba48bcd59c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "reason": "The front agent correctly requested necessary details to address the damaged package issue and maintained a professional, courteous tone.",
+        "monitor": "live",
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "cost_micros": 322,
+        "matched_at": "2026-11-10T00:59:36.161399Z"
+      }
+    ],
+    "not_graded": [],
+    "due": [
+      {
+        "app": "care",
+        "monitor": "nextday",
+        "eval": "helpful-reply",
+        "version": 1,
+        "session": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+        "revision": 3,
+        "ingress": "latest",
+        "slice": {
+          "from": 1751,
+          "to": 1754,
+          "fork": 1734,
+          "actors": [
+            "care.99b1dee4-c59b-4585-a3ac-a0ba48bcd59c"
+          ]
+        },
+        "matched_at": "2026-11-10T00:59:32.653768Z",
+        "trigger": {
+          "kind": "after",
+          "duration": "24h0m0s"
+        },
+        "status": "due",
+        "due_at": "2026-11-11T00:59:32.653768Z",
+        "reason": "after 24h since the match at 2026-11-10T00:59:32Z",
+        "cost_micros": 0,
+        "lease_until": "0001-01-01T00:00:00Z"
+      },
+      {
+        "app": "care",
+        "monitor": "nextday",
+        "eval": "helpful-reply",
+        "version": 1,
+        "session": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+        "revision": 3,
+        "ingress": "latest",
+        "slice": {
+          "from": 1782,
+          "to": 1788,
+          "fork": 1758,
+          "actors": [
+            "care.99b1dee4-c59b-4585-a3ac-a0ba48bcd59c"
+          ]
+        },
+        "matched_at": "2026-11-10T00:59:36.161399Z",
+        "trigger": {
+          "kind": "after",
+          "duration": "24h0m0s"
+        },
+        "status": "due",
+        "due_at": "2026-11-11T00:59:36.161399Z",
+        "reason": "after 24h since the match at 2026-11-10T00:59:36Z",
+        "cost_micros": 0,
+        "lease_until": "0001-01-01T00:00:00Z"
+      }
+    ],
+    "probes": [],
+    "cases": []
+  }
+}

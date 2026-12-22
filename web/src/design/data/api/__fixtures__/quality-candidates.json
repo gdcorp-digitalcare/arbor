@@ -1,0 +1,22 @@
+{
+  "env": "local",
+  "items": [
+    {
+      "name": "c1",
+      "overlay": {
+        "var.FRONT_PROMPT": "You are the front-line care agent. Greet the customer warmly, answer what they asked in two sentences, and offer one next step. Do not write notes yourself."
+      },
+      "note": "warmer, with a next step",
+      "status": "run",
+      "created_at": "2026-11-09T22:41:31.893374Z",
+      "created_by": "richard",
+      "runs": [
+        "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      ],
+      "keys": [
+        "var.FRONT_PROMPT"
+      ],
+      "best_delta": -0.25
+    }
+  ]
+}

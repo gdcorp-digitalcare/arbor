@@ -1,0 +1,464 @@
+{
+  "activities": [
+    {
+      "actor": "activity-team.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "5",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 5,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-team.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "front",
+      "outcome": "done",
+      "pos": 5,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-team.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "7",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "fire and forget"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 7,
+          "preview": "fire and forget",
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 2,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "calls": [
+            "spawn"
+          ],
+          "key": "7.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ called "
+              },
+              {
+                "k": "tool",
+                "v": "spawn"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 7,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_e1b2dcbd91a05c9a9acd6cbaa869d45e8788008522c6af21c7db44f90dc11c1a"
+          },
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "tokens_in": 617,
+          "tokens_out": 1,
+          "turn": 2
+        },
+        {
+          "activity": "activity-team.00000000-0000-4000-8000-000000000006:1",
+          "args_preview": "{\"name\":\"quiet\",\"task\":\"nothing\",\"template\":\"silent\"}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-1-1",
+          "duration_ms": 0,
+          "key": "7.2",
+          "kind": "started",
+          "lead": {
+            "act": "started",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000006",
+                "k": "actor",
+                "v": "quiet"
+              },
+              {
+                "k": "text",
+                "v": " ("
+              },
+              {
+                "k": "code",
+                "v": "silent"
+              },
+              {
+                "k": "text",
+                "v": ")"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "nothing"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 8,
+          "preview": "nothing",
+          "refs": {
+            "call_id": "call-1-1",
+            "exchange": "art_e1b2dcbd91a05c9a9acd6cbaa869d45e8788008522c6af21c7db44f90dc11c1a"
+          },
+          "rest": [
+            {
+              "act": "bound",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "code",
+                  "v": "activity-team.00000000-0000-4000-8000-000000000006"
+                }
+              ],
+              "verb": "Bound"
+            }
+          ],
+          "result_preview": "{\"child_id\":\"activity-team.00000000-0000-4000-8000-000000000006\",\"name\":\"quiet\",\"template\":\"silent\"}",
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 3
+            }
+          ],
+          "to": "activity-team.00000000-0000-4000-8000-000000000006",
+          "tool": "spawn",
+          "turn": 2,
+          "type": "silent"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "duration_ms": 0,
+          "key": "11",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 11,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_7c1499ba7e3a1481a4e6ff8a3d9d9eebcbdbdd243e23dc286b6b694c67c828b7"
+          },
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "tokens_in": 795,
+          "tokens_out": 8,
+          "turn": 2
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "12",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "started quiet; it will report"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 12,
+          "preview": "started quiet; it will report",
+          "refs": {
+            "exchange": "art_7c1499ba7e3a1481a4e6ff8a3d9d9eebcbdbdd243e23dc286b6b694c67c828b7"
+          },
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 5
+            }
+          ],
+          "text": "started quiet; it will report",
+          "turn": 2,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "fire and forget",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "expecting": [
+        {
+          "actor": "activity-team.00000000-0000-4000-8000-000000000006",
+          "name": "quiet"
+        }
+      ],
+      "id": "activity-team.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 2,
+      "n": 2,
+      "name": "front",
+      "outcome": "replied",
+      "pos": 12,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 4,
+      "tokens_in": 1412,
+      "tokens_out": 9,
+      "tool_calls": 1,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 2,
+          "last_step": 5,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 4,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-team.00000000-0000-4000-8000-000000000006",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "activity-team.00000000-0000-4000-8000-000000000002",
+          "key": "15",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "id": "activity-team.00000000-0000-4000-8000-000000000002",
+                "k": "actor",
+                "v": "front"
+              },
+              {
+                "k": "text",
+                "v": " with the task "
+              },
+              {
+                "k": "quote",
+                "v": "nothing"
+              }
+            ],
+            "verb": "Started by"
+          },
+          "pos": 15,
+          "preview": "nothing",
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "from": "activity-team.00000000-0000-4000-8000-000000000002",
+          "kind": "actor",
+          "preview": "nothing",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-team.00000000-0000-4000-8000-000000000006:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "quiet",
+      "outcome": "done",
+      "pos": 15,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 6,
+          "last_step": 6,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "activity-team.00000000-0000-4000-8000-000000000002",
+      "kind": "agent",
+      "name": "front"
+    },
+    {
+      "id": "activity-team.00000000-0000-4000-8000-000000000006",
+      "kind": "actor",
+      "name": "quiet",
+      "parent_id": "activity-team.00000000-0000-4000-8000-000000000002"
+    }
+  ],
+  "as_of": "2026-11-11T15:34:00Z",
+  "head": {
+    "app": "activity-team",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 0,
+    "id": "activity-team.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:34:00Z",
+    "placement": "activity-team",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "idle",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "customer",
+      "id": "p1",
+      "role": "user",
+      "subject": "cust"
+    }
+  ],
+  "total": {
+    "activities": 3,
+    "mechanical": 2
+  }
+}

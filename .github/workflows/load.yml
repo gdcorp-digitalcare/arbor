@@ -1,0 +1,354 @@
+name: Load
+
+# The load test (docs/model.md §2.4, tests/load, `make load`) on a machine of
+# its own: one instance of the AWS pool, which runs this job and nothing else,
+# so the wall clock it measures is the test's. By hand only (Actions > Load >
+# Run workflow, or `gh workflow run load.yml`); no schedule and no pull
+# request runs it, and no check depends on it.
+#
+# The report (<date>.md and .json, what `make load` writes under docs/load in
+# a checkout) comes back as the artifact load-report, on a failure too: the
+# test fails a run that had a timeout, an error or an unfinished session only
+# after writing it to the report. The .md is also printed in the job's log and
+# its summary, so the figures outlive the artifact.
+#
+# A failure's first attempt is read before any rerun, and its log goes to the
+# load test's owner (docs/ci-verdicts.md).
+on:
+  workflow_dispatch:
+    inputs:
+      configs:
+        description: LOAD_CONFIGS (sqlite, postgres-valkey, two-nodes-valkey; comma-separated)
+        default: two-nodes-valkey
+      sessions:
+        description: LOAD_SESSIONS (comma-separated)
+        default: "200"
+      machine:
+        description: >-
+          The instance type the run must be on; the pool draws one of four, and
+          a run on another fails in its first seconds, before anything is
+          measured. `any` takes whatever was drawn (an empty value is read as
+          the default).
+        default: m8g.2xlarge
+      ref:
+        description: The commit, branch or tag to measure
+        default: main
+      valkey:
+        description: >-
+          Build a real Valkey server for the run (ARBOR_VALKEY_SERVER). Done
+          without asking when a configuration's name holds "valkey".
+        type: boolean
+        default: false
+      latencies:
+        description: >-
+          LOAD_LATENCIES (comma-separated; `0` is the model that answers at
+          once). Empty is the test's default, 0 and 200ms.
+        default: ""
+      runs:
+        description: LOAD_RUNS, how many times each measurement runs. Empty is the test's default, 2.
+        default: ""
+      env:
+        description: >-
+          More of the test's own knobs, as LOAD_NAME=value words separated by
+          spaces (only names that start with LOAD_; a value of letters, digits
+          and . , : _ -). For a knob this workflow has no input for yet.
+        default: ""
+      profile:
+        description: >-
+          Profile the test's process (the nodes and the driver): CPU, block
+          and mutex profiles of the whole of TestLoad, uploaded with the test
+          binary as the artifact load-profile. One file for every drive, so
+          ask for one configuration, one latency and one run with it; figures
+          are never quoted from a profiled run.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PNPM_VERSION: "10.33.0"
+  NODE_VERSION: "22"
+
+jobs:
+  load:
+    name: load
+    # The AWS pool by name, never a shared host: the measurement needs a machine to itself.
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # The first run on a runner (2026-11-16, run 43783146055, an m8g.2xlarge,
+    # two-nodes at 200 sessions): make load took 32 min 22 s. This is double
+    # that and the setup; the Makefile's own timeout stays four hours. A run
+    # of more configurations or sessions needs this and the lifetime below
+    # raised with it.
+    timeout-minutes: 75
+    steps:
+      # Before anything else, and before the checkout: a wrong machine costs
+      # seconds. The type is the instance's own answer (IMDSv2), and it is the
+      # LOAD_MACHINE the report carries.
+      - name: which machine
+        id: machine
+        env:
+          WANT: ${{ inputs.machine }}
+        run: |
+          case "$RUNNER_NAME" in loa-ci-*) ;; *) echo "::error::not a Loa CI instance on AWS ($RUNNER_NAME): the load test needs a machine to itself"; exit 1 ;; esac
+          token=$(curl -sf --max-time 5 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token)
+          type=$(curl -sf --max-time 5 -H "X-aws-ec2-metadata-token: $token" http://169.254.169.254/latest/meta-data/instance-type)
+          [ -n "$type" ] || { echo "::error::the instance's metadata gave no instance type"; exit 1; }
+          echo "instance type: $type  cores: $(nproc)  memory: $(free -m | awk '/^Mem:/{print $2}') MB  kernel: $(uname -r)"
+          if [ -n "$WANT" ] && [ "$WANT" != any ] && [ "$type" != "$WANT" ]; then
+            echo "::error::drawn $type but asked for $WANT: nothing was measured. Run the workflow again for another draw"
+            exit 1
+          fi
+          echo "type=$type" >> "$GITHUB_OUTPUT"
+
+      # An instance of the pool powers itself off one hour after boot whatever
+      # it is doing (loaapp/loa-ci, runners/templates/max-lifetime.sh.tftpl:
+      # the transient timer loa-ci-max-lifetime). This job may need more, so
+      # it arms a longer timer of the same kind for this instance alone and
+      # only then stops the hour's; the pool's lifetime is not changed, and an
+      # instance is never left without a timer. A step that cannot do both
+      # fails here, before anything is measured.
+      - name: this instance lives an hour and a half, not one
+        run: |
+          sudo -n true 2>/dev/null || { echo "::error::no sudo without a password on this runner: the lifetime cannot be raised from the job (raise max_runner_lifetime_minutes in loaapp/loa-ci for the run)"; exit 1; }
+          systemctl list-timers --all --no-pager | grep -E 'loa-ci|NEXT' || true
+          sudo -n systemd-run --unit=loa-ci-load-lifetime \
+            --description="Loa CI maximum lifetime of a load run" \
+            --on-active=90min --timer-property=AccuracySec=1s \
+            /bin/sh -c 'logger -t loa-ci "load run: maximum lifetime of 90 minutes reached, powering off"; systemctl poweroff'
+          systemctl is-active --quiet loa-ci-load-lifetime.timer || { echo "::error::the longer lifetime timer is not armed"; exit 1; }
+          if systemctl is-active --quiet loa-ci-max-lifetime.timer; then
+            sudo -n systemctl stop loa-ci-max-lifetime.timer
+          else
+            # the boot script's fallback when systemd-run failed there
+            sudo -n shutdown -c || true
+          fi
+          if systemctl is-active --quiet loa-ci-max-lifetime.timer; then echo "::error::the hour's timer is still armed"; exit 1; fi
+          systemctl list-timers --all --no-pager | grep -E 'loa-ci|NEXT' || true
+
+      - uses: actions/checkout@v4
+        id: checkout
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+
+      # The machine's memory through the run, sampled every two seconds (one
+      # awk every two seconds beside the test): the least that was available
+      # and the most swap in use, printed at the job's end. The action is the
+      # checked-out ref's.
+      - uses: ./.github/actions/pool
+
+      - name: what is measured
+        run: git log -1 --format='commit %H%n%cI  %s'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # the test's apps are type-checked through the SDK's tsc
+      - name: install the SDK's toolchain
+        working-directory: sdk
+        run: pnpm install --frozen-lockfile --store-dir "$HOME/.pnpm-store/${{ runner.name }}"
+
+      - name: build the SDK's declarations
+        run: make sdk-types
+
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,node,bash,python3,tsc,sdk-types
+
+      # The module token above lives an hour and the test may run past it: fetch
+      # and compile now, so the measured step needs neither the network nor
+      # the token, and a build failure is not read as a load failure.
+      - name: compile the load test
+        run: go test -tags load -run '^$' -count=1 ./tests/load/
+
+      # A configuration on a real stream store finds its server only through
+      # ARBOR_VALKEY_SERVER, the path of a valkey-server binary; the test
+      # starts and ends it itself, on loopback. Built here from checksummed
+      # source (scripts/build-valkey.sh, about 22 seconds), before the
+      # measured step. The script is this workflow's ref's, not the measured
+      # ref's, so an older commit can be measured with it.
+      - name: a real Valkey server for the run
+        if: ${{ inputs.valkey || contains(inputs.configs || 'two-nodes-valkey', 'valkey') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/build-valkey.sh" -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github.raw' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/scripts/build-valkey.sh?ref=$GITHUB_SHA"
+          bin="$(bash "$RUNNER_TEMP/build-valkey.sh" "$RUNNER_TEMP/valkey" | tail -1)"
+          [ -x "$bin" ] || { echo "::error::no valkey-server was built"; exit 1; }
+          echo "ARBOR_VALKEY_SERVER=$bin" >> "$GITHUB_ENV"
+          # the Redis suites fail, not skip, without the server from here on (RequireValkey, pull request 839)
+          echo "ARBOR_REQUIRE_VALKEY=1" >> "$GITHUB_ENV"
+          echo "ARBOR_VALKEY_SERVER=$bin"
+
+      # Where the machine's CPU goes through the measured step, sampled every
+      # two seconds beside the pool action's memory reading and kept in the
+      # report's artifact (cpu.tsv). From /proc alone, nothing installed. A
+      # line: the time, the one-minute load, the runnable and blocked tasks
+      # (/proc/stat's procs_running, procs_blocked), the machine's CPU time by
+      # kind, then per group (the test's process load.test, which holds the
+      # nodes and the driver; Postgres's processes; valkey-server; every
+      # other process) the CPU time its live processes have used, user plus
+      # system, and for the three named groups how many processes that is.
+      # Every time is cumulative, in clock ticks (the header says how many a
+      # second), so a reader takes differences; a process that ended takes
+      # its time out of its group's sum, which the process count shows.
+      - name: sample the CPU through the run
+        run: |
+          f="$RUNNER_TEMP/load-cpu.tsv"
+          {
+            echo "# ticks_per_second=$(getconf CLK_TCK) cores=$(nproc) interval_seconds=2"
+            printf 'time\tload1\trunnable\tblocked\tcpu_user\tcpu_system\tcpu_iowait\tcpu_idle\ttest_ticks\ttest_procs\tpostgres_ticks\tpostgres_procs\tvalkey_ticks\tvalkey_procs\tother_ticks\n'
+          } > "$f"
+          cat > "$RUNNER_TEMP/load-cpu.awk" <<'AWK'
+          $1 == "L" { load = $2; next }
+          $1 == "cpu" { user = $2 + $3; sys = $4 + $7 + $8; idle = $5; iow = $6; next }
+          $1 == "procs_running" { run = $2; next }
+          $1 == "procs_blocked" { blk = $2; next }
+          {
+            # a process's stat line: pid (comm) state ...; comm may hold spaces
+            # and parentheses, so it ends at the last ")"
+            o = index($0, "("); c = 0
+            for (i = length($0); i > 0; i--) if (substr($0, i, 1) == ")") { c = i; break }
+            if (o == 0 || c == 0) next
+            comm = substr($0, o + 1, c - o - 1)
+            n = split(substr($0, c + 2), r, " ")
+            if (n < 13) next
+            t = r[12] + r[13]
+            if (comm == "load.test") { tt += t; tn++ }
+            else if (comm ~ /^postgres/) { pt += t; pn++ }
+            else if (comm == "valkey-server") { vt += t; vn++ }
+            else ot += t
+          }
+          END { printf "%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", now, load, run, blk, user, sys, iow, idle, tt, tn, pt, pn, vt, vn, ot }
+          AWK
+          nohup bash -c 'while :; do { echo "L $(cat /proc/loadavg)"; grep -E "^(cpu |procs_running|procs_blocked)" /proc/stat; cat /proc/[0-9]*/stat 2>/dev/null; } | awk -v now="$(date -u +%FT%TZ)" -f "$1" >> "$0"; sleep 2; done' "$f" "$RUNNER_TEMP/load-cpu.awk" > /dev/null 2>&1 &
+          echo $! > "$RUNNER_TEMP/load-cpu.pid"
+          echo "sampling into $f"
+
+      # No pipe and no tee: the step's verdict is make's. The report goes
+      # outside the checkout so the artifact is those two files and no other.
+      - name: make load
+        env:
+          LOAD_MACHINE: ${{ steps.machine.outputs.type }}
+          LOAD_CONFIGS: ${{ inputs.configs || 'two-nodes-valkey' }}
+          LOAD_SESSIONS: ${{ inputs.sessions || '200' }}
+          LOAD_OUT: ${{ runner.temp }}/load-report
+          LATENCIES: ${{ inputs.latencies }}
+          RUNS: ${{ inputs.runs }}
+          MORE: ${{ inputs.env }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          # the optional knobs are set only when given, so an empty input is
+          # the test's own default
+          [ -z "$LATENCIES" ] || export LOAD_LATENCIES="$LATENCIES"
+          [ -z "$RUNS" ] || export LOAD_RUNS="$RUNS"
+          for word in $MORE; do
+            [[ "$word" =~ ^LOAD_[A-Z0-9_]+=[A-Za-z0-9_.,:-]*$ ]] || { echo "::error::the env input's word \"$word\" is not LOAD_NAME=value"; exit 1; }
+            case "${word%%=*}" in LOAD_OUT|LOAD_MACHINE) echo "::error::${word%%=*} is the workflow's own"; exit 1 ;; esac
+            export "$word"
+          done
+          env | grep '^LOAD_' | sort
+          echo "started $(date -u +%FT%TZ)"
+          if [ "$PROFILE" != true ]; then
+            make load
+            exit
+          fi
+          # The Makefile's command for `load` with the profile flags added
+          # (keep the two the same). Rate and fraction 1: every blocking event
+          # and every contended lock. The binary is kept beside the profiles,
+          # which are unreadable without it.
+          make node_modules/.modules.yaml
+          mkdir -p "$RUNNER_TEMP/load-profile"
+          go test -tags load -run '^TestLoad$' -timeout 4h -count=1 -v \
+            -cpuprofile cpu.pprof \
+            -blockprofile block.pprof -blockprofilerate 1 \
+            -mutexprofile mutex.pprof -mutexprofilefraction 1 \
+            -outputdir "$RUNNER_TEMP/load-profile" -o "$RUNNER_TEMP/load-profile/load.test" \
+            ./tests/load/
+
+      # (not after a run that ended before its checkout, a wrong machine's: the action is the checkout's)
+      - uses: ./.github/actions/pool
+        if: ${{ always() && steps.checkout.outcome == 'success' }}
+        with:
+          at: end
+
+      - name: nothing of Valkey's is left running
+        if: ${{ always() && (inputs.valkey || contains(inputs.configs || 'two-nodes-valkey', 'valkey')) }}
+        run: |
+          if pids="$(pgrep -x valkey-server)"; then
+            echo "::error::valkey-server still running: $pids"
+            exit 1
+          fi
+          echo "no valkey-server process"
+
+      - name: the report
+        if: ${{ always() }}
+        env:
+          OUT: ${{ runner.temp }}/load-report
+        run: |
+          echo "ended $(date -u +%FT%TZ)"
+          if [ -f "$RUNNER_TEMP/load-cpu.pid" ]; then kill "$(cat "$RUNNER_TEMP/load-cpu.pid")" 2>/dev/null || true; fi
+          ls -l "$OUT" 2>/dev/null || echo "::warning::no report was written"
+          for f in "$OUT"/*.md; do
+            [ -f "$f" ] || continue
+            echo "===== $f ====="; cat "$f"
+            cat "$f" >> "$GITHUB_STEP_SUMMARY"
+          done
+          # the CPU samples go into the artifact beside the report, and a
+          # summary of them here: CPU seconds per group as the sum of every
+          # increase between two samples, since Postgres and Valkey are started
+          # again for each measurement and their readings start again with them
+          # (what a process used after its last sample is not counted)
+          cpu="$RUNNER_TEMP/load-cpu.tsv"
+          if [ -s "$cpu" ]; then
+            mkdir -p "$OUT" && cp "$cpu" "$OUT/cpu.tsv"
+            awk -F'\t' -v hz="$(getconf CLK_TCK)" '
+              /^#/ || $1 == "time" { next }
+              !n++ { for (i = 5; i <= 15; i++) first[i] = $i }
+              { for (i = 5; i <= 15; i++) { if (n > 1 && $i > last[i]) used[i] += $i - last[i]; last[i] = $i }
+                if ($2 > l) l = $2; if ($3 > r) r = $3; if ($4 > b) b = $4 }
+              END {
+                if (!n) { print "cpu: no samples"; exit }
+                printf "cpu: %d samples; highest one-minute load %.2f, most runnable %d, most blocked %d\n", n, l, r, b
+                printf "cpu seconds, machine: user %.1f, system %.1f, iowait %.1f, idle %.1f\n", (last[5]-first[5])/hz, (last[6]-first[6])/hz, (last[7]-first[7])/hz, (last[8]-first[8])/hz
+                printf "cpu seconds, by group (the sum of every increase between two samples): test %.1f, postgres %.1f, valkey %.1f, other %.1f\n", used[9]/hz, used[11]/hz, used[13]/hz, used[15]/hz
+              }' "$cpu" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::no CPU samples were written"
+          fi
+
+      - name: keep the report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-report
+          path: ${{ runner.temp }}/load-report/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: keep the profiles
+        if: ${{ always() && inputs.profile }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-profile
+          path: ${{ runner.temp }}/load-profile/
+          if-no-files-found: warn
+          retention-days: 30

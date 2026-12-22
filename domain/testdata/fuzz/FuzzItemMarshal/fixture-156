@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"status\":\"completed\",\"callId\":\"call-2-1\",\"name\":\"ws_status\",\"output\":\"{\\\"branch\\\":\\\"arbor/00000001/repo\\\",\\\"dirty\\\":false,\\\"files\\\":[],\\\"head\\\":\\\"c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00\\\",\\\"text\\\":\\\"on arbor/00000001/repo at c0ffee00c0ff, the tree is clean\\\"}\"}")

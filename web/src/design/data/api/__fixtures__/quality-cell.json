@@ -1,0 +1,285 @@
+{
+  "env": "local",
+  "head": {
+    "id": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+    "owner": {
+      "kind": "experiment",
+      "id": "ad79bba0-1f05-4f52-805e-41ce85fe71e3"
+    },
+    "status": "done",
+    "created_at": "2026-11-09T22:41:37.804171Z",
+    "created_by": "richard",
+    "started_at": "2026-11-09T22:41:37.804801Z",
+    "started_by": "richard",
+    "done_at": "2026-11-09T22:42:53.659081Z",
+    "progress": {
+      "cells": 4,
+      "done": 4,
+      "failed": 0
+    },
+    "evals": {
+      "closes-cleanly": 1,
+      "helpful-reply": 1,
+      "polite-first": 1
+    },
+    "cost_micros": 6604
+  },
+  "case": {
+    "id": "2545cf5b-9e94-4227-8af7-1104b4aecf2c",
+    "name": "address change",
+    "created_at": "2026-11-09T22:41:37.707535Z",
+    "created_by": "richard",
+    "session": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc",
+    "at": 675,
+    "prefix": "e2a977460ee177c899f2529f44cf9dcdad11a283b5508c700339afa4835e157d",
+    "source": {
+      "case": "a34f2999-88bd-4028-873f-b36ec17d9ca3"
+    },
+    "feed": "recorded"
+  },
+  "arm": {
+    "name": "c1",
+    "revision": 2,
+    "candidate": "c1",
+    "overlay": {
+      "var.FRONT_PROMPT": "You are the front-line care agent. Greet the customer warmly, answer what they asked in two sentences, and offer one next step. Do not write notes yourself."
+    }
+  },
+  "baseline": "base",
+  "replay": {
+    "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+    "case": "2545cf5b-9e94-4227-8af7-1104b4aecf2c",
+    "arm": "c1",
+    "point": 1277,
+    "grades": [
+      {
+        "app": "care",
+        "eval": "helpful-reply",
+        "version": 1,
+        "session": "care.a703a185-2c64-4684-bc0d-df08109d58bd",
+        "slice": {
+          "from": 1301,
+          "to": 1307,
+          "fork": 1277,
+          "actors": [
+            "care.2e0760f4-117b-4d40-96c0-5b42e353a302"
+          ]
+        },
+        "judge": {
+          "agent": "grader",
+          "app": "arbor-quality",
+          "scores": {
+            "score": 1,
+            "tone": 1
+          },
+          "reason": "The front agent correctly informed the customer they cannot update order details directly and offered to connect with a support agent, answering the question accurately and politely.",
+          "cost_micros": 378
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 378,
+        "ingress": "latest",
+        "revision": 2,
+        "arm": "c1",
+        "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:42:03.656296Z",
+        "at": "2026-11-09T22:42:11.596178Z"
+      },
+      {
+        "app": "care",
+        "eval": "helpful-reply",
+        "version": 1,
+        "session": "care.a703a185-2c64-4684-bc0d-df08109d58bd",
+        "slice": {
+          "from": 1319,
+          "to": 1321,
+          "fork": 1318,
+          "actors": [
+            "care.2e0760f4-117b-4d40-96c0-5b42e353a302"
+          ]
+        },
+        "judge": {
+          "agent": "grader",
+          "app": "arbor-quality",
+          "scores": {
+            "score": 1,
+            "tone": 1
+          },
+          "reason": "The front agent correctly addressed the customer's request by explaining inability to update orders directly and offering to connect with support, fulfilling the rubric's 'score' criteria. The tone was kind and professional with no curt or rude language.",
+          "cost_micros": 406
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 406,
+        "ingress": "latest",
+        "revision": 2,
+        "arm": "c1",
+        "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+        "source": {
+          "kind": "run",
+          "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+          "run_kind": "experiment"
+        },
+        "matched_at": "2026-11-09T22:42:04.054413Z",
+        "at": "2026-11-09T22:42:19.195517Z"
+      }
+    ],
+    "compare": {
+      "baseline": "base",
+      "rows": 6,
+      "differ": 3,
+      "first_difference": 0,
+      "slots": {
+        "calls": 1,
+        "consumed": 1,
+        "sent": 1
+      }
+    },
+    "meter": {
+      "cost_micros": 149,
+      "model_calls": 1,
+      "model_micros": 149,
+      "steps": 6,
+      "tokens_in": 1516,
+      "tokens_out": 214
+    },
+    "until": "met",
+    "end_reason": "until",
+    "at": "2026-11-09T22:42:19.200578Z",
+    "state": "done",
+    "transcript": "The session's ledger up to the end of the part to judge (positions 1301 to 1321), one step a line.\n[1271] supervisor (care.bc72d6d8-b828-4d26-9e6e-8ec973fc4856) step 1 (ends its turn): consumed boot {}\n[1273] observer (care.480b5191-6bca-477a-916e-d1f62390754c) step 1 (ends its turn): consumed boot {}\n[1275] front (care.2e0760f4-117b-4d40-96c0-5b42e353a302) step 1 (ends its turn): consumed boot {} | reply \"\" | sent outbox reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}; message reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}\n=== The part to judge begins: positions 1301 to 1321, the whole session ===\n[1302] front (care.2e0760f4-117b-4d40-96c0-5b42e353a302) step 1: consumed user_msg {\"text\":\"Hi! Can I change the delivery address on order 1042?\"} | reply \"\\n\\nHello! I'm here to help. Unfortunately, I can't update order details directly. Would you like me to connect you with a customer support agent who can assist with changing the delivery address?\"\n[1303] front (care.2e0760f4-117b-4d40-96c0-5b42e353a302) step 2 (ends its turn): sent event heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; outbox reply {\"text\":\"\\n\\nHello! I'm here to help. Unfortunately, I can't update order details directly. Would you like me to connect you with a customer support agent who can assist with changing the delivery address?\"}; message heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; message reply {\"text\":\"\\n\\nHello! I'm here to help. Unfortunately, I can't update order details directly. Would you like me to connect you with a customer support agent who can assist with changing the delivery address?\"}\n[1311] observer (care.480b5191-6bca-477a-916e-d1f62390754c) step 1 (ends its turn): consumed reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}; heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; reply {\"text\":\"\\n\\nHello! I'm here to help. Unfortunately, I can't update order details directly. Would you like me to connect you with a customer support agent who can assist with changing the delivery address?\"} | sent message terminate {\"reason\":\"closed_by_client\"}\n[1316] observer (care.480b5191-6bca-477a-916e-d1f62390754c) step 1 (ends its turn): consumed terminate {\"reason\":\"closed_by_client\"}\n[1318] supervisor (care.bc72d6d8-b828-4d26-9e6e-8ec973fc4856) step 1 (ends its turn): consumed terminate {\"reason\":\"closed_by_client\"}\n[1320] front (care.2e0760f4-117b-4d40-96c0-5b42e353a302) step 1 (ends its turn): consumed terminate {\"reason\":\"closed_by_client\"} | sent outbox outcome {\"end_reason\":\"closed_by_client\",\"status\":\"cancelled\"}\n=== The part to judge ends ===\n"
+  },
+  "transcripts": {
+    "arm": {
+      "session": "",
+      "point": 1277,
+      "steps": [],
+      "text": "The session's ledger up to the end of the part to judge (positions 1301 to 1321), one step a line.\n[1271] supervisor (care.bc72d6d8-b828-4d26-9e6e-8ec973fc4856) step 1 (ends its turn): consumed boot {}\n[1273] observer (care.480b5191-6bca-477a-916e-d1f62390754c) step 1 (ends its turn): consumed boot {}\n[1275] front (care.2e0760f4-117b-4d40-96c0-5b42e353a302) step 1 (ends its turn): consumed boot {} | reply \"\" | sent outbox reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}; message reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}\n=== The part to judge begins: positions 1301 to 1321, the whole session ===\n[1302] front (care.2e0760f4-117b-4d40-96c0-5b42e353a302) step 1: consumed user_msg {\"text\":\"Hi! Can I change the delivery address on order 1042?\"} | reply \"\\n\\nHello! I'm here to help. Unfortunately, I can't update order details directly. Would you like me to connect you with a customer support agent who can assist with changing the delivery address?\"\n[1303] front (care.2e0760f4-117b-4d40-96c0-5b42e353a302) step 2 (ends its turn): sent event heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; outbox reply {\"text\":\"\\n\\nHello! I'm here to help. Unfortunately, I can't update order details directly. Would you like me to connect you with a customer support agent who can assist with changing the delivery address?\"}; message heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; message reply {\"text\":\"\\n\\nHello! I'm here to help. Unfortunately, I can't update order details directly. Would you like me to connect you with a customer support agent who can assist with changing the delivery address?\"}\n[1311] observer (care.480b5191-6bca-477a-916e-d1f62390754c) step 1 (ends its turn): consumed reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}; heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; reply {\"text\":\"\\n\\nHello! I'm here to help. Unfortunately, I can't update order details directly. Would you like me to connect you with a customer support agent who can assist with changing the delivery address?\"} | sent message terminate {\"reason\":\"closed_by_client\"}\n[1316] observer (care.480b5191-6bca-477a-916e-d1f62390754c) step 1 (ends its turn): consumed terminate {\"reason\":\"closed_by_client\"}\n[1318] supervisor (care.bc72d6d8-b828-4d26-9e6e-8ec973fc4856) step 1 (ends its turn): consumed terminate {\"reason\":\"closed_by_client\"}\n[1320] front (care.2e0760f4-117b-4d40-96c0-5b42e353a302) step 1 (ends its turn): consumed terminate {\"reason\":\"closed_by_client\"} | sent outbox outcome {\"end_reason\":\"closed_by_client\",\"status\":\"cancelled\"}\n=== The part to judge ends ===\n",
+      "gone": true
+    },
+    "baseline": {
+      "session": "",
+      "point": 998,
+      "steps": [],
+      "text": "The session's ledger up to the end of the part to judge (positions 1018 to 1038), one step a line.\n[992] supervisor (care.dd196a3b-976d-4420-a3a1-a55d4e42ce15) step 1 (ends its turn): consumed boot {}\n[994] observer (care.de641f74-3d8f-48ac-9e31-bcd4c8e3dbd1) step 1 (ends its turn): consumed boot {}\n[996] front (care.4ab72eaa-b5ad-4aa9-b729-c45453e83aef) step 1 (ends its turn): consumed boot {} | reply \"\" | sent outbox reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}; message reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}\n=== The part to judge begins: positions 1018 to 1038, the whole session ===\n[1019] front (care.4ab72eaa-b5ad-4aa9-b729-c45453e83aef) step 1: consumed user_msg {\"text\":\"Hi! Can I change the delivery address on order 1042?\"} | reply \"\\n\\nI cannot directly modify delivery addresses for orders. Please contact customer support or check your order status through the website to request changes. Would you like assistance with anything else?\"\n[1020] front (care.4ab72eaa-b5ad-4aa9-b729-c45453e83aef) step 2 (ends its turn): sent event heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; outbox reply {\"text\":\"\\n\\nI cannot directly modify delivery addresses for orders. Please contact customer support or check your order status through the website to request changes. Would you like assistance with anything else?\"}; message heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; message reply {\"text\":\"\\n\\nI cannot directly modify delivery addresses for orders. Please contact customer support or check your order status through the website to request changes. Would you like assistance with anything else?\"}\n[1028] observer (care.de641f74-3d8f-48ac-9e31-bcd4c8e3dbd1) step 1 (ends its turn): consumed reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}; heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; reply {\"text\":\"\\n\\nI cannot directly modify delivery addresses for orders. Please contact customer support or check your order status through the website to request changes. Would you like assistance with anything else?\"} | sent message terminate {\"reason\":\"closed_by_client\"}\n[1033] observer (care.de641f74-3d8f-48ac-9e31-bcd4c8e3dbd1) step 1 (ends its turn): consumed terminate {\"reason\":\"closed_by_client\"}\n[1035] supervisor (care.dd196a3b-976d-4420-a3a1-a55d4e42ce15) step 1 (ends its turn): consumed terminate {\"reason\":\"closed_by_client\"}\n[1037] front (care.4ab72eaa-b5ad-4aa9-b729-c45453e83aef) step 1 (ends its turn): consumed terminate {\"reason\":\"closed_by_client\"} | sent outbox outcome {\"end_reason\":\"closed_by_client\",\"status\":\"cancelled\"}\n=== The part to judge ends ===\n",
+      "gone": true
+    },
+    "original": {
+      "session": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc",
+      "point": 675,
+      "steps": [
+        {
+          "actor": "front",
+          "step": 1,
+          "pos": 695,
+          "consumed": [
+            "user_msg {\"text\":\"Hi! Can I change the delivery address on order 1042?\"}"
+          ],
+          "recorded": [
+            "reply \"\\n\\nI cannot directly change delivery addresses for orders. Would you like me to help you find contact information for customer support, or is there another way I can assist?\""
+          ],
+          "sent": [],
+          "summary": "\n\nI cannot directly change delivery addresses for orders. Would you like me to help you find contact information for customer support, or is there another way I can assist?",
+          "cost_micros": 206
+        },
+        {
+          "actor": "front",
+          "step": 2,
+          "pos": 696,
+          "consumed": [],
+          "recorded": [],
+          "sent": [
+            "event heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}",
+            "outbox reply {\"text\":\"\\n\\nI cannot directly change delivery addresses for orders. Would you like me to help you find contact information for customer support, or is there another way I can assist?\"}",
+            "message heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}",
+            "message reply {\"text\":\"\\n\\nI cannot directly change delivery addresses for orders. Would you like me to help you find contact information for customer support, or is there another way I can assist?\"}"
+          ],
+          "state": "6d6f37c74f958f3e3310c66e2ae659a6ddb00a49e143799ffc370d8e2c8317b3",
+          "cost_micros": 0
+        },
+        {
+          "actor": "observer",
+          "step": 1,
+          "pos": 723,
+          "consumed": [
+            "reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}",
+            "heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}",
+            "reply {\"text\":\"\\n\\nI cannot directly change delivery addresses for orders. Would you like me to help you find contact information for customer support, or is there another way I can assist?\"}"
+          ],
+          "recorded": [],
+          "sent": [],
+          "cost_micros": 0
+        }
+      ],
+      "text": "The session's ledger up to the end of the part to judge (positions 694 to 723), one step a line.\n[669] supervisor (care.8a7b294c-54a2-4bf9-880a-58150fb02007) step 1 (ends its turn): consumed boot {}\n[671] observer (care.c913edf1-22f5-49ae-860c-435e41007f3e) step 1 (ends its turn): consumed boot {}\n[673] front (care.cd806682-3f11-4e24-bf52-7f13642c4349) step 1 (ends its turn): consumed boot {} | reply \"\" | sent outbox reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}; message reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}\n=== The part to judge begins: positions 694 to 723, the whole session ===\n[695] front (care.cd806682-3f11-4e24-bf52-7f13642c4349) step 1: consumed user_msg {\"text\":\"Hi! Can I change the delivery address on order 1042?\"} | reply \"\\n\\nI cannot directly change delivery addresses for orders. Would you like me to help you find contact information for customer support, or is there another way I can assist?\"\n[696] front (care.cd806682-3f11-4e24-bf52-7f13642c4349) step 2 (ends its turn): sent event heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; outbox reply {\"text\":\"\\n\\nI cannot directly change delivery addresses for orders. Would you like me to help you find contact information for customer support, or is there another way I can assist?\"}; message heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; message reply {\"text\":\"\\n\\nI cannot directly change delivery addresses for orders. Would you like me to help you find contact information for customer support, or is there another way I can assist?\"}\n[723] observer (care.c913edf1-22f5-49ae-860c-435e41007f3e) step 1 (ends its turn): consumed reply {\"text\":\"hello from care:front:0.1.0-dev.1\"}; heard {\"body\":{\"text\":\"Hi! Can I change the delivery address on order 1042?\"},\"sender\":{\"participant\":\"\\u003cid1\\u003e\",\"principal\":\"participant\",\"role\":\"user\"},\"type\":\"user_msg\"}; reply {\"text\":\"\\n\\nI cannot directly change delivery addresses for orders. Would you like me to help you find contact information for customer support, or is there another way I can assist?\"}\n=== The part to judge ends ===\nThe session is still open: the part to judge is the ledger so far.\n"
+    }
+  },
+  "first_divergence": 0,
+  "compare": {
+    "baseline": "base",
+    "rows": 6,
+    "differ": 3,
+    "first_difference": 0,
+    "slots": {
+      "calls": 1,
+      "consumed": 1,
+      "sent": 1
+    }
+  },
+  "grades": [
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "value": 1,
+      "from": 1301,
+      "to": 1307,
+      "measures": {
+        "tone": 1
+      },
+      "checks": [],
+      "judge": {
+        "agent": "grader",
+        "app": "arbor-quality",
+        "scores": {
+          "score": 1,
+          "tone": 1
+        },
+        "reason": "The front agent correctly informed the customer they cannot update order details directly and offered to connect with a support agent, answering the question accurately and politely.",
+        "cost_micros": 378
+      },
+      "cost_micros": 378
+    },
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "value": 1,
+      "from": 1319,
+      "to": 1321,
+      "measures": {
+        "tone": 1
+      },
+      "checks": [],
+      "judge": {
+        "agent": "grader",
+        "app": "arbor-quality",
+        "scores": {
+          "score": 1,
+          "tone": 1
+        },
+        "reason": "The front agent correctly addressed the customer's request by explaining inability to update orders directly and offering to connect with support, fulfilling the rubric's 'score' criteria. The tone was kind and professional with no curt or rude language.",
+        "cost_micros": 406
+      },
+      "cost_micros": 406
+    }
+  ],
+  "diff": []
+}

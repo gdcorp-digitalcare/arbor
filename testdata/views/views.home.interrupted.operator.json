@@ -1,0 +1,192 @@
+{
+  "as_of": "2026-10-04T12:00:15Z",
+  "head": {
+    "version": "dev",
+    "health": "healthy",
+    "stores": [
+      {
+        "kind": "coordination",
+        "backend": "memory",
+        "reachable": true,
+        "since": "2026-10-04T12:00:00Z",
+        "errors": 0,
+        "checked_at": "2026-10-04T12:00:15Z"
+      },
+      {
+        "kind": "ephemeral",
+        "backend": "memory",
+        "reachable": true,
+        "since": "2026-10-04T12:00:00Z",
+        "errors": 0,
+        "checked_at": "2026-10-04T12:00:15Z"
+      },
+      {
+        "kind": "artifact",
+        "backend": "memory",
+        "reachable": true,
+        "since": "2026-10-04T12:00:00Z",
+        "errors": 0,
+        "checked_at": "2026-10-04T12:00:15Z"
+      }
+    ],
+    "started_at": "2026-10-04T12:00:00Z"
+  },
+  "apps": [
+    {
+      "name": "fixtures",
+      "state": "serving",
+      "live": 1,
+      "needs_me": 0,
+      "needs_me_sessions": 0,
+      "spent_today_micros": 9872,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "till",
+      "state": "serving",
+      "live": 1,
+      "needs_me": 1,
+      "needs_me_sessions": 1,
+      "spent_today_micros": 1234,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    }
+  ],
+  "sessions": {
+    "live": 2,
+    "opened_today": 2
+  },
+  "needs_me": [
+    {
+      "kind": "held",
+      "agent": "till.00000000-0000-4000-8000-000000000016",
+      "actor": "till",
+      "call_id": "call-9-1",
+      "tool": "charge",
+      "reason": "approval",
+      "arguments": {
+        "amount": 12
+      },
+      "prompt": "charge was in flight when the node restarted, and whether it took effect is unknown. Run it again? Answer approved to run it again, denied to leave it, or give its result if it already completed.",
+      "interrupted": true,
+      "requested_at": "2026-10-04T12:00:15Z",
+      "expires_at": "2026-10-04T13:00:15Z",
+      "may_answer": true,
+      "state": "waiting",
+      "routes": {
+        "answer": "call.answer"
+      },
+      "session": "till.00000000-0000-4000-8000-000000000015",
+      "app": "till",
+      "labels": [
+        {
+          "key": "arbor.ingress",
+          "value": "latest"
+        },
+        {
+          "key": "name",
+          "value": "the coffee"
+        }
+      ]
+    }
+  ],
+  "needs_me_total": 1,
+  "spend_today": {
+    "spent_micros": 11106,
+    "prior_micros": 0,
+    "hourly": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      11106
+    ]
+  },
+  "turns_today": {
+    "turns": 11,
+    "failed": 1
+  },
+  "steps": {
+    "today": 27,
+    "per_second": 0.45
+  },
+  "nodes": [
+    {
+      "id": "node-arbortest",
+      "state": "up",
+      "version": "dev",
+      "sessions": 2,
+      "claims": 4,
+      "seen": "2026-10-04T12:00:15Z",
+      "started_at": "2026-10-04T12:00:00Z"
+    }
+  ],
+  "recent": [
+    {
+      "app": "till",
+      "kind": "publish",
+      "revision": 1,
+      "release": "0.1.0-dev.1",
+      "at": "2026-10-04T12:00:13Z",
+      "by": "arbortest"
+    },
+    {
+      "app": "till",
+      "kind": "publish",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "at": "2026-10-04T12:00:13Z",
+      "by": "arbor-node"
+    },
+    {
+      "app": "till",
+      "kind": "deploy",
+      "ingress": "latest",
+      "target": {
+        "kind": "label",
+        "label": "latest"
+      },
+      "at": "2026-10-04T12:00:13Z",
+      "by": "arbortest"
+    },
+    {
+      "app": "fixtures",
+      "kind": "publish",
+      "revision": 1,
+      "release": "0.1.0-dev.1",
+      "at": "2026-10-04T12:00:00Z",
+      "by": "arbortest"
+    },
+    {
+      "app": "fixtures",
+      "kind": "publish",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "at": "2026-10-04T12:00:00Z",
+      "by": "arbor-node"
+    },
+    {
+      "app": "fixtures",
+      "kind": "deploy",
+      "ingress": "latest",
+      "target": {
+        "kind": "label",
+        "label": "latest"
+      },
+      "at": "2026-10-04T12:00:00Z",
+      "by": "arbortest"
+    }
+  ],
+  "new": false
+}

@@ -1,0 +1,43 @@
+/*
+ * The Stand: the kernel's box (its [data-hairline] stage) in the kit's colours; the engine's read element hidden (no read-out on the page).
+ *
+ * The theme: the kernel styles its stage and its paths in :where() rules, which weigh nothing, and draws in five
+ * properties (--hl-plate the plates' fill, --hl-edge a silhouette, --hl-mid a plain stroke, --hl-lo a dim one, --hl-hi
+ * the one bright one) plus --hairline-stroke for the width. This class sets them from the kit's roles on the same
+ * element, so it wins over the kernel's own palette whatever the order of the sheets, by day and by night alike (the
+ * roles change with data-scheme; the kernel's dark switch, .dark or data-theme, never applies here). The Tank's stage
+ * takes this .stage too (Tank.tsx), so every figure over the kernel is themed here, in one place.
+ */
+/*
+ * Its size: the drawing's own proportion (Stand.tsx CROP: 400 wide, 232 tall), from the container's height where that
+ * is set (the head's slot) or its width where it is not (a story's frame), never wider than the container.
+ */
+.stand {
+  position: relative;
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 50 / 29;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-surface);
+}
+.stand:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+.stage {
+  /* quieter than the text's ink, so the forest reads as the page's other hairlines: silhouettes soft, the rest a step under */
+  --hl-plate: var(--paper);
+  --hl-edge: var(--ink-soft);
+  --hl-mid: var(--ink-mute);
+  --hl-lo: var(--rule-strong);
+  --hl-hi: var(--accent-ink);
+  --hairline-stroke: 0.9;
+  /* the box is the link's, not the kernel's 5:4 (the drawing is cut to its band) */
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+}
+
+/* the engine's read element: it needs one to write its caption to; the page shows none, so it is hidden and takes no room */
+.read { position: absolute; width: var(--border-1); height: var(--border-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }

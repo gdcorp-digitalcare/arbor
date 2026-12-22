@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"we enter the hall\"}],\"arbor\":{\"kind\":\"user_msg\",\"seq\":17,\"speaker\":{\"participant\":\"p2\",\"role\":\"player\"}}}")

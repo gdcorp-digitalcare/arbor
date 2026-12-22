@@ -1,0 +1,19 @@
+/* A prompt for a coding agent: a line naming it and the copy control, the prompt as prose on the soft paper, the command it runs on request. */
+.prompt { display: flex; flex-direction: column; gap: var(--space-15); min-width: 0; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.text {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--paper-soft);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.run { min-width: 0; }
+.run[open] > .summary { margin-block-end: var(--space-15); }
+.summary { width: max-content; cursor: pointer; border-radius: var(--radius-control); }
+.summary:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-2); }

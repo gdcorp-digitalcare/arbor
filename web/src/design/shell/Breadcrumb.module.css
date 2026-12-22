@@ -1,0 +1,122 @@
+/* The breadcrumb: segments on one line, chevrons between them; a list switcher's menu hangs under its crumb. No colour but the focus ring. */
+
+.breadcrumb { flex: 1; display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.crumbs { display: flex; align-items: center; min-width: 0; margin: 0; padding: 0; list-style: none; }
+/* No crumb shrinks, so the trail's scroll width is its natural width (the component folds the trail when that is wider than the bar). Where even the folded trail with the first crumb's mark is too wide (the last tier), the level above the page gives way, with an ellipsis; the page's own crumb stays whole (a page's name is one short word, and `Led…` tells nobody where they are). */
+.crumb { position: relative; display: flex; align-items: center; flex: none; }
+[data-tier="2"] .crumb:nth-last-child(2) { flex: 0 1 auto; min-width: 0; }
+[data-tier="2"] .crumb:nth-last-child(2) .segment { overflow: hidden; text-overflow: ellipsis; display: block; align-content: center; }
+.sep { display: inline-flex; padding-inline: var(--space-05); color: var(--ink-mute); }
+.crumb:first-child .sep { display: none; }
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--control-sm);
+  padding-inline: var(--space-2);
+  border: var(--border-1) solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-normal);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+span.segment { cursor: default; }
+a.segment:hover, button.segment:hover { background: var(--paper); color: var(--ink); }
+.segment:focus-visible, .glyphButton:focus-visible, .up:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+.here { color: var(--ink); font-weight: var(--weight-heavy); }
+.open { background: var(--paper); border-color: var(--rule); }
+.glyph { display: inline-flex; color: var(--ink-mute); }
+
+/* A link and its switcher glyph, drawn as one segment. */
+.pair { display: inline-flex; align-items: center; border: var(--border-1) solid transparent; border-radius: var(--radius-control); }
+.pair .segment { border: 0; padding-inline-end: var(--space-05); }
+.pair.open .segment { background: transparent; }
+.glyphButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--control-sm);
+  padding-inline: var(--space-05) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+.glyphButton:hover { background: var(--paper); color: var(--ink); }
+
+.anchor { position: relative; display: inline-flex; min-width: 0; }
+.menu {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  box-sizing: border-box;
+  width: var(--width-rail);
+  max-width: calc(100cqw - var(--space-8));
+  padding-block: var(--space-1);
+  border-radius: var(--radius-surface);
+  background: var(--paper-float);
+  box-shadow: var(--shadow-float);
+}
+.menuHead { padding: var(--space-1) var(--space-3); }
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-md);
+  padding-inline: var(--space-3);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-decoration: none;
+  cursor: pointer;
+}
+.option:hover, .option:focus { background: var(--paper-soft); outline: 0; }
+.option:focus-visible { box-shadow: inset var(--border-2) 0 0 var(--accent); }
+.check { display: inline-flex; flex: none; width: var(--icon-sm); color: var(--ink); }
+.optionLabel { flex: 1; min-width: 0; }
+.optionCurrent { font-weight: var(--weight-medium); }
+.hint { display: inline-flex; gap: var(--space-3); color: var(--ink-soft); font-size: var(--text-xs); line-height: var(--leading-xs); font-variant-numeric: tabular-nums; }
+
+/* The narrow bar's trail (the way up, named), shown only at or under 390 in place of the crumbs. */
+.narrow { display: none; align-items: center; gap: var(--space-1); min-width: 0; }
+.short { display: inline-flex; flex: none; padding-inline: var(--space-1); }
+.up {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-05);
+  min-width: 0;
+  height: var(--control-sm);
+  padding-inline: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-decoration: none;
+}
+.up:hover { background: var(--paper); color: var(--ink); }
+.upLabel { display: inline-flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; }
+
+/* At and under 768 (where the rail folds away too) there is no trail: a folded trail there crushed and overlapped, and a deep one told nothing. The way up stands in for it until small screens get a navigation of their own. */
+@container shell (max-width: 768px) {
+  .narrow { display: inline-flex; }
+  .breadcrumb[data-up] .crumbs { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment { transition: none; }
+}

@@ -1,0 +1,12 @@
+SESSION relay.00000000-0000-4000-8000-000000000001   app relay   idle
+actors: lobby (relay), coach (agent), desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+lobby · activity 3 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Read a message from ana: “hello lobby”
+
+    Noted “relayed text to everyone”
+      Posted `text` to the outside: “hello lobby”
+    Copied `text` from ana to coach: “hello lobby”
+
+7 bookkeeping activities hidden; --mechanics shows them

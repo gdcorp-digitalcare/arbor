@@ -1,0 +1,187 @@
+/*
+ * Arbor's theme: the dendrology plate, after Sargent's Silva of North America.
+ * This file is the console's personality (loa-docs/UI-Mental-Model.md §3.4),
+ * decided once: the colour roles for day and night, the font roles and their
+ * weights, the radii, the shadows, how a label is set and how a surface is told
+ * from the page. Structure and density are not here: they are a layout's
+ * (layouts.css), chosen per job.
+ *
+ * An engraved plate on neutral ivory: black ink, grey hairlines, no colour in
+ * the chrome. Pigment appears only where something lives (the states, the
+ * actors' lanes) and on the one action and the selection, and it is the
+ * southern live oak's: the deep blue-leaning leaf for the accent, the new
+ * growth (lighter, yellower) for ok so a done row never reads as selected, the
+ * acorn for warn and the cardinal for bad. The lanes are the tree and what
+ * lives on it: Spanish moss, leaf, acorn, bark, resurrection fern, cardinal,
+ * wisteria, lichen. A running actor is not pigment: it is drawn in the ink,
+ * its pulsing dot the signal (--live-ink, --live-soft), so the most common
+ * state never spends the action's colour.
+ *
+ * Separation is the engraver's: a panel is the paper with a hairline, rows are
+ * ruled, an input is boxed by one line, nothing raised casts a shadow. A label
+ * is a figure caption: small tracked capitals in the muted ink. Fraunces for
+ * titles and text that is read; Source Sans 3 for the working interface; IBM
+ * Plex Mono for ids and times (fonts.ts loads the three). Day is its home;
+ * night is dusk under the oak, a very dark grey-green with silver-moss ink.
+ *
+ * The ground: the page's ground carries a texture, a tree's cross-section
+ * engraved as hairlines (ground/rings.svg, through ground.css's .ground), so
+ * faint it is felt and not read. Anything with text sits on plain paper over
+ * it. A sage ground was tried and rejected: at 80% of the page it was too
+ * much colour for a plate; sage is kept for a callout, through --ok-soft.
+ *
+ * Two blocks. The day block is on :root and on every [data-scheme] element; the
+ * night block on [data-scheme="dark"]. The console sets data-scheme on <html>;
+ * the story page sets it on its own root, to show either scheme. The day block
+ * repeats on a [data-scheme] element because a role that names another role
+ * (--panel-edge: var(--rule)) is resolved where it is declared: declared only
+ * on :root, it would carry the day's rule into a night subtree.
+ */
+:root, [data-scheme] {
+  color-scheme: light;
+
+  --font-sans: "Source Sans 3 Variable", "Source Sans 3", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* The face for text that is read: a message, a note, the narrative of a turn. */
+  --font-prose: "Fraunces Variable", "Fraunces", Georgia, serif;
+  /* A title is set in the serif, like a plate's heading. */
+  --font-title: var(--font-prose);
+
+  --radius-control: 1px;
+  --radius-surface: 2px;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-heavy: 600;
+
+  /* A label: a plate's figure caption, small tracked capitals in the muted ink. */
+  --label-size: var(--text-2xs);
+  --label-leading: var(--leading-2xs);
+  --label-weight: var(--weight-medium);
+  --label-transform: uppercase;
+  --label-tracking: var(--tracking-wide);
+
+  /* Separation: the engraved line. A panel is the paper with a hairline; rows are ruled; an input is boxed. */
+  --panel-surface: transparent;
+  --panel-edge: var(--rule);
+  --row-edge: var(--rule);
+  --secondary-surface: transparent;
+  --secondary-edge: var(--rule-strong);
+  --secondary-hover: var(--paper-soft);
+  --input-surface: transparent;
+  --input-edge: var(--rule-strong);
+
+  /* Neutral ivory: barely off white, never cream. */
+  --paper: oklch(0.975 0.003 100);
+  --paper-soft: oklch(0.951 0.003 100);
+  --paper-deep: oklch(0.928 0.003 100);
+  --paper-float: oklch(1 0 0);
+
+  /* Engraved black and neutral greys. */
+  --ink: oklch(0.20 0.003 270);
+  --ink-soft: oklch(0.40 0.003 270);
+  --ink-mute: oklch(0.505 0.003 270);
+
+  --rule: oklch(0.875 0.002 270);
+  --rule-strong: oklch(0.66 0.003 270);
+
+  /* The leaf: a deep, blue-leaning green. */
+  --accent: oklch(0.40 0.080 166);
+  --accent-hover: oklch(0.345 0.072 166);
+  --accent-ink: oklch(0.40 0.080 166);
+  --accent-soft: oklch(0.935 0.020 168);
+  --on-accent: oklch(0.99 0.002 100);
+  /* The current item's tint (a nav's selected row): the leaf, translucent, so a ground under it shows through. It names
+     the accent, so it resolves against each scheme's and the night block need not repeat it. */
+  --current-surface: color-mix(in oklch, var(--accent) 14%, transparent);
+  /* A row under the pointer (a nav item): the ink, faint and translucent, a step under the current row's tint. */
+  --hover-surface: color-mix(in oklch, var(--ink) 8%, transparent);
+
+  /* New growth (lighter, yellower than the leaf); the acorn; the cardinal. */
+  --ok-ink: oklch(0.50 0.120 130);
+  --ok-soft: oklch(0.935 0.045 128);
+  --warn-ink: oklch(0.49 0.085 68);
+  --warn-soft: oklch(0.935 0.040 80);
+  --bad-ink: oklch(0.50 0.180 25);
+  --bad-soft: oklch(0.935 0.030 22);
+
+  /* Running: the engraved ink and a faint neutral, never the accent; the dot's pulse is the signal. */
+  --live-ink: var(--ink);
+  --live-soft: var(--paper-deep);
+
+  /* The oak and what lives on it: each lane is read as text, so each clears 4.5 on the paper. */
+  --lane-1: oklch(0.52 0.010 220);
+  --lane-2: oklch(0.42 0.080 166);
+  --lane-3: oklch(0.50 0.080 66);
+  --lane-4: oklch(0.48 0.040 245);
+  --lane-5: oklch(0.47 0.110 145);
+  --lane-6: oklch(0.50 0.170 25);
+  --lane-7: oklch(0.50 0.110 295);
+  --lane-8: oklch(0.52 0.060 105);
+
+  /* Nothing in the interface is raised; only what floats casts a light neutral shadow. */
+  --shadow-raise: none;
+  --shadow-float: 0 4px 12px -4px oklch(0.20 0.003 270 / 0.14), 0 0 0 1px oklch(0.20 0.003 270 / 0.08);
+  --shadow-modal: 0 18px 36px -12px oklch(0.20 0.003 270 / 0.24), 0 0 0 1px oklch(0.20 0.003 270 / 0.10);
+
+  /* The ground's texture (ground.css; which one is the root's data-ground): a mask painted in the ink, at an opacity that is felt and not read. */
+  --ground-opacity: 0.06;
+  /* the engraving is denser than the drawn arcs, so it sits fainter */
+  --ground-opacity-engraving: 0.045;
+
+  /* The head's cyanotype plate (Cyanotype): the specimen alone, painted in the ink, quiet enough to stay an accent. */
+  --plate-ink: var(--ink);
+  --plate-opacity: 0.22;
+}
+
+[data-scheme="dark"] {
+  color-scheme: dark;
+
+  /* Dusk under the oak: a very dark grey-green, silver-moss ink. */
+  --paper: oklch(0.21 0.012 170);
+  --paper-soft: oklch(0.24 0.013 170);
+  --paper-deep: oklch(0.185 0.011 170);
+  --paper-float: oklch(0.27 0.014 170);
+
+  --ink: oklch(0.925 0.006 165);
+  --ink-soft: oklch(0.785 0.008 165);
+  --ink-mute: oklch(0.675 0.008 165);
+
+  --rule: oklch(0.32 0.012 170);
+  --rule-strong: oklch(0.48 0.012 170);
+
+  --accent: oklch(0.74 0.068 161);
+  --accent-hover: oklch(0.79 0.062 161);
+  --accent-ink: oklch(0.78 0.065 161);
+  --accent-soft: oklch(0.30 0.024 162);
+  --on-accent: oklch(0.19 0.014 170);
+
+  --ok-ink: oklch(0.84 0.095 130);
+  --ok-soft: oklch(0.31 0.036 130);
+  --warn-ink: oklch(0.82 0.100 75);
+  --warn-soft: oklch(0.31 0.045 72);
+  --bad-ink: oklch(0.72 0.160 25);
+  --bad-soft: oklch(0.31 0.070 25);
+
+  --live-ink: var(--ink);
+  --live-soft: var(--paper-deep);
+
+  --lane-1: oklch(0.80 0.012 220);
+  --lane-2: oklch(0.76 0.062 161);
+  --lane-3: oklch(0.79 0.080 70);
+  --lane-4: oklch(0.76 0.045 245);
+  --lane-5: oklch(0.79 0.082 145);
+  --lane-6: oklch(0.72 0.150 25);
+  --lane-7: oklch(0.76 0.100 295);
+  --lane-8: oklch(0.82 0.050 105);
+
+  --shadow-raise: none;
+  --shadow-float: 0 4px 12px -4px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(0.48 0.012 170 / 0.5);
+  --shadow-modal: 0 18px 36px -12px oklch(0 0 0 / 0.75), 0 0 0 1px oklch(0.48 0.012 170 / 0.5);
+
+  --ground-opacity: 0.05;
+  --ground-opacity-engraving: 0.04;
+
+  /* at dusk the specimen is light on dark: dimmer, so it never outshines the text */
+  --plate-opacity: 0.2;
+}

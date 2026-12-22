@@ -1,0 +1,198 @@
+/*
+ * A session's Chat, on the Overview's template: the session's head (SessionHead), the tally as a quiet line, then the
+ * board: tiles in a grid, each a panel (the one edge on the page, so a tile reads as one thing), its head, its
+ * transcript in its own scroll box, its foot. Space, not rules, sets the blocks apart.
+ */
+
+.page {
+  container: chat / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+
+/* The board: two tiles across where the page has the room; the add slot after the tiles. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: stretch;
+  min-width: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--border-1) solid var(--panel-edge);
+  border-radius: var(--radius-surface);
+  background: var(--panel-surface);
+}
+.tileHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.tileName { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-15); min-width: 0; }
+.tileControls { display: inline-flex; align-items: center; gap: var(--space-05); margin-inline-start: auto; }
+.people { display: inline-flex; align-items: center; gap: var(--space-05); }
+
+/* The add slot: an empty tile that adds one. */
+.addSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--card-row);
+  padding: var(--space-6);
+  border: var(--border-1) dashed var(--rule-strong);
+  border-radius: var(--radius-surface);
+  background: none;
+  font-family: var(--font-sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.addSlot:hover { background: var(--hover-surface); color: var(--ink); }
+.addSlot:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* An actor tile's two columns, in and out. */
+.streams { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-height: 0; }
+.streams[data-both] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.stream { display: flex; flex-direction: column; min-width: 0; }
+.stream > h3 { padding: var(--space-2) var(--space-4) 0; }
+.streams[data-both] .stream + .stream { border-inline-start: var(--border-1) solid var(--rule); }
+
+/* The transcript: a box opened at its end, the pill over its foot. */
+.boxWrap { position: relative; flex: 1; min-height: 0; min-width: 0; }
+.box {
+  height: var(--figure-graph);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.items { margin: 0; padding: var(--space-3) var(--space-4); list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+.empty { padding: var(--space-4) 0; }
+
+/* Something said: the speaker's mark, then the byline and the text. */
+.message { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2); align-items: start; }
+.who { display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-sm); min-height: var(--control-sm); }
+.outside { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); background: var(--rule-strong); }
+.body { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; }
+.byline { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-15); min-width: 0; }
+.meta { display: inline-flex; align-items: baseline; gap: var(--space-2); margin-inline-start: auto; white-space: nowrap; }
+.text {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+.text:hover { color: var(--ink); }
+.text:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); border-radius: var(--radius-control); }
+.message[data-what="reply"] .text { padding-inline-start: var(--space-2); border-inline-start: var(--border-2) solid var(--accent-soft); }
+.step {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.step:hover { color: var(--accent-ink); text-decoration: underline; }
+.step:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.attachments { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-05) var(--space-2);
+  border: var(--border-1) solid var(--rule);
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+}
+
+/* A quiet line: an icon, the sentence, the time, the step. */
+.quiet { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-2); padding-inline-start: var(--space-1); }
+.quietIcon { display: inline-flex; align-self: center; color: var(--ink-mute); }
+.quiet[data-what="held"] .quietIcon { color: var(--warn-ink); }
+.quiet[data-what="failed"] .quietIcon { color: var(--bad-ink); }
+.quietText { flex: 1; min-width: 0; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; }
+.quietText:hover { text-decoration: underline; }
+.quietText:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+/* a connection hold's Connect and Decline, on their own line under the held line */
+.quietVerbs { flex-basis: 100%; padding-inline-start: var(--space-5); }
+
+.pill {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-3);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-sm);
+  padding-inline: var(--space-3);
+  border: var(--border-1) solid var(--accent);
+  border-radius: var(--radius-full);
+  background: var(--paper-float);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.pill:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* The foot: the composer, or who posts here. */
+.foot { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-top: var(--border-1) solid var(--rule); }
+.foot > p { margin: 0; }
+.composer { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.actAs { display: inline-flex; align-items: center; gap: var(--space-2); }
+.input { flex: 1; min-width: var(--card-col); }
+
+/* The add drawer and the item's drawer. */
+.pick { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.pick > li + li { border-top: var(--border-1) solid var(--row-edge); }
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-lg);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+.pickRow > :last-child { margin-inline-start: auto; }
+.pickRow:hover { background: var(--hover-surface); }
+.pickRow[aria-pressed="true"] { background: var(--paper-soft); box-shadow: inset var(--border-2) 0 0 var(--accent); }
+.pickRow:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+
+.tail { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+
+/* At or under 900 (1024 with the rail): one tile across. */
+@container chat (max-width: 900px) {
+  .board { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 390: the actor tile's columns one over the other; the transcript shorter. */
+@container chat (max-width: 520px) {
+  .streams[data-both] { grid-template-columns: minmax(0, 1fr); }
+  .streams[data-both] .stream + .stream { border-inline-start: 0; border-top: var(--border-1) solid var(--rule); }
+  .box { height: var(--figure-graph-sm); }
+  .streams .box { height: auto; max-height: var(--figure-graph-sm); }
+  .input { min-width: 0; flex-basis: 100%; }
+  .meta { margin-inline-start: 0; }
+}

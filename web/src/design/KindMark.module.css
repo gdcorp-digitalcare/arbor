@@ -1,0 +1,45 @@
+/*
+ * KindMark: one glyph in the soft ink at the icon's sm size. Instanced, a small mark under it, centred, in the soft ink:
+ *   asterisk  three crossing hairlines, --space-15 across (the default)
+ *   tray      two short hairlines (--space-3 wide, --border-2 apart), sheets seen edge on
+ *   dots      three dots, --border-2 across and apart
+ * The mark keeps its own box; what is under it overhangs it.
+ */
+.mark { position: relative; display: inline-flex; flex: none; color: var(--ink-soft); line-height: 0; }
+.ink { position: relative; display: inline-flex; }
+
+.tray {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: calc(var(--space-1) * -1 - var(--border-2));
+  width: var(--space-3);
+  height: calc(var(--border-1) * 2 + var(--border-2));
+  transform: translateX(-50%);
+  border-top: var(--border-1) solid var(--ink-soft);
+  border-bottom: var(--border-1) solid var(--ink-soft);
+  box-sizing: border-box;
+}
+/* the dots: three, --border-2 across and apart, centred where the tray's rules sit */
+.dots {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: calc(var(--space-1) * -1 - var(--border-2));
+  display: flex;
+  gap: var(--border-2);
+  transform: translateX(-50%);
+}
+.dots > span { width: var(--border-2); height: var(--border-2); border-radius: var(--radius-full); background: var(--ink-soft); }
+/* the asterisk: three crossing hairlines, --space-15 across, centred at the same place */
+.asterisk {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: calc(var(--space-15) * -1 - var(--border-1));
+  width: var(--space-15);
+  height: var(--space-15);
+  transform: translateX(-50%);
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: var(--border-1);
+  overflow: visible;
+}
+.asterisk path { vector-effect: non-scaling-stroke; stroke-linecap: round; }

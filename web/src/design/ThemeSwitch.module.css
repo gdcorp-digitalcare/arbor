@@ -1,0 +1,2 @@
+/* The theme switch: the Segmented, held to its own width. */
+.switch { display: inline-flex; flex: none; }

@@ -1,0 +1,446 @@
+{
+  "as_of": "2026-10-04T12:00:15Z",
+  "head": {
+    "id": "till.00000000-0000-4000-8000-000000000015",
+    "app": "till",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "till",
+    "status": "running",
+    "state": "waiting",
+    "kind": "live",
+    "created_at": "2026-10-04T12:00:13Z",
+    "elapsed_ms": 2000,
+    "last_activity_at": "2026-10-04T12:00:15Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    },
+    {
+      "key": "name",
+      "value": "the coffee"
+    }
+  ],
+  "steps": {
+    "count": 4,
+    "turn": {
+      "agent": "till.00000000-0000-4000-8000-000000000016",
+      "actor": "till",
+      "epoch": 3,
+      "step": 1,
+      "session_step": 4,
+      "receiving": false
+    }
+  },
+  "spend": {
+    "spent_micros": 1234,
+    "series": [],
+    "mode": "normal",
+    "on_exhausted": "finish",
+    "cap_lines": []
+  },
+  "actor": {
+    "id": "till.00000000-0000-4000-8000-000000000016",
+    "name": "till",
+    "definition": "till",
+    "kind": "agent",
+    "instanced": false,
+    "principal": {
+      "kind": "app"
+    },
+    "status": "running",
+    "receiving": false,
+    "epoch": 3,
+    "needs": "held",
+    "held": [
+      "charge"
+    ],
+    "spend": {
+      "own_micros": 1234,
+      "inclusive_micros": 1234,
+      "calls": 1,
+      "tokens_in": 120,
+      "tokens_out": 30,
+      "steps": 4
+    },
+    "last": {
+      "session_step": 4,
+      "at": "2026-10-04T12:00:15Z"
+    },
+    "recent": [
+      {
+        "session_step": 4,
+        "epoch": 3,
+        "step": 1,
+        "final": true,
+        "at": "2026-10-04T12:00:15Z",
+        "cost_micros": 0,
+        "consumed": 0,
+        "acted_for": []
+      },
+      {
+        "session_step": 3,
+        "epoch": 2,
+        "step": 2,
+        "final": false,
+        "at": "2026-10-04T12:00:15Z",
+        "cost_micros": 0,
+        "consumed": 0,
+        "acted_for": []
+      },
+      {
+        "session_step": 2,
+        "epoch": 2,
+        "step": 1,
+        "final": false,
+        "at": "2026-10-04T12:00:15Z",
+        "cost_micros": 1234,
+        "consumed": 1,
+        "acted_for": []
+      },
+      {
+        "session_step": 1,
+        "epoch": 1,
+        "step": 1,
+        "final": true,
+        "at": "2026-10-04T12:00:13Z",
+        "cost_micros": 0,
+        "consumed": 1,
+        "acted_for": []
+      }
+    ],
+    "traffic": {
+      "sent": 1,
+      "received": 3
+    },
+    "inbox": {
+      "waiting": 1
+    },
+    "created_at": "2026-10-04T12:00:13Z",
+    "last_turn_at": "2026-10-04T12:00:15Z"
+  },
+  "definition_urn": "till:till:0.1.0-dev.1",
+  "spawned": {
+    "at": "2026-10-04T12:00:13Z"
+  },
+  "turns": {
+    "count": 2,
+    "failed": 0
+  },
+  "needs": [
+    {
+      "kind": "held",
+      "agent": "till.00000000-0000-4000-8000-000000000016",
+      "actor": "till",
+      "call_id": "call-9-1",
+      "tool": "charge",
+      "reason": "approval",
+      "arguments": {
+        "amount": 12
+      },
+      "prompt": "charge was in flight when the node restarted, and whether it took effect is unknown. Run it again? Answer approved to run it again, denied to leave it, or give its result if it already completed.",
+      "interrupted": true,
+      "requested_at": "2026-10-04T12:00:15Z",
+      "expires_at": "2026-10-04T13:00:15Z",
+      "may_answer": true,
+      "state": "waiting",
+      "session_step": 4,
+      "routes": {
+        "answer": "call.answer"
+      }
+    }
+  ],
+  "series": [
+    0,
+    1234,
+    1234,
+    1234
+  ],
+  "inbox": {
+    "waiting": 1,
+    "messages": [
+      {
+        "seq": 73,
+        "kind": "wake",
+        "from_agent": "till.00000000-0000-4000-8000-000000000016",
+        "at": "2026-10-04T12:00:15Z",
+        "due_at": "2026-10-04T13:00:15Z"
+      }
+    ]
+  },
+  "outbox": {
+    "by_kind": {
+      "call_waiting": 1,
+      "wake": 1
+    },
+    "since": "2026-10-04T12:00:13Z"
+  },
+  "bindings": {
+    "children": [],
+    "peers": [],
+    "subscriptions": []
+  },
+  "claim": {
+    "holder": "node-arbortest",
+    "epoch": 3,
+    "expires_at": "2026-10-04T12:00:45Z",
+    "live": true
+  },
+  "lifetime": {
+    "max": "6h0m0s",
+    "on_crash": "retry",
+    "max_retries": 3,
+    "retry_wakes": 5,
+    "max_lifetime_at": "2026-10-04T18:00:13Z"
+  },
+  "state": {
+    "document": {
+      "arbor": {
+        "held": {
+          "calls": [
+            {
+              "call_id": "call-9-1",
+              "tool": "charge",
+              "reason": "approval",
+              "arguments": {
+                "amount": 12
+              },
+              "prompt": "charge was in flight when the node restarted, and whether it took effect is unknown. Run it again? Answer approved to run it again, denied to leave it, or give its result if it already completed.",
+              "interrupted": true,
+              "requested_at": "2026-10-04T12:00:15Z",
+              "expires_at": "2026-10-04T13:00:15Z",
+              "wake": "00000000-0000-4000-8000-000000000020"
+            }
+          ]
+        },
+        "calls": {
+          "count": 1
+        }
+      }
+    },
+    "release": "0.1.0-dev.1",
+    "step": 4
+  },
+  "ledger": {
+    "cost_micros": 1234,
+    "steps": 4,
+    "held": 1,
+    "failed": 1,
+    "recent": [
+      {
+        "session_step": 1,
+        "pos": 66,
+        "at": "2026-10-04T12:00:13Z",
+        "agent": "till.00000000-0000-4000-8000-000000000016",
+        "actor": "till",
+        "epoch": 1,
+        "step": 1,
+        "final": true,
+        "kind": "consumed",
+        "woke": {
+          "kind": "boot"
+        },
+        "consumed": [
+          {
+            "kind": "boot",
+            "seq": 63,
+            "preview": "{}"
+          }
+        ],
+        "calls": [],
+        "results": [],
+        "sent": [],
+        "withdrawn": [],
+        "marks": [],
+        "notes": [],
+        "cost_micros": 0,
+        "changed": false,
+        "bound": [],
+        "remembered": [],
+        "closed": false,
+        "acted_for": [],
+        "fork_point": true,
+        "fork_at": 66
+      },
+      {
+        "session_step": 2,
+        "pos": 69,
+        "at": "2026-10-04T12:00:15Z",
+        "agent": "till.00000000-0000-4000-8000-000000000016",
+        "actor": "till",
+        "epoch": 2,
+        "step": 1,
+        "final": false,
+        "kind": "held",
+        "woke": {
+          "kind": "message"
+        },
+        "consumed": [
+          {
+            "kind": "user_msg",
+            "seq": 67,
+            "speaker": {
+              "participant": "p1",
+              "role": "user"
+            },
+            "preview": "charge 12 for the coffee"
+          }
+        ],
+        "calls": [
+          {
+            "tool": "charge",
+            "call_id": "call-9-1",
+            "state": "held",
+            "open": true,
+            "args_preview": "{\"amount\":12}"
+          }
+        ],
+        "results": [],
+        "sent": [],
+        "withdrawn": [],
+        "marks": [
+          {
+            "kind": "held",
+            "detail": "approval_requested",
+            "open": true,
+            "call_id": "call-9-1"
+          }
+        ],
+        "notes": [
+          "loop.tools_changed",
+          "arbor.state"
+        ],
+        "cost_micros": 1234,
+        "model": {
+          "provider": "scripted",
+          "model": "scripted-1",
+          "tool_calls": [
+            "charge"
+          ],
+          "tokens_in": 120,
+          "tokens_out": 30
+        },
+        "changed": true,
+        "bound": [],
+        "remembered": [],
+        "closed": false,
+        "acted_for": [],
+        "fork_point": true,
+        "fork_at": 69
+      },
+      {
+        "session_step": 3,
+        "pos": 70,
+        "at": "2026-10-04T12:00:15Z",
+        "agent": "till.00000000-0000-4000-8000-000000000016",
+        "actor": "till",
+        "epoch": 2,
+        "step": 2,
+        "final": false,
+        "kind": "failed",
+        "consumed": [],
+        "calls": [],
+        "results": [],
+        "sent": [],
+        "withdrawn": [],
+        "marks": [
+          {
+            "kind": "failed",
+            "detail": "turn_crashed"
+          }
+        ],
+        "notes": [],
+        "cost_micros": 0,
+        "changed": false,
+        "bound": [],
+        "remembered": [],
+        "closed": false,
+        "acted_for": [],
+        "fork_point": true,
+        "fork_at": 71
+      },
+      {
+        "session_step": 4,
+        "pos": 72,
+        "at": "2026-10-04T12:00:15Z",
+        "agent": "till.00000000-0000-4000-8000-000000000016",
+        "actor": "till",
+        "epoch": 3,
+        "step": 1,
+        "final": true,
+        "kind": "held",
+        "consumed": [],
+        "calls": [],
+        "results": [],
+        "sent": [
+          {
+            "kind": "wake",
+            "pos": 73,
+            "to_agent": "till.00000000-0000-4000-8000-000000000016",
+            "deliver_at": "2026-10-04T13:00:15Z",
+            "preview": "nobody answered the approval of charge in time"
+          },
+          {
+            "kind": "call_waiting",
+            "pos": 74,
+            "outbox": true,
+            "preview": "{\"agent_id\":\"till.00000000-0000-4000-8000-000000000016\",\"arguments\":{\"amount\":12},\"call_id\":\"call-9-1\",\"expires_at\":\"2026-10-04T13:00:15Z\",\"interrupted\":true,\"…"
+          }
+        ],
+        "withdrawn": [],
+        "marks": [
+          {
+            "kind": "held",
+            "detail": "approval_requested",
+            "open": true,
+            "call_id": "call-9-1"
+          }
+        ],
+        "notes": [
+          "loop.approval_requested",
+          "arbor.state"
+        ],
+        "cost_micros": 0,
+        "changed": true,
+        "bound": [],
+        "remembered": [],
+        "closed": false,
+        "acted_for": [],
+        "fork_point": true,
+        "fork_at": 74
+      }
+    ],
+    "totals": {
+      "entries": 9,
+      "steps": 4
+    }
+  },
+  "names": {
+    "till.00000000-0000-4000-8000-000000000016": "till"
+  },
+  "roster": [
+    {
+      "id": "till.00000000-0000-4000-8000-000000000016",
+      "name": "till",
+      "kind": "agent",
+      "instanced": false
+    }
+  ],
+  "participants": [
+    {
+      "id": "p1",
+      "subject": "arbortest",
+      "audience": "service",
+      "role": "user",
+      "joined_at": "2026-10-04T12:00:13Z",
+      "last_active_at": "2026-10-04T12:00:14Z"
+    }
+  ],
+  "correspondents": {
+    "sent_to": [],
+    "heard_from": []
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "as_of": "2026-11-09T17:00:13.065866-08:00",
+  "head": {
+    "name": "local",
+    "version": "v0.1.1-0.20261110005707-98ca64301aef",
+    "health": "healthy",
+    "stores": [
+      {
+        "kind": "coordination",
+        "backend": "sqlite",
+        "reachable": true,
+        "since": "2026-11-09T16:57:54.466856-08:00",
+        "errors": 0,
+        "checked_at": "2026-11-09T17:00:12.52009-08:00"
+      },
+      {
+        "kind": "ephemeral",
+        "backend": "memory",
+        "reachable": true,
+        "since": "2026-11-09T16:57:54.466856-08:00",
+        "errors": 0,
+        "checked_at": "2026-11-09T17:00:12.52009-08:00"
+      },
+      {
+        "kind": "artifact",
+        "backend": "localfs",
+        "reachable": true,
+        "since": "2026-11-09T16:57:54.466856-08:00",
+        "errors": 0,
+        "checked_at": "2026-11-09T17:00:12.52009-08:00"
+      }
+    ],
+    "started_at": "2026-11-09T16:57:54.463426-08:00"
+  },
+  "apps": [
+    {
+      "name": "arbor-quality",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.3.6"
+    },
+    {
+      "name": "care",
+      "state": "serving",
+      "live": 3,
+      "needs_me": 0,
+      "spent_today_micros": 219,
+      "ingress": "latest",
+      "revision": 3,
+      "release": "0.1.0-dev.2"
+    },
+    {
+      "name": "seed-a2a",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-artifacts",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-campaign",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-echo",
+      "state": "serving",
+      "live": 1,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-guarded",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-held-calls",
+      "state": "serving",
+      "live": 1,
+      "needs_me": 1,
+      "spent_today_micros": 106,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-hooks",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-instances",
+      "state": "serving",
+      "live": 1,
+      "needs_me": 0,
+      "spent_today_micros": 357,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-labels",
+      "state": "serving",
+      "live": 2,
+      "needs_me": 1,
+      "spent_today_micros": 213,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-memory",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-notes",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-participants",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-prompts",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-supervisor",
+      "state": "serving",
+      "live": 1,
+      "needs_me": 1,
+      "spent_today_micros": 313,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-relay",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-router",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-run",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-skills",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-team",
+      "state": "serving",
+      "live": 1,
+      "needs_me": 0,
+      "spent_today_micros": 566,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-typed-reply",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    {
+      "name": "seed-watcher",
+      "state": "serving",
+      "live": 0,
+      "needs_me": 0,
+      "spent_today_micros": 0,
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    }
+  ],
+  "sessions": {
+    "live": 10,
+    "opened_today": 8
+  },
+  "needs_me": [
+    {
+      "kind": "held",
+      "agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "actor": "front",
+      "call_id": "chatcmpl-tool-859992d27c4d4c4e",
+      "tool": "refund",
+      "reason": "approval",
+      "arguments": {
+        "order": "8",
+        "amount": 250
+      },
+      "prompt": "a refund of $250 is over $100",
+      "to": {
+        "operators": true
+      },
+      "requested_at": "2026-11-09T16:59:26.734959-08:00",
+      "expires_at": "2026-11-09T17:59:26.734959-08:00",
+      "may_answer": true,
+      "routes": {
+        "answer": "call.answer"
+      },
+      "session": "seed-held-calls.daf94f3b-eb55-4009-b9d7-3debbe6d6df5",
+      "app": "seed-held-calls"
+    },
+    {
+      "kind": "park",
+      "agent": "seed-labels.95215077-386f-4091-9ea7-27c0f7cd4c98",
+      "actor": "front",
+      "reason": "cap_reached",
+      "error": "the session cap on steps was reached",
+      "step": 1,
+      "at": "2026-11-10T00:59:30.032827Z",
+      "routes": {
+        "caps": "caps.set",
+        "unpark": "agent.unpark"
+      },
+      "session": "seed-labels.55db1a5b-8c75-440c-a215-55929cdb989c",
+      "app": "seed-labels"
+    },
+    {
+      "kind": "park",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "reason": "max_retries",
+      "error": "crashed 3 times; no retries left (lifetime.max_retries = 3)",
+      "step": 1,
+      "at": "2026-11-10T00:59:32.542098Z",
+      "routes": {
+        "caps": "caps.set",
+        "unpark": "agent.unpark"
+      },
+      "session": "seed-supervisor.caa1c1d3-2b0d-4d15-bccf-75c5bbffbb57",
+      "app": "seed-supervisor"
+    }
+  ],
+  "spend_today": {
+    "spent_micros": 1774,
+    "prior_micros": 0,
+    "hourly": [
+      1774,
+      0
+    ]
+  },
+  "turns_today": {
+    "turns": 40,
+    "failed": 4
+  },
+  "steps": {
+    "today": 59,
+    "per_second": 0.9833333333333333
+  },
+  "nodes": [
+    {
+      "id": "Richards-MacBook-Pro.local-33985",
+      "state": "up",
+      "version": "v0.1.1-0.20261110005707-98ca64301aef",
+      "sessions": 7,
+      "claims": 13,
+      "seen": "2026-11-09T17:00:12.520289-08:00",
+      "started_at": "2026-11-09T16:57:54.463426-08:00"
+    }
+  ],
+  "recent": [
+    {
+      "app": "arbor-quality",
+      "kind": "publish",
+      "revision": 2,
+      "release": "0.3.6",
+      "at": "2026-11-10T00:57:54.460146Z",
+      "by": "arbor-node"
+    },
+    {
+      "app": "care",
+      "kind": "publish",
+      "revision": 3,
+      "release": "0.1.0-dev.2",
+      "at": "2026-11-10T00:57:54.264639Z",
+      "by": "arbor-node"
+    },
+    {
+      "app": "seed-a2a",
+      "kind": "publish",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "at": "2026-11-09T22:21:49.087548Z",
+      "by": "richard"
+    },
+    {
+      "app": "seed-a2a",
+      "kind": "publish",
+      "revision": 1,
+      "release": "0.1.0-dev.1",
+      "at": "2026-11-09T22:21:48.958901Z",
+      "by": "richard"
+    },
+    {
+      "app": "seed-a2a",
+      "kind": "deploy",
+      "ingress": "latest",
+      "target": {
+        "kind": "label",
+        "label": "latest"
+      },
+      "at": "2026-11-09T22:21:48.958901Z",
+      "by": "richard"
+    },
+    {
+      "app": "seed-relay",
+      "kind": "publish",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "at": "2026-11-09T22:21:48.827455Z",
+      "by": "richard"
+    },
+    {
+      "app": "seed-relay",
+      "kind": "publish",
+      "revision": 1,
+      "release": "0.1.0-dev.1",
+      "at": "2026-11-09T22:21:48.696012Z",
+      "by": "richard"
+    },
+    {
+      "app": "seed-relay",
+      "kind": "deploy",
+      "ingress": "latest",
+      "target": {
+        "kind": "label",
+        "label": "latest"
+      },
+      "at": "2026-11-09T22:21:48.696012Z",
+      "by": "richard"
+    },
+    {
+      "app": "seed-typed-reply",
+      "kind": "publish",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "at": "2026-11-09T22:21:48.560582Z",
+      "by": "richard"
+    },
+    {
+      "app": "seed-typed-reply",
+      "kind": "publish",
+      "revision": 1,
+      "release": "0.1.0-dev.1",
+      "at": "2026-11-09T22:21:48.427241Z",
+      "by": "richard"
+    }
+  ],
+  "new": false
+}

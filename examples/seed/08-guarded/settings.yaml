@@ -1,0 +1,15 @@
+# Settings for seed 08 (guarded). No model block: the node's --model defaults apply.
+name: seed-guarded
+role: { user: [anonymous, customer, employee] }
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session
+  # The operators' tool policy, judged in order, first match wins. The bundle
+  # already makes refund wait for approval; this rule also records every refund
+  # call as a guardrail_warn event, and the cap allows one refund per turn.
+  guardrails:
+    rules:
+      - match: refund
+        action: warn
+        reason: refunds are reviewed in the weekly audit
+    per_turn_cap:
+      refund: 1

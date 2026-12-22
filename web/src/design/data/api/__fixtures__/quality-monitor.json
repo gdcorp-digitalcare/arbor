@@ -1,0 +1,332 @@
+{
+  "env": "local",
+  "monitor": {
+    "app": "care",
+    "id": "live",
+    "name": "Live replies",
+    "note": "every front turn on latest",
+    "on": true,
+    "filter": {},
+    "sample": {
+      "rate": 1,
+      "ceiling": 50
+    },
+    "evals": [
+      "helpful-reply",
+      "closes-cleanly"
+    ],
+    "trigger": {
+      "kind": "on_match"
+    },
+    "created_at": "2026-11-09T22:40:17.115943Z",
+    "created_by": "richard",
+    "updated_at": "2026-11-09T22:40:17.115943Z"
+  },
+  "days": [
+    {
+      "day": "2026-11-03T00:00:00Z",
+      "matched": 0,
+      "clipped": 0,
+      "sampled_out": 0,
+      "due": 0,
+      "graded": 0,
+      "spend_micros": 0
+    },
+    {
+      "day": "2026-11-04T00:00:00Z",
+      "matched": 0,
+      "clipped": 0,
+      "sampled_out": 0,
+      "due": 0,
+      "graded": 0,
+      "spend_micros": 0
+    },
+    {
+      "day": "2026-11-05T00:00:00Z",
+      "matched": 0,
+      "clipped": 0,
+      "sampled_out": 0,
+      "due": 0,
+      "graded": 0,
+      "spend_micros": 0
+    },
+    {
+      "day": "2026-11-06T00:00:00Z",
+      "matched": 0,
+      "clipped": 0,
+      "sampled_out": 0,
+      "due": 0,
+      "graded": 0,
+      "spend_micros": 0
+    },
+    {
+      "day": "2026-11-07T00:00:00Z",
+      "matched": 0,
+      "clipped": 0,
+      "sampled_out": 0,
+      "due": 0,
+      "graded": 0,
+      "spend_micros": 0
+    },
+    {
+      "day": "2026-11-08T00:00:00Z",
+      "matched": 0,
+      "clipped": 0,
+      "sampled_out": 0,
+      "due": 0,
+      "graded": 0,
+      "spend_micros": 0
+    },
+    {
+      "day": "2026-11-09T00:00:00Z",
+      "matched": 9,
+      "clipped": 0,
+      "sampled_out": 0,
+      "due": 0,
+      "graded": 9,
+      "spend_micros": 5617
+    }
+  ],
+  "evals": [
+    {
+      "eval": "helpful-reply",
+      "grade": {
+        "mean": 0.5,
+        "n": 8
+      },
+      "cost_micros": 5617
+    },
+    {
+      "eval": "closes-cleanly",
+      "grade": {
+        "mean": 1,
+        "n": 1
+      },
+      "cost_micros": 0
+    }
+  ],
+  "due": [],
+  "recent": {
+    "items": [
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 751,
+          "to": 753,
+          "fork": 750,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 0.5
+        },
+        "cost_micros": 1033,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:43.516732Z",
+        "key": "helpful-reply/care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000751/monitor:live"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 629,
+          "to": 753,
+          "fork": 0
+        },
+        "value": 1,
+        "cost_micros": 0,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:43.516732Z",
+        "key": "closes-cleanly/care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000629/monitor:live"
+      },
+      {
+        "session": "care.2451f2de-d52d-43eb-9c8f-a4ac89048415",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 707,
+          "to": 713,
+          "fork": 683,
+          "actors": [
+            "care.0f0b5c67-f37f-4e8b-9fec-e7df1b7301d7"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 627,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:35.360961Z",
+        "key": "helpful-reply/care.2451f2de-d52d-43eb-9c8f-a4ac89048415/0000000001/00000000000000000707/monitor:live"
+      },
+      {
+        "session": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 694,
+          "to": 700,
+          "fork": 675,
+          "actors": [
+            "care.cd806682-3f11-4e24-bf52-7f13642c4349"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 399,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:32.321398Z",
+        "key": "helpful-reply/care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc/0000000001/00000000000000000694/monitor:live"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 684,
+          "to": 690,
+          "fork": 657,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 689,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:31.382494Z",
+        "key": "helpful-reply/care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000684/monitor:live"
+      },
+      {
+        "session": "care.2451f2de-d52d-43eb-9c8f-a4ac89048415",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 678,
+          "to": 681,
+          "fork": 677,
+          "actors": [
+            "care.0f0b5c67-f37f-4e8b-9fec-e7df1b7301d7"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 683,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:29.794562Z",
+        "key": "helpful-reply/care.2451f2de-d52d-43eb-9c8f-a4ac89048415/0000000001/00000000000000000678/monitor:live"
+      },
+      {
+        "session": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 672,
+          "to": 675,
+          "fork": 671,
+          "actors": [
+            "care.cd806682-3f11-4e24-bf52-7f13642c4349"
+          ]
+        },
+        "value": 0,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 780,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:29.789045Z",
+        "key": "helpful-reply/care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc/0000000001/00000000000000000672/monitor:live"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 650,
+          "to": 656,
+          "fork": 641,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 626,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:27.743401Z",
+        "key": "helpful-reply/care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000650/monitor:live"
+      },
+      {
+        "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+        "revision": 2,
+        "ingress": "latest",
+        "version": 1,
+        "slice": {
+          "from": 636,
+          "to": 639,
+          "fork": 635,
+          "actors": [
+            "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+          ]
+        },
+        "value": 1,
+        "measures": {
+          "tone": 1
+        },
+        "cost_micros": 780,
+        "source": {
+          "kind": "monitor",
+          "monitor": "live"
+        },
+        "matched_at": "2026-11-09T22:40:23.71732Z",
+        "key": "helpful-reply/care.7f4c27ce-3581-4e64-b6db-41763d7427a9/0000000001/00000000000000000636/monitor:live"
+      }
+    ]
+  }
+}

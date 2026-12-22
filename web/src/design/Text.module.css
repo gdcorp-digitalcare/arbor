@@ -1,0 +1,68 @@
+/* Text, Label, Title and Figure. Sizes set a size and its line height together. */
+.text { margin: 0; font-family: var(--font-sans); font-weight: var(--weight-normal); }
+
+.size-2xs { font-size: var(--text-2xs); line-height: var(--leading-2xs); }
+.size-xs { font-size: var(--text-xs); line-height: var(--leading-xs); }
+.size-sm { font-size: var(--text-sm); line-height: var(--leading-sm); }
+.size-base { font-size: var(--text-base); line-height: var(--leading-base); }
+.size-md { font-size: var(--text-md); line-height: var(--leading-md); }
+.size-lg { font-size: var(--text-lg); line-height: var(--leading-lg); }
+.size-xl { font-size: var(--text-xl); line-height: var(--leading-xl); }
+.size-2xl { font-size: var(--text-2xl); line-height: var(--leading-2xl); }
+.size-3xl { font-size: var(--text-3xl); line-height: var(--leading-3xl); }
+
+.tone-primary { color: var(--ink); }
+.tone-secondary { color: var(--ink-soft); }
+.tone-tertiary { color: var(--ink-mute); }
+.tone-accent { color: var(--accent-ink); }
+.tone-ok { color: var(--ok-ink); }
+.tone-warn { color: var(--warn-ink); }
+.tone-bad { color: var(--bad-ink); }
+
+.weight-normal { font-weight: var(--weight-normal); }
+.weight-medium { font-weight: var(--weight-medium); }
+.weight-heavy { font-weight: var(--weight-heavy); }
+
+.mono { font-family: var(--font-mono); }
+/* The mono faces stop at medium; asking for more gets a smeared synthetic bold. */
+.mono.weight-heavy { font-weight: var(--weight-medium); }
+.tnum { font-variant-numeric: tabular-nums; }
+.truncate { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+span.truncate { display: inline-block; max-width: 100%; vertical-align: bottom; }
+.align-start { text-align: start; }
+.align-end { text-align: end; }
+
+.label {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  text-transform: var(--label-transform);
+  letter-spacing: var(--label-tracking);
+  color: var(--ink-mute);
+}
+
+.title { margin: 0; font-family: var(--font-title); font-weight: var(--weight-heavy); color: var(--ink); }
+/* a page's title a clear step over a section's (24 over 17), so the two tiers never read as one */
+.title-page { font-size: var(--text-xl); line-height: var(--leading-xl); letter-spacing: var(--tracking-tight); }
+.title-section { font-size: var(--text-md); line-height: var(--leading-md); }
+
+.figure { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.figure-line { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--space-2); }
+.figure-value {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-heavy);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+}
+.figure-sm { font-size: var(--text-lg); line-height: var(--leading-lg); }
+.figure-md { font-size: var(--text-xl); line-height: var(--leading-xl); }
+.figure-lg { font-size: var(--text-2xl); line-height: var(--leading-2xl); }
+/* the exaggerated figure: --figure-xl (the scale's largest, tokens.css), which its container may step down */
+.figure-xl { font-size: var(--figure-xl); line-height: var(--figure-xl-leading); }
+/* a figure that is trouble when it is not zero (failed actors, waiting ones): the state's ink, the size unchanged */
+.figure-warn { color: var(--warn-ink); }
+.figure-bad { color: var(--bad-ink); }
+.figure-sub { font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--ink-soft); }

@@ -1,0 +1,16 @@
+SESSION withdraw.00000000-0000-4000-8000-000000000001   app withdraw   waiting
+actors: desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 2 steps in 1 turn · 1 model call, 1 tool call, 637 tokens in, 1 out · $0 · waiting_on_person
+  ▸ Read a message from a user: “refund please”
+
+    Asked the model → called refund
+    ⏸ Waiting on a person to approve refund
+  ⏸ needs a person: approval for refund: “refund needs a person's approval before it runs” · anyone who may post to it may answer
+

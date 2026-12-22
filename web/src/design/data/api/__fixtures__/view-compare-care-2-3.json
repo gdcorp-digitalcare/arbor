@@ -1,0 +1,15 @@
+{
+  "env": "local",
+  "as_of": "2026-11-09T20:09:32.516986-08:00",
+  "app": "care",
+  "a": {
+    "revision": 2,
+    "release": "0.1.0-dev.1"
+  },
+  "b": {
+    "revision": 3,
+    "release": "0.1.0-dev.2"
+  },
+  "keys": [],
+  "files": []
+}

@@ -1,0 +1,15 @@
+# Settings for seed 23 (connections). No model block: the node's --model defaults apply
+# (a model that calls tools; the worker is an agent).
+name: seed-connections
+# Anyone signed in as a customer or an employee may take the user role: the
+# opener by opening, the others by joining (POST /v1/apps/{app}/sessions/{id}/participants
+# {"role": "user"}).
+role:
+  user: [customer, employee]
+app:
+  budget: { session_micros: 200000 }    # $0.20 per session
+# The check-in: every five minutes into team n4's running session, even while
+# it runs (overlap allow: that is the point). Shipped paused, so a seeded node
+# never calls Atlassian on its own: arbor schedule resume checkin starts it.
+schedule:
+  checkin: { spec: "every 5m", partition: n4, overlap: allow, paused: true }

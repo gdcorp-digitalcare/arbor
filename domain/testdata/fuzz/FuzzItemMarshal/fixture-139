@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"status\":\"completed\",\"callId\":\"call-1-4\",\"name\":\"join\",\"output\":\"{\\\"deadline\\\":\\\"2026-11-11T15:44:00Z\\\",\\\"waiting\\\":[\\\"r1\\\",\\\"r2\\\",\\\"r3\\\"]}\",\"arbor\":{\"cost\":{\"priced\":false,\"total_micros\":null,\"source\":\"unpriced\"}}}")

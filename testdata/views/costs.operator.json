@@ -1,0 +1,175 @@
+{
+  "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+  "spent_micros": 9872,
+  "unpriced_calls": 6,
+  "budget_micros": 2000000,
+  "mode": "normal",
+  "on_exhausted": "finish",
+  "meter": {
+    "cost_micros": 9872,
+    "model_calls": 8,
+    "model_micros": 9872,
+    "steps": 23,
+    "tokens_in": 960,
+    "tokens_out": 240,
+    "tool_calls": 6,
+    "unpriced_calls": 6
+  },
+  "caps": [
+    {
+      "counter": "cost_micros",
+      "scope": "session",
+      "thresholds": [
+        {
+          "at": 1600000,
+          "action": "notify"
+        },
+        {
+          "at": 1900000,
+          "action": "notify"
+        },
+        {
+          "at": 2000000,
+          "action": "notify"
+        },
+        {
+          "at": 2200001,
+          "action": "notify"
+        }
+      ]
+    }
+  ],
+  "cap_lines": [
+    {
+      "kind": "money",
+      "counter": "cost_micros",
+      "limit": 2000000,
+      "used": 9872,
+      "soft": 1600000,
+      "wrap_up": 1900000,
+      "thresholds": [
+        {
+          "at": 1600000,
+          "action": "notify"
+        },
+        {
+          "at": 1900000,
+          "action": "notify"
+        },
+        {
+          "at": 2000000,
+          "action": "notify"
+        },
+        {
+          "at": 2200001,
+          "action": "notify"
+        }
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "definition_urn": "fixtures:table:0.1.0-dev.1",
+      "definition": "table",
+      "share": 0.875,
+      "own": {
+        "llm_micros": 8638,
+        "tool_micros": 0,
+        "total_micros": 8638,
+        "calls": 13,
+        "unpriced_calls": 6
+      },
+      "inclusive": {
+        "llm_micros": 9872,
+        "tool_micros": 0,
+        "total_micros": 9872,
+        "calls": 14,
+        "unpriced_calls": 6
+      },
+      "meter": {
+        "cost_micros": 8638,
+        "model_calls": 7,
+        "model_micros": 8638,
+        "steps": 18,
+        "tokens_in": 840,
+        "tokens_out": 210,
+        "tool_calls": 6,
+        "unpriced_calls": 6
+      },
+      "subtree": {
+        "cost_micros": 9872,
+        "model_calls": 8,
+        "model_micros": 9872,
+        "steps": 20,
+        "tokens_in": 960,
+        "tokens_out": 240,
+        "tool_calls": 6,
+        "unpriced_calls": 6
+      }
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000006",
+      "definition_urn": "fixtures:whisperer:0.1.0-dev.1",
+      "definition": "whisperer",
+      "share": 0,
+      "own": {
+        "llm_micros": 0,
+        "tool_micros": 0,
+        "total_micros": 0,
+        "calls": 0,
+        "unpriced_calls": 0
+      },
+      "inclusive": {
+        "llm_micros": 0,
+        "tool_micros": 0,
+        "total_micros": 0,
+        "calls": 0,
+        "unpriced_calls": 0
+      },
+      "meter": {
+        "steps": 3
+      },
+      "subtree": {
+        "steps": 3
+      }
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000011",
+      "parent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "definition_urn": "fixtures:scout:0.1.0-dev.1",
+      "definition": "scout",
+      "share": 0.125,
+      "own": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "total_micros": 1234,
+        "calls": 1,
+        "unpriced_calls": 0
+      },
+      "inclusive": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "total_micros": 1234,
+        "calls": 1,
+        "unpriced_calls": 0
+      },
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 2,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "subtree": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 2,
+        "tokens_in": 120,
+        "tokens_out": 30
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "app": "care",
+  "holder": "participant",
+  "connections": [
+    {
+      "name": "atlassian",
+      "provider": "atlassian",
+      "holder": "participant:p1",
+      "connected": true,
+      "scopes": ["read:jira-work", "write:jira-work"],
+      "obtained_at": "2026-11-10T15:00:00Z",
+      "expires_at": "2026-11-10T17:00:00Z",
+      "expired": false
+    },
+    {
+      "name": "github",
+      "provider": "github",
+      "holder": "participant:p1",
+      "connected": true,
+      "scopes": ["repo"],
+      "obtained_at": "2026-11-01T09:00:00Z",
+      "expires_at": "2026-11-09T09:00:00Z",
+      "expired": true
+    },
+    {
+      "name": "calendar",
+      "provider": "google",
+      "holder": "participant:p1",
+      "connected": false,
+      "scopes": null,
+      "expired": false
+    }
+  ]
+}

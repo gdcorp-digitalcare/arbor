@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"reasoning\",\"id\":\"rs_1\",\"providerData\":{\"encrypted_content\":\"gAAAA\",\"response_id\":\"resp_1\"},\"content\":[{\"type\":\"input_text\",\"text\":\"summary of thinking\"}],\"rawContent\":[{\"type\":\"reasoning_text\",\"text\":\"raw chain\"}]}")

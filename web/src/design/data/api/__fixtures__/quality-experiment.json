@@ -1,0 +1,140 @@
+{
+  "env": "local",
+  "experiment": {
+    "id": "ad79bba0-1f05-4f52-805e-41ce85fe71e3",
+    "app": "care",
+    "question": "Does a warmer front prompt answer better?",
+    "base": 2,
+    "candidates": [
+      {
+        "name": "c1",
+        "overlay": {
+          "var.FRONT_PROMPT": "You are the front-line care agent. Greet the customer warmly, answer what they asked in two sentences, and offer one next step. Do not write notes yourself."
+        },
+        "note": "warmer, with a next step",
+        "status": "run",
+        "created_at": "2026-11-09T22:41:31.893374Z",
+        "created_by": "richard",
+        "runs": [
+          "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+        ]
+      }
+    ],
+    "holdout": {},
+    "evals": [
+      "helpful-reply"
+    ],
+    "status": "testing",
+    "rev": 2,
+    "created_at": "2026-11-09T22:41:31.893374Z",
+    "created_by": "richard",
+    "updated_at": "2026-11-09T22:41:37.804899Z"
+  },
+  "latest": {
+    "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+    "at": "2026-11-09T22:42:53.659081Z",
+    "evals": {
+      "closes-cleanly": 1,
+      "helpful-reply": 1,
+      "polite-first": 1
+    },
+    "grid": [
+      {
+        "eval": "helpful-reply",
+        "arm": "base",
+        "grade": {
+          "mean": 1,
+          "n": 4
+        },
+        "measures": {
+          "tone": {
+            "count": 4,
+            "mean": 1
+          }
+        },
+        "unfired": 0
+      },
+      {
+        "eval": "helpful-reply",
+        "arm": "c1",
+        "grade": {
+          "mean": 0.75,
+          "n": 4
+        },
+        "delta": -0.25,
+        "measures": {
+          "tone": {
+            "count": 4,
+            "mean": 0.75
+          }
+        },
+        "unfired": 0
+      }
+    ],
+    "arms": [
+      {
+        "arm": "base",
+        "cost_micros": 3957,
+        "objective": 1,
+        "rank": 1
+      },
+      {
+        "arm": "c1",
+        "candidate": "c1",
+        "cost_micros": 2647,
+        "objective": 0.75,
+        "rank": 2
+      }
+    ]
+  },
+  "holdout": [],
+  "runs": [
+    {
+      "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+      "status": "done",
+      "created_at": "2026-11-09T22:41:37.804171Z",
+      "created_by": "richard",
+      "cost_micros": 6604,
+      "evals": {
+        "closes-cleanly": 1,
+        "helpful-reply": 1,
+        "polite-first": 1
+      }
+    }
+  ],
+  "lineage": [
+    {
+      "eval": "helpful-reply",
+      "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+      "candidate": "c1",
+      "best": {
+        "mean": 0.75,
+        "n": 4
+      },
+      "base": {
+        "mean": 1,
+        "n": 4
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "name": "c1",
+      "overlay": {
+        "var.FRONT_PROMPT": "You are the front-line care agent. Greet the customer warmly, answer what they asked in two sentences, and offer one next step. Do not write notes yourself."
+      },
+      "note": "warmer, with a next step",
+      "status": "run",
+      "created_at": "2026-11-09T22:41:31.893374Z",
+      "created_by": "richard",
+      "runs": [
+        "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1"
+      ],
+      "keys": [
+        "var.FRONT_PROMPT"
+      ],
+      "best_delta": -0.25
+    }
+  ],
+  "new_matches": 0
+}

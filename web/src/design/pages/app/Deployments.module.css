@@ -1,0 +1,189 @@
+/*
+ * An app's Deployments: the app's head, then the ingresses as a list of cards, one a row, each leading with how you
+ * reach it (what it points at, its address, its roots), its routing drawn beside its numbers, its outbound target and
+ * schedules under them; then what you can do with an ingress. Space sets the blocks apart; a card's own lists are
+ * ruled between their rows (--row-edge), never above the first or under the last.
+ */
+
+.page {
+  container: appdeployments / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+
+/* The fact line's parts (the head is the kit's PageHead). */
+.parts { display: block; overflow: hidden; }
+.partsIn { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: var(--space-05); margin-inline-start: calc(var(--space-4) * -1); }
+.partsIn > *::before { content: "·"; display: inline-block; width: var(--space-4); text-align: center; color: var(--ink-mute); text-decoration: none; }
+
+/* The cards: one a row, whole. */
+.cards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+/*
+ * A card's areas: the head across; how you reach it across under it; the routing drawn, then the facts under it, at
+ * the left (3fr); the numbers at the right (2fr), from the routing's top, so a card is as tall as its longer side.
+ */
+/* the card's host is its container: a container query styles what is inside it, so the card's own grid answers to it */
+.cardHost { container: ingress / inline-size; min-width: 0; }
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-areas:
+    "head head"
+    "reach reach"
+    "routing numbers"
+    "facts numbers";
+  grid-template-rows: auto auto auto 1fr;
+  gap: var(--space-3) var(--space-8);
+  align-items: start;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--panel-surface);
+  border: var(--border-1) solid var(--panel-edge);
+  border-radius: var(--radius-surface);
+}
+
+/* A card's head: the name and its marks, the note, the draft's pending move. */
+.cardHead { grid-area: head; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.nameRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
+.nameStart { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
+.nameLink { color: inherit; text-decoration: none; border-radius: var(--radius-control); }
+.nameLink:hover { text-decoration: underline; }
+.marks { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-15); }
+.pending {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-1) 0 0;
+}
+/* the draft's line: a hairline in the accent at its start, the way the Overview marks a needs-me block */
+.pending::before { content: ""; align-self: stretch; border-inline-start: var(--border-2) solid var(--accent); margin-inline-end: var(--space-1); }
+
+/* How you reach it: what it points at, the address to copy, the roots and who they are for; ruled off from the drawing. */
+.reachArea { grid-area: reach; min-width: 0; padding-bottom: var(--space-3); border-bottom: var(--border-1) solid var(--row-edge); }
+.reach { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.addresses { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.address { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; }
+.roots { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.root { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-05) var(--space-3); min-width: 0; }
+.who { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1); }
+
+.routingArea { grid-area: routing; min-width: 0; }
+.numbersArea { grid-area: numbers; min-width: 0; }
+
+/*
+ * The routing: the ingress's node at the left, an edge a route to the revision it serves at the right, through the
+ * label it follows. A split's edges leave from one bracket, each with its configured weight and observed share.
+ */
+.routing { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; min-width: 0; padding-block: var(--space-1); }
+/* a piece of the drawing over its caption (ingress, label, revision, release) */
+.piece { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-05); flex: none; }
+.caption { display: inline-flex; line-height: 1; }
+.releaseNode { border-style: solid; border-color: var(--rule); background: transparent; }
+.node {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-sm);
+  padding-inline: var(--space-3);
+  border: var(--border-1) solid var(--rule-strong);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  white-space: nowrap;
+}
+.ingressNode { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.labelNode { border-style: dashed; }
+.routes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.split { border-inline-start: var(--border-1) solid var(--rule-strong); padding-block: var(--space-1); }
+.route { display: flex; align-items: flex-start; min-width: 0; }
+/* an edge's line sits level with the pills' middles: its words above it take the room the pill's caption takes below */
+.edge { display: flex; flex-direction: column; align-items: center; flex: 0 1 calc(var(--space-24) + var(--space-8)); min-width: var(--space-10); margin-top: calc((var(--control-sm) - var(--space-5)) / 2 - var(--space-3)); }
+.edgeShort { flex: 0 0 var(--space-8); min-width: var(--space-8); }
+.edgeWords { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--space-5); white-space: nowrap; }
+.line { display: flex; align-items: center; width: 100%; color: var(--rule-strong); }
+.line::before { content: ""; flex: 1; border-top: var(--border-1) solid var(--rule-strong); }
+.drift { color: var(--warn-ink); }
+.release { display: inline-flex; padding-inline-start: var(--space-2); white-space: nowrap; }
+
+/* The numbers: the three figures, then when it was made and last moved. */
+.numbers { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.figures { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
+
+/* The facts under the body: the outbound target, the schedules; and the reach's address and roots. */
+.facts { grid-area: facts; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.fact { display: grid; grid-template-columns: var(--space-24) minmax(0, 1fr); column-gap: var(--space-3); align-items: baseline; min-width: 0; }
+.factBody { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.line2 { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-width: 0; }
+.entrance { display: inline-flex; align-items: center; gap: var(--space-1); }
+.line2 > .entrance + .entrance { margin-inline-start: var(--space-2); }
+.roleItem { display: inline-flex; align-items: baseline; white-space: pre; }
+.role { border-bottom: var(--border-1) dotted var(--ink-mute); }
+.warnLine { color: var(--warn-ink); display: inline-flex; align-items: center; gap: var(--space-1); }
+
+/* A schedule on two lines: what it is (its name, spec and root) and its next tick, then how its last firing went. */
+.schedules { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; min-width: 0; }
+.schedule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-areas: "what next" "state state";
+  column-gap: var(--space-4);
+  row-gap: var(--space-05);
+  align-items: baseline;
+  padding-block: var(--space-1);
+}
+.schedule:first-child { padding-top: 0; }
+.schedule + .schedule { border-top: var(--border-1) solid var(--row-edge); }
+.swhat { grid-area: what; display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-05) var(--space-3); min-width: 0; }
+.sname { display: inline-flex; align-items: center; gap: var(--space-1); }
+.sstate { grid-area: state; display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-05) var(--space-3); min-width: 0; }
+.snext { grid-area: next; justify-self: end; }
+.bad { color: var(--bad-ink); display: inline-flex; align-items: center; gap: var(--space-1); }
+
+/* What you can do: the operations, ruled, each its words at the left and its prompt at the right. */
+.can { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; scroll-margin-top: var(--space-6); }
+.can > p { max-width: var(--width-prose); }
+.canHead { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); min-width: 0; }
+.canPick { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.ops { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; min-width: 0; container: ops / inline-size; }
+.op { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-2) var(--space-8); align-items: start; padding-block: var(--space-4); }
+.op + .op { border-top: var(--border-1) solid var(--row-edge); }
+.opText { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+@container ops (max-width: 720px) {
+  .op { grid-template-columns: minmax(0, 1fr); }
+}
+
+.link {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  color: var(--accent-ink);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+.link:hover { text-decoration: underline; }
+.link:focus-visible, .nameLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.hidden { position: absolute; width: var(--border-1); height: var(--border-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A card under 720 (the page at 768 with the rail a drawer, and narrower): the drawing, then the numbers, then the facts. */
+@container ingress (max-width: 720px) {
+  .card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "reach" "routing" "numbers" "facts"; grid-template-rows: none; }
+}
+@container ingress (max-width: 560px) {
+  .fact { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-05); }
+}
+
+/* A card under 480 (390): the drawing narrows to the names and the percentages; the release goes; the schedules two lines each. */
+@container ingress (max-width: 480px) {
+  .card { padding: var(--space-4); }
+  .release, .caption { display: none; }
+  .edge { margin-top: 0; }
+  .edge { min-width: var(--space-6); }
+  .edgeShort { flex-basis: var(--space-4); min-width: var(--space-4); }
+  .figures { gap: var(--space-3) var(--space-6); }
+}
+
+@container appdeployments (max-width: 520px) {
+  .page { gap: var(--space-6); }
+}

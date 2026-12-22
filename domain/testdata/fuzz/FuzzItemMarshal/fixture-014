@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"role\":\"system\",\"content\":\"breadcrumb: user opened billing\",\"_internalKind\":\"breadcrumb\",\"data\":{\"page\":\"billing\"},\"messageType\":\"nav\"}")

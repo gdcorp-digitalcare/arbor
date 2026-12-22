@@ -1,0 +1,9 @@
+# Settings for seed 11 (participants). No model block: the node's --model defaults apply.
+name: seed-participants
+# Who may hold which role: anyone at the front door is the customer; a
+# staff is an employee (and joins by invitation, as the bundle says).
+role:
+  customer: [anonymous, customer]
+  staff: [employee]
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session

@@ -1,0 +1,127 @@
+{
+  "as_of": "2026-11-09T20:09:49.808722-08:00",
+  "head": {
+    "env": "local",
+    "id": "seed-held-calls.daf94f3b-eb55-4009-b9d7-3debbe6d6df5",
+    "app": "seed-held-calls",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-held-calls",
+    "status": "running",
+    "state": "idle",
+    "kind": "live",
+    "created_at": "2026-11-10T00:59:24.475735Z",
+    "elapsed_ms": 11425332,
+    "last_activity_at": "2026-11-10T01:59:31.742096Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 6
+  },
+  "row": {
+    "session_step": 3,
+    "pos": 1671,
+    "at": "2026-11-10T00:59:26.735192Z",
+    "agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+    "actor": "front",
+    "epoch": 2,
+    "step": 2,
+    "final": true,
+    "kind": "held",
+    "consumed": [],
+    "calls": [],
+    "sent": [
+      {
+        "kind": "wake",
+        "pos": 1672,
+        "to_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8"
+      },
+      {
+        "kind": "call_waiting",
+        "pos": 1673,
+        "outbox": true
+      }
+    ],
+    "marks": [
+      {
+        "kind": "held",
+        "detail": "approval_requested",
+        "call_id": "chatcmpl-tool-859992d27c4d4c4e"
+      }
+    ],
+    "notes": [
+      "loop.approval_requested",
+      "arbor.state"
+    ],
+    "cost_micros": 0,
+    "fork_point": true,
+    "fork_at": 1673
+  },
+  "consumed": [],
+  "sent": [
+    {
+      "kind": "wake",
+      "pos": 1672,
+      "to_agent": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+      "at": "2026-11-10T00:59:26.735192Z",
+      "payload": {
+        "call_id": "chatcmpl-tool-859992d27c4d4c4e",
+        "kind": "approval_timeout",
+        "text": "nobody answered the approval of refund in time"
+      }
+    },
+    {
+      "kind": "call_waiting",
+      "pos": 1673,
+      "outbox": true,
+      "at": "2026-11-10T00:59:26.735192Z",
+      "payload": {
+        "agent_id": "seed-held-calls.a9bf6376-550e-4597-bf9f-ad9c959040a8",
+        "arguments": {
+          "order": "8",
+          "amount": 250
+        },
+        "call_id": "chatcmpl-tool-859992d27c4d4c4e",
+        "expires_at": "2026-11-09T17:59:26.734959-08:00",
+        "prompt": "a refund of $250 is over $100",
+        "reason": "approval",
+        "to": {
+          "operators": true
+        },
+        "tool": "refund"
+      }
+    }
+  ],
+  "calls": [],
+  "model": [],
+  "state": {
+    "changed": true,
+    "sha256": "bc0d90932c59bdb6046f39800de7fe17c0ada7f38a1ab7ac3d68303e5bea124c"
+  },
+  "notes": [
+    {
+      "type": "loop.approval_requested",
+      "body": {
+        "call_id": "chatcmpl-tool-859992d27c4d4c4e",
+        "prompt": "a refund of $250 is over $100",
+        "to": {
+          "operators": true
+        },
+        "tool": "refund"
+      }
+    },
+    {
+      "type": "arbor.state",
+      "body": {
+        "sha256": "bc0d90932c59bdb6046f39800de7fe17c0ada7f38a1ab7ac3d68303e5bea124c"
+      }
+    }
+  ],
+  "recorded": []
+}

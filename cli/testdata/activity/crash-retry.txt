@@ -1,0 +1,14 @@
+SESSION activity-desk.00000000-0000-4000-8000-000000000001   app activity-desk   idle
+actors: desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 1m00s · 3 steps in 2 turns · 1 model call, 0 tool calls, 70 tokens in, 4 out · $0 · replied
+  ▸ Read a message from a user: “hello”
+
+    ✗ Failed on attempt 1: “receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (the model fell over)”
+      Was handling a message from a user: “hello”
+    Asked the model → replied
+    ◂ 15:35:00 Replied “back on my feet”
+    (Took 1 turn that changed nothing)
+
+1 bookkeeping activity hidden; --mechanics shows them

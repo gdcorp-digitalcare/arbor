@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"status\":\"completed\",\"callId\":\"call-3-3\",\"name\":\"remember\",\"output\":\"{\\\"key\\\":\\\"clue\\\",\\\"remembered\\\":true,\\\"scope\\\":\\\"session/actor\\\",\\\"version\\\":1}\",\"arbor\":{\"cost\":{\"priced\":false,\"total_micros\":null,\"source\":\"unpriced\"}}}")

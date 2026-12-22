@@ -1,0 +1,5909 @@
+{
+  "session": {
+    "id": "fixtures.00000000-0000-4000-8000-000000000001",
+    "entry_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+    "app": "fixtures",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "status": "running",
+    "kind": "live",
+    "labels": {
+      "arbor.ingress": "latest"
+    },
+    "params": {
+      "budget": {
+        "session_micros": 2000000
+      },
+      "exposure": {
+        "whisperer": {
+          "admits": [
+            "player"
+          ]
+        }
+      },
+      "inputs": {},
+      "models": {
+        "scout": {
+          "api": "scripted",
+          "base_url": "http://scripted.invalid",
+          "model": "scripted-1"
+        },
+        "table": {
+          "api": "scripted",
+          "base_url": "http://scripted.invalid",
+          "model": "scripted-1"
+        },
+        "whisperer": {
+          "api": "scripted",
+          "base_url": "http://scripted.invalid",
+          "model": "scripted-1"
+        }
+      },
+      "roles": {
+        "gm": [
+          "player",
+          "service"
+        ],
+        "player": [
+          "player"
+        ]
+      },
+      "uses": {
+        "artifacts": {
+          "kinds": {
+            "handout": {
+              "description": "a handout: a map, a letter",
+              "agents": "all"
+            }
+          }
+        },
+        "memory": {
+          "notes": {
+            "house": {
+              "across": "app",
+              "among": "all",
+              "description": "the standing guidance"
+            }
+          }
+        }
+      },
+      "vars": {}
+    },
+    "budget_micros": 2000000,
+    "meter": {
+      "cost_micros": 9872,
+      "model_calls": 8,
+      "model_micros": 9872,
+      "steps": 23,
+      "tokens_in": 960,
+      "tokens_out": 240,
+      "tool_calls": 6,
+      "unpriced_calls": 6
+    },
+    "caps": [
+      {
+        "counter": "cost_micros",
+        "scope": "session",
+        "thresholds": [
+          {
+            "at": 1600000,
+            "action": "notify"
+          },
+          {
+            "at": 1900000,
+            "action": "notify"
+          },
+          {
+            "at": 2000000,
+            "action": "notify"
+          },
+          {
+            "at": 2200001,
+            "action": "notify"
+          }
+        ]
+      }
+    ],
+    "created_at": "2026-10-04T12:00:00Z",
+    "participants": [
+      {
+        "id": "p1",
+        "role": "gm",
+        "subject": "arbortest",
+        "audience": "service",
+        "joined_at": "2026-10-04T12:00:00Z"
+      },
+      {
+        "id": "p2",
+        "role": "player",
+        "subject": "ana",
+        "audience": "player",
+        "name": "Ana",
+        "joined_at": "2026-10-04T12:00:01Z"
+      },
+      {
+        "id": "p3",
+        "role": "player",
+        "subject": "bo",
+        "audience": "player",
+        "name": "Bo",
+        "joined_at": "2026-10-04T12:00:03Z"
+      }
+    ]
+  },
+  "agents": [
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "principal": {
+        "kind": "app"
+      },
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "definition_urn": "fixtures:table:0.1.0-dev.1",
+      "modules": [
+        "artifacts",
+        "http",
+        "note",
+        "subagents",
+        "wake"
+      ],
+      "status": "running",
+      "epoch": 6,
+      "turn_count": 6,
+      "failed_turns": 0,
+      "lease_holder": "node-arbortest",
+      "meter": {
+        "cost_micros": 8638,
+        "model_calls": 7,
+        "model_micros": 8638,
+        "steps": 18,
+        "tokens_in": 840,
+        "tokens_out": 210,
+        "tool_calls": 6,
+        "unpriced_calls": 6
+      },
+      "subtree": {
+        "cost_micros": 9872,
+        "model_calls": 8,
+        "model_micros": 9872,
+        "steps": 20,
+        "tokens_in": 960,
+        "tokens_out": 240,
+        "tool_calls": 6,
+        "unpriced_calls": 6
+      },
+      "last_turn_at": "2026-10-04T12:00:13Z",
+      "created_at": "2026-10-04T12:00:00Z",
+      "name": "table",
+      "projection": {},
+      "receiving": false,
+      "definition": "table"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000006",
+      "principal": {
+        "kind": "app"
+      },
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "definition_urn": "fixtures:whisperer:0.1.0-dev.1",
+      "modules": [
+        "http",
+        "wake"
+      ],
+      "status": "running",
+      "epoch": 2,
+      "turn_count": 2,
+      "failed_turns": 0,
+      "lease_holder": "node-arbortest",
+      "meter": {
+        "steps": 3
+      },
+      "subtree": {
+        "steps": 3
+      },
+      "last_turn_at": "2026-10-04T12:00:08Z",
+      "created_at": "2026-10-04T12:00:08Z",
+      "name": "whisperer[player]",
+      "receiving": false,
+      "definition": "whisperer",
+      "instance_key": "player"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000011",
+      "principal": {
+        "kind": "app"
+      },
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "parent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "definition_urn": "fixtures:scout:0.1.0-dev.1",
+      "modules": [],
+      "status": "running",
+      "epoch": 1,
+      "turn_count": 1,
+      "failed_turns": 0,
+      "lease_holder": "node-arbortest",
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 2,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "subtree": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 2,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "last_turn_at": "2026-10-04T12:00:12Z",
+      "created_at": "2026-10-04T12:00:10Z",
+      "name": "north-door",
+      "summary": "Look at the north door.",
+      "task_status": {
+        "text": "reported",
+        "at": "2026-10-04T12:00:12Z",
+        "by": "platform"
+      },
+      "projection": {
+        "status": {
+          "text": "reported",
+          "at": "2026-10-04T12:00:12Z",
+          "by": "platform"
+        },
+        "summary": "Look at the north door."
+      },
+      "receiving": false,
+      "definition": "scout"
+    }
+  ],
+  "entries": [
+    {
+      "pos": 1,
+      "entry": "message",
+      "kind": "boot",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 1,
+      "payload": {},
+      "at": "2026-10-04T12:00:00Z",
+      "epoch": 1
+    },
+    {
+      "pos": 2,
+      "entry": "event",
+      "kind": "participant_joined",
+      "payload": {
+        "participant": "p1",
+        "role": "gm",
+        "subject": "arbortest",
+        "audience": "service"
+      },
+      "at": "2026-10-04T12:00:00Z",
+      "fork_point": true
+    },
+    {
+      "pos": 3,
+      "entry": "processed",
+      "kind": "boot",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 1,
+      "payload": {},
+      "at": "2026-10-04T12:00:00Z",
+      "epoch": 1
+    },
+    {
+      "pos": 4,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:00Z",
+      "epoch": 1,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 1,
+        "step": 1,
+        "pos": 4,
+        "entries": [
+          {
+            "kind": "boot",
+            "payload": {},
+            "role": "user",
+            "seq": 1
+          }
+        ],
+        "processed": [
+          1
+        ],
+        "meter": {
+          "steps": 1
+        },
+        "final": true,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 1,
+              "n": 1
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:00Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 5,
+      "entry": "event",
+      "kind": "participant_joined",
+      "payload": {
+        "participant": "p2",
+        "role": "player",
+        "subject": "ana",
+        "audience": "player",
+        "name": "Ana"
+      },
+      "at": "2026-10-04T12:00:01Z"
+    },
+    {
+      "pos": 6,
+      "entry": "message",
+      "kind": "participant_joined",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 6,
+      "payload": {
+        "participant": "p2",
+        "role": "player",
+        "subject": "ana",
+        "audience": "player",
+        "name": "Ana"
+      },
+      "at": "2026-10-04T12:00:01Z",
+      "epoch": 2,
+      "fork_point": true
+    },
+    {
+      "pos": 7,
+      "entry": "processed",
+      "kind": "participant_joined",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 6,
+      "payload": {
+        "participant": "p2",
+        "role": "player",
+        "subject": "ana",
+        "audience": "player",
+        "name": "Ana"
+      },
+      "at": "2026-10-04T12:00:02Z",
+      "epoch": 2
+    },
+    {
+      "pos": 8,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:02Z",
+      "epoch": 2,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 2,
+        "step": 1,
+        "pos": 8,
+        "entries": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "{\"participant\":\"p2\",\"role\":\"player\",\"subject\":\"ana\",\"audience\":\"player\",\"name\":\"Ana\",\"type\":\"participant_joined\"}"
+              }
+            ],
+            "arbor": {
+              "kind": "client_event",
+              "seq": 6
+            }
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "ok"
+              }
+            ],
+            "arbor": {
+              "served": {
+                "provider": "scripted",
+                "model": "scripted-1",
+                "rank": 0
+              },
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_f866cbf85d14f1a378f79b5767080a8cfcdb08082a3e8247f0b5dff937e789d8",
+              "digest": {
+                "context_hash": "36cb279145f4f39e20edd1629ede478c",
+                "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+                "items": {
+                  "history": 0,
+                  "journal": 0,
+                  "pending": 1,
+                  "total": 2
+                },
+                "chars": 7783,
+                "tools": [
+                  "get_time",
+                  "spawn",
+                  "join",
+                  "close",
+                  "send",
+                  "artifact_list",
+                  "artifact_pin",
+                  "artifact_unpin",
+                  "artifact_write",
+                  "artifact_patch",
+                  "artifact_delete",
+                  "read",
+                  "remember",
+                  "forget",
+                  "recall",
+                  "note"
+                ],
+                "tool_schemas": [
+                  "efddc7bd8bbcef73",
+                  "93b975d07682e0dc",
+                  "29c7035f2b64c9ee",
+                  "1fab07d3bee9859b",
+                  "3c566edeb1840c6f",
+                  "bc57cbd9bc3705f1",
+                  "caefdf89c30a9316",
+                  "caefdf89c30a9316",
+                  "1b3b3b48906cf8ff",
+                  "5d7b207a4bd4397b",
+                  "7c93b953f53f496b",
+                  "f2199c0b73a65161",
+                  "586116d509af3c65",
+                  "cafcfe6a23f2d30a",
+                  "cafcfe6a23f2d30a",
+                  "f3a1e2d34406faeb"
+                ],
+                "candidates": [
+                  "scripted-1"
+                ]
+              }
+            }
+          }
+        ],
+        "processed": [
+          6
+        ],
+        "meter": {
+          "cost_micros": 1234,
+          "model_calls": 1,
+          "model_micros": 1234,
+          "steps": 1,
+          "tokens_in": 120,
+          "tokens_out": 30
+        },
+        "cost": {
+          "llm_micros": 1234,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "llm",
+              "name": "scripted-1",
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_f866cbf85d14f1a378f79b5767080a8cfcdb08082a3e8247f0b5dff937e789d8"
+            }
+          ]
+        },
+        "digest": {
+          "context_hash": "36cb279145f4f39e20edd1629ede478c",
+          "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+          "items": {
+            "history": 0,
+            "journal": 0,
+            "pending": 1,
+            "total": 2
+          },
+          "chars": 7783,
+          "tools": [
+            "get_time",
+            "spawn",
+            "join",
+            "close",
+            "send",
+            "artifact_list",
+            "artifact_pin",
+            "artifact_unpin",
+            "artifact_write",
+            "artifact_patch",
+            "artifact_delete",
+            "read",
+            "remember",
+            "forget",
+            "recall",
+            "note"
+          ],
+          "tool_schemas": [
+            "efddc7bd8bbcef73",
+            "93b975d07682e0dc",
+            "29c7035f2b64c9ee",
+            "1fab07d3bee9859b",
+            "3c566edeb1840c6f",
+            "bc57cbd9bc3705f1",
+            "caefdf89c30a9316",
+            "caefdf89c30a9316",
+            "1b3b3b48906cf8ff",
+            "5d7b207a4bd4397b",
+            "7c93b953f53f496b",
+            "f2199c0b73a65161",
+            "586116d509af3c65",
+            "cafcfe6a23f2d30a",
+            "cafcfe6a23f2d30a",
+            "f3a1e2d34406faeb"
+          ],
+          "candidates": [
+            "scripted-1"
+          ]
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "loop.tools_changed",
+            "body": {
+              "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+              "added": [
+                {
+                  "name": "get_time",
+                  "schema_hash": "efddc7bd8bbcef73"
+                },
+                {
+                  "name": "spawn",
+                  "schema_hash": "93b975d07682e0dc"
+                },
+                {
+                  "name": "join",
+                  "schema_hash": "29c7035f2b64c9ee"
+                },
+                {
+                  "name": "close",
+                  "schema_hash": "1fab07d3bee9859b"
+                },
+                {
+                  "name": "send",
+                  "schema_hash": "3c566edeb1840c6f"
+                },
+                {
+                  "name": "artifact_list",
+                  "schema_hash": "bc57cbd9bc3705f1"
+                },
+                {
+                  "name": "artifact_pin",
+                  "schema_hash": "caefdf89c30a9316"
+                },
+                {
+                  "name": "artifact_unpin",
+                  "schema_hash": "caefdf89c30a9316"
+                },
+                {
+                  "name": "artifact_write",
+                  "schema_hash": "1b3b3b48906cf8ff"
+                },
+                {
+                  "name": "artifact_patch",
+                  "schema_hash": "5d7b207a4bd4397b"
+                },
+                {
+                  "name": "artifact_delete",
+                  "schema_hash": "7c93b953f53f496b"
+                },
+                {
+                  "name": "read",
+                  "schema_hash": "f2199c0b73a65161"
+                },
+                {
+                  "name": "remember",
+                  "schema_hash": "586116d509af3c65"
+                },
+                {
+                  "name": "forget",
+                  "schema_hash": "cafcfe6a23f2d30a"
+                },
+                {
+                  "name": "recall",
+                  "schema_hash": "cafcfe6a23f2d30a"
+                },
+                {
+                  "name": "note",
+                  "schema_hash": "f3a1e2d34406faeb"
+                }
+              ],
+              "removed": [],
+              "hash": "9a2b2fe30b891fd4cadca5bcf685cddc"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 2,
+              "n": 2,
+              "open": true,
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:02Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 9,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:02Z",
+      "epoch": 2,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 2,
+        "step": 2,
+        "pos": 9,
+        "entries": [],
+        "processed": [],
+        "meter": {
+          "steps": 1
+        },
+        "final": true,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 2,
+              "n": 2
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:02Z"
+      }
+    },
+    {
+      "pos": 10,
+      "entry": "outbox",
+      "kind": "reply",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": {
+        "text": "ok"
+      },
+      "at": "2026-10-04T12:00:02Z",
+      "epoch": 2,
+      "fork_point": true
+    },
+    {
+      "pos": 11,
+      "entry": "event",
+      "kind": "participant_joined",
+      "payload": {
+        "participant": "p3",
+        "role": "player",
+        "subject": "bo",
+        "audience": "player",
+        "name": "Bo"
+      },
+      "at": "2026-10-04T12:00:03Z"
+    },
+    {
+      "pos": 12,
+      "entry": "message",
+      "kind": "participant_joined",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 12,
+      "payload": {
+        "participant": "p3",
+        "role": "player",
+        "subject": "bo",
+        "audience": "player",
+        "name": "Bo"
+      },
+      "at": "2026-10-04T12:00:03Z",
+      "epoch": 3,
+      "fork_point": true
+    },
+    {
+      "pos": 13,
+      "entry": "processed",
+      "kind": "participant_joined",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 12,
+      "payload": {
+        "participant": "p3",
+        "role": "player",
+        "subject": "bo",
+        "audience": "player",
+        "name": "Bo"
+      },
+      "at": "2026-10-04T12:00:04Z",
+      "epoch": 3
+    },
+    {
+      "pos": 14,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:04Z",
+      "epoch": 3,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 3,
+        "step": 1,
+        "pos": 14,
+        "entries": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "{\"participant\":\"p3\",\"role\":\"player\",\"subject\":\"bo\",\"audience\":\"player\",\"name\":\"Bo\",\"type\":\"participant_joined\"}"
+              }
+            ],
+            "arbor": {
+              "kind": "client_event",
+              "seq": 12
+            }
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "ok"
+              }
+            ],
+            "arbor": {
+              "served": {
+                "provider": "scripted",
+                "model": "scripted-1",
+                "rank": 0
+              },
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_59788e77a8cb270b80322ef90f9758388aa2ab5d78c06d3016515094e81e17db",
+              "digest": {
+                "context_hash": "1b65f58d9aadcc5257b90f00f60a434a",
+                "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+                "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+                "items": {
+                  "history": 2,
+                  "journal": 0,
+                  "pending": 1,
+                  "total": 4
+                },
+                "chars": 7801,
+                "tools": [
+                  "get_time",
+                  "spawn",
+                  "join",
+                  "close",
+                  "send",
+                  "artifact_list",
+                  "artifact_pin",
+                  "artifact_unpin",
+                  "artifact_write",
+                  "artifact_patch",
+                  "artifact_delete",
+                  "read",
+                  "remember",
+                  "forget",
+                  "recall",
+                  "note"
+                ],
+                "tool_schemas": [
+                  "efddc7bd8bbcef73",
+                  "93b975d07682e0dc",
+                  "29c7035f2b64c9ee",
+                  "1fab07d3bee9859b",
+                  "3c566edeb1840c6f",
+                  "bc57cbd9bc3705f1",
+                  "caefdf89c30a9316",
+                  "caefdf89c30a9316",
+                  "1b3b3b48906cf8ff",
+                  "5d7b207a4bd4397b",
+                  "7c93b953f53f496b",
+                  "f2199c0b73a65161",
+                  "586116d509af3c65",
+                  "cafcfe6a23f2d30a",
+                  "cafcfe6a23f2d30a",
+                  "f3a1e2d34406faeb"
+                ],
+                "candidates": [
+                  "scripted-1"
+                ]
+              }
+            }
+          }
+        ],
+        "processed": [
+          12
+        ],
+        "meter": {
+          "cost_micros": 1234,
+          "model_calls": 1,
+          "model_micros": 1234,
+          "steps": 1,
+          "tokens_in": 120,
+          "tokens_out": 30
+        },
+        "cost": {
+          "llm_micros": 1234,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "llm",
+              "name": "scripted-1",
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_59788e77a8cb270b80322ef90f9758388aa2ab5d78c06d3016515094e81e17db"
+            }
+          ]
+        },
+        "digest": {
+          "context_hash": "1b65f58d9aadcc5257b90f00f60a434a",
+          "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+          "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+          "items": {
+            "history": 2,
+            "journal": 0,
+            "pending": 1,
+            "total": 4
+          },
+          "chars": 7801,
+          "tools": [
+            "get_time",
+            "spawn",
+            "join",
+            "close",
+            "send",
+            "artifact_list",
+            "artifact_pin",
+            "artifact_unpin",
+            "artifact_write",
+            "artifact_patch",
+            "artifact_delete",
+            "read",
+            "remember",
+            "forget",
+            "recall",
+            "note"
+          ],
+          "tool_schemas": [
+            "efddc7bd8bbcef73",
+            "93b975d07682e0dc",
+            "29c7035f2b64c9ee",
+            "1fab07d3bee9859b",
+            "3c566edeb1840c6f",
+            "bc57cbd9bc3705f1",
+            "caefdf89c30a9316",
+            "caefdf89c30a9316",
+            "1b3b3b48906cf8ff",
+            "5d7b207a4bd4397b",
+            "7c93b953f53f496b",
+            "f2199c0b73a65161",
+            "586116d509af3c65",
+            "cafcfe6a23f2d30a",
+            "cafcfe6a23f2d30a",
+            "f3a1e2d34406faeb"
+          ],
+          "candidates": [
+            "scripted-1"
+          ]
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 3,
+              "n": 3,
+              "open": true,
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:04Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 15,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:04Z",
+      "epoch": 3,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 3,
+        "step": 2,
+        "pos": 15,
+        "entries": [],
+        "processed": [],
+        "meter": {
+          "steps": 1
+        },
+        "final": true,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 3,
+              "n": 3
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:04Z"
+      }
+    },
+    {
+      "pos": 16,
+      "entry": "outbox",
+      "kind": "reply",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": {
+        "text": "ok"
+      },
+      "at": "2026-10-04T12:00:04Z",
+      "epoch": 3,
+      "fork_point": true
+    },
+    {
+      "pos": 17,
+      "entry": "message",
+      "kind": "user_msg",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 17,
+      "payload": {
+        "text": "we enter the hall"
+      },
+      "at": "2026-10-04T12:00:05Z",
+      "epoch": 4,
+      "fork_point": true,
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 18,
+      "entry": "processed",
+      "kind": "user_msg",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 17,
+      "payload": {
+        "text": "we enter the hall"
+      },
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4
+    },
+    {
+      "pos": 19,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 4,
+        "step": 1,
+        "pos": 19,
+        "entries": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "we enter the hall"
+              }
+            ],
+            "arbor": {
+              "kind": "user_msg",
+              "seq": 17,
+              "speaker": {
+                "participant": "p2",
+                "role": "player"
+              }
+            }
+          },
+          {
+            "type": "function_call",
+            "status": "completed",
+            "callId": "call-3-1",
+            "name": "note",
+            "arguments": "{\"text\":\"the duke is late\"}",
+            "arbor": {
+              "served": {
+                "provider": "scripted",
+                "model": "scripted-1",
+                "rank": 0
+              },
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_1e1b37fac5aba43e039eb8112221101666c2b3d38fabde3d1104d2026f1c12e6",
+              "digest": {
+                "context_hash": "eaaa0c57014109c53986d3deb3739394",
+                "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+                "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+                "items": {
+                  "history": 4,
+                  "journal": 0,
+                  "pending": 1,
+                  "total": 6
+                },
+                "chars": 7833,
+                "tools": [
+                  "get_time",
+                  "spawn",
+                  "join",
+                  "close",
+                  "send",
+                  "artifact_list",
+                  "artifact_pin",
+                  "artifact_unpin",
+                  "artifact_write",
+                  "artifact_patch",
+                  "artifact_delete",
+                  "read",
+                  "remember",
+                  "forget",
+                  "recall",
+                  "note"
+                ],
+                "tool_schemas": [
+                  "efddc7bd8bbcef73",
+                  "93b975d07682e0dc",
+                  "29c7035f2b64c9ee",
+                  "1fab07d3bee9859b",
+                  "3c566edeb1840c6f",
+                  "bc57cbd9bc3705f1",
+                  "caefdf89c30a9316",
+                  "caefdf89c30a9316",
+                  "1b3b3b48906cf8ff",
+                  "5d7b207a4bd4397b",
+                  "7c93b953f53f496b",
+                  "f2199c0b73a65161",
+                  "586116d509af3c65",
+                  "cafcfe6a23f2d30a",
+                  "cafcfe6a23f2d30a",
+                  "f3a1e2d34406faeb"
+                ],
+                "candidates": [
+                  "scripted-1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function_call",
+            "status": "completed",
+            "callId": "call-3-2",
+            "name": "remember",
+            "arguments": "{\"key\":\"house\",\"text\":\"Describe rooms in two sentences.\"}"
+          },
+          {
+            "type": "function_call",
+            "status": "completed",
+            "callId": "call-3-3",
+            "name": "remember",
+            "arguments": "{\"key\":\"clue\",\"text\":\"The players noticed the cold hearth.\"}"
+          },
+          {
+            "type": "function_call",
+            "status": "completed",
+            "callId": "call-3-4",
+            "name": "artifact_write",
+            "arguments": "{\"content\":\"A map of the hall: two doors, one hearth.\",\"kind\":\"handout\",\"name\":\"hall-map\"}"
+          }
+        ],
+        "processed": [
+          17
+        ],
+        "meter": {
+          "cost_micros": 1234,
+          "model_calls": 1,
+          "model_micros": 1234,
+          "steps": 1,
+          "tokens_in": 120,
+          "tokens_out": 30
+        },
+        "cost": {
+          "llm_micros": 1234,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "llm",
+              "name": "scripted-1",
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_1e1b37fac5aba43e039eb8112221101666c2b3d38fabde3d1104d2026f1c12e6"
+            }
+          ]
+        },
+        "digest": {
+          "context_hash": "eaaa0c57014109c53986d3deb3739394",
+          "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+          "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+          "items": {
+            "history": 4,
+            "journal": 0,
+            "pending": 1,
+            "total": 6
+          },
+          "chars": 7833,
+          "tools": [
+            "get_time",
+            "spawn",
+            "join",
+            "close",
+            "send",
+            "artifact_list",
+            "artifact_pin",
+            "artifact_unpin",
+            "artifact_write",
+            "artifact_patch",
+            "artifact_delete",
+            "read",
+            "remember",
+            "forget",
+            "recall",
+            "note"
+          ],
+          "tool_schemas": [
+            "efddc7bd8bbcef73",
+            "93b975d07682e0dc",
+            "29c7035f2b64c9ee",
+            "1fab07d3bee9859b",
+            "3c566edeb1840c6f",
+            "bc57cbd9bc3705f1",
+            "caefdf89c30a9316",
+            "caefdf89c30a9316",
+            "1b3b3b48906cf8ff",
+            "5d7b207a4bd4397b",
+            "7c93b953f53f496b",
+            "f2199c0b73a65161",
+            "586116d509af3c65",
+            "cafcfe6a23f2d30a",
+            "cafcfe6a23f2d30a",
+            "f3a1e2d34406faeb"
+          ],
+          "candidates": [
+            "scripted-1"
+          ]
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.state",
+            "body": {
+              "sha256": "a997df33bee337fcfe005b833ae77561c5f56a72640e4afe79ff44eee674a827",
+              "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 4,
+              "n": 4,
+              "open": true,
+              "pending": [
+                "call-3-1",
+                "call-3-2",
+                "call-3-3",
+                "call-3-4"
+              ],
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:06Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 20,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 4,
+        "step": 2,
+        "pos": 20,
+        "entries": [
+          {
+            "type": "function_call_result",
+            "status": "completed",
+            "callId": "call-3-1",
+            "name": "note",
+            "output": "{\"ok\":true}",
+            "arbor": {
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          }
+        ],
+        "processed": [],
+        "meter": {
+          "steps": 1,
+          "tool_calls": 1,
+          "unpriced_calls": 1
+        },
+        "cost": {
+          "llm_micros": 0,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "tool",
+              "name": "note",
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          ]
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 4,
+              "n": 4,
+              "open": true,
+              "pending": [
+                "call-3-2",
+                "call-3-3",
+                "call-3-4"
+              ],
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:06Z"
+      }
+    },
+    {
+      "pos": 21,
+      "entry": "event",
+      "kind": "fixtures.noted",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": {
+        "text": "the duke is late"
+      },
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4,
+      "fork_point": true
+    },
+    {
+      "pos": 22,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 4,
+        "step": 3,
+        "pos": 22,
+        "entries": [
+          {
+            "type": "function_call_result",
+            "status": "completed",
+            "callId": "call-3-2",
+            "name": "remember",
+            "output": "{\"key\":\"house\",\"remembered\":true,\"scope\":\"app/all\",\"version\":1}",
+            "arbor": {
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          }
+        ],
+        "processed": [],
+        "meter": {
+          "steps": 1,
+          "tool_calls": 1,
+          "unpriced_calls": 1
+        },
+        "cost": {
+          "llm_micros": 0,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "tool",
+              "name": "remember",
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          ]
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 4,
+              "n": 4,
+              "open": true,
+              "pending": [
+                "call-3-3",
+                "call-3-4"
+              ],
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:06Z"
+      }
+    },
+    {
+      "pos": 23,
+      "entry": "event",
+      "kind": "memory.note",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": {
+        "key": "house",
+        "op": "remember",
+        "scope": "app/all"
+      },
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4,
+      "fork_point": true
+    },
+    {
+      "pos": 24,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 4,
+        "step": 4,
+        "pos": 24,
+        "entries": [
+          {
+            "type": "function_call_result",
+            "status": "completed",
+            "callId": "call-3-3",
+            "name": "remember",
+            "output": "{\"key\":\"clue\",\"remembered\":true,\"scope\":\"session/actor\",\"version\":1}",
+            "arbor": {
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          }
+        ],
+        "processed": [],
+        "meter": {
+          "steps": 1,
+          "tool_calls": 1,
+          "unpriced_calls": 1
+        },
+        "cost": {
+          "llm_micros": 0,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "tool",
+              "name": "remember",
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          ]
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 4,
+              "n": 4,
+              "open": true,
+              "pending": [
+                "call-3-4"
+              ],
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:06Z"
+      }
+    },
+    {
+      "pos": 25,
+      "entry": "event",
+      "kind": "memory.note",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": {
+        "key": "clue",
+        "op": "remember",
+        "scope": "session/actor"
+      },
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4,
+      "fork_point": true
+    },
+    {
+      "pos": 26,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 4,
+        "step": 5,
+        "pos": 26,
+        "entries": [
+          {
+            "type": "function_call_result",
+            "status": "completed",
+            "callId": "call-3-4",
+            "name": "artifact_write",
+            "output": "{\"bytes\":41,\"kind\":\"handout\",\"name\":\"hall-map\",\"ref\":\"handout/hall-map@1\",\"version\":1}",
+            "arbor": {
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          }
+        ],
+        "processed": [],
+        "meter": {
+          "steps": 1,
+          "tool_calls": 1,
+          "unpriced_calls": 1
+        },
+        "cost": {
+          "llm_micros": 0,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "tool",
+              "name": "artifact_write",
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          ]
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 4,
+              "n": 4,
+              "open": true,
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:06Z"
+      }
+    },
+    {
+      "pos": 27,
+      "entry": "event",
+      "kind": "artifact_written",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "kind": "handout",
+        "name": "hall-map",
+        "scope": "session:fixtures.00000000-0000-4000-8000-000000000001",
+        "version": 1,
+        "ref": "art_c579ccacbaa6d1e0c619fb5f0676e93fdc0beabf83e9f965861b25a43b57f6a0",
+        "bytes": 41,
+        "by": "fixtures.00000000-0000-4000-8000-000000000002"
+      },
+      "at": "2026-10-04T12:00:06Z",
+      "epoch": 4,
+      "fork_point": true
+    },
+    {
+      "pos": 28,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:07Z",
+      "epoch": 4,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 4,
+        "step": 6,
+        "pos": 28,
+        "entries": [
+          {
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "The hall is quiet; a map lies on the table."
+              }
+            ],
+            "arbor": {
+              "served": {
+                "provider": "scripted",
+                "model": "scripted-1",
+                "rank": 0
+              },
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_85eb10146ec8dc27112e6c0864f2a472002d62187416a5073c786594d7360bc5",
+              "digest": {
+                "context_hash": "6c967bf991c1416c94decbaf990f5d6f",
+                "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+                "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+                "items": {
+                  "history": 4,
+                  "journal": 9,
+                  "pending": 0,
+                  "total": 15
+                },
+                "chars": 8646,
+                "tools": [
+                  "get_time",
+                  "spawn",
+                  "join",
+                  "close",
+                  "send",
+                  "artifact_list",
+                  "artifact_pin",
+                  "artifact_unpin",
+                  "artifact_write",
+                  "artifact_patch",
+                  "artifact_delete",
+                  "read",
+                  "remember",
+                  "forget",
+                  "recall",
+                  "note"
+                ],
+                "tool_schemas": [
+                  "efddc7bd8bbcef73",
+                  "93b975d07682e0dc",
+                  "29c7035f2b64c9ee",
+                  "1fab07d3bee9859b",
+                  "3c566edeb1840c6f",
+                  "bc57cbd9bc3705f1",
+                  "caefdf89c30a9316",
+                  "caefdf89c30a9316",
+                  "1b3b3b48906cf8ff",
+                  "5d7b207a4bd4397b",
+                  "7c93b953f53f496b",
+                  "f2199c0b73a65161",
+                  "586116d509af3c65",
+                  "cafcfe6a23f2d30a",
+                  "cafcfe6a23f2d30a",
+                  "f3a1e2d34406faeb"
+                ],
+                "candidates": [
+                  "scripted-1"
+                ],
+                "notes": true
+              }
+            }
+          }
+        ],
+        "processed": [],
+        "meter": {
+          "cost_micros": 1234,
+          "model_calls": 1,
+          "model_micros": 1234,
+          "steps": 1,
+          "tokens_in": 120,
+          "tokens_out": 30
+        },
+        "cost": {
+          "llm_micros": 1234,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "llm",
+              "name": "scripted-1",
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_85eb10146ec8dc27112e6c0864f2a472002d62187416a5073c786594d7360bc5"
+            }
+          ]
+        },
+        "digest": {
+          "context_hash": "6c967bf991c1416c94decbaf990f5d6f",
+          "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+          "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+          "items": {
+            "history": 4,
+            "journal": 9,
+            "pending": 0,
+            "total": 15
+          },
+          "chars": 8646,
+          "tools": [
+            "get_time",
+            "spawn",
+            "join",
+            "close",
+            "send",
+            "artifact_list",
+            "artifact_pin",
+            "artifact_unpin",
+            "artifact_write",
+            "artifact_patch",
+            "artifact_delete",
+            "read",
+            "remember",
+            "forget",
+            "recall",
+            "note"
+          ],
+          "tool_schemas": [
+            "efddc7bd8bbcef73",
+            "93b975d07682e0dc",
+            "29c7035f2b64c9ee",
+            "1fab07d3bee9859b",
+            "3c566edeb1840c6f",
+            "bc57cbd9bc3705f1",
+            "caefdf89c30a9316",
+            "caefdf89c30a9316",
+            "1b3b3b48906cf8ff",
+            "5d7b207a4bd4397b",
+            "7c93b953f53f496b",
+            "f2199c0b73a65161",
+            "586116d509af3c65",
+            "cafcfe6a23f2d30a",
+            "cafcfe6a23f2d30a",
+            "f3a1e2d34406faeb"
+          ],
+          "candidates": [
+            "scripted-1"
+          ],
+          "notes": true
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 4,
+              "n": 4,
+              "open": true,
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:07Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 29,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:07Z",
+      "epoch": 4,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 4,
+        "step": 7,
+        "pos": 29,
+        "entries": [],
+        "processed": [],
+        "meter": {
+          "steps": 1
+        },
+        "final": true,
+        "notes": [
+          {
+            "type": "arbor.state",
+            "body": {
+              "sha256": "a997df33bee337fcfe005b833ae77561c5f56a72640e4afe79ff44eee674a827",
+              "before": "a997df33bee337fcfe005b833ae77561c5f56a72640e4afe79ff44eee674a827"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 4,
+              "n": 4
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:07Z"
+      }
+    },
+    {
+      "pos": 30,
+      "entry": "outbox",
+      "kind": "reply",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": {
+        "text": "The hall is quiet; a map lies on the table."
+      },
+      "at": "2026-10-04T12:00:07Z",
+      "epoch": 4,
+      "fork_point": true,
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 31,
+      "entry": "message",
+      "kind": "boot",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "seq": 31,
+      "payload": {},
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 1
+    },
+    {
+      "pos": 32,
+      "entry": "event",
+      "kind": "instance_opened",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "payload": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000006",
+        "definition": "whisperer",
+        "key": "player"
+      },
+      "at": "2026-10-04T12:00:08Z",
+      "fork_point": true
+    },
+    {
+      "pos": 33,
+      "entry": "message",
+      "kind": "user_msg",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "seq": 33,
+      "payload": {
+        "text": "anything odd here?"
+      },
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 2,
+      "fork_point": true,
+      "speaker": {
+        "participant": "p3",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 34,
+      "entry": "processed",
+      "kind": "boot",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "seq": 31,
+      "payload": {},
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 1
+    },
+    {
+      "pos": 35,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "payload": null,
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 1,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000006",
+        "epoch": 1,
+        "step": 1,
+        "pos": 35,
+        "entries": [],
+        "processed": [
+          31
+        ],
+        "meter": {
+          "steps": 1
+        },
+        "final": true,
+        "notes": [
+          {
+            "type": "arbor.state",
+            "body": {
+              "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 1,
+              "n": 1
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:08Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 36,
+      "entry": "processed",
+      "kind": "user_msg",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "seq": 33,
+      "payload": {
+        "text": "anything odd here?"
+      },
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 2
+    },
+    {
+      "pos": 37,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "payload": null,
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 2,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000006",
+        "epoch": 2,
+        "step": 1,
+        "pos": 37,
+        "entries": [
+          {
+            "role": "call",
+            "name": "lookup",
+            "result": {
+              "found": "a loose flagstone"
+            }
+          }
+        ],
+        "processed": [
+          33
+        ],
+        "meter": {
+          "steps": 1
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 2,
+              "n": 2,
+              "open": true,
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:08Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 38,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "payload": null,
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 2,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000006",
+        "epoch": 2,
+        "step": 2,
+        "pos": 38,
+        "entries": [],
+        "processed": [],
+        "meter": {
+          "steps": 1
+        },
+        "final": true,
+        "notes": [
+          {
+            "type": "arbor.state",
+            "body": {
+              "sha256": "8346fa2167a144486c2cb219c1677d00140a75f1c8c3cd84e658a6b7e5561b40",
+              "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 2,
+              "n": 2
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:08Z"
+      }
+    },
+    {
+      "pos": 39,
+      "entry": "outbox",
+      "kind": "reply",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "payload": {
+        "text": "heard by all"
+      },
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 2,
+      "speaker": {
+        "participant": "p3",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 40,
+      "entry": "outbox",
+      "kind": "whisper",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "payload": {
+        "text": "psst, p1: the flagstone"
+      },
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 2,
+      "speaker": {
+        "participant": "p3",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 41,
+      "entry": "outbox",
+      "kind": "whisper",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "payload": {
+        "text": "psst, Ana: the flagstone"
+      },
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 2,
+      "speaker": {
+        "participant": "p3",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 42,
+      "entry": "outbox",
+      "kind": "whisper",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "payload": {
+        "text": "psst, Bo: the flagstone"
+      },
+      "at": "2026-10-04T12:00:08Z",
+      "epoch": 2,
+      "fork_point": true,
+      "speaker": {
+        "participant": "p3",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 43,
+      "entry": "message",
+      "kind": "user_msg",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 43,
+      "payload": {
+        "text": "send a scout to the north door"
+      },
+      "at": "2026-10-04T12:00:09Z",
+      "epoch": 5,
+      "fork_point": true,
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 44,
+      "entry": "processed",
+      "kind": "user_msg",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 43,
+      "payload": {
+        "text": "send a scout to the north door"
+      },
+      "at": "2026-10-04T12:00:10Z",
+      "epoch": 5
+    },
+    {
+      "pos": 45,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:10Z",
+      "epoch": 5,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 5,
+        "step": 1,
+        "pos": 45,
+        "entries": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "send a scout to the north door"
+              }
+            ],
+            "arbor": {
+              "kind": "user_msg",
+              "seq": 43,
+              "speaker": {
+                "participant": "p2",
+                "role": "player"
+              }
+            }
+          },
+          {
+            "type": "function_call",
+            "status": "completed",
+            "callId": "call-5-1",
+            "name": "spawn",
+            "arguments": "{\"name\":\"north-door\",\"task\":\"Look at the north door.\",\"template\":\"scout\"}",
+            "arbor": {
+              "served": {
+                "provider": "scripted",
+                "model": "scripted-1",
+                "rank": 0
+              },
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_2b7178a843e0e516e0c594082d32994bbf8bd9ba8860fb68d61808c0c9d62b05",
+              "digest": {
+                "context_hash": "fcd7eb6e9f475d6afe0ef02957e04f40",
+                "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+                "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+                "items": {
+                  "history": 14,
+                  "journal": 0,
+                  "pending": 1,
+                  "total": 17
+                },
+                "chars": 8732,
+                "tools": [
+                  "get_time",
+                  "spawn",
+                  "join",
+                  "close",
+                  "send",
+                  "artifact_list",
+                  "artifact_pin",
+                  "artifact_unpin",
+                  "artifact_write",
+                  "artifact_patch",
+                  "artifact_delete",
+                  "read",
+                  "remember",
+                  "forget",
+                  "recall",
+                  "note"
+                ],
+                "tool_schemas": [
+                  "efddc7bd8bbcef73",
+                  "93b975d07682e0dc",
+                  "29c7035f2b64c9ee",
+                  "1fab07d3bee9859b",
+                  "3c566edeb1840c6f",
+                  "bc57cbd9bc3705f1",
+                  "caefdf89c30a9316",
+                  "caefdf89c30a9316",
+                  "1b3b3b48906cf8ff",
+                  "5d7b207a4bd4397b",
+                  "7c93b953f53f496b",
+                  "f2199c0b73a65161",
+                  "586116d509af3c65",
+                  "cafcfe6a23f2d30a",
+                  "cafcfe6a23f2d30a",
+                  "f3a1e2d34406faeb"
+                ],
+                "candidates": [
+                  "scripted-1"
+                ],
+                "notes": true
+              }
+            }
+          }
+        ],
+        "processed": [
+          43
+        ],
+        "meter": {
+          "cost_micros": 1234,
+          "model_calls": 1,
+          "model_micros": 1234,
+          "steps": 1,
+          "tokens_in": 120,
+          "tokens_out": 30
+        },
+        "cost": {
+          "llm_micros": 1234,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "llm",
+              "name": "scripted-1",
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_2b7178a843e0e516e0c594082d32994bbf8bd9ba8860fb68d61808c0c9d62b05"
+            }
+          ]
+        },
+        "digest": {
+          "context_hash": "fcd7eb6e9f475d6afe0ef02957e04f40",
+          "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+          "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+          "items": {
+            "history": 14,
+            "journal": 0,
+            "pending": 1,
+            "total": 17
+          },
+          "chars": 8732,
+          "tools": [
+            "get_time",
+            "spawn",
+            "join",
+            "close",
+            "send",
+            "artifact_list",
+            "artifact_pin",
+            "artifact_unpin",
+            "artifact_write",
+            "artifact_patch",
+            "artifact_delete",
+            "read",
+            "remember",
+            "forget",
+            "recall",
+            "note"
+          ],
+          "tool_schemas": [
+            "efddc7bd8bbcef73",
+            "93b975d07682e0dc",
+            "29c7035f2b64c9ee",
+            "1fab07d3bee9859b",
+            "3c566edeb1840c6f",
+            "bc57cbd9bc3705f1",
+            "caefdf89c30a9316",
+            "caefdf89c30a9316",
+            "1b3b3b48906cf8ff",
+            "5d7b207a4bd4397b",
+            "7c93b953f53f496b",
+            "f2199c0b73a65161",
+            "586116d509af3c65",
+            "cafcfe6a23f2d30a",
+            "cafcfe6a23f2d30a",
+            "f3a1e2d34406faeb"
+          ],
+          "candidates": [
+            "scripted-1"
+          ],
+          "notes": true
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.state",
+            "body": {
+              "sha256": "40e01ba402e1d5fd75fe56f4169fdff3881d6cbbb92a7f3809f5ef312c7e1d9a",
+              "before": "a997df33bee337fcfe005b833ae77561c5f56a72640e4afe79ff44eee674a827"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 5,
+              "n": 5,
+              "open": true,
+              "pending": [
+                "call-5-1"
+              ],
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:10Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 46,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:10Z",
+      "epoch": 5,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 5,
+        "step": 2,
+        "pos": 46,
+        "entries": [
+          {
+            "type": "function_call_result",
+            "status": "completed",
+            "callId": "call-5-1",
+            "name": "spawn",
+            "output": "{\"child_id\":\"fixtures.00000000-0000-4000-8000-000000000011\",\"name\":\"north-door\",\"template\":\"scout\"}",
+            "arbor": {
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          }
+        ],
+        "processed": [],
+        "meter": {
+          "steps": 1,
+          "tool_calls": 1,
+          "unpriced_calls": 1
+        },
+        "cost": {
+          "llm_micros": 0,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "tool",
+              "name": "spawn",
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          ]
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.bound",
+            "body": [
+              {
+                "binding": "fixtures.00000000-0000-4000-8000-000000000011:spawn",
+                "address": "fixtures.00000000-0000-4000-8000-000000000011",
+                "actor": "fixtures.00000000-0000-4000-8000-000000000002",
+                "types": [
+                  "child_report",
+                  "child_event",
+                  "cap_reached"
+                ],
+                "op": "spawn"
+              }
+            ]
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 5,
+              "n": 5,
+              "open": true,
+              "owed": [
+                "fixtures.00000000-0000-4000-8000-000000000011"
+              ],
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:10Z"
+      }
+    },
+    {
+      "pos": 47,
+      "entry": "event",
+      "kind": "spawn",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": {
+        "caps": [],
+        "child": "fixtures.00000000-0000-4000-8000-000000000011",
+        "definition": "fixtures:scout:0.1.0-dev.1",
+        "granted": []
+      },
+      "at": "2026-10-04T12:00:10Z",
+      "epoch": 5
+    },
+    {
+      "pos": 48,
+      "entry": "message",
+      "kind": "boot",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "seq": 48,
+      "payload": {
+        "task": "Look at the north door.",
+        "from": "fixtures.00000000-0000-4000-8000-000000000002",
+        "from_urn": "fixtures:table:0.1.0-dev.1"
+      },
+      "at": "2026-10-04T12:00:10Z",
+      "epoch": 1,
+      "fork_point": true,
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 49,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:11Z",
+      "epoch": 5,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 5,
+        "step": 3,
+        "pos": 49,
+        "entries": [
+          {
+            "type": "function_call",
+            "status": "completed",
+            "callId": "call-6-1",
+            "name": "join",
+            "arguments": "{\"child_ids\":[\"north-door\"]}",
+            "arbor": {
+              "served": {
+                "provider": "scripted",
+                "model": "scripted-1",
+                "rank": 0
+              },
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_ec2dfeda4ce09f9c9d6e25845874a893b20ec3df8f582310cba55b54f60c5874",
+              "digest": {
+                "context_hash": "f2162e051fae712c03af0bfe58645d45",
+                "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+                "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+                "items": {
+                  "history": 14,
+                  "journal": 3,
+                  "pending": 0,
+                  "total": 20
+                },
+                "chars": 9021,
+                "tools": [
+                  "get_time",
+                  "spawn",
+                  "join",
+                  "close",
+                  "send",
+                  "artifact_list",
+                  "artifact_pin",
+                  "artifact_unpin",
+                  "artifact_write",
+                  "artifact_patch",
+                  "artifact_delete",
+                  "read",
+                  "remember",
+                  "forget",
+                  "recall",
+                  "note"
+                ],
+                "tool_schemas": [
+                  "efddc7bd8bbcef73",
+                  "93b975d07682e0dc",
+                  "29c7035f2b64c9ee",
+                  "1fab07d3bee9859b",
+                  "3c566edeb1840c6f",
+                  "bc57cbd9bc3705f1",
+                  "caefdf89c30a9316",
+                  "caefdf89c30a9316",
+                  "1b3b3b48906cf8ff",
+                  "5d7b207a4bd4397b",
+                  "7c93b953f53f496b",
+                  "f2199c0b73a65161",
+                  "586116d509af3c65",
+                  "cafcfe6a23f2d30a",
+                  "cafcfe6a23f2d30a",
+                  "f3a1e2d34406faeb"
+                ],
+                "candidates": [
+                  "scripted-1"
+                ],
+                "notes": true
+              }
+            }
+          }
+        ],
+        "processed": [],
+        "meter": {
+          "cost_micros": 1234,
+          "model_calls": 1,
+          "model_micros": 1234,
+          "steps": 1,
+          "tokens_in": 120,
+          "tokens_out": 30
+        },
+        "cost": {
+          "llm_micros": 1234,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "llm",
+              "name": "scripted-1",
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_ec2dfeda4ce09f9c9d6e25845874a893b20ec3df8f582310cba55b54f60c5874"
+            }
+          ]
+        },
+        "digest": {
+          "context_hash": "f2162e051fae712c03af0bfe58645d45",
+          "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+          "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+          "items": {
+            "history": 14,
+            "journal": 3,
+            "pending": 0,
+            "total": 20
+          },
+          "chars": 9021,
+          "tools": [
+            "get_time",
+            "spawn",
+            "join",
+            "close",
+            "send",
+            "artifact_list",
+            "artifact_pin",
+            "artifact_unpin",
+            "artifact_write",
+            "artifact_patch",
+            "artifact_delete",
+            "read",
+            "remember",
+            "forget",
+            "recall",
+            "note"
+          ],
+          "tool_schemas": [
+            "efddc7bd8bbcef73",
+            "93b975d07682e0dc",
+            "29c7035f2b64c9ee",
+            "1fab07d3bee9859b",
+            "3c566edeb1840c6f",
+            "bc57cbd9bc3705f1",
+            "caefdf89c30a9316",
+            "caefdf89c30a9316",
+            "1b3b3b48906cf8ff",
+            "5d7b207a4bd4397b",
+            "7c93b953f53f496b",
+            "f2199c0b73a65161",
+            "586116d509af3c65",
+            "cafcfe6a23f2d30a",
+            "cafcfe6a23f2d30a",
+            "f3a1e2d34406faeb"
+          ],
+          "candidates": [
+            "scripted-1"
+          ],
+          "notes": true
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.state",
+            "body": {
+              "sha256": "bbd865b2c5602aaee2f5ba890886a1ebb616023bacf0367132bb11327874c75b",
+              "before": "40e01ba402e1d5fd75fe56f4169fdff3881d6cbbb92a7f3809f5ef312c7e1d9a"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 5,
+              "n": 5,
+              "open": true,
+              "owed": [
+                "fixtures.00000000-0000-4000-8000-000000000011"
+              ],
+              "pending": [
+                "call-6-1"
+              ],
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:11Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 50,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:11Z",
+      "epoch": 5,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 5,
+        "step": 4,
+        "pos": 50,
+        "entries": [
+          {
+            "type": "function_call_result",
+            "status": "completed",
+            "callId": "call-6-1",
+            "name": "join",
+            "output": "{\"deadline\":\"2026-10-04T12:02:11Z\",\"waiting\":[\"north-door\"]}",
+            "arbor": {
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          }
+        ],
+        "processed": [],
+        "meter": {
+          "steps": 1,
+          "tool_calls": 1,
+          "unpriced_calls": 1
+        },
+        "cost": {
+          "llm_micros": 0,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "tool",
+              "name": "join",
+              "cost": {
+                "priced": false,
+                "total_micros": null,
+                "source": "unpriced"
+              }
+            }
+          ]
+        },
+        "final": true,
+        "notes": [
+          {
+            "type": "arbor.state",
+            "body": {
+              "sha256": "40a55bd0780341930199163b031538c3aa305aac87a1c3f91eaf9f71d4fe7a74",
+              "before": "bbd865b2c5602aaee2f5ba890886a1ebb616023bacf0367132bb11327874c75b"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 5,
+              "n": 5,
+              "open": true,
+              "owed": [
+                "fixtures.00000000-0000-4000-8000-000000000011"
+              ]
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:11Z"
+      }
+    },
+    {
+      "pos": 51,
+      "entry": "message",
+      "kind": "wake",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 51,
+      "payload": {
+        "kind": "join-timeout",
+        "join": "00000000-0000-4000-8000-000000000013",
+        "children": [
+          "fixtures.00000000-0000-4000-8000-000000000011"
+        ],
+        "text": "join timed out after 2m0s; not every child has reported. Answer with what you have."
+      },
+      "at": "2026-10-04T12:00:11Z",
+      "epoch": 6,
+      "fork_point": true,
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 52,
+      "entry": "processed",
+      "kind": "boot",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "seq": 48,
+      "payload": {
+        "task": "Look at the north door.",
+        "from": "fixtures.00000000-0000-4000-8000-000000000002",
+        "from_urn": "fixtures:table:0.1.0-dev.1"
+      },
+      "at": "2026-10-04T12:00:12Z",
+      "epoch": 1
+    },
+    {
+      "pos": 53,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "payload": null,
+      "at": "2026-10-04T12:00:12Z",
+      "epoch": 1,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000011",
+        "epoch": 1,
+        "step": 1,
+        "pos": 53,
+        "entries": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Task from fixtures:table:0.1.0-dev.1: Look at the north door."
+              }
+            ],
+            "arbor": {
+              "kind": "boot",
+              "from": "fixtures.00000000-0000-4000-8000-000000000002",
+              "seq": 48
+            }
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Report: two guards at the north door."
+              }
+            ],
+            "arbor": {
+              "served": {
+                "provider": "scripted",
+                "model": "scripted-1",
+                "rank": 0
+              },
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_8d9f680b0d3cc5ece372fecc1094f2ae6de51069b198745618ea1c90a23f4c19",
+              "digest": {
+                "context_hash": "32ae0c8f6ce16304c18b06ac40242a2f",
+                "tools_hash": "16437aed25d1bf664ee859ccbb663e0d",
+                "items": {
+                  "history": 0,
+                  "journal": 0,
+                  "pending": 1,
+                  "total": 2
+                },
+                "chars": 2869,
+                "tools": [
+                  "get_time",
+                  "send",
+                  "remember",
+                  "forget",
+                  "recall",
+                  "set_status"
+                ],
+                "tool_schemas": [
+                  "efddc7bd8bbcef73",
+                  "3c566edeb1840c6f",
+                  "586116d509af3c65",
+                  "cafcfe6a23f2d30a",
+                  "cafcfe6a23f2d30a",
+                  "47322e476d1ed207"
+                ],
+                "candidates": [
+                  "scripted-1"
+                ],
+                "notes": true
+              }
+            }
+          }
+        ],
+        "processed": [
+          48
+        ],
+        "meter": {
+          "cost_micros": 1234,
+          "model_calls": 1,
+          "model_micros": 1234,
+          "steps": 1,
+          "tokens_in": 120,
+          "tokens_out": 30
+        },
+        "cost": {
+          "llm_micros": 1234,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "llm",
+              "name": "scripted-1",
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_8d9f680b0d3cc5ece372fecc1094f2ae6de51069b198745618ea1c90a23f4c19"
+            }
+          ]
+        },
+        "digest": {
+          "context_hash": "32ae0c8f6ce16304c18b06ac40242a2f",
+          "tools_hash": "16437aed25d1bf664ee859ccbb663e0d",
+          "items": {
+            "history": 0,
+            "journal": 0,
+            "pending": 1,
+            "total": 2
+          },
+          "chars": 2869,
+          "tools": [
+            "get_time",
+            "send",
+            "remember",
+            "forget",
+            "recall",
+            "set_status"
+          ],
+          "tool_schemas": [
+            "efddc7bd8bbcef73",
+            "3c566edeb1840c6f",
+            "586116d509af3c65",
+            "cafcfe6a23f2d30a",
+            "cafcfe6a23f2d30a",
+            "47322e476d1ed207"
+          ],
+          "candidates": [
+            "scripted-1"
+          ],
+          "notes": true
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "loop.tools_changed",
+            "body": {
+              "agent_id": "fixtures.00000000-0000-4000-8000-000000000011",
+              "added": [
+                {
+                  "name": "get_time",
+                  "schema_hash": "efddc7bd8bbcef73"
+                },
+                {
+                  "name": "send",
+                  "schema_hash": "3c566edeb1840c6f"
+                },
+                {
+                  "name": "remember",
+                  "schema_hash": "586116d509af3c65"
+                },
+                {
+                  "name": "forget",
+                  "schema_hash": "cafcfe6a23f2d30a"
+                },
+                {
+                  "name": "recall",
+                  "schema_hash": "cafcfe6a23f2d30a"
+                },
+                {
+                  "name": "set_status",
+                  "schema_hash": "47322e476d1ed207"
+                }
+              ],
+              "removed": [],
+              "hash": "16437aed25d1bf664ee859ccbb663e0d"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 1,
+              "n": 1,
+              "open": true,
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:12Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 54,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "payload": null,
+      "at": "2026-10-04T12:00:12Z",
+      "epoch": 1,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000011",
+        "epoch": 1,
+        "step": 2,
+        "pos": 54,
+        "entries": [],
+        "processed": [],
+        "meter": {
+          "steps": 1
+        },
+        "final": true,
+        "notes": [
+          {
+            "type": "arbor.state",
+            "body": {
+              "sha256": "f4f7e62deffd4fd3574de0d4381ac2aa2eb142f2a4d101a303787fa6225db4eb",
+              "before": "9b9eae89b6fc8c0ff31bdd9ae183380883b4f6206bb075d6c81c20239e4c0dbf"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 1,
+              "n": 1
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:12Z"
+      }
+    },
+    {
+      "pos": 55,
+      "entry": "outbox",
+      "kind": "child_report",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "payload": {
+        "exit_reason": "completed",
+        "text": "Report: two guards at the north door."
+      },
+      "at": "2026-10-04T12:00:12Z",
+      "epoch": 1,
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 56,
+      "entry": "event",
+      "kind": "status",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "payload": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000011",
+        "text": "reported",
+        "by": "platform"
+      },
+      "at": "2026-10-04T12:00:12Z",
+      "epoch": 1
+    },
+    {
+      "pos": 57,
+      "entry": "message",
+      "kind": "child_report",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 57,
+      "payload": {
+        "exit_reason": "completed",
+        "text": "Report: two guards at the north door."
+      },
+      "at": "2026-10-04T12:00:12Z",
+      "epoch": 6,
+      "fork_point": true,
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      }
+    },
+    {
+      "pos": 58,
+      "entry": "processed",
+      "kind": "child_report",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 57,
+      "payload": {
+        "exit_reason": "completed",
+        "text": "Report: two guards at the north door."
+      },
+      "at": "2026-10-04T12:00:13Z",
+      "epoch": 6
+    },
+    {
+      "pos": 59,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:13Z",
+      "epoch": 6,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 6,
+        "step": 1,
+        "pos": 59,
+        "entries": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Report: two guards at the north door."
+              }
+            ],
+            "arbor": {
+              "kind": "child_report",
+              "from": "fixtures.00000000-0000-4000-8000-000000000011",
+              "seq": 57
+            }
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "The scout is back: two guards hold the north door."
+              }
+            ],
+            "arbor": {
+              "served": {
+                "provider": "scripted",
+                "model": "scripted-1",
+                "rank": 0
+              },
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_0c57a8685286aec690ab77f553be337ed8ea863476b5197b24787cd9d6cba83d",
+              "digest": {
+                "context_hash": "3aed64587e568fc0b1fcda44b4266178",
+                "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+                "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+                "items": {
+                  "history": 19,
+                  "journal": 0,
+                  "pending": 1,
+                  "total": 23
+                },
+                "chars": 9216,
+                "tools": [
+                  "get_time",
+                  "spawn",
+                  "join",
+                  "close",
+                  "send",
+                  "artifact_list",
+                  "artifact_pin",
+                  "artifact_unpin",
+                  "artifact_write",
+                  "artifact_patch",
+                  "artifact_delete",
+                  "read",
+                  "remember",
+                  "forget",
+                  "recall",
+                  "note"
+                ],
+                "tool_schemas": [
+                  "efddc7bd8bbcef73",
+                  "93b975d07682e0dc",
+                  "29c7035f2b64c9ee",
+                  "1fab07d3bee9859b",
+                  "3c566edeb1840c6f",
+                  "bc57cbd9bc3705f1",
+                  "caefdf89c30a9316",
+                  "caefdf89c30a9316",
+                  "1b3b3b48906cf8ff",
+                  "5d7b207a4bd4397b",
+                  "7c93b953f53f496b",
+                  "f2199c0b73a65161",
+                  "586116d509af3c65",
+                  "cafcfe6a23f2d30a",
+                  "cafcfe6a23f2d30a",
+                  "f3a1e2d34406faeb"
+                ],
+                "candidates": [
+                  "scripted-1"
+                ],
+                "notes": true
+              }
+            }
+          }
+        ],
+        "processed": [
+          57
+        ],
+        "meter": {
+          "cost_micros": 1234,
+          "model_calls": 1,
+          "model_micros": 1234,
+          "steps": 1,
+          "tokens_in": 120,
+          "tokens_out": 30
+        },
+        "cost": {
+          "llm_micros": 1234,
+          "tool_micros": 0,
+          "calls": [
+            {
+              "kind": "llm",
+              "name": "scripted-1",
+              "usage": {
+                "input": 120,
+                "output": 30,
+                "cache_read": 0,
+                "cache_write": 0,
+                "reasoning": 0
+              },
+              "cost": {
+                "priced": true,
+                "total_micros": 1234,
+                "input_micros": 0,
+                "output_micros": 0,
+                "cache_read_micros": 0,
+                "cache_write_micros": 0,
+                "reasoning_micros": 0,
+                "source": "fixtures"
+              },
+              "exchange": "art_0c57a8685286aec690ab77f553be337ed8ea863476b5197b24787cd9d6cba83d"
+            }
+          ]
+        },
+        "digest": {
+          "context_hash": "3aed64587e568fc0b1fcda44b4266178",
+          "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+          "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+          "items": {
+            "history": 19,
+            "journal": 0,
+            "pending": 1,
+            "total": 23
+          },
+          "chars": 9216,
+          "tools": [
+            "get_time",
+            "spawn",
+            "join",
+            "close",
+            "send",
+            "artifact_list",
+            "artifact_pin",
+            "artifact_unpin",
+            "artifact_write",
+            "artifact_patch",
+            "artifact_delete",
+            "read",
+            "remember",
+            "forget",
+            "recall",
+            "note"
+          ],
+          "tool_schemas": [
+            "efddc7bd8bbcef73",
+            "93b975d07682e0dc",
+            "29c7035f2b64c9ee",
+            "1fab07d3bee9859b",
+            "3c566edeb1840c6f",
+            "bc57cbd9bc3705f1",
+            "caefdf89c30a9316",
+            "caefdf89c30a9316",
+            "1b3b3b48906cf8ff",
+            "5d7b207a4bd4397b",
+            "7c93b953f53f496b",
+            "f2199c0b73a65161",
+            "586116d509af3c65",
+            "cafcfe6a23f2d30a",
+            "cafcfe6a23f2d30a",
+            "f3a1e2d34406faeb"
+          ],
+          "candidates": [
+            "scripted-1"
+          ],
+          "notes": true
+        },
+        "final": false,
+        "notes": [
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 5,
+              "n": 5,
+              "open": true,
+              "turn_open": true
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:13Z"
+      },
+      "fork_point": true
+    },
+    {
+      "pos": 60,
+      "entry": "step",
+      "kind": "",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": null,
+      "at": "2026-10-04T12:00:13Z",
+      "epoch": 6,
+      "step": {
+        "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+        "epoch": 6,
+        "step": 2,
+        "pos": 60,
+        "entries": [],
+        "processed": [],
+        "meter": {
+          "steps": 1
+        },
+        "final": true,
+        "notes": [
+          {
+            "type": "arbor.state",
+            "body": {
+              "sha256": "8f06718b8a8157c40ee9795e9fd24a80675afa986cc4a077ce7c096a487a691b",
+              "before": "40a55bd0780341930199163b031538c3aa305aac87a1c3f91eaf9f71d4fe7a74"
+            }
+          },
+          {
+            "type": "arbor.activity",
+            "body": {
+              "epoch": 5,
+              "n": 5
+            }
+          }
+        ],
+        "committed_at": "2026-10-04T12:00:13Z"
+      }
+    },
+    {
+      "pos": 61,
+      "entry": "withdrawn",
+      "kind": "wake",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "seq": 51,
+      "payload": {
+        "kind": "join-timeout",
+        "join": "00000000-0000-4000-8000-000000000013",
+        "children": [
+          "fixtures.00000000-0000-4000-8000-000000000011"
+        ],
+        "text": "join timed out after 2m0s; not every child has reported. Answer with what you have."
+      },
+      "at": "2026-10-04T12:00:13Z",
+      "epoch": 6
+    },
+    {
+      "pos": 62,
+      "entry": "outbox",
+      "kind": "reply",
+      "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "payload": {
+        "text": "The scout is back: two guards hold the north door."
+      },
+      "at": "2026-10-04T12:00:13Z",
+      "epoch": 6,
+      "fork_point": true,
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 1,
+      "step": 1,
+      "pos": 4,
+      "entries": [
+        {
+          "kind": "boot",
+          "payload": {},
+          "role": "user",
+          "seq": 1
+        }
+      ],
+      "processed": [
+        1
+      ],
+      "meter": {
+        "steps": 1
+      },
+      "final": true,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 1,
+            "n": 1
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:00Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 2,
+      "step": 1,
+      "pos": 8,
+      "entries": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "{\"participant\":\"p2\",\"role\":\"player\",\"subject\":\"ana\",\"audience\":\"player\",\"name\":\"Ana\",\"type\":\"participant_joined\"}"
+            }
+          ],
+          "arbor": {
+            "kind": "client_event",
+            "seq": 6
+          }
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "ok"
+            }
+          ],
+          "arbor": {
+            "served": {
+              "provider": "scripted",
+              "model": "scripted-1",
+              "rank": 0
+            },
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_f866cbf85d14f1a378f79b5767080a8cfcdb08082a3e8247f0b5dff937e789d8",
+            "digest": {
+              "context_hash": "36cb279145f4f39e20edd1629ede478c",
+              "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+              "items": {
+                "history": 0,
+                "journal": 0,
+                "pending": 1,
+                "total": 2
+              },
+              "chars": 7783,
+              "tools": [
+                "get_time",
+                "spawn",
+                "join",
+                "close",
+                "send",
+                "artifact_list",
+                "artifact_pin",
+                "artifact_unpin",
+                "artifact_write",
+                "artifact_patch",
+                "artifact_delete",
+                "read",
+                "remember",
+                "forget",
+                "recall",
+                "note"
+              ],
+              "tool_schemas": [
+                "efddc7bd8bbcef73",
+                "93b975d07682e0dc",
+                "29c7035f2b64c9ee",
+                "1fab07d3bee9859b",
+                "3c566edeb1840c6f",
+                "bc57cbd9bc3705f1",
+                "caefdf89c30a9316",
+                "caefdf89c30a9316",
+                "1b3b3b48906cf8ff",
+                "5d7b207a4bd4397b",
+                "7c93b953f53f496b",
+                "f2199c0b73a65161",
+                "586116d509af3c65",
+                "cafcfe6a23f2d30a",
+                "cafcfe6a23f2d30a",
+                "f3a1e2d34406faeb"
+              ],
+              "candidates": [
+                "scripted-1"
+              ]
+            }
+          }
+        }
+      ],
+      "processed": [
+        6
+      ],
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 1,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "cost": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "llm",
+            "name": "scripted-1",
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_f866cbf85d14f1a378f79b5767080a8cfcdb08082a3e8247f0b5dff937e789d8"
+          }
+        ]
+      },
+      "digest": {
+        "context_hash": "36cb279145f4f39e20edd1629ede478c",
+        "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+        "items": {
+          "history": 0,
+          "journal": 0,
+          "pending": 1,
+          "total": 2
+        },
+        "chars": 7783,
+        "tools": [
+          "get_time",
+          "spawn",
+          "join",
+          "close",
+          "send",
+          "artifact_list",
+          "artifact_pin",
+          "artifact_unpin",
+          "artifact_write",
+          "artifact_patch",
+          "artifact_delete",
+          "read",
+          "remember",
+          "forget",
+          "recall",
+          "note"
+        ],
+        "tool_schemas": [
+          "efddc7bd8bbcef73",
+          "93b975d07682e0dc",
+          "29c7035f2b64c9ee",
+          "1fab07d3bee9859b",
+          "3c566edeb1840c6f",
+          "bc57cbd9bc3705f1",
+          "caefdf89c30a9316",
+          "caefdf89c30a9316",
+          "1b3b3b48906cf8ff",
+          "5d7b207a4bd4397b",
+          "7c93b953f53f496b",
+          "f2199c0b73a65161",
+          "586116d509af3c65",
+          "cafcfe6a23f2d30a",
+          "cafcfe6a23f2d30a",
+          "f3a1e2d34406faeb"
+        ],
+        "candidates": [
+          "scripted-1"
+        ]
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "loop.tools_changed",
+          "body": {
+            "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+            "added": [
+              {
+                "name": "get_time",
+                "schema_hash": "efddc7bd8bbcef73"
+              },
+              {
+                "name": "spawn",
+                "schema_hash": "93b975d07682e0dc"
+              },
+              {
+                "name": "join",
+                "schema_hash": "29c7035f2b64c9ee"
+              },
+              {
+                "name": "close",
+                "schema_hash": "1fab07d3bee9859b"
+              },
+              {
+                "name": "send",
+                "schema_hash": "3c566edeb1840c6f"
+              },
+              {
+                "name": "artifact_list",
+                "schema_hash": "bc57cbd9bc3705f1"
+              },
+              {
+                "name": "artifact_pin",
+                "schema_hash": "caefdf89c30a9316"
+              },
+              {
+                "name": "artifact_unpin",
+                "schema_hash": "caefdf89c30a9316"
+              },
+              {
+                "name": "artifact_write",
+                "schema_hash": "1b3b3b48906cf8ff"
+              },
+              {
+                "name": "artifact_patch",
+                "schema_hash": "5d7b207a4bd4397b"
+              },
+              {
+                "name": "artifact_delete",
+                "schema_hash": "7c93b953f53f496b"
+              },
+              {
+                "name": "read",
+                "schema_hash": "f2199c0b73a65161"
+              },
+              {
+                "name": "remember",
+                "schema_hash": "586116d509af3c65"
+              },
+              {
+                "name": "forget",
+                "schema_hash": "cafcfe6a23f2d30a"
+              },
+              {
+                "name": "recall",
+                "schema_hash": "cafcfe6a23f2d30a"
+              },
+              {
+                "name": "note",
+                "schema_hash": "f3a1e2d34406faeb"
+              }
+            ],
+            "removed": [],
+            "hash": "9a2b2fe30b891fd4cadca5bcf685cddc"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 2,
+            "n": 2,
+            "open": true,
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:02Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 2,
+      "step": 2,
+      "pos": 9,
+      "entries": [],
+      "processed": [],
+      "meter": {
+        "steps": 1
+      },
+      "final": true,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 2,
+            "n": 2
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:02Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 3,
+      "step": 1,
+      "pos": 14,
+      "entries": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "{\"participant\":\"p3\",\"role\":\"player\",\"subject\":\"bo\",\"audience\":\"player\",\"name\":\"Bo\",\"type\":\"participant_joined\"}"
+            }
+          ],
+          "arbor": {
+            "kind": "client_event",
+            "seq": 12
+          }
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "ok"
+            }
+          ],
+          "arbor": {
+            "served": {
+              "provider": "scripted",
+              "model": "scripted-1",
+              "rank": 0
+            },
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_59788e77a8cb270b80322ef90f9758388aa2ab5d78c06d3016515094e81e17db",
+            "digest": {
+              "context_hash": "1b65f58d9aadcc5257b90f00f60a434a",
+              "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+              "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+              "items": {
+                "history": 2,
+                "journal": 0,
+                "pending": 1,
+                "total": 4
+              },
+              "chars": 7801,
+              "tools": [
+                "get_time",
+                "spawn",
+                "join",
+                "close",
+                "send",
+                "artifact_list",
+                "artifact_pin",
+                "artifact_unpin",
+                "artifact_write",
+                "artifact_patch",
+                "artifact_delete",
+                "read",
+                "remember",
+                "forget",
+                "recall",
+                "note"
+              ],
+              "tool_schemas": [
+                "efddc7bd8bbcef73",
+                "93b975d07682e0dc",
+                "29c7035f2b64c9ee",
+                "1fab07d3bee9859b",
+                "3c566edeb1840c6f",
+                "bc57cbd9bc3705f1",
+                "caefdf89c30a9316",
+                "caefdf89c30a9316",
+                "1b3b3b48906cf8ff",
+                "5d7b207a4bd4397b",
+                "7c93b953f53f496b",
+                "f2199c0b73a65161",
+                "586116d509af3c65",
+                "cafcfe6a23f2d30a",
+                "cafcfe6a23f2d30a",
+                "f3a1e2d34406faeb"
+              ],
+              "candidates": [
+                "scripted-1"
+              ]
+            }
+          }
+        }
+      ],
+      "processed": [
+        12
+      ],
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 1,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "cost": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "llm",
+            "name": "scripted-1",
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_59788e77a8cb270b80322ef90f9758388aa2ab5d78c06d3016515094e81e17db"
+          }
+        ]
+      },
+      "digest": {
+        "context_hash": "1b65f58d9aadcc5257b90f00f60a434a",
+        "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+        "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+        "items": {
+          "history": 2,
+          "journal": 0,
+          "pending": 1,
+          "total": 4
+        },
+        "chars": 7801,
+        "tools": [
+          "get_time",
+          "spawn",
+          "join",
+          "close",
+          "send",
+          "artifact_list",
+          "artifact_pin",
+          "artifact_unpin",
+          "artifact_write",
+          "artifact_patch",
+          "artifact_delete",
+          "read",
+          "remember",
+          "forget",
+          "recall",
+          "note"
+        ],
+        "tool_schemas": [
+          "efddc7bd8bbcef73",
+          "93b975d07682e0dc",
+          "29c7035f2b64c9ee",
+          "1fab07d3bee9859b",
+          "3c566edeb1840c6f",
+          "bc57cbd9bc3705f1",
+          "caefdf89c30a9316",
+          "caefdf89c30a9316",
+          "1b3b3b48906cf8ff",
+          "5d7b207a4bd4397b",
+          "7c93b953f53f496b",
+          "f2199c0b73a65161",
+          "586116d509af3c65",
+          "cafcfe6a23f2d30a",
+          "cafcfe6a23f2d30a",
+          "f3a1e2d34406faeb"
+        ],
+        "candidates": [
+          "scripted-1"
+        ]
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 3,
+            "n": 3,
+            "open": true,
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:04Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 3,
+      "step": 2,
+      "pos": 15,
+      "entries": [],
+      "processed": [],
+      "meter": {
+        "steps": 1
+      },
+      "final": true,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 3,
+            "n": 3
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:04Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 4,
+      "step": 1,
+      "pos": 19,
+      "entries": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "we enter the hall"
+            }
+          ],
+          "arbor": {
+            "kind": "user_msg",
+            "seq": 17,
+            "speaker": {
+              "participant": "p2",
+              "role": "player"
+            }
+          }
+        },
+        {
+          "type": "function_call",
+          "status": "completed",
+          "callId": "call-3-1",
+          "name": "note",
+          "arguments": "{\"text\":\"the duke is late\"}",
+          "arbor": {
+            "served": {
+              "provider": "scripted",
+              "model": "scripted-1",
+              "rank": 0
+            },
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_1e1b37fac5aba43e039eb8112221101666c2b3d38fabde3d1104d2026f1c12e6",
+            "digest": {
+              "context_hash": "eaaa0c57014109c53986d3deb3739394",
+              "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+              "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+              "items": {
+                "history": 4,
+                "journal": 0,
+                "pending": 1,
+                "total": 6
+              },
+              "chars": 7833,
+              "tools": [
+                "get_time",
+                "spawn",
+                "join",
+                "close",
+                "send",
+                "artifact_list",
+                "artifact_pin",
+                "artifact_unpin",
+                "artifact_write",
+                "artifact_patch",
+                "artifact_delete",
+                "read",
+                "remember",
+                "forget",
+                "recall",
+                "note"
+              ],
+              "tool_schemas": [
+                "efddc7bd8bbcef73",
+                "93b975d07682e0dc",
+                "29c7035f2b64c9ee",
+                "1fab07d3bee9859b",
+                "3c566edeb1840c6f",
+                "bc57cbd9bc3705f1",
+                "caefdf89c30a9316",
+                "caefdf89c30a9316",
+                "1b3b3b48906cf8ff",
+                "5d7b207a4bd4397b",
+                "7c93b953f53f496b",
+                "f2199c0b73a65161",
+                "586116d509af3c65",
+                "cafcfe6a23f2d30a",
+                "cafcfe6a23f2d30a",
+                "f3a1e2d34406faeb"
+              ],
+              "candidates": [
+                "scripted-1"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function_call",
+          "status": "completed",
+          "callId": "call-3-2",
+          "name": "remember",
+          "arguments": "{\"key\":\"house\",\"text\":\"Describe rooms in two sentences.\"}"
+        },
+        {
+          "type": "function_call",
+          "status": "completed",
+          "callId": "call-3-3",
+          "name": "remember",
+          "arguments": "{\"key\":\"clue\",\"text\":\"The players noticed the cold hearth.\"}"
+        },
+        {
+          "type": "function_call",
+          "status": "completed",
+          "callId": "call-3-4",
+          "name": "artifact_write",
+          "arguments": "{\"content\":\"A map of the hall: two doors, one hearth.\",\"kind\":\"handout\",\"name\":\"hall-map\"}"
+        }
+      ],
+      "processed": [
+        17
+      ],
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 1,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "cost": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "llm",
+            "name": "scripted-1",
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_1e1b37fac5aba43e039eb8112221101666c2b3d38fabde3d1104d2026f1c12e6"
+          }
+        ]
+      },
+      "digest": {
+        "context_hash": "eaaa0c57014109c53986d3deb3739394",
+        "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+        "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+        "items": {
+          "history": 4,
+          "journal": 0,
+          "pending": 1,
+          "total": 6
+        },
+        "chars": 7833,
+        "tools": [
+          "get_time",
+          "spawn",
+          "join",
+          "close",
+          "send",
+          "artifact_list",
+          "artifact_pin",
+          "artifact_unpin",
+          "artifact_write",
+          "artifact_patch",
+          "artifact_delete",
+          "read",
+          "remember",
+          "forget",
+          "recall",
+          "note"
+        ],
+        "tool_schemas": [
+          "efddc7bd8bbcef73",
+          "93b975d07682e0dc",
+          "29c7035f2b64c9ee",
+          "1fab07d3bee9859b",
+          "3c566edeb1840c6f",
+          "bc57cbd9bc3705f1",
+          "caefdf89c30a9316",
+          "caefdf89c30a9316",
+          "1b3b3b48906cf8ff",
+          "5d7b207a4bd4397b",
+          "7c93b953f53f496b",
+          "f2199c0b73a65161",
+          "586116d509af3c65",
+          "cafcfe6a23f2d30a",
+          "cafcfe6a23f2d30a",
+          "f3a1e2d34406faeb"
+        ],
+        "candidates": [
+          "scripted-1"
+        ]
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.state",
+          "body": {
+            "sha256": "a997df33bee337fcfe005b833ae77561c5f56a72640e4afe79ff44eee674a827",
+            "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 4,
+            "n": 4,
+            "open": true,
+            "pending": [
+              "call-3-1",
+              "call-3-2",
+              "call-3-3",
+              "call-3-4"
+            ],
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:06Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 4,
+      "step": 2,
+      "pos": 20,
+      "entries": [
+        {
+          "type": "function_call_result",
+          "status": "completed",
+          "callId": "call-3-1",
+          "name": "note",
+          "output": "{\"ok\":true}",
+          "arbor": {
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        }
+      ],
+      "processed": [],
+      "meter": {
+        "steps": 1,
+        "tool_calls": 1,
+        "unpriced_calls": 1
+      },
+      "cost": {
+        "llm_micros": 0,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "tool",
+            "name": "note",
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        ]
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 4,
+            "n": 4,
+            "open": true,
+            "pending": [
+              "call-3-2",
+              "call-3-3",
+              "call-3-4"
+            ],
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:06Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 4,
+      "step": 3,
+      "pos": 22,
+      "entries": [
+        {
+          "type": "function_call_result",
+          "status": "completed",
+          "callId": "call-3-2",
+          "name": "remember",
+          "output": "{\"key\":\"house\",\"remembered\":true,\"scope\":\"app/all\",\"version\":1}",
+          "arbor": {
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        }
+      ],
+      "processed": [],
+      "meter": {
+        "steps": 1,
+        "tool_calls": 1,
+        "unpriced_calls": 1
+      },
+      "cost": {
+        "llm_micros": 0,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "tool",
+            "name": "remember",
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        ]
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 4,
+            "n": 4,
+            "open": true,
+            "pending": [
+              "call-3-3",
+              "call-3-4"
+            ],
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:06Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 4,
+      "step": 4,
+      "pos": 24,
+      "entries": [
+        {
+          "type": "function_call_result",
+          "status": "completed",
+          "callId": "call-3-3",
+          "name": "remember",
+          "output": "{\"key\":\"clue\",\"remembered\":true,\"scope\":\"session/actor\",\"version\":1}",
+          "arbor": {
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        }
+      ],
+      "processed": [],
+      "meter": {
+        "steps": 1,
+        "tool_calls": 1,
+        "unpriced_calls": 1
+      },
+      "cost": {
+        "llm_micros": 0,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "tool",
+            "name": "remember",
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        ]
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 4,
+            "n": 4,
+            "open": true,
+            "pending": [
+              "call-3-4"
+            ],
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:06Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 4,
+      "step": 5,
+      "pos": 26,
+      "entries": [
+        {
+          "type": "function_call_result",
+          "status": "completed",
+          "callId": "call-3-4",
+          "name": "artifact_write",
+          "output": "{\"bytes\":41,\"kind\":\"handout\",\"name\":\"hall-map\",\"ref\":\"handout/hall-map@1\",\"version\":1}",
+          "arbor": {
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        }
+      ],
+      "processed": [],
+      "meter": {
+        "steps": 1,
+        "tool_calls": 1,
+        "unpriced_calls": 1
+      },
+      "cost": {
+        "llm_micros": 0,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "tool",
+            "name": "artifact_write",
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        ]
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 4,
+            "n": 4,
+            "open": true,
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:06Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 4,
+      "step": 6,
+      "pos": 28,
+      "entries": [
+        {
+          "type": "message",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "The hall is quiet; a map lies on the table."
+            }
+          ],
+          "arbor": {
+            "served": {
+              "provider": "scripted",
+              "model": "scripted-1",
+              "rank": 0
+            },
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_85eb10146ec8dc27112e6c0864f2a472002d62187416a5073c786594d7360bc5",
+            "digest": {
+              "context_hash": "6c967bf991c1416c94decbaf990f5d6f",
+              "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+              "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+              "items": {
+                "history": 4,
+                "journal": 9,
+                "pending": 0,
+                "total": 15
+              },
+              "chars": 8646,
+              "tools": [
+                "get_time",
+                "spawn",
+                "join",
+                "close",
+                "send",
+                "artifact_list",
+                "artifact_pin",
+                "artifact_unpin",
+                "artifact_write",
+                "artifact_patch",
+                "artifact_delete",
+                "read",
+                "remember",
+                "forget",
+                "recall",
+                "note"
+              ],
+              "tool_schemas": [
+                "efddc7bd8bbcef73",
+                "93b975d07682e0dc",
+                "29c7035f2b64c9ee",
+                "1fab07d3bee9859b",
+                "3c566edeb1840c6f",
+                "bc57cbd9bc3705f1",
+                "caefdf89c30a9316",
+                "caefdf89c30a9316",
+                "1b3b3b48906cf8ff",
+                "5d7b207a4bd4397b",
+                "7c93b953f53f496b",
+                "f2199c0b73a65161",
+                "586116d509af3c65",
+                "cafcfe6a23f2d30a",
+                "cafcfe6a23f2d30a",
+                "f3a1e2d34406faeb"
+              ],
+              "candidates": [
+                "scripted-1"
+              ],
+              "notes": true
+            }
+          }
+        }
+      ],
+      "processed": [],
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 1,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "cost": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "llm",
+            "name": "scripted-1",
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_85eb10146ec8dc27112e6c0864f2a472002d62187416a5073c786594d7360bc5"
+          }
+        ]
+      },
+      "digest": {
+        "context_hash": "6c967bf991c1416c94decbaf990f5d6f",
+        "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+        "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+        "items": {
+          "history": 4,
+          "journal": 9,
+          "pending": 0,
+          "total": 15
+        },
+        "chars": 8646,
+        "tools": [
+          "get_time",
+          "spawn",
+          "join",
+          "close",
+          "send",
+          "artifact_list",
+          "artifact_pin",
+          "artifact_unpin",
+          "artifact_write",
+          "artifact_patch",
+          "artifact_delete",
+          "read",
+          "remember",
+          "forget",
+          "recall",
+          "note"
+        ],
+        "tool_schemas": [
+          "efddc7bd8bbcef73",
+          "93b975d07682e0dc",
+          "29c7035f2b64c9ee",
+          "1fab07d3bee9859b",
+          "3c566edeb1840c6f",
+          "bc57cbd9bc3705f1",
+          "caefdf89c30a9316",
+          "caefdf89c30a9316",
+          "1b3b3b48906cf8ff",
+          "5d7b207a4bd4397b",
+          "7c93b953f53f496b",
+          "f2199c0b73a65161",
+          "586116d509af3c65",
+          "cafcfe6a23f2d30a",
+          "cafcfe6a23f2d30a",
+          "f3a1e2d34406faeb"
+        ],
+        "candidates": [
+          "scripted-1"
+        ],
+        "notes": true
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 4,
+            "n": 4,
+            "open": true,
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:07Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 4,
+      "step": 7,
+      "pos": 29,
+      "entries": [],
+      "processed": [],
+      "meter": {
+        "steps": 1
+      },
+      "final": true,
+      "notes": [
+        {
+          "type": "arbor.state",
+          "body": {
+            "sha256": "a997df33bee337fcfe005b833ae77561c5f56a72640e4afe79ff44eee674a827",
+            "before": "a997df33bee337fcfe005b833ae77561c5f56a72640e4afe79ff44eee674a827"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 4,
+            "n": 4
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:07Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000006",
+      "epoch": 1,
+      "step": 1,
+      "pos": 35,
+      "entries": [],
+      "processed": [
+        31
+      ],
+      "meter": {
+        "steps": 1
+      },
+      "final": true,
+      "notes": [
+        {
+          "type": "arbor.state",
+          "body": {
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 1,
+            "n": 1
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:08Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000006",
+      "epoch": 2,
+      "step": 1,
+      "pos": 37,
+      "entries": [
+        {
+          "role": "call",
+          "name": "lookup",
+          "result": {
+            "found": "a loose flagstone"
+          }
+        }
+      ],
+      "processed": [
+        33
+      ],
+      "meter": {
+        "steps": 1
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 2,
+            "n": 2,
+            "open": true,
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:08Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000006",
+      "epoch": 2,
+      "step": 2,
+      "pos": 38,
+      "entries": [],
+      "processed": [],
+      "meter": {
+        "steps": 1
+      },
+      "final": true,
+      "notes": [
+        {
+          "type": "arbor.state",
+          "body": {
+            "sha256": "8346fa2167a144486c2cb219c1677d00140a75f1c8c3cd84e658a6b7e5561b40",
+            "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 2,
+            "n": 2
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:08Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 5,
+      "step": 1,
+      "pos": 45,
+      "entries": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "send a scout to the north door"
+            }
+          ],
+          "arbor": {
+            "kind": "user_msg",
+            "seq": 43,
+            "speaker": {
+              "participant": "p2",
+              "role": "player"
+            }
+          }
+        },
+        {
+          "type": "function_call",
+          "status": "completed",
+          "callId": "call-5-1",
+          "name": "spawn",
+          "arguments": "{\"name\":\"north-door\",\"task\":\"Look at the north door.\",\"template\":\"scout\"}",
+          "arbor": {
+            "served": {
+              "provider": "scripted",
+              "model": "scripted-1",
+              "rank": 0
+            },
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_2b7178a843e0e516e0c594082d32994bbf8bd9ba8860fb68d61808c0c9d62b05",
+            "digest": {
+              "context_hash": "fcd7eb6e9f475d6afe0ef02957e04f40",
+              "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+              "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+              "items": {
+                "history": 14,
+                "journal": 0,
+                "pending": 1,
+                "total": 17
+              },
+              "chars": 8732,
+              "tools": [
+                "get_time",
+                "spawn",
+                "join",
+                "close",
+                "send",
+                "artifact_list",
+                "artifact_pin",
+                "artifact_unpin",
+                "artifact_write",
+                "artifact_patch",
+                "artifact_delete",
+                "read",
+                "remember",
+                "forget",
+                "recall",
+                "note"
+              ],
+              "tool_schemas": [
+                "efddc7bd8bbcef73",
+                "93b975d07682e0dc",
+                "29c7035f2b64c9ee",
+                "1fab07d3bee9859b",
+                "3c566edeb1840c6f",
+                "bc57cbd9bc3705f1",
+                "caefdf89c30a9316",
+                "caefdf89c30a9316",
+                "1b3b3b48906cf8ff",
+                "5d7b207a4bd4397b",
+                "7c93b953f53f496b",
+                "f2199c0b73a65161",
+                "586116d509af3c65",
+                "cafcfe6a23f2d30a",
+                "cafcfe6a23f2d30a",
+                "f3a1e2d34406faeb"
+              ],
+              "candidates": [
+                "scripted-1"
+              ],
+              "notes": true
+            }
+          }
+        }
+      ],
+      "processed": [
+        43
+      ],
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 1,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "cost": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "llm",
+            "name": "scripted-1",
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_2b7178a843e0e516e0c594082d32994bbf8bd9ba8860fb68d61808c0c9d62b05"
+          }
+        ]
+      },
+      "digest": {
+        "context_hash": "fcd7eb6e9f475d6afe0ef02957e04f40",
+        "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+        "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+        "items": {
+          "history": 14,
+          "journal": 0,
+          "pending": 1,
+          "total": 17
+        },
+        "chars": 8732,
+        "tools": [
+          "get_time",
+          "spawn",
+          "join",
+          "close",
+          "send",
+          "artifact_list",
+          "artifact_pin",
+          "artifact_unpin",
+          "artifact_write",
+          "artifact_patch",
+          "artifact_delete",
+          "read",
+          "remember",
+          "forget",
+          "recall",
+          "note"
+        ],
+        "tool_schemas": [
+          "efddc7bd8bbcef73",
+          "93b975d07682e0dc",
+          "29c7035f2b64c9ee",
+          "1fab07d3bee9859b",
+          "3c566edeb1840c6f",
+          "bc57cbd9bc3705f1",
+          "caefdf89c30a9316",
+          "caefdf89c30a9316",
+          "1b3b3b48906cf8ff",
+          "5d7b207a4bd4397b",
+          "7c93b953f53f496b",
+          "f2199c0b73a65161",
+          "586116d509af3c65",
+          "cafcfe6a23f2d30a",
+          "cafcfe6a23f2d30a",
+          "f3a1e2d34406faeb"
+        ],
+        "candidates": [
+          "scripted-1"
+        ],
+        "notes": true
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.state",
+          "body": {
+            "sha256": "40e01ba402e1d5fd75fe56f4169fdff3881d6cbbb92a7f3809f5ef312c7e1d9a",
+            "before": "a997df33bee337fcfe005b833ae77561c5f56a72640e4afe79ff44eee674a827"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 5,
+            "n": 5,
+            "open": true,
+            "pending": [
+              "call-5-1"
+            ],
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:10Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 5,
+      "step": 2,
+      "pos": 46,
+      "entries": [
+        {
+          "type": "function_call_result",
+          "status": "completed",
+          "callId": "call-5-1",
+          "name": "spawn",
+          "output": "{\"child_id\":\"fixtures.00000000-0000-4000-8000-000000000011\",\"name\":\"north-door\",\"template\":\"scout\"}",
+          "arbor": {
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        }
+      ],
+      "processed": [],
+      "meter": {
+        "steps": 1,
+        "tool_calls": 1,
+        "unpriced_calls": 1
+      },
+      "cost": {
+        "llm_micros": 0,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "tool",
+            "name": "spawn",
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        ]
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.bound",
+          "body": [
+            {
+              "binding": "fixtures.00000000-0000-4000-8000-000000000011:spawn",
+              "address": "fixtures.00000000-0000-4000-8000-000000000011",
+              "actor": "fixtures.00000000-0000-4000-8000-000000000002",
+              "types": [
+                "child_report",
+                "child_event",
+                "cap_reached"
+              ],
+              "op": "spawn"
+            }
+          ]
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 5,
+            "n": 5,
+            "open": true,
+            "owed": [
+              "fixtures.00000000-0000-4000-8000-000000000011"
+            ],
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:10Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 5,
+      "step": 3,
+      "pos": 49,
+      "entries": [
+        {
+          "type": "function_call",
+          "status": "completed",
+          "callId": "call-6-1",
+          "name": "join",
+          "arguments": "{\"child_ids\":[\"north-door\"]}",
+          "arbor": {
+            "served": {
+              "provider": "scripted",
+              "model": "scripted-1",
+              "rank": 0
+            },
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_ec2dfeda4ce09f9c9d6e25845874a893b20ec3df8f582310cba55b54f60c5874",
+            "digest": {
+              "context_hash": "f2162e051fae712c03af0bfe58645d45",
+              "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+              "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+              "items": {
+                "history": 14,
+                "journal": 3,
+                "pending": 0,
+                "total": 20
+              },
+              "chars": 9021,
+              "tools": [
+                "get_time",
+                "spawn",
+                "join",
+                "close",
+                "send",
+                "artifact_list",
+                "artifact_pin",
+                "artifact_unpin",
+                "artifact_write",
+                "artifact_patch",
+                "artifact_delete",
+                "read",
+                "remember",
+                "forget",
+                "recall",
+                "note"
+              ],
+              "tool_schemas": [
+                "efddc7bd8bbcef73",
+                "93b975d07682e0dc",
+                "29c7035f2b64c9ee",
+                "1fab07d3bee9859b",
+                "3c566edeb1840c6f",
+                "bc57cbd9bc3705f1",
+                "caefdf89c30a9316",
+                "caefdf89c30a9316",
+                "1b3b3b48906cf8ff",
+                "5d7b207a4bd4397b",
+                "7c93b953f53f496b",
+                "f2199c0b73a65161",
+                "586116d509af3c65",
+                "cafcfe6a23f2d30a",
+                "cafcfe6a23f2d30a",
+                "f3a1e2d34406faeb"
+              ],
+              "candidates": [
+                "scripted-1"
+              ],
+              "notes": true
+            }
+          }
+        }
+      ],
+      "processed": [],
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 1,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "cost": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "llm",
+            "name": "scripted-1",
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_ec2dfeda4ce09f9c9d6e25845874a893b20ec3df8f582310cba55b54f60c5874"
+          }
+        ]
+      },
+      "digest": {
+        "context_hash": "f2162e051fae712c03af0bfe58645d45",
+        "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+        "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+        "items": {
+          "history": 14,
+          "journal": 3,
+          "pending": 0,
+          "total": 20
+        },
+        "chars": 9021,
+        "tools": [
+          "get_time",
+          "spawn",
+          "join",
+          "close",
+          "send",
+          "artifact_list",
+          "artifact_pin",
+          "artifact_unpin",
+          "artifact_write",
+          "artifact_patch",
+          "artifact_delete",
+          "read",
+          "remember",
+          "forget",
+          "recall",
+          "note"
+        ],
+        "tool_schemas": [
+          "efddc7bd8bbcef73",
+          "93b975d07682e0dc",
+          "29c7035f2b64c9ee",
+          "1fab07d3bee9859b",
+          "3c566edeb1840c6f",
+          "bc57cbd9bc3705f1",
+          "caefdf89c30a9316",
+          "caefdf89c30a9316",
+          "1b3b3b48906cf8ff",
+          "5d7b207a4bd4397b",
+          "7c93b953f53f496b",
+          "f2199c0b73a65161",
+          "586116d509af3c65",
+          "cafcfe6a23f2d30a",
+          "cafcfe6a23f2d30a",
+          "f3a1e2d34406faeb"
+        ],
+        "candidates": [
+          "scripted-1"
+        ],
+        "notes": true
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.state",
+          "body": {
+            "sha256": "bbd865b2c5602aaee2f5ba890886a1ebb616023bacf0367132bb11327874c75b",
+            "before": "40e01ba402e1d5fd75fe56f4169fdff3881d6cbbb92a7f3809f5ef312c7e1d9a"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 5,
+            "n": 5,
+            "open": true,
+            "owed": [
+              "fixtures.00000000-0000-4000-8000-000000000011"
+            ],
+            "pending": [
+              "call-6-1"
+            ],
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:11Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 5,
+      "step": 4,
+      "pos": 50,
+      "entries": [
+        {
+          "type": "function_call_result",
+          "status": "completed",
+          "callId": "call-6-1",
+          "name": "join",
+          "output": "{\"deadline\":\"2026-10-04T12:02:11Z\",\"waiting\":[\"north-door\"]}",
+          "arbor": {
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        }
+      ],
+      "processed": [],
+      "meter": {
+        "steps": 1,
+        "tool_calls": 1,
+        "unpriced_calls": 1
+      },
+      "cost": {
+        "llm_micros": 0,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "tool",
+            "name": "join",
+            "cost": {
+              "priced": false,
+              "total_micros": null,
+              "source": "unpriced"
+            }
+          }
+        ]
+      },
+      "final": true,
+      "notes": [
+        {
+          "type": "arbor.state",
+          "body": {
+            "sha256": "40a55bd0780341930199163b031538c3aa305aac87a1c3f91eaf9f71d4fe7a74",
+            "before": "bbd865b2c5602aaee2f5ba890886a1ebb616023bacf0367132bb11327874c75b"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 5,
+            "n": 5,
+            "open": true,
+            "owed": [
+              "fixtures.00000000-0000-4000-8000-000000000011"
+            ]
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:11Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000011",
+      "epoch": 1,
+      "step": 1,
+      "pos": 53,
+      "entries": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "Task from fixtures:table:0.1.0-dev.1: Look at the north door."
+            }
+          ],
+          "arbor": {
+            "kind": "boot",
+            "from": "fixtures.00000000-0000-4000-8000-000000000002",
+            "seq": 48
+          }
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Report: two guards at the north door."
+            }
+          ],
+          "arbor": {
+            "served": {
+              "provider": "scripted",
+              "model": "scripted-1",
+              "rank": 0
+            },
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_8d9f680b0d3cc5ece372fecc1094f2ae6de51069b198745618ea1c90a23f4c19",
+            "digest": {
+              "context_hash": "32ae0c8f6ce16304c18b06ac40242a2f",
+              "tools_hash": "16437aed25d1bf664ee859ccbb663e0d",
+              "items": {
+                "history": 0,
+                "journal": 0,
+                "pending": 1,
+                "total": 2
+              },
+              "chars": 2869,
+              "tools": [
+                "get_time",
+                "send",
+                "remember",
+                "forget",
+                "recall",
+                "set_status"
+              ],
+              "tool_schemas": [
+                "efddc7bd8bbcef73",
+                "3c566edeb1840c6f",
+                "586116d509af3c65",
+                "cafcfe6a23f2d30a",
+                "cafcfe6a23f2d30a",
+                "47322e476d1ed207"
+              ],
+              "candidates": [
+                "scripted-1"
+              ],
+              "notes": true
+            }
+          }
+        }
+      ],
+      "processed": [
+        48
+      ],
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 1,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "cost": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "llm",
+            "name": "scripted-1",
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_8d9f680b0d3cc5ece372fecc1094f2ae6de51069b198745618ea1c90a23f4c19"
+          }
+        ]
+      },
+      "digest": {
+        "context_hash": "32ae0c8f6ce16304c18b06ac40242a2f",
+        "tools_hash": "16437aed25d1bf664ee859ccbb663e0d",
+        "items": {
+          "history": 0,
+          "journal": 0,
+          "pending": 1,
+          "total": 2
+        },
+        "chars": 2869,
+        "tools": [
+          "get_time",
+          "send",
+          "remember",
+          "forget",
+          "recall",
+          "set_status"
+        ],
+        "tool_schemas": [
+          "efddc7bd8bbcef73",
+          "3c566edeb1840c6f",
+          "586116d509af3c65",
+          "cafcfe6a23f2d30a",
+          "cafcfe6a23f2d30a",
+          "47322e476d1ed207"
+        ],
+        "candidates": [
+          "scripted-1"
+        ],
+        "notes": true
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "loop.tools_changed",
+          "body": {
+            "agent_id": "fixtures.00000000-0000-4000-8000-000000000011",
+            "added": [
+              {
+                "name": "get_time",
+                "schema_hash": "efddc7bd8bbcef73"
+              },
+              {
+                "name": "send",
+                "schema_hash": "3c566edeb1840c6f"
+              },
+              {
+                "name": "remember",
+                "schema_hash": "586116d509af3c65"
+              },
+              {
+                "name": "forget",
+                "schema_hash": "cafcfe6a23f2d30a"
+              },
+              {
+                "name": "recall",
+                "schema_hash": "cafcfe6a23f2d30a"
+              },
+              {
+                "name": "set_status",
+                "schema_hash": "47322e476d1ed207"
+              }
+            ],
+            "removed": [],
+            "hash": "16437aed25d1bf664ee859ccbb663e0d"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 1,
+            "n": 1,
+            "open": true,
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:12Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000011",
+      "epoch": 1,
+      "step": 2,
+      "pos": 54,
+      "entries": [],
+      "processed": [],
+      "meter": {
+        "steps": 1
+      },
+      "final": true,
+      "notes": [
+        {
+          "type": "arbor.state",
+          "body": {
+            "sha256": "f4f7e62deffd4fd3574de0d4381ac2aa2eb142f2a4d101a303787fa6225db4eb",
+            "before": "9b9eae89b6fc8c0ff31bdd9ae183380883b4f6206bb075d6c81c20239e4c0dbf"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 1,
+            "n": 1
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:12Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 6,
+      "step": 1,
+      "pos": 59,
+      "entries": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "Report: two guards at the north door."
+            }
+          ],
+          "arbor": {
+            "kind": "child_report",
+            "from": "fixtures.00000000-0000-4000-8000-000000000011",
+            "seq": 57
+          }
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "The scout is back: two guards hold the north door."
+            }
+          ],
+          "arbor": {
+            "served": {
+              "provider": "scripted",
+              "model": "scripted-1",
+              "rank": 0
+            },
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_0c57a8685286aec690ab77f553be337ed8ea863476b5197b24787cd9d6cba83d",
+            "digest": {
+              "context_hash": "3aed64587e568fc0b1fcda44b4266178",
+              "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+              "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+              "items": {
+                "history": 19,
+                "journal": 0,
+                "pending": 1,
+                "total": 23
+              },
+              "chars": 9216,
+              "tools": [
+                "get_time",
+                "spawn",
+                "join",
+                "close",
+                "send",
+                "artifact_list",
+                "artifact_pin",
+                "artifact_unpin",
+                "artifact_write",
+                "artifact_patch",
+                "artifact_delete",
+                "read",
+                "remember",
+                "forget",
+                "recall",
+                "note"
+              ],
+              "tool_schemas": [
+                "efddc7bd8bbcef73",
+                "93b975d07682e0dc",
+                "29c7035f2b64c9ee",
+                "1fab07d3bee9859b",
+                "3c566edeb1840c6f",
+                "bc57cbd9bc3705f1",
+                "caefdf89c30a9316",
+                "caefdf89c30a9316",
+                "1b3b3b48906cf8ff",
+                "5d7b207a4bd4397b",
+                "7c93b953f53f496b",
+                "f2199c0b73a65161",
+                "586116d509af3c65",
+                "cafcfe6a23f2d30a",
+                "cafcfe6a23f2d30a",
+                "f3a1e2d34406faeb"
+              ],
+              "candidates": [
+                "scripted-1"
+              ],
+              "notes": true
+            }
+          }
+        }
+      ],
+      "processed": [
+        57
+      ],
+      "meter": {
+        "cost_micros": 1234,
+        "model_calls": 1,
+        "model_micros": 1234,
+        "steps": 1,
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "cost": {
+        "llm_micros": 1234,
+        "tool_micros": 0,
+        "calls": [
+          {
+            "kind": "llm",
+            "name": "scripted-1",
+            "usage": {
+              "input": 120,
+              "output": 30,
+              "cache_read": 0,
+              "cache_write": 0,
+              "reasoning": 0
+            },
+            "cost": {
+              "priced": true,
+              "total_micros": 1234,
+              "input_micros": 0,
+              "output_micros": 0,
+              "cache_read_micros": 0,
+              "cache_write_micros": 0,
+              "reasoning_micros": 0,
+              "source": "fixtures"
+            },
+            "exchange": "art_0c57a8685286aec690ab77f553be337ed8ea863476b5197b24787cd9d6cba83d"
+          }
+        ]
+      },
+      "digest": {
+        "context_hash": "3aed64587e568fc0b1fcda44b4266178",
+        "tools_hash": "9a2b2fe30b891fd4cadca5bcf685cddc",
+        "prefix_hash": "edcb0d697fbaed15b46a74d2de1183f4",
+        "items": {
+          "history": 19,
+          "journal": 0,
+          "pending": 1,
+          "total": 23
+        },
+        "chars": 9216,
+        "tools": [
+          "get_time",
+          "spawn",
+          "join",
+          "close",
+          "send",
+          "artifact_list",
+          "artifact_pin",
+          "artifact_unpin",
+          "artifact_write",
+          "artifact_patch",
+          "artifact_delete",
+          "read",
+          "remember",
+          "forget",
+          "recall",
+          "note"
+        ],
+        "tool_schemas": [
+          "efddc7bd8bbcef73",
+          "93b975d07682e0dc",
+          "29c7035f2b64c9ee",
+          "1fab07d3bee9859b",
+          "3c566edeb1840c6f",
+          "bc57cbd9bc3705f1",
+          "caefdf89c30a9316",
+          "caefdf89c30a9316",
+          "1b3b3b48906cf8ff",
+          "5d7b207a4bd4397b",
+          "7c93b953f53f496b",
+          "f2199c0b73a65161",
+          "586116d509af3c65",
+          "cafcfe6a23f2d30a",
+          "cafcfe6a23f2d30a",
+          "f3a1e2d34406faeb"
+        ],
+        "candidates": [
+          "scripted-1"
+        ],
+        "notes": true
+      },
+      "final": false,
+      "notes": [
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 5,
+            "n": 5,
+            "open": true,
+            "turn_open": true
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:13Z"
+    },
+    {
+      "agent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "epoch": 6,
+      "step": 2,
+      "pos": 60,
+      "entries": [],
+      "processed": [],
+      "meter": {
+        "steps": 1
+      },
+      "final": true,
+      "notes": [
+        {
+          "type": "arbor.state",
+          "body": {
+            "sha256": "8f06718b8a8157c40ee9795e9fd24a80675afa986cc4a077ce7c096a487a691b",
+            "before": "40a55bd0780341930199163b031538c3aa305aac87a1c3f91eaf9f71d4fe7a74"
+          }
+        },
+        {
+          "type": "arbor.activity",
+          "body": {
+            "epoch": 5,
+            "n": 5
+          }
+        }
+      ],
+      "committed_at": "2026-10-04T12:00:13Z"
+    }
+  ],
+  "next": {
+    "after": 62
+  }
+}

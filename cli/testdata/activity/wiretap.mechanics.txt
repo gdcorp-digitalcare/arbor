@@ -1,0 +1,28 @@
+SESSION activity-wiretap.00000000-0000-4000-8000-000000000001   app activity-wiretap   idle
+actors: desk (agent), watcher (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+watcher · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 0ms · 2 steps in 1 turn · 1 model call, 0 tool calls, 73 tokens in, 5 out · $0 · replied
+  ▸ Read a message from a user: “When do you open?”
+
+    Asked the model → replied
+    ◂ 15:34:00 Replied “We open at nine.”
+    Copied a message from a user to watcher: “When do you open?”
+    Copied its `reply` to watcher: “We open at nine.”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+watcher · activity 2 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Read desk's copy of a message from a user: “When do you open?”
+  ▸ Read desk's copy of its `reply`: “We open at nine.”
+
+

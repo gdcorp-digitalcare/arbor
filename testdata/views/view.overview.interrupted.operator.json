@@ -1,0 +1,233 @@
+{
+  "as_of": "2026-10-04T12:00:15Z",
+  "head": {
+    "id": "till.00000000-0000-4000-8000-000000000015",
+    "app": "till",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "till",
+    "status": "running",
+    "state": "waiting",
+    "kind": "live",
+    "created_at": "2026-10-04T12:00:13Z",
+    "elapsed_ms": 2000,
+    "last_activity_at": "2026-10-04T12:00:15Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    },
+    {
+      "key": "name",
+      "value": "the coffee"
+    }
+  ],
+  "spend": {
+    "spent_micros": 1234,
+    "series": [
+      0,
+      1234,
+      1234,
+      1234
+    ],
+    "mode": "normal",
+    "on_exhausted": "finish",
+    "cap_lines": []
+  },
+  "steps": {
+    "count": 4,
+    "turn": {
+      "agent": "till.00000000-0000-4000-8000-000000000016",
+      "actor": "till",
+      "epoch": 3,
+      "step": 1,
+      "session_step": 4,
+      "receiving": false
+    }
+  },
+  "needs_me": [
+    {
+      "kind": "held",
+      "agent": "till.00000000-0000-4000-8000-000000000016",
+      "actor": "till",
+      "call_id": "call-9-1",
+      "tool": "charge",
+      "reason": "approval",
+      "arguments": {
+        "amount": 12
+      },
+      "prompt": "charge was in flight when the node restarted, and whether it took effect is unknown. Run it again? Answer approved to run it again, denied to leave it, or give its result if it already completed.",
+      "interrupted": true,
+      "requested_at": "2026-10-04T12:00:15Z",
+      "expires_at": "2026-10-04T13:00:15Z",
+      "may_answer": true,
+      "state": "waiting",
+      "session_step": 4,
+      "routes": {
+        "answer": "call.answer"
+      }
+    }
+  ],
+  "errors": {
+    "count": 1,
+    "since": "2026-10-04T12:00:13Z"
+  },
+  "participants": [
+    {
+      "id": "p1",
+      "subject": "arbortest",
+      "audience": "service",
+      "role": "user",
+      "joined_at": "2026-10-04T12:00:13Z",
+      "last_active_at": "2026-10-04T12:00:14Z"
+    }
+  ],
+  "actors": [
+    {
+      "id": "till.00000000-0000-4000-8000-000000000016",
+      "name": "till",
+      "definition": "till",
+      "kind": "agent",
+      "instanced": false,
+      "principal": {
+        "kind": "app"
+      },
+      "status": "running",
+      "receiving": false,
+      "epoch": 3,
+      "needs": "held",
+      "held": [
+        "charge"
+      ],
+      "spend": {
+        "own_micros": 1234,
+        "inclusive_micros": 1234,
+        "calls": 1,
+        "tokens_in": 120,
+        "tokens_out": 30,
+        "steps": 4
+      },
+      "last": {
+        "session_step": 4,
+        "at": "2026-10-04T12:00:15Z"
+      },
+      "traffic": {
+        "sent": 1,
+        "received": 3
+      },
+      "inbox": {
+        "waiting": 1
+      },
+      "created_at": "2026-10-04T12:00:13Z",
+      "last_turn_at": "2026-10-04T12:00:15Z"
+    }
+  ],
+  "activity": [
+    {
+      "pos": 74,
+      "at": "2026-10-04T12:00:15Z",
+      "entry": "outbox",
+      "kind": "call_waiting",
+      "from_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 3,
+      "mark": "held"
+    },
+    {
+      "pos": 73,
+      "at": "2026-10-04T12:00:15Z",
+      "entry": "message",
+      "kind": "wake",
+      "from_agent": "till.00000000-0000-4000-8000-000000000016",
+      "to_agent": "till.00000000-0000-4000-8000-000000000016"
+    },
+    {
+      "pos": 72,
+      "at": "2026-10-04T12:00:15Z",
+      "entry": "step",
+      "from_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 3,
+      "step": 1,
+      "session_step": 4,
+      "final": true,
+      "mark": "held"
+    },
+    {
+      "pos": 71,
+      "at": "2026-10-04T12:00:15Z",
+      "entry": "event",
+      "kind": "turn_crashed",
+      "from_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 2,
+      "mark": "failed"
+    },
+    {
+      "pos": 70,
+      "at": "2026-10-04T12:00:15Z",
+      "entry": "step",
+      "from_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 2,
+      "step": 2,
+      "session_step": 3
+    },
+    {
+      "pos": 69,
+      "at": "2026-10-04T12:00:15Z",
+      "entry": "step",
+      "from_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 2,
+      "step": 1,
+      "session_step": 2,
+      "cost_micros": 1234
+    },
+    {
+      "pos": 68,
+      "at": "2026-10-04T12:00:15Z",
+      "entry": "processed",
+      "kind": "user_msg",
+      "to_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 2
+    },
+    {
+      "pos": 67,
+      "at": "2026-10-04T12:00:14Z",
+      "entry": "message",
+      "kind": "user_msg",
+      "to_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 2
+    },
+    {
+      "pos": 66,
+      "at": "2026-10-04T12:00:13Z",
+      "entry": "step",
+      "from_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 1,
+      "final": true
+    },
+    {
+      "pos": 65,
+      "at": "2026-10-04T12:00:13Z",
+      "entry": "processed",
+      "kind": "boot",
+      "to_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 1
+    },
+    {
+      "pos": 64,
+      "at": "2026-10-04T12:00:13Z",
+      "entry": "event",
+      "kind": "participant_joined"
+    },
+    {
+      "pos": 63,
+      "at": "2026-10-04T12:00:13Z",
+      "entry": "message",
+      "kind": "boot",
+      "to_agent": "till.00000000-0000-4000-8000-000000000016",
+      "epoch": 1
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+name: Seatbelt
+
+# The coding module's tests under Seatbelt, the confinement a node on a Mac
+# uses. Every other runner is Linux, so without this nothing in CI runs it
+# (docs/scheduled-work.md, row 19). The runner is the owner's laptop: one
+# runner at background priority, as a user of its own. It is asleep or closed
+# for hours at a time, so this is never a required check: it reports beside
+# the others, and a failure here is read like any other.
+#
+# It runs only for a change that can reach the confinement: the coding module,
+# or the version of the workspace engine in go.mod (the engine reaches Arbor
+# by that line). A go.mod change that leaves that line alone starts the
+# workflow and ends in the first job.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "module/coding/**"
+      - "go.mod"
+      - ".github/workflows/seatbelt.yml"
+  pull_request:
+    paths:
+      - "module/coding/**"
+      - "go.mod"
+      - ".github/workflows/seatbelt.yml"
+  workflow_dispatch:
+
+# A pull request's newer commit cancels its older run; a push to main is a
+# group of its own.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Decides whether the tests run at all. On battery they do not: the laptop
+  # is not drained away from a charger, and the tests' job shows as skipped.
+  power:
+    name: on mains power, and the change reaches the confinement
+    runs-on: [self-hosted, macos, arm64, seatbelt]
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      # two commits: a pull request's merge commit, or main's merge, and its
+      # first parent, which is all the comparison below reads
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if ! pmset -g batt | head -1 | grep -q "AC Power"; then
+            echo "::notice title=On battery; nothing ran::${RUNNER_NAME} is on battery power. The Seatbelt tests did not run for this change; run the workflow by hand when it matters."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT" = workflow_dispatch ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed="$(git diff --name-only HEAD^1 HEAD)"
+          if grep -qE '^(module/coding/|\.github/workflows/seatbelt\.yml$)' <<<"$changed"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif git diff HEAD^1 HEAD -- go.mod | grep -qE '^[+-][[:space:]]*(require[[:space:]]+)?github\.com/loaapp/workspace[[:space:]]'; then
+            echo "the workspace engine's version changed in go.mod"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Nothing here reaches the confinement::go.mod changed and the github.com/loaapp/workspace line did not; the Seatbelt tests did not run."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  seatbelt:
+    name: seatbelt
+    needs: power
+    if: needs.power.outputs.run == 'true'
+    runs-on: [self-hosted, macos, arm64, seatbelt]
+    timeout-minutes: 20
+    env:
+      # a confinement test that finds no working Seatbelt fails, and never
+      # skips (module/coding/sandboxtest reads this)
+      ARBOR_REQUIRE_SANDBOX: seatbelt
+    steps:
+      # The laptop sleeps when it is idle, and a running job is not activity it
+      # counts: the first run here stopped in its setup when the Mac slept. Hold
+      # it awake for as long as this job may run. This works on mains power with
+      # the lid open; a closed lid still sleeps it, and the run waits.
+      - name: keep the Mac awake for this job
+        run: nohup caffeinate -s -t 1500 >/dev/null 2>&1 &
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      - name: this runner can sandbox with Seatbelt
+        run: |
+          if ! out="$(sandbox-exec -p '(version 1)(allow default)' /usr/bin/true 2>&1)"; then
+            echo "::error title=Seatbelt cannot sandbox on ${RUNNER_NAME}::sandbox-exec was refused: ${out}"
+            exit 1
+          fi
+          echo "sandbox-exec sandboxes on ${RUNNER_NAME} ($(sw_vers -productVersion), $(uname -m)) as $(id -un)"
+
+      - name: the coding module's tests under Seatbelt
+        run: go test -count=1 -timeout 15m ./module/coding/...

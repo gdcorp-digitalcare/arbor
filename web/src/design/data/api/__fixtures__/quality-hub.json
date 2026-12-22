@@ -1,0 +1,91 @@
+{
+  "env": "local",
+  "window": {
+    "name": "7d",
+    "since": "2026-11-02T22:44:07.639885Z",
+    "until": "2026-11-09T22:44:07.639885Z",
+    "prior_since": "2026-10-26T22:44:07.639885Z"
+  },
+  "events": [
+    {
+      "component": "experiment",
+      "id": "ad79bba0-1f05-4f52-805e-41ce85fe71e3",
+      "kind": "run_done",
+      "text": "Run f0d24271-a0ce-4bc7-ac91-fd2c35587aa1 of experiment ad79bba0-1f05-4f52-805e-41ce85fe71e3 finished.",
+      "at": "2026-11-09T22:42:53.659081Z"
+    },
+    {
+      "component": "eval",
+      "id": "helpful-reply",
+      "kind": "below_threshold",
+      "text": "Eval helpful-reply is below its threshold on r2: 0.58 over 12 grades, under 0.70.",
+      "at": "2026-11-09T22:40:43.516732Z"
+    },
+    {
+      "component": "monitor",
+      "id": "greeting",
+      "kind": "off_with_dependents",
+      "text": "Monitor greeting is off, and no monitor runs 1 of its evals.",
+      "at": "2026-11-09T22:40:17.117423Z"
+    }
+  ],
+  "counts": {
+    "evals": {
+      "count": 3,
+      "failing": 1
+    },
+    "monitors": {
+      "on": 2,
+      "graded_week": 13,
+      "clipped_week": 0
+    },
+    "experiments": {
+      "open": 1,
+      "awaiting_run": 0,
+      "ready": 0
+    },
+    "benchmarks": {
+      "revision": 2,
+      "good": 0,
+      "acceptable": 1,
+      "poor": 0,
+      "running": 0,
+      "not_run": 0
+    },
+    "probes": {
+      "recent": 1
+    }
+  },
+  "spend": [
+    {
+      "component": "monitors",
+      "micros": 8786,
+      "prior_micros": 0
+    },
+    {
+      "component": "experiment_runs",
+      "micros": 5454,
+      "prior_micros": 0
+    },
+    {
+      "component": "holdout_runs",
+      "micros": 0,
+      "prior_micros": 0
+    },
+    {
+      "component": "benchmark_runs",
+      "micros": 3759,
+      "prior_micros": 0
+    },
+    {
+      "component": "probes",
+      "micros": 0,
+      "prior_micros": 0
+    },
+    {
+      "component": "on_demand",
+      "micros": 457,
+      "prior_micros": 0
+    }
+  ]
+}

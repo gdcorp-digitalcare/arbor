@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call\",\"callId\":\"c3\",\"name\":\"search\",\"namespace\":\"tools.web\",\"arguments\":\"{}\",\"caller\":{\"callerId\":\"p1\",\"type\":\"program\"}}")

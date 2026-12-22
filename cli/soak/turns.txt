@@ -1,0 +1,47 @@
+Hi, I'm Dana. My account email is dana.k@example.org. My bill this month looks higher than usual, can you check it?
+I haven't changed anything. Last month was $42.10 and this month is $58.90. What usually causes a jump like that?
+Please remember this for later: my support PIN hint is "blue heron 1987" and my preferred callback window is Tuesdays 3-5pm Pacific.
+OK. Separately, my domain dana-pottery.com stopped resolving this morning. Where do I start?
+I checked: the nameservers are ns1.hostco.net and ns2.hostco.net. Is that right for your service?
+Three separate questions, please research each one independently: (1) What is a DNS TTL and what value is sensible for a small shop site? (2) What is the difference between an A record and a CNAME? (3) How long does DNS propagation usually take after a nameserver change?
+Thanks. Which of those three matters most for my outage right now?
+Also remember: the shop's launch sale starts on November 14 and I need the site up by November 10 at the latest.
+Can you summarize what we've discussed so far in three bullets?
+Is there a way to get a credit for the outage time?
+Here is the email I got from my registrar, pasted in full: "Dear customer, we are writing to inform you that as part of our scheduled infrastructure maintenance window, which ran from 01:00 to 05:00 UTC, certain legacy nameserver clusters were decommissioned. Domains still delegated to the affected clusters (including ns1.hostco.net and ns2.hostco.net) will need to be updated to the replacement clusters ns-a.hostco.net and ns-b.hostco.net. Until this change is made, resolution for affected domains may fail intermittently or entirely. We apologize for any inconvenience. To update your delegation, log in to your control panel, choose Domains, select the domain, choose Nameservers, and replace the legacy entries. Changes typically take effect within a few hours but may take up to 48 hours to propagate globally depending on resolver caching. If you have DNSSEC enabled, you must also update your DS records after the change, otherwise validating resolvers will treat your domain as bogus. For further assistance contact support quoting reference MX-55102." What should I do?
+I do have DNSSEC turned on. What exactly do I need to do with the DS records?
+How do I know when the change has propagated?
+Unrelated: can I add a second user to my account so my business partner can manage billing?
+His name is Theo Marsh and his email is theo@dana-pottery.com. Can he see invoices but not change DNS?
+Two independent questions for research: (1) What is two-factor authentication and why should a small business enable it? (2) What is a good password policy for a two-person business?
+Got it. Back to billing: is the $16.80 difference maybe a one-time setup fee for something?
+Can you set a label on this session marking that a sale was captured? I just agreed to upgrade to the premium plan.
+What does the premium plan usually include for a small shop?
+Thanks. Write me a short, friendly paragraph I can send to Theo explaining the DNS problem and what I did about it.
+Make it shorter, two sentences.
+What time is it right now in UTC?
+How many days are there between today and my launch sale?
+If the DNS change takes the full 48 hours, will I still be fine for the November 10 deadline?
+What does "bogus" mean for DNSSEC in plain words?
+Can you explain what a DS record is, as if I were twelve?
+What is the registrar's reference number from that email I pasted?
+Quick check: what is my business partner's email again?
+Thanks. Is there anything else I should check before the launch?
+Three independent research questions please: (1) What is a CDN and would a small pottery shop benefit? (2) What is an SSL certificate and how do I know mine is valid? (3) What is uptime monitoring and is there a free option?
+Which of those is the cheapest to do today?
+Remind me what callback window I told you I prefer?
+What was my PIN hint? I forgot it.
+I think the bill increase might be from a domain renewal. Domains renew yearly, right?
+How much does a .com renewal typically cost?
+That would explain about $17. So we are probably fine on billing?
+OK. Let's switch to email: my shop email bounces sometimes. What's an MX record?
+Do I need an SPF record too? What would it look like for a small shop?
+And DKIM and DMARC, in one sentence each?
+Can you give me a checklist of everything we decided today, numbered?
+What was the very first question I asked you today?
+What were last month's and this month's bill amounts I told you?
+What are the two replacement nameservers I need to use?
+Is it safe to change the nameservers and the DS records at the same time, or should I do one first?
+Thanks, that's very helpful. Last thing: what date did I say the launch sale starts, and what's my deadline for the site?
+Please give me a final two-line summary for my records.
+Great, thanks for your help today.

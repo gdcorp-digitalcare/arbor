@@ -1,0 +1,81 @@
+/*
+ * An author's Markdown: read, not scanned, so set as prose at the console's base size and the prose measure; its
+ * headings in the title face no bigger than a step above the body (the page's section title stays the larger); code
+ * in the mono; a table as wide as its columns, scrolling inside itself where it is wider than the column.
+ */
+.md {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: var(--width-prose);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.md p, .md ul, .md ol, .md pre, .md blockquote, .md h3, .md h4, .md h5, .md h6 { margin: 0; }
+.md ul, .md ol { padding-inline-start: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
+.md li > ul, .md li > ol { margin-block-start: var(--space-1); }
+.md h3, .md h4, .md h5, .md h6 {
+  margin-block-start: var(--space-2);
+  font-family: var(--font-title);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+}
+.md h3 { font-size: var(--text-md); line-height: var(--leading-md); }
+.md h4, .md h5, .md h6 { font-size: var(--text-base); line-height: var(--leading-base); }
+.md > :first-child { margin-block-start: 0; }
+.md code { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--ink); }
+/* inline, the code keeps the caller's size */
+.inline code { font-family: var(--font-mono); font-size: inherit; color: inherit; }
+.md pre {
+  padding: var(--space-3);
+  border-radius: var(--radius-surface);
+  background: var(--paper-soft);
+  overflow-x: auto;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.md pre code { font-size: inherit; white-space: pre; }
+.md blockquote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-2) solid var(--rule-strong);
+  color: var(--ink-soft);
+}
+.md a, .inline a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: var(--space-05); }
+.md hr { width: 100%; margin: 0; border: 0; border-top: var(--border-1) solid var(--rule); }
+.md del, .inline del { color: var(--ink-soft); }
+
+/* a task item: its box where the bullet was */
+.task { list-style: none; position: relative; }
+.box {
+  position: absolute;
+  inset-inline-start: calc(var(--space-5) * -1);
+  top: var(--space-1);
+  box-sizing: border-box;
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  border: var(--border-1) solid var(--ink-mute);
+  border-radius: var(--radius-control);
+}
+.box[data-checked] { border-color: var(--ok-ink); background: var(--ok-ink); }
+
+/* a table: as wide as its columns, scrolling inside its wrap when wider than the column */
+.tableWrap { max-width: 100%; overflow-x: auto; }
+.md table { border-collapse: collapse; font-size: var(--text-sm); line-height: var(--leading-sm); }
+.md th, .md td { padding: var(--space-1) var(--space-3); border-bottom: var(--border-1) solid var(--rule); text-align: start; vertical-align: top; }
+.md th { font-weight: var(--weight-medium); color: var(--ink-soft); }
+.align-center { text-align: center; }
+.align-right { text-align: end; }
+.md th.align-center, .md td.align-center { text-align: center; }
+.md th.align-right, .md td.align-right { text-align: end; }
+
+/* what this does not render, shown as written */
+.raw { white-space: pre-wrap; color: var(--ink-soft); }
+
+.inline { overflow-wrap: anywhere; }

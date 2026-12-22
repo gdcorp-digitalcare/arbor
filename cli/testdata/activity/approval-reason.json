@@ -1,0 +1,308 @@
+{
+  "activities": [
+    {
+      "actor": "held-reason.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "5",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 5,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "held-reason.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 5,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "held-reason.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "7",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a customer"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "refund please"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 7,
+          "preview": "refund please",
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 2,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "calls": [
+            "refund"
+          ],
+          "key": "7.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ called "
+              },
+              {
+                "k": "tool",
+                "v": "refund"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 7,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_ecc53664f8ac8d437f8f19e255964fb12c51818839e26f26b408339f631a286f"
+          },
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "tokens_in": 82,
+          "tokens_out": 1,
+          "turn": 2
+        },
+        {
+          "args_preview": "{}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-1-1",
+          "key": "7.2",
+          "kind": "asked_person",
+          "lead": {
+            "act": "asked_person",
+            "parts": [
+              {
+                "k": "text",
+                "v": "an operator"
+              },
+              {
+                "k": "text",
+                "v": " to approve "
+              },
+              {
+                "k": "tool",
+                "v": "refund"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "a refund of $250 is over $100"
+              }
+            ],
+            "tone": "warn",
+            "verb": "Waiting on"
+          },
+          "needs": {
+            "call_id": "call-1-1",
+            "kind": "approval",
+            "prompt": "a refund of $250 is over $100",
+            "prompt_by": "app",
+            "since": "2026-11-11T15:34:00Z",
+            "to": {
+              "operators": true
+            },
+            "tool": "refund"
+          },
+          "pos": 8,
+          "refs": {
+            "call_id": "call-1-1",
+            "exchange": "art_ecc53664f8ac8d437f8f19e255964fb12c51818839e26f26b408339f631a286f"
+          },
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 3
+            }
+          ],
+          "text": "a refund of $250 is over $100",
+          "tool": "refund",
+          "turn": 2,
+          "type": "approval"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "refund please",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "id": "held-reason.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 1,
+      "n": 2,
+      "name": "desk",
+      "needs": {
+        "call_id": "call-1-1",
+        "kind": "approval",
+        "prompt": "a refund of $250 is over $100",
+        "prompt_by": "app",
+        "since": "2026-11-11T15:34:00Z",
+        "to": {
+          "operators": true
+        },
+        "tool": "refund"
+      },
+      "outcome": "waiting_on_person",
+      "pos": 8,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 2,
+      "tokens_in": 82,
+      "tokens_out": 1,
+      "tool_calls": 1,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 2,
+          "last_step": 3,
+          "outcome": "waiting",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 2,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "held-reason.00000000-0000-4000-8000-000000000002",
+      "kind": "agent",
+      "name": "desk"
+    }
+  ],
+  "as_of": "2026-11-11T15:34:00Z",
+  "head": {
+    "app": "held-reason",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 0,
+    "id": "held-reason.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:34:00Z",
+    "placement": "held-reason",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "waiting",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "customer",
+      "id": "p1",
+      "role": "customer",
+      "subject": "cust"
+    }
+  ],
+  "total": {
+    "activities": 2,
+    "mechanical": 1
+  }
+}

@@ -1,0 +1,42 @@
+name: This runner can sandbox
+description: >-
+  Fails the job on a Linux runner that cannot run bubblewrap. The coding
+  module confines a workspace's commands with bubblewrap on Linux, and its
+  tests skip where bwrap is missing or is refused by the host, so a runner
+  that cannot sandbox passes them without running them. That happened
+  unseen on a self-hosted runner (the old hyperv host): Ubuntu 24.04 restricts unprivileged user
+  namespaces through AppArmor, bwrap was installed and refused, and every
+  nightly stress run and mutation sweep there skipped the confinement tests
+  (found 2026-11-13). A Linux runner of ours is expected to sandbox; one that
+  cannot is a red job that says what the host must change, never a skip.
+  Once the runner has passed, the action sets ARBOR_REQUIRE_SANDBOX=bubblewrap
+  for the job's later steps, so a confinement test that would still skip
+  there (a probe of its own that fails, a helper that looks elsewhere) fails
+  instead.
+
+runs:
+  using: composite
+  steps:
+    - name: this runner can sandbox with bubblewrap
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        fix="On the runner's host: install bubblewrap and let it create user namespaces. On Ubuntu 24.04 and later that is the AppArmor profile bwrap-userns-restrict (package apparmor-profiles, copied into /etc/apparmor.d and loaded), as the Loa CI runner image does; the wider alternative is sysctl kernel.apparmor_restrict_unprivileged_userns=0."
+        if ! command -v bwrap >/dev/null; then
+          echo "::error title=bubblewrap is not installed on ${RUNNER_NAME}::The coding module's confinement tests would skip here. ${fix}"
+          exit 1
+        fi
+        # the namespaces and mounts the workspace engine's bubblewrap strategy
+        # asks for (github.com/loaapp/workspace, engine/sandbox/bubblewrap.go),
+        # --disable-userns among them (bubblewrap 0.8 and later): a runner that
+        # passes here cannot then fail the confinement tests for an older bwrap
+        if ! out="$(bwrap --die-with-parent --new-session --unshare-user --disable-userns --unshare-pid --unshare-ipc --unshare-uts --unshare-cgroup-try --unshare-net --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp /bin/true 2>&1)"; then
+          echo "::error title=bubblewrap cannot sandbox on ${RUNNER_NAME}::bwrap is installed and was refused, or is older than 0.8 (no --disable-userns): ${out}. The coding module's confinement tests would skip here. ${fix}"
+          exit 1
+        fi
+        echo "$(bwrap --version) sandboxes on ${RUNNER_NAME} ($(uname -m))"
+        # From here on in this job a confinement test that finds no working
+        # bubblewrap fails, and never skips: the tests' sandbox helper reads
+        # this (the value names the strategy that must work; unset, as on a
+        # developer's machine, it skips as before).
+        echo "ARBOR_REQUIRE_SANDBOX=bubblewrap" >> "$GITHUB_ENV"

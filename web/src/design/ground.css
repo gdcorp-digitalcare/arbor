@@ -1,0 +1,47 @@
+/*
+ * The ground: a page root's texture, painted in the ink at the theme's
+ * --ground-opacity, so it is felt and not read. It is on the page's ground
+ * only: anything with text (a panel, a row, a table) sits on plain paper over
+ * it. Put .ground on a page root and nowhere else.
+ *
+ * The texture is a treatment, chosen by the root's data-ground (a preference,
+ * like the scheme): none, or one of the files under ground/, each a black line
+ * drawing on white used as a mask. rings is a tree's cross-section as
+ * hairlines (generated, too regular; a real section traced is the plan). A
+ * dendrology plate and a cyanotype are the next treatments; each is one file
+ * and one line here.
+ *
+ * The texture is a mask over a layer of ink, not an image, so it takes the
+ * scheme's ink without a second file. isolation keeps the layer (z-index -1)
+ * above the root's own background and below everything inside it.
+ *
+ * The layer is fixed to the viewport, not stretched over the page: covering a
+ * page many screens tall scaled the rings sevenfold, so the hairlines became
+ * bands that were read. Held to the viewport, the rings keep their engraved
+ * scale whatever the page's height, and the page moves over the ground.
+ */
+.ground {
+  position: relative;
+  isolation: isolate;
+  --ground-image: none;
+}
+
+.ground[data-ground="rings"] { --ground-image: url('./ground/rings.svg'); }
+
+.ground::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--ink);
+  opacity: var(--ground-opacity);
+  -webkit-mask-image: var(--ground-image);
+  mask-image: var(--ground-image);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: top left;
+  mask-position: top left;
+}

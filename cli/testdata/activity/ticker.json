@@ -1,0 +1,608 @@
+{
+  "activities": [
+    {
+      "actor": "seed-debounce.00000000-0000-4000-8000-000000000003",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "8",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 8,
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "seed-debounce.00000000-0000-4000-8000-000000000003:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "ticker",
+      "outcome": "done",
+      "pos": 8,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 2,
+          "last_step": 2,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "seed-debounce.00000000-0000-4000-8000-000000000003",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "10",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "start"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 10,
+          "preview": "start",
+          "rest": [
+            {
+              "act": "timer",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "for 15:35:00"
+                }
+              ],
+              "verb": "Set a timer"
+            }
+          ],
+          "session_step": 3,
+          "steps": [
+            {
+              "from": 3,
+              "to": 3
+            }
+          ],
+          "timers": [
+            "2026-11-11T15:35:00Z"
+          ],
+          "turn": 2,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "10.1",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "ticking every minute"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 10,
+          "preview": "ticking every minute",
+          "rest": [],
+          "session_step": 3,
+          "steps": [
+            {
+              "from": 3,
+              "to": 3
+            }
+          ],
+          "text": "ticking every minute",
+          "turn": 2,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "start",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "seed-debounce.00000000-0000-4000-8000-000000000003:2",
+      "model_calls": 0,
+      "n": 2,
+      "name": "ticker",
+      "outcome": "replied",
+      "pos": 10,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 3,
+          "last_step": 3,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "seed-debounce.00000000-0000-4000-8000-000000000003",
+      "acts": [
+        {
+          "at": "2026-11-11T15:35:00Z",
+          "cause": true,
+          "from": "seed-debounce.00000000-0000-4000-8000-000000000003",
+          "key": "14",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "at its own timer"
+              }
+            ],
+            "verb": "Woke"
+          },
+          "pos": 14,
+          "preview": "{}",
+          "rest": [
+            {
+              "act": "timer",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "for 15:36:00"
+                }
+              ],
+              "verb": "Set a timer"
+            }
+          ],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "timers": [
+            "2026-11-11T15:36:00Z"
+          ],
+          "turn": 3,
+          "type": "tick"
+        },
+        {
+          "at": "2026-11-11T15:35:00Z",
+          "key": "14.1",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "tick 1"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 14,
+          "preview": "tick 1",
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "text": "tick 1",
+          "turn": 3,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "seed-debounce.00000000-0000-4000-8000-000000000003",
+          "kind": "timer",
+          "preview": "{}",
+          "type": "tick"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:35:00Z",
+      "follows": {
+        "activity": "seed-debounce.00000000-0000-4000-8000-000000000003:2",
+        "step": 3
+      },
+      "id": "seed-debounce.00000000-0000-4000-8000-000000000003:3",
+      "model_calls": 0,
+      "n": 3,
+      "name": "ticker",
+      "outcome": "replied",
+      "pos": 14,
+      "quiet": [],
+      "started_at": "2026-11-11T15:35:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:35:00Z",
+          "epoch": 3,
+          "first_step": 4,
+          "last_step": 4,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:35:00Z",
+          "steps": 1,
+          "woke": {
+            "from_agent": "seed-debounce.00000000-0000-4000-8000-000000000003",
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "seed-debounce.00000000-0000-4000-8000-000000000003",
+      "acts": [
+        {
+          "at": "2026-11-11T15:36:00Z",
+          "cause": true,
+          "from": "seed-debounce.00000000-0000-4000-8000-000000000003",
+          "key": "18",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "at its own timer"
+              }
+            ],
+            "verb": "Woke"
+          },
+          "pos": 18,
+          "preview": "{}",
+          "rest": [
+            {
+              "act": "timer",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "for 15:37:00"
+                }
+              ],
+              "verb": "Set a timer"
+            }
+          ],
+          "session_step": 5,
+          "steps": [
+            {
+              "from": 5,
+              "to": 5
+            }
+          ],
+          "timers": [
+            "2026-11-11T15:37:00Z"
+          ],
+          "turn": 4,
+          "type": "tick"
+        },
+        {
+          "at": "2026-11-11T15:36:00Z",
+          "key": "18.1",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "tick 2"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 18,
+          "preview": "tick 2",
+          "rest": [],
+          "session_step": 5,
+          "steps": [
+            {
+              "from": 5,
+              "to": 5
+            }
+          ],
+          "text": "tick 2",
+          "turn": 4,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "seed-debounce.00000000-0000-4000-8000-000000000003",
+          "kind": "timer",
+          "preview": "{}",
+          "type": "tick"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:36:00Z",
+      "follows": {
+        "activity": "seed-debounce.00000000-0000-4000-8000-000000000003:3",
+        "step": 4
+      },
+      "id": "seed-debounce.00000000-0000-4000-8000-000000000003:4",
+      "model_calls": 0,
+      "n": 4,
+      "name": "ticker",
+      "outcome": "replied",
+      "pos": 18,
+      "quiet": [],
+      "started_at": "2026-11-11T15:36:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:36:00Z",
+          "epoch": 4,
+          "first_step": 5,
+          "last_step": 5,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:36:00Z",
+          "steps": 1,
+          "woke": {
+            "from_agent": "seed-debounce.00000000-0000-4000-8000-000000000003",
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "seed-debounce.00000000-0000-4000-8000-000000000003",
+      "acts": [
+        {
+          "at": "2026-11-11T15:36:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "23",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "stop"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 23,
+          "preview": "stop",
+          "rest": [
+            {
+              "act": "withdrew",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "a timer"
+                }
+              ],
+              "verb": "Withdrew"
+            }
+          ],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "turn": 5,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:36:00Z",
+          "key": "23.1",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "stopped after 2 ticks"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 23,
+          "preview": "stopped after 2 ticks",
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "text": "stopped after 2 ticks",
+          "turn": 5,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "stop",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:36:00Z",
+      "id": "seed-debounce.00000000-0000-4000-8000-000000000003:5",
+      "model_calls": 0,
+      "n": 5,
+      "name": "ticker",
+      "outcome": "replied",
+      "pos": 23,
+      "quiet": [],
+      "started_at": "2026-11-11T15:36:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:36:00Z",
+          "epoch": 5,
+          "first_step": 6,
+          "last_step": 6,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:36:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "seed-debounce.00000000-0000-4000-8000-000000000002",
+      "kind": "actor",
+      "name": "desk"
+    },
+    {
+      "id": "seed-debounce.00000000-0000-4000-8000-000000000003",
+      "kind": "actor",
+      "name": "ticker"
+    }
+  ],
+  "as_of": "2026-11-11T15:36:00Z",
+  "head": {
+    "app": "seed-debounce",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 120000,
+    "id": "seed-debounce.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:36:00Z",
+    "placement": "seed-debounce",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "idle",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "service",
+      "id": "p1",
+      "role": "user",
+      "subject": "arbortest"
+    }
+  ],
+  "total": {
+    "activities": 5,
+    "mechanical": 1
+  }
+}

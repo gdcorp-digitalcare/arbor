@@ -1,0 +1,77 @@
+name: Which pool
+description: >-
+  Says which pool of runners took the job (a loa-light runner or a Loa CI
+  instance on AWS) and its architecture, so a failure that happens on one
+  pool only is seen as such; and, at a heavy job's end, what the machine's
+  memory did while the job ran. The pools differ: the host is x86-64 with 16 cores and
+  15 GB shared by its four runners, and keeps its Go build cache between
+  jobs; an AWS instance is arm64 with 8 cores and 16 or 32 GB to itself, and
+  starts with nothing cached. A job on the host that swapped gives a verdict
+  not to be trusted (2026-11-13: two suites at once on the host turned a
+  6.5-minute integration run into 61 minutes and failed 876 subtests with
+  no honest failure among them), so swap in use is a warning on the run.
+  The host's memory was Hyper-V dynamic memory until the owner fixed it at
+  16 GB (found 2026-11-13: the hypervisor shrank what the guest held to about
+  3 GB at times), so readings before that are provisional; a job now says
+  when the memory total or the balloon driver's counters moved while it ran.
+
+inputs:
+  at:
+    description: start (the default) or end
+    required: false
+    default: start
+
+runs:
+  using: composite
+  steps:
+    - name: which pool took this job
+      if: inputs.at == 'start'
+      shell: bash
+      run: |
+        case "$RUNNER_NAME" in hyperv-*) pool=hyperv ;; loa-ci-*) pool=aws ;; *) pool=other ;; esac
+        echo "pool: $pool  runner: $RUNNER_NAME  arch: $(uname -m)  cores: $(nproc)  memory: $(free -m | awk '/^Mem:/{print $2}') MB"
+        echo "pool $pool ($RUNNER_NAME, $(uname -m))" >> "$GITHUB_STEP_SUMMARY"
+        # The machine's memory through the job, sampled every two seconds: the
+        # least that was available and the most swap in use. The runner's
+        # cgroup cannot say it for one job (its peak is the service's since it
+        # started, every earlier job included), and on the host the machine is
+        # shared, so what a job does to it is what matters. The runner ends
+        # the sampler with the job's other processes.
+        if [ "$(uname -s)" = Linux ]; then
+          f="$RUNNER_TEMP/pool-memory"
+          awk '/^MemAvailable:/{a=$2} /^SwapTotal:/{t=$2} /^SwapFree:/{f=$2} END{print int(a/1024), int((t-f)/1024)}' /proc/meminfo > "$f.start"
+          # What the guest knows of its host resizing it (hostmem.sh): the total,
+          # the Hyper-V balloon driver, hot-added blocks; the end compares.
+          bash "${{ github.action_path }}/hostmem.sh" snapshot | tee "$f.hostmem.start" || true
+          nohup bash -c 'while :; do awk "/^MemAvailable:/{a=\$2} /^SwapTotal:/{t=\$2} /^SwapFree:/{f=\$2} END{print int(a/1024), int((t-f)/1024)}" /proc/meminfo >> "$0"; sleep 2; done' "$f" > /dev/null 2>&1 &
+        fi
+
+    - name: what this job cost the machine
+      if: inputs.at == 'end' && runner.os == 'Linux'
+      shell: bash
+      run: |
+        case "$RUNNER_NAME" in hyperv-*) pool=hyperv ;; loa-ci-*) pool=aws ;; *) pool=other ;; esac
+        f="$RUNNER_TEMP/pool-memory"
+        total=$(free -m | awk '/^Mem:/{print $2}')
+        read -r avail_start swap_start < "$f.start" 2>/dev/null || { avail_start="?"; swap_start=0; }
+        if [ -s "$f" ]; then
+          read -r avail_min swap_max < <(awk 'NR==1{a=$1;s=$2} {if($1<a)a=$1; if($2>s)s=$2} END{print a, s}' "$f")
+        else
+          avail_min="?"; swap_max=$(free -m | awk '/^Swap:/{print $3}')
+        fi
+        swap_grew=$(( ${swap_max:-0} - ${swap_start:-0} ))
+        workers=$(pgrep -u "$(id -u)" -f Runner.Worker | wc -l)
+        line="pool: $pool  runner: $RUNNER_NAME  memory: ${total} MB  available at start: ${avail_start} MB  least available during the job: ${avail_min} MB  swap in use: ${swap_start} MB at start, ${swap_max} MB at most  jobs on this machine now: ${workers}"
+        echo "$line"; echo "$line" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$pool" = hyperv ] && [ "$swap_grew" -gt 64 ]; then
+          echo "::warning title=the host swapped during this job (${RUNNER_NAME})::swap in use rose from ${swap_start} MB to ${swap_max} MB; least memory available ${avail_min} MB. A verdict from a swapping host is not to be trusted; the shared label comes off a runner when this shows."
+        fi
+        end=$(bash "${{ github.action_path }}/hostmem.sh" snapshot || true)
+        echo "host memory at the end: $end"
+        echo "host memory at the end: $end" >> "$GITHUB_STEP_SUMMARY"
+        if [ -s "$f.hostmem.start" ]; then
+          why=$(bash "${{ github.action_path }}/hostmem.sh" resized "$(cat "$f.hostmem.start")" "$end" || true)
+          if [ -n "$why" ]; then
+            echo "::warning title=the host's memory was resized during this job (${RUNNER_NAME})::${why}. The host's memory was resized during this job: its verdict on memory is not to be trusted."
+          fi
+        fi

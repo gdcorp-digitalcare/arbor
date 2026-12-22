@@ -1,0 +1,34 @@
+# examples/care-ts on a local model: llama.cpp's llama-server (or Ollama, or
+# mlx_lm) speaking Chat Completions on loopback, no key, no gateway.
+#
+#   llama-server -m <model>.gguf -ngl 999 -fa on -c 32768 --jinja --port 8080
+#
+# `model` is the id the server lists at http://127.0.0.1:8080/v1/models
+# (llama-server answers with whatever it loaded; Ollama needs the exact tag,
+# e.g. qwen3:30b with base_url http://127.0.0.1:11434/v1).
+#
+# The request Arbor sends is the shape a strict --jinja chat template accepts
+# (one leading system message; the dynamic tail as user-side text), so no
+# proxy is needed in front of the server (docs/model.md §17.1).
+#
+# No credential of the node's (--model-header, --model-api-key) reaches this
+# endpoint: inherited credentials stay on their own origin (model.md §17.1).
+#
+# `price` says what the model costs, here nothing: every call is then priced
+# at $0 (cost source "settings") instead of unpriced, so the session's cost
+# rollup reads "$0.00, 0 unpriced calls" and a budget is a statement about
+# this model, not a blind spot (model.md §17.2).
+name: care
+role: { user: [anonymous, customer, employee] }
+app:
+  model:
+    model: local                # the id from /v1/models
+    api: chat
+    base_url: http://127.0.0.1:8080/v1
+    strategy:
+      idle_timeout: 5m          # a local model thinking long is slow, not down: no event for 5m fails the attempt over
+    price:                      # dollars per million tokens; all four, 0 when free
+      input: 0
+      output: 0
+      cache_read: 0
+      cache_write: 0

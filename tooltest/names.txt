@@ -1,0 +1,6 @@
+bash
+git
+node
+python3
+sdk-types
+tsc

@@ -1,0 +1,24 @@
+{
+  "session": "till.00000000-0000-4000-8000-000000000015",
+  "at": "2026-10-04T12:00:15Z",
+  "streams": [
+    {
+      "actor_id": "till.00000000-0000-4000-8000-000000000016",
+      "binding": "till.00000000-0000-4000-8000-000000000016:stream",
+      "stream": {
+        "length": 1,
+        "first": "74-0",
+        "last": "74-0",
+        "expires_at": "2026-10-04T13:00:15Z"
+      },
+      "position": 74,
+      "delivered": 74,
+      "backlog": {
+        "rows": 0
+      },
+      "ledger_highest": 74,
+      "behind": false
+    }
+  ],
+  "followers": []
+}

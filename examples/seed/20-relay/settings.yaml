@@ -1,0 +1,8 @@
+# Settings for seed 20 (a relay). No model block: the node's --model defaults apply.
+name: seed-relay
+# Customers open the session at the lobby (two at most); employees join it.
+role:
+  customer: [anonymous, customer]
+  employee: [employee]
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session

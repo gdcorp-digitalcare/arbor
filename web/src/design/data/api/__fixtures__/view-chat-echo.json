@@ -1,0 +1,364 @@
+{
+  "as_of": "2026-11-09T17:00:12.651359-08:00",
+  "head": {
+    "env": "local",
+    "id": "seed-echo.e06fc467-8110-453b-905e-57466f412025",
+    "app": "seed-echo",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-echo",
+    "status": "running",
+    "state": "idle",
+    "kind": "live",
+    "created_at": "2026-11-10T00:59:30.514545Z",
+    "elapsed_ms": 42136,
+    "last_activity_at": "2026-11-10T00:59:30.544248Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 2
+  },
+  "dev": {
+    "on": true
+  },
+  "you": {
+    "subject": "richard",
+    "audience": "employee"
+  },
+  "roles": [
+    {
+      "name": "user",
+      "admits": [
+        "anonymous",
+        "customer",
+        "employee"
+      ],
+      "join": "self",
+      "max": 1
+    }
+  ],
+  "roots": [
+    {
+      "name": "front",
+      "agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+      "kind": "actor",
+      "instanced": false,
+      "refuses": [],
+      "post": "roots.post"
+    }
+  ],
+  "actors": [
+    {
+      "id": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+      "name": "front",
+      "kind": "actor",
+      "instanced": false,
+      "root": true
+    }
+  ],
+  "participants": [
+    {
+      "id": "p1",
+      "subject": "customer-dk",
+      "audience": "customer",
+      "role": "user",
+      "joined_at": "2026-11-09T16:59:30.514545-08:00",
+      "last_active_at": "2026-11-10T00:59:30.523037Z"
+    }
+  ],
+  "conversations": [
+    {
+      "root": "front",
+      "agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+      "items": [
+        {
+          "id": "p1688",
+          "pos": 1688,
+          "at": "2026-11-10T00:59:30.516151Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Do you have any books about gardening?",
+          "payload": {
+            "text": "Do you have any books about gardening?"
+          }
+        },
+        {
+          "id": "p1689",
+          "pos": 1689,
+          "at": "2026-11-10T00:59:30.51862Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Something for a beginner, please.",
+          "payload": {
+            "text": "Something for a beginner, please."
+          }
+        },
+        {
+          "id": "p1690",
+          "pos": 1690,
+          "at": "2026-11-10T00:59:30.520917Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Is there one about growing tomatoes?",
+          "payload": {
+            "text": "Is there one about growing tomatoes?"
+          }
+        },
+        {
+          "id": "p1691",
+          "pos": 1691,
+          "at": "2026-11-10T00:59:30.523037Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Thanks, that is all.",
+          "payload": {
+            "text": "Thanks, that is all."
+          }
+        },
+        {
+          "id": "p1711",
+          "pos": 1711,
+          "at": "2026-11-10T00:59:30.544248Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 2,
+          "from_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Do you have any books about gardening?",
+          "payload": {
+            "text": "Do you have any books about gardening?"
+          }
+        },
+        {
+          "id": "p1712",
+          "pos": 1712,
+          "at": "2026-11-10T00:59:30.544248Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 2,
+          "from_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Something for a beginner, please.",
+          "payload": {
+            "text": "Something for a beginner, please."
+          }
+        },
+        {
+          "id": "p1713",
+          "pos": 1713,
+          "at": "2026-11-10T00:59:30.544248Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 2,
+          "from_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Is there one about growing tomatoes?",
+          "payload": {
+            "text": "Is there one about growing tomatoes?"
+          }
+        },
+        {
+          "id": "p1714",
+          "pos": 1714,
+          "at": "2026-11-10T00:59:30.544248Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 2,
+          "from_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Thanks, that is all.",
+          "payload": {
+            "text": "Thanks, that is all."
+          }
+        }
+      ]
+    }
+  ],
+  "streams": [
+    {
+      "actor": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+      "inbox": [
+        {
+          "id": "p1688",
+          "pos": 1688,
+          "at": "2026-11-10T00:59:30.516151Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Do you have any books about gardening?",
+          "payload": {
+            "text": "Do you have any books about gardening?"
+          }
+        },
+        {
+          "id": "p1689",
+          "pos": 1689,
+          "at": "2026-11-10T00:59:30.51862Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Something for a beginner, please.",
+          "payload": {
+            "text": "Something for a beginner, please."
+          }
+        },
+        {
+          "id": "p1690",
+          "pos": 1690,
+          "at": "2026-11-10T00:59:30.520917Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Is there one about growing tomatoes?",
+          "payload": {
+            "text": "Is there one about growing tomatoes?"
+          }
+        },
+        {
+          "id": "p1691",
+          "pos": 1691,
+          "at": "2026-11-10T00:59:30.523037Z",
+          "what": "said",
+          "kind": "user_msg",
+          "session_step": 2,
+          "to_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Thanks, that is all.",
+          "payload": {
+            "text": "Thanks, that is all."
+          }
+        }
+      ],
+      "outbox": [
+        {
+          "id": "p1711",
+          "pos": 1711,
+          "at": "2026-11-10T00:59:30.544248Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 2,
+          "from_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Do you have any books about gardening?",
+          "payload": {
+            "text": "Do you have any books about gardening?"
+          }
+        },
+        {
+          "id": "p1712",
+          "pos": 1712,
+          "at": "2026-11-10T00:59:30.544248Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 2,
+          "from_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Something for a beginner, please.",
+          "payload": {
+            "text": "Something for a beginner, please."
+          }
+        },
+        {
+          "id": "p1713",
+          "pos": 1713,
+          "at": "2026-11-10T00:59:30.544248Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 2,
+          "from_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Is there one about growing tomatoes?",
+          "payload": {
+            "text": "Is there one about growing tomatoes?"
+          }
+        },
+        {
+          "id": "p1714",
+          "pos": 1714,
+          "at": "2026-11-10T00:59:30.544248Z",
+          "what": "reply",
+          "kind": "reply",
+          "session_step": 2,
+          "from_agent": "seed-echo.aedb9c20-d4bb-4941-afc6-931335fa3d46",
+          "speaker": {
+            "participant": "p1",
+            "role": "user"
+          },
+          "text": "Thanks, that is all.",
+          "payload": {
+            "text": "Thanks, that is all."
+          }
+        }
+      ]
+    }
+  ]
+}

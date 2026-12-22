@@ -1,0 +1,150 @@
+{
+  "apps": [
+    {
+      "app": "fixtures",
+      "latest_version": "0.1.0-dev.1",
+      "latest_revision": 2,
+      "versions": [
+        {
+          "version": "0.1.0-dev.1",
+          "hash": "3cffc83bda1087af57df9003e261053e9576de3f3c764af9de71510b274138b4",
+          "created_at": "2026-10-04T12:00:00Z",
+          "labels": [
+            "latest"
+          ]
+        }
+      ],
+      "settings_version": 1,
+      "roles": {
+        "gm": [
+          "player",
+          "service"
+        ],
+        "player": [
+          "player"
+        ]
+      },
+      "roots": [
+        "table",
+        "whisperer"
+      ],
+      "agents": [
+        {
+          "name": "scout",
+          "instructions": "You scout one place and report what you saw in one line.",
+          "modules": [],
+          "templates": []
+        },
+        {
+          "name": "table",
+          "instructions": "You narrate the hall for the table.",
+          "modules": [
+            "artifacts",
+            "note",
+            "subagents",
+            "wake"
+          ],
+          "templates": [
+            "scout"
+          ]
+        },
+        {
+          "name": "whisperer",
+          "instructions": "",
+          "modules": [
+            "wake"
+          ],
+          "templates": []
+        }
+      ],
+      "inputs": {},
+      "labels": {},
+      "vars": [],
+      "exposed": [
+        {
+          "root": "table"
+        },
+        {
+          "root": "whisperer"
+        }
+      ],
+      "sessions_running": 1,
+      "modules": [
+        {
+          "name": "artifacts",
+          "declared": {
+            "kinds": {
+              "handout": {
+                "description": "a handout: a map, a letter"
+              }
+            }
+          },
+          "known": true,
+          "actions": [
+            {
+              "name": "artifacts.read",
+              "description": "read artifacts (artifacts.read:\u003ckind\u003e narrows it to one kind)"
+            },
+            {
+              "name": "artifacts.write",
+              "description": "write, patch and delete artifacts (artifacts.write:\u003ckind\u003e narrows it to one kind)"
+            },
+            {
+              "name": "artifacts.create",
+              "description": "create artifacts, and write the ones you own (artifacts.create:\u003ckind\u003e narrows it to one kind)"
+            }
+          ],
+          "views": [
+            {
+              "name": "browser",
+              "title": "Artifacts",
+              "kind": "component",
+              "route": "/items"
+            }
+          ]
+        },
+        {
+          "name": "memory",
+          "declared": {
+            "notes": {
+              "house": {
+                "across": "app",
+                "description": "the standing guidance"
+              }
+            }
+          },
+          "known": true,
+          "actions": [
+            {
+              "name": "memory.read",
+              "description": "read the notes"
+            },
+            {
+              "name": "memory.write",
+              "description": "write and delete the notes"
+            }
+          ],
+          "views": [
+            {
+              "name": "notes",
+              "title": "Notes",
+              "kind": "list",
+              "route": "/notes",
+              "columns": [
+                "key",
+                "scope",
+                "owner",
+                "partition",
+                "session",
+                "text",
+                "by",
+                "version",
+                "updated_at"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

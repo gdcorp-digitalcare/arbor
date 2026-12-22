@@ -1,0 +1,144 @@
+{
+  "as_of": "2026-10-04T12:00:15Z",
+  "head": {
+    "name": "till",
+    "state": "serving",
+    "live": {
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "published_at": "2026-10-04T12:00:13Z",
+      "published_by": "arbor-node"
+    },
+    "revisions": 2,
+    "releases": 1,
+    "since": "2026-10-04T12:00:13Z"
+  },
+  "ingresses": [
+    {
+      "name": "latest",
+      "kind": "http",
+      "target": {
+        "kind": "label",
+        "label": "latest"
+      },
+      "public": true
+    }
+  ],
+  "roots": [
+    "till"
+  ],
+  "sessions": {
+    "count": 1,
+    "opened_today": 1,
+    "rows": [
+      {
+        "id": "till.00000000-0000-4000-8000-000000000015",
+        "state": "waiting",
+        "waiting": 1,
+        "participants": 1,
+        "spent_micros": 1234,
+        "created_at": "2026-10-04T12:00:13Z",
+        "last_activity_at": "2026-10-04T12:00:15Z",
+        "labels": [
+          {
+            "key": "arbor.ingress",
+            "value": "latest"
+          },
+          {
+            "key": "name",
+            "value": "the coffee"
+          }
+        ]
+      }
+    ]
+  },
+  "needs_me": [
+    {
+      "kind": "held",
+      "agent": "till.00000000-0000-4000-8000-000000000016",
+      "actor": "till",
+      "call_id": "call-9-1",
+      "tool": "charge",
+      "reason": "approval",
+      "arguments": {
+        "amount": 12
+      },
+      "prompt": "charge was in flight when the node restarted, and whether it took effect is unknown. Run it again? Answer approved to run it again, denied to leave it, or give its result if it already completed.",
+      "interrupted": true,
+      "requested_at": "2026-10-04T12:00:15Z",
+      "expires_at": "2026-10-04T13:00:15Z",
+      "may_answer": true,
+      "state": "waiting",
+      "routes": {
+        "answer": "call.answer"
+      },
+      "session": "till.00000000-0000-4000-8000-000000000015",
+      "app": "till",
+      "labels": [
+        {
+          "key": "arbor.ingress",
+          "value": "latest"
+        },
+        {
+          "key": "name",
+          "value": "the coffee"
+        }
+      ]
+    }
+  ],
+  "needs_me_total": 1,
+  "spend_today": {
+    "spent_micros": 1234,
+    "prior_micros": 0,
+    "hourly": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1234
+    ]
+  },
+  "turns_today": {
+    "turns": 2,
+    "failed": 1
+  },
+  "steps": {
+    "today": 4,
+    "per_second": 0.06666666666666667
+  },
+  "deployments": [
+    {
+      "app": "till",
+      "kind": "deploy",
+      "ingress": "latest",
+      "target": {
+        "kind": "label",
+        "label": "latest"
+      },
+      "at": "2026-10-04T12:00:13Z",
+      "by": "arbortest"
+    }
+  ],
+  "sheet": {
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "line": "",
+    "markdown": "# Capability sheet: till\n\nCode release 0.1.0-dev.1; configuration of revision r2.\n\n## About\n\n- **release**: 0.1.0-dev.1\n\n## Actors\n\n- **till**: agent · exposed root · instructions: You take payments at the till.\n  - kind: agent\n  - place: exposed root\n  - model: the app's model\n  - instructions: You take payments at the till.\n  - tool charge: Charge the card on file. (bundle)\n\n## People\n\n- [x] **user**: principal · at most 1 · self join · admits service, employee\n- **exposed till**: takes posts from user (admitting service, employee)\n\n## A session\n\n- **label name**: string\n- **partition**: none: the app is not partitioned\n\n## Prompts\n\nThe bundle declares no prompts.\n\n## Needs\n\nNothing to provide: the bundle declares no vars, model roles, imports needing a grant or prompts from a store or a service.\n\n## Configuration\n\nFrom revision r2.\n\n- **role.user**: the role user is held by service, employee\n- **everything else**: is the node's default\n",
+    "actors": [
+      {
+        "name": "till",
+        "kind": "agent",
+        "place": "exposed root"
+      }
+    ]
+  }
+}

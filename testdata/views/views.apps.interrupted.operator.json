@@ -1,0 +1,96 @@
+{
+  "as_of": "2026-10-04T12:00:15Z",
+  "head": {
+    "version": "dev",
+    "health": "healthy"
+  },
+  "apps": [
+    {
+      "name": "till",
+      "state": "serving",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-10-04T12:00:13Z",
+        "published_by": "arbor-node"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-10-04T12:00:13Z",
+        "by": "arbortest"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "till",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 1,
+        "opened_today": 1
+      },
+      "steps_per_second": 0.06666666666666667,
+      "spent_today_micros": 1234,
+      "turns_today": {
+        "turns": 2,
+        "failed": 1
+      },
+      "needs_me": {
+        "held": 1,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0,
+        "sessions": 1
+      },
+      "items": {
+        "sessions": [
+          {
+            "kind": "held",
+            "agent": "till.00000000-0000-4000-8000-000000000016",
+            "actor": "till",
+            "call_id": "call-9-1",
+            "tool": "charge",
+            "reason": "approval",
+            "arguments": {
+              "amount": 12
+            },
+            "prompt": "charge was in flight when the node restarted, and whether it took effect is unknown. Run it again? Answer approved to run it again, denied to leave it, or give its result if it already completed.",
+            "interrupted": true,
+            "requested_at": "2026-10-04T12:00:15Z",
+            "expires_at": "2026-10-04T13:00:15Z",
+            "may_answer": true,
+            "state": "waiting",
+            "routes": {
+              "answer": "call.answer"
+            },
+            "session": "till.00000000-0000-4000-8000-000000000015",
+            "app": "till",
+            "labels": [
+              {
+                "key": "arbor.ingress",
+                "value": "latest"
+              },
+              {
+                "key": "name",
+                "value": "the coffee"
+              }
+            ]
+          }
+        ],
+        "sessions_total": 1,
+        "outside": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "as_of": "2026-11-09T17:19:07.905647-08:00",
+  "head": {
+    "env": "local",
+    "name": "seed-labels",
+    "summary": "The first agent, and a label.",
+    "state": "serving",
+    "live": {
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "published_at": "2026-11-09T22:21:44.318666Z",
+      "published_by": "richard"
+    },
+    "revisions": 2,
+    "releases": 1,
+    "since": "2026-11-09T22:21:44.189172Z"
+  },
+  "ingresses": [
+    {
+      "name": "latest",
+      "kind": "http",
+      "target": {
+        "kind": "label",
+        "label": "latest"
+      },
+      "public": true
+    }
+  ],
+  "roots": [
+    "front"
+  ],
+  "sessions": {
+    "count": 2,
+    "opened_today": 2,
+    "rows": [
+      {
+        "id": "seed-labels.5d1d989e-b79c-456c-8dff-2354c0dac574",
+        "state": "idle",
+        "waiting": 0,
+        "participants": 1,
+        "spent_micros": 133,
+        "created_at": "2026-11-10T00:59:32.560061Z",
+        "last_activity_at": "2026-11-10T00:59:36.144184Z"
+      },
+      {
+        "id": "seed-labels.55db1a5b-8c75-440c-a215-55929cdb989c",
+        "state": "parked",
+        "waiting": 1,
+        "participants": 1,
+        "spent_micros": 80,
+        "created_at": "2026-11-10T00:59:28.50394Z",
+        "last_activity_at": "2026-11-10T00:59:30.032827Z"
+      }
+    ]
+  },
+  "needs_me": [
+    {
+      "kind": "park",
+      "agent": "seed-labels.95215077-386f-4091-9ea7-27c0f7cd4c98",
+      "actor": "front",
+      "reason": "cap_reached",
+      "error": "the session cap on steps was reached",
+      "step": 1,
+      "at": "2026-11-10T00:59:30.032827Z",
+      "routes": {
+        "caps": "caps.set",
+        "unpark": "agent.unpark"
+      },
+      "session": "seed-labels.55db1a5b-8c75-440c-a215-55929cdb989c",
+      "app": "seed-labels"
+    }
+  ],
+  "spend_today": {
+    "spent_micros": 714,
+    "prior_micros": 0,
+    "hourly": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      501,
+      0,
+      213,
+      0
+    ]
+  },
+  "turns_today": {
+    "turns": 14,
+    "failed": 1
+  },
+  "steps": {
+    "today": 26,
+    "per_second": 0
+  },
+  "deployments": [
+    {
+      "app": "seed-labels",
+      "kind": "deploy",
+      "ingress": "latest",
+      "target": {
+        "kind": "label",
+        "label": "latest"
+      },
+      "at": "2026-11-09T22:21:44.189172Z",
+      "by": "richard"
+    }
+  ],
+  "sheet": {
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "line": "The first agent, and a label. An agent is an actor whose function is the",
+    "markdown": "# Capability sheet: seed-labels\n\nCode release 0.1.0-dev.1; configuration of revision r2.\n\n## About\n\n### 03 labels\n\nThe first agent, and a label. An agent is an actor whose function is the\nmodel loop: `agent('front', { instructions })` replaces seed 02's own\n`receive`, and its hooks (`beforeTurn` counting turns and answering `ping`,\n`afterTurn` recording a `seed.turn_done` event, `terminate`) run at fixed\nmoments around the loop. A label is a typed, searchable tag on a\nsession. `.labels({ sale_captured: { type: 'boolean', mutable: true } })`\ndeclares one; because it is mutable, the model is offered the platform's\n`set_label` tool, and the instructions tell it to set `sale_captured` to true\nwhen the customer wants to buy.\n\nAsk about a book, then say \"I'd like to buy it\". The agent calls `set_label`\nand confirms the order. The label badge appears at the top of the session\npage.\n\nThe Ledger shows the `set_label` call and the label change committed with it.\nOn the Sessions page, type `sale_captured=true` in the \"label k=v\" filter to\nlist only the sessions that captured a sale; that is the point of a label: it\nlets you find conversations without reading them.\n\n- **release**: 0.1.0-dev.1\n\n## Actors\n\n- **front**: agent · exposed root · instructions: You are the assistant of a small bookshop. Answer briefly and plainly. When the customer says they want to buy a book, call set_label with key sale_captured and value true, then confirm the order.\n  - kind: agent\n  - place: exposed root\n  - model: the app's model\n  - instructions: You are the assistant of a small bookshop. Answer briefly and plainly. When the customer says they want to buy a book, call set_label with key sale_captured and value true, then confirm the order.\n\n## People\n\n- [x] **user**: principal · at most 1 · self join · admits anonymous, customer, employee\n- **exposed front**: takes posts from user (admitting anonymous, customer, employee)\n\n## A session\n\n- **label sale_captured**: boolean, mutable\n- **partition**: none: the app is not partitioned\n\n## Prompts\n\nThe bundle declares no prompts.\n\n## Needs\n\nNothing to provide: the bundle declares no vars, model roles, imports needing a grant or prompts from a store or a service.\n\n## Configuration\n\nFrom revision r2.\n\n- **role.user**: the role user is held by anonymous, customer, employee\n- **app.budget.session_micros**: sessions may spend $0.10\n- **everything else**: is the node's default\n",
+    "actors": [
+      {
+        "name": "front",
+        "kind": "agent",
+        "place": "exposed root"
+      }
+    ]
+  }
+}

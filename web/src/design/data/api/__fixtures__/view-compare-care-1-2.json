@@ -1,0 +1,131 @@
+{
+  "env": "local",
+  "as_of": "2026-11-09T20:09:32.515747-08:00",
+  "app": "care",
+  "a": {
+    "revision": 1,
+    "release": "0.1.0-dev.1"
+  },
+  "b": {
+    "revision": 2,
+    "release": "0.1.0-dev.1"
+  },
+  "keys": [
+    {
+      "key": "app.budget.session_micros",
+      "change": "added",
+      "from": null,
+      "to": 500000
+    },
+    {
+      "key": "app.model.api",
+      "change": "added",
+      "from": null,
+      "to": "chat"
+    },
+    {
+      "key": "app.model.base_url",
+      "change": "added",
+      "from": null,
+      "to": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1"
+    },
+    {
+      "key": "app.model.fallbacks",
+      "change": "added",
+      "from": null,
+      "to": [
+        {
+          "api": "responses",
+          "base_url": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/openai",
+          "headers": {
+            "cf-aig-authorization": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+          },
+          "model": "gpt-4.1-mini"
+        }
+      ]
+    },
+    {
+      "key": "app.model.headers.cf-aig-authorization",
+      "change": "added",
+      "from": null,
+      "to": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+    },
+    {
+      "key": "app.model.model",
+      "change": "added",
+      "from": null,
+      "to": "@cf/qwen/qwen3-30b-a3b-fp8"
+    },
+    {
+      "key": "model.fast.api",
+      "change": "added",
+      "from": null,
+      "to": "chat"
+    },
+    {
+      "key": "model.fast.base_url",
+      "change": "added",
+      "from": null,
+      "to": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1"
+    },
+    {
+      "key": "model.fast.headers.cf-aig-authorization",
+      "change": "added",
+      "from": null,
+      "to": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+    },
+    {
+      "key": "model.fast.model",
+      "change": "added",
+      "from": null,
+      "to": "@cf/qwen/qwen3-30b-a3b-fp8"
+    },
+    {
+      "key": "model.smart.api",
+      "change": "added",
+      "from": null,
+      "to": "anthropic"
+    },
+    {
+      "key": "model.smart.base_url",
+      "change": "added",
+      "from": null,
+      "to": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/anthropic"
+    },
+    {
+      "key": "model.smart.headers.cf-aig-authorization",
+      "change": "added",
+      "from": null,
+      "to": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+    },
+    {
+      "key": "model.smart.model",
+      "change": "added",
+      "from": null,
+      "to": "claude-sonnet-4-5"
+    },
+    {
+      "key": "role.user",
+      "change": "added",
+      "from": null,
+      "to": [
+        "anonymous",
+        "customer",
+        "employee"
+      ]
+    },
+    {
+      "key": "var.FRONT_PROMPT",
+      "change": "added",
+      "from": null,
+      "to": "You are the front-line care agent. Be brief and professional. If there are notes from other agents on this session, follow them. Do not write notes yourself. When asked several independent questions at once, call spawn once per question with template 'researcher', then call join with all child ids and a 120 second timeout, and stop. When reports arrive, answer the customer with a combined summary."
+    },
+    {
+      "key": "var.RESEARCHER_PROMPT",
+      "change": "added",
+      "from": null,
+      "to": "You are a researcher. You are given one question as your task. Answer it accurately and concisely in under 120 words, then stop. If you do not know, say what you would need to find out."
+    }
+  ],
+  "files": []
+}

@@ -1,0 +1,2583 @@
+{
+ "session": {
+  "ID": "coding-e2e.00000000-0000-4000-8000-000000000001",
+  "Placement": "coding-e2e",
+  "ExternalID": "",
+  "EntryAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+  "App": "coding-e2e",
+  "Release": "0.1.0-dev.1",
+  "Revision": 2,
+  "Partition": "",
+  "PartitionMode": "",
+  "Build": "78de12ec4c62b159b361f547f6c82e04d44bc9b62e25ab14a25fc7dc9fa519b6",
+  "Manifest": {
+   "app": "coding-e2e",
+   "roots": [
+    "fixer"
+   ],
+   "session": {
+    "exposed": [
+     {
+      "root": "fixer"
+     }
+    ]
+   },
+   "agents": {
+    "fixer": {
+     "instructions": "You fix failing tests in the repository app.",
+     "modules": {
+      "subagents": {
+       "templates": [
+        {
+         "template": "workspace"
+        }
+       ]
+      }
+     }
+    },
+    "workspace": {
+     "kind": "actor",
+     "workspace": true,
+     "modules": {},
+     "initial_state": {}
+    }
+   },
+   "uses": {
+    "coding": {}
+   }
+  },
+  "Params": {
+   "inputs": {},
+   "models": {
+    "fixer": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    },
+    "workspace": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "roles": {
+    "user": [
+     "customer"
+    ]
+   },
+   "sources": {
+    "settings": "4b9fee39cc64537273dea3a67f216bfdd1d69d46a85c9cece95414ee89d2d75d",
+    "base": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "uses": {
+    "coding": {}
+   },
+   "vars": {}
+  },
+  "Status": "running",
+  "Kind": "live",
+  "Grants": [
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "cust"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "cust"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "coding-e2e.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "coding-e2e.00000000-0000-4000-8000-000000000002"
+   }
+  ],
+  "Labels": {
+   "arbor.ingress": "latest"
+  },
+  "Meter": {
+   "model_calls": 3,
+   "steps": 17,
+   "tokens_in": 11904,
+   "tokens_out": 4,
+   "tool_calls": 1,
+   "unpriced_calls": 4
+  },
+  "Caps": null,
+  "CreatedAt": "2026-11-11T15:34:00Z",
+  "ClosedAt": null,
+  "ForkedFrom": null,
+  "Participants": [
+   {
+    "id": "p1",
+    "role": "user",
+    "subject": "cust",
+    "audience": "customer",
+    "scopes": [
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:write"
+    ],
+    "joined_at": "2026-11-11T15:34:00Z"
+   }
+  ],
+  "Archive": null,
+  "Successor": "",
+  "Predecessor": "",
+  "ClockOffset": 0
+ },
+ "agents": [
+  {
+   "ID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "SessionID": "coding-e2e.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/coding-e2e.00000000-0000-4000-8000-000000000002",
+   "DefinitionURN": "coding-e2e:fixer:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "customer"
+     ]
+    },
+    "subagents": {
+     "templates": [
+      {
+       "template": "workspace"
+      }
+     ]
+    }
+   },
+   "Status": "running",
+   "State": {
+    "arbor": {
+     "calls": {
+      "count": 2
+     }
+    }
+   },
+   "Projection": {},
+   "Epoch": 4,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T16:34:30Z",
+   "LastTurnAt": "2026-11-11T16:34:00Z",
+   "TurnCount": 4,
+   "FailedTurns": 0,
+   "FinalEpoch": 4,
+   "Meter": {
+    "model_calls": 3,
+    "steps": 10,
+    "tokens_in": 11904,
+    "tokens_out": 4,
+    "tool_calls": 1,
+    "unpriced_calls": 4
+   },
+   "Subtree": {
+    "model_calls": 3,
+    "steps": 17,
+    "tokens_in": 11904,
+    "tokens_out": 4,
+    "tool_calls": 1,
+    "unpriced_calls": 4
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "fixer",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 22,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  },
+  {
+   "ID": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "SessionID": "coding-e2e.00000000-0000-4000-8000-000000000001",
+   "ParentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Path": "/coding-e2e.00000000-0000-4000-8000-000000000002/coding-e2e.00000000-0000-4000-8000-000000000006",
+   "DefinitionURN": "coding-e2e:workspace:0.1.0-dev.1",
+   "Modules": {},
+   "Status": "closed",
+   "State": {
+    "arbor": {
+     "shown": {
+      "arbor.coding.workspace": {
+       "dirty": false,
+       "processes": [],
+       "repo": "app",
+       "branch": "arbor/00000001/repo",
+       "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+       "closed": true
+      }
+     }
+    },
+    "arbor.coding.workspace": {
+     "dirty": false,
+     "processes": [],
+     "shown": {},
+     "repo": "app",
+     "branch": "arbor/00000001/repo",
+     "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+     "closed": true
+    }
+   },
+   "Projection": {
+    "arbor.coding.workspace": {
+     "dirty": false,
+     "processes": [],
+     "repo": "app",
+     "branch": "arbor/00000001/repo",
+     "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+     "closed": true
+    }
+   },
+   "Epoch": 3,
+   "LeaseHolder": "",
+   "LeaseExpiresAt": null,
+   "LastTurnAt": "2026-11-11T16:34:00Z",
+   "TurnCount": 3,
+   "FailedTurns": 0,
+   "FinalEpoch": 3,
+   "Meter": {
+    "steps": 7
+   },
+   "Subtree": {
+    "steps": 7
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "15m0s",
+   "Granted": null,
+   "Name": "repo",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 12,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": "2026-11-11T16:34:00Z",
+   "ClosedPos": 37
+  }
+ ],
+ "now": "2026-11-11T16:34:00Z",
+ "rows": [
+  {
+   "Pos": 1,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 2,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p1",
+    "role": "user",
+    "subject": "cust",
+    "audience": "customer"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 3,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "status?"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 4,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 5,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 5,
+    "Entries": [
+     {
+      "kind": "boot",
+      "payload": {},
+      "role": "user",
+      "seq": 1
+     }
+    ],
+    "Processed": [
+     1
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 6,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "status?"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 7,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 7,
+    "Entries": [
+     {
+      "type": "message",
+      "role": "user",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "status?"
+       }
+      ],
+      "arbor": {
+       "kind": "user_msg",
+       "seq": 3,
+       "speaker": {
+        "participant": "p1",
+        "role": "user"
+       }
+      }
+     },
+     {
+      "type": "function_call",
+      "status": "completed",
+      "callId": "call-1-1",
+      "name": "spawn",
+      "arguments": "{\"name\":\"repo\",\"task\":\"app\",\"template\":\"workspace\"}",
+      "arbor": {
+       "served": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "rank": 0
+       },
+       "usage": {
+        "input": 3794,
+        "output": 1,
+        "cache_read": 0,
+        "cache_write": 0,
+        "reasoning": 0
+       },
+       "cost": {
+        "priced": false,
+        "total_micros": null,
+        "source": "unpriced"
+       },
+       "exchange": "art_9d2b9d184e88acb536126f2fd714be4f6e088ebdef2eb7e570b774d53ce1f25a",
+       "digest": {
+        "context_hash": "9f5485bc198f1709743bd11c98f6e994",
+        "tools_hash": "bcaa330632778164cb5f07b545949367",
+        "items": {
+         "history": 0,
+         "journal": 0,
+         "pending": 1,
+         "total": 2
+        },
+        "chars": 15049,
+        "tools": [
+         "get_time",
+         "spawn",
+         "join",
+         "close",
+         "send",
+         "ws_read",
+         "ws_write",
+         "ws_edit",
+         "ws_list",
+         "ws_outline",
+         "ws_glob",
+         "ws_grep",
+         "ws_shell",
+         "ws_process",
+         "ws_status",
+         "ws_diff",
+         "ws_log",
+         "ws_commit",
+         "ws_checkout",
+         "ws_push"
+        ],
+        "tool_schemas": [
+         "efddc7bd8bbcef73",
+         "adf8455d0fcc1608",
+         "29c7035f2b64c9ee",
+         "1fab07d3bee9859b",
+         "3c566edeb1840c6f",
+         "b4ae4ca941e22cca",
+         "ce59e4e504226c04",
+         "bf00dccc3de20402",
+         "dcc35b951aea3800",
+         "352d7dfa7963466d",
+         "fa8e12fc503bd4be",
+         "6471160f451759cc",
+         "bcaf38f1ce1305a5",
+         "fc41bf4e78a883c2",
+         "cf03ea28c68511a6",
+         "d33bebef00c1f96b",
+         "08a537999c5503df",
+         "e2f6eba71483d61d",
+         "69eaf9d07546c912",
+         "cf03ea28c68511a6"
+        ],
+        "candidates": [
+         "scripted-1"
+        ],
+        "notes": true
+       }
+      }
+     }
+    ],
+    "Processed": [
+     3
+    ],
+    "Meter": {
+     "model_calls": 1,
+     "steps": 1,
+     "tokens_in": 3794,
+     "tokens_out": 1,
+     "unpriced_calls": 1
+    },
+    "Final": false,
+    "Notes": [
+     {
+      "type": "loop.tools_changed",
+      "body": {
+       "agent_id": "coding-e2e.00000000-0000-4000-8000-000000000002",
+       "added": [
+        {
+         "name": "get_time",
+         "schema_hash": "efddc7bd8bbcef73"
+        },
+        {
+         "name": "spawn",
+         "schema_hash": "adf8455d0fcc1608"
+        },
+        {
+         "name": "join",
+         "schema_hash": "29c7035f2b64c9ee"
+        },
+        {
+         "name": "close",
+         "schema_hash": "1fab07d3bee9859b"
+        },
+        {
+         "name": "send",
+         "schema_hash": "3c566edeb1840c6f"
+        },
+        {
+         "name": "ws_read",
+         "schema_hash": "b4ae4ca941e22cca"
+        },
+        {
+         "name": "ws_write",
+         "schema_hash": "ce59e4e504226c04"
+        },
+        {
+         "name": "ws_edit",
+         "schema_hash": "bf00dccc3de20402"
+        },
+        {
+         "name": "ws_list",
+         "schema_hash": "dcc35b951aea3800"
+        },
+        {
+         "name": "ws_outline",
+         "schema_hash": "352d7dfa7963466d"
+        },
+        {
+         "name": "ws_glob",
+         "schema_hash": "fa8e12fc503bd4be"
+        },
+        {
+         "name": "ws_grep",
+         "schema_hash": "6471160f451759cc"
+        },
+        {
+         "name": "ws_shell",
+         "schema_hash": "bcaf38f1ce1305a5"
+        },
+        {
+         "name": "ws_process",
+         "schema_hash": "fc41bf4e78a883c2"
+        },
+        {
+         "name": "ws_status",
+         "schema_hash": "cf03ea28c68511a6"
+        },
+        {
+         "name": "ws_diff",
+         "schema_hash": "d33bebef00c1f96b"
+        },
+        {
+         "name": "ws_log",
+         "schema_hash": "08a537999c5503df"
+        },
+        {
+         "name": "ws_commit",
+         "schema_hash": "e2f6eba71483d61d"
+        },
+        {
+         "name": "ws_checkout",
+         "schema_hash": "69eaf9d07546c912"
+        },
+        {
+         "name": "ws_push",
+         "schema_hash": "cf03ea28c68511a6"
+        }
+       ],
+       "removed": [],
+       "hash": "bcaa330632778164cb5f07b545949367"
+      }
+     },
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "1c585136d2252951eb832cd282012078e9714465542b5374103847056679a0f5",
+       "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 8,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 2,
+    "Pos": 8,
+    "Entries": [
+     {
+      "type": "function_call_result",
+      "status": "completed",
+      "callId": "call-1-1",
+      "name": "spawn",
+      "output": "{\"child_id\":\"coding-e2e.00000000-0000-4000-8000-000000000006\",\"name\":\"repo\",\"template\":\"workspace\"}",
+      "arbor": {
+       "cost": {
+        "priced": false,
+        "total_micros": null,
+        "source": "unpriced"
+       }
+      }
+     }
+    ],
+    "Processed": null,
+    "Meter": {
+     "steps": 1,
+     "tool_calls": 1,
+     "unpriced_calls": 1
+    },
+    "Final": false,
+    "Notes": [
+     {
+      "type": "arbor.bound",
+      "body": [
+       {
+        "binding": "coding-e2e.00000000-0000-4000-8000-000000000006:spawn",
+        "address": "coding-e2e.00000000-0000-4000-8000-000000000006",
+        "actor": "coding-e2e.00000000-0000-4000-8000-000000000002",
+        "types": [
+         "child_report",
+         "child_event",
+         "cap_reached"
+        ],
+        "op": "spawn"
+       }
+      ]
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 9,
+   "Entry": "event",
+   "Kind": "spawn",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "caps": [],
+    "child": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "definition": "coding-e2e:workspace:0.1.0-dev.1",
+    "granted": []
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 10,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "Seq": 10,
+   "Payload": {
+    "task": "app",
+    "from": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "from_urn": "coding-e2e:fixer:0.1.0-dev.1"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 11,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 3,
+    "Pos": 11,
+    "Entries": [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "callId": "call-2-1",
+      "name": "ws_status",
+      "arguments": "{\"workspace\":\"repo\"}",
+      "arbor": {
+       "served": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "rank": 0
+       },
+       "usage": {
+        "input": 3976,
+        "output": 1,
+        "cache_read": 0,
+        "cache_write": 0,
+        "reasoning": 0
+       },
+       "cost": {
+        "priced": false,
+        "total_micros": null,
+        "source": "unpriced"
+       },
+       "exchange": "art_34e85cacce06ce7c960802c53c2c790fc5be4c38f6dad585b0c957a82990a7c3",
+       "digest": {
+        "context_hash": "3e85c471972fb4035f42b3a45a7219c8",
+        "tools_hash": "bcaa330632778164cb5f07b545949367",
+        "items": {
+         "history": 0,
+         "journal": 3,
+         "pending": 0,
+         "total": 5
+        },
+        "chars": 15300,
+        "tools": [
+         "get_time",
+         "spawn",
+         "join",
+         "close",
+         "send",
+         "ws_read",
+         "ws_write",
+         "ws_edit",
+         "ws_list",
+         "ws_outline",
+         "ws_glob",
+         "ws_grep",
+         "ws_shell",
+         "ws_process",
+         "ws_status",
+         "ws_diff",
+         "ws_log",
+         "ws_commit",
+         "ws_checkout",
+         "ws_push"
+        ],
+        "tool_schemas": [
+         "efddc7bd8bbcef73",
+         "adf8455d0fcc1608",
+         "29c7035f2b64c9ee",
+         "1fab07d3bee9859b",
+         "3c566edeb1840c6f",
+         "b4ae4ca941e22cca",
+         "ce59e4e504226c04",
+         "bf00dccc3de20402",
+         "dcc35b951aea3800",
+         "352d7dfa7963466d",
+         "fa8e12fc503bd4be",
+         "6471160f451759cc",
+         "bcaf38f1ce1305a5",
+         "fc41bf4e78a883c2",
+         "cf03ea28c68511a6",
+         "d33bebef00c1f96b",
+         "08a537999c5503df",
+         "e2f6eba71483d61d",
+         "69eaf9d07546c912",
+         "cf03ea28c68511a6"
+        ],
+        "candidates": [
+         "scripted-1"
+        ],
+        "notes": true
+       }
+      }
+     }
+    ],
+    "Processed": null,
+    "Meter": {
+     "model_calls": 1,
+     "steps": 1,
+     "tokens_in": 3976,
+     "tokens_out": 1,
+     "unpriced_calls": 1
+    },
+    "Final": false,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "e553683eb10e6dae14aa77855621df5a28be5ed1123460b6edae1db38cdd69f4",
+       "before": "1c585136d2252951eb832cd282012078e9714465542b5374103847056679a0f5"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 12,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 4,
+    "Pos": 12,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "loop.call_requested",
+      "body": {
+       "call_id": "call-2-1",
+       "correlation": "coding-e2e.00000000-0000-4000-8000-000000000006",
+       "expires_at": "2026-11-11T15:44:00Z",
+       "reason": "external",
+       "tool": "ws_status"
+      }
+     },
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "d1e863bca9bbc51bb2554ec310f8d4c42810b13d9cdeef6fe00cb805a39710c2",
+       "before": "e553683eb10e6dae14aa77855621df5a28be5ed1123460b6edae1db38cdd69f4"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 13,
+   "Entry": "message",
+   "Kind": "status",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "Seq": 13,
+   "Payload": {
+    "call": {
+     "id": "call-2-1",
+     "agent": "coding-e2e.00000000-0000-4000-8000-000000000002"
+    }
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 14,
+   "Entry": "message",
+   "Kind": "wake",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 14,
+   "Payload": {
+    "call_id": "call-2-1",
+    "kind": "call_timeout",
+    "text": "nobody answered ws_status in time"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   },
+   "DeliverAt": "2026-11-11T15:44:00Z"
+  },
+  {
+   "Pos": 15,
+   "Entry": "outbox",
+   "Kind": "call_waiting",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "agent_id": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "call_id": "call-2-1",
+    "correlation": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "expires_at": "2026-11-11T15:44:00Z",
+    "reason": "external",
+    "tool": "ws_status"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 16,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "Seq": 10,
+   "Payload": {
+    "task": "app",
+    "from": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "from_urn": "coding-e2e:fixer:0.1.0-dev.1"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 17,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 17,
+    "Entries": [
+     {
+      "role": "call",
+      "name": "coding.open",
+      "result": {
+       "result": {
+        "base": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+        "branch": "arbor/00000001/repo",
+        "dirty": false,
+        "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+        "local": false,
+        "repo": "app",
+        "sandbox": "none",
+        "text": "workspace open on arbor/00000001/repo at c0ffee00c0ff"
+       },
+       "fact": {
+        "kind": "coding.open",
+        "body": {
+         "base": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+         "branch": "arbor/00000001/repo",
+         "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+         "local": false,
+         "remote": "/tmp/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/003/app.git",
+         "repo": "app"
+        }
+       },
+       "state": {
+        "repo": "app",
+        "branch": "arbor/00000001/repo",
+        "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+        "dirty": false
+       }
+      }
+     }
+    ],
+    "Processed": [
+     10
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 18,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "Epoch": 1,
+    "Step": 2,
+    "Pos": 18,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.summary",
+      "body": {
+       "text": "opened app on arbor/00000001/repo"
+      }
+     },
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "6c3ce7c0d1bb324aebd6e73b7b9b39933d8c3f8940e1b3bb916355bcdd664f86",
+       "before": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 19,
+   "Entry": "outbox",
+   "Kind": "coding.open",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "base": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+    "branch": "arbor/00000001/repo",
+    "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+    "local": false,
+    "remote": "/tmp/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/003/app.git",
+    "repo": "app"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 20,
+   "Entry": "processed",
+   "Kind": "status",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "Seq": 13,
+   "Payload": {
+    "call": {
+     "id": "call-2-1",
+     "agent": "coding-e2e.00000000-0000-4000-8000-000000000002"
+    }
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 21,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 21,
+    "Entries": [
+     {
+      "role": "call",
+      "name": "coding.status",
+      "result": {
+       "result": {
+        "branch": "arbor/00000001/repo",
+        "dirty": false,
+        "files": [],
+        "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+        "text": "on arbor/00000001/repo at c0ffee00c0ff, the tree is clean"
+       },
+       "state": {
+        "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+        "dirty": false
+       }
+      }
+     }
+    ],
+    "Processed": [
+     13
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 22,
+   "Entry": "message",
+   "Kind": "client_event",
+   "FromAgent": "",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 22,
+   "Payload": {
+    "subtype": "call_answer",
+    "call_id": "call-2-1",
+    "kind": "complete",
+    "result": {
+     "branch": "arbor/00000001/repo",
+     "dirty": false,
+     "files": [],
+     "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+     "text": "on arbor/00000001/repo at c0ffee00c0ff, the tree is clean"
+    },
+    "by": "coding"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 23,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "Epoch": 2,
+    "Step": 2,
+    "Pos": 23,
+    "Entries": [
+     {
+      "role": "call",
+      "name": "coding.answer",
+      "result": {
+       "result": {
+        "answered": true
+       },
+       "state": {}
+      }
+     }
+    ],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 24,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "Epoch": 2,
+    "Step": 3,
+    "Pos": 24,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.summary",
+      "body": {
+       "text": "status"
+      }
+     },
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "6c3ce7c0d1bb324aebd6e73b7b9b39933d8c3f8940e1b3bb916355bcdd664f86",
+       "before": "6c3ce7c0d1bb324aebd6e73b7b9b39933d8c3f8940e1b3bb916355bcdd664f86"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 25,
+   "Entry": "processed",
+   "Kind": "client_event",
+   "FromAgent": "",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 22,
+   "Payload": {
+    "subtype": "call_answer",
+    "call_id": "call-2-1",
+    "kind": "complete",
+    "result": {
+     "branch": "arbor/00000001/repo",
+     "dirty": false,
+     "files": [],
+     "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+     "text": "on arbor/00000001/repo at c0ffee00c0ff, the tree is clean"
+    },
+    "by": "coding"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 26,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 1,
+    "Pos": 26,
+    "Entries": [
+     {
+      "type": "function_call_result",
+      "status": "completed",
+      "callId": "call-2-1",
+      "name": "ws_status",
+      "output": "{\"branch\":\"arbor/00000001/repo\",\"dirty\":false,\"files\":[],\"head\":\"c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00\",\"text\":\"on arbor/00000001/repo at c0ffee00c0ff, the tree is clean\"}"
+     }
+    ],
+    "Processed": [
+     22
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": [
+     {
+      "type": "loop.call_answered",
+      "body": {
+       "by": "coding",
+       "call_id": "call-2-1",
+       "kind": "complete",
+       "reason": "external",
+       "tool": "ws_status"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 27,
+   "Entry": "withdrawn",
+   "Kind": "wake",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 14,
+   "Payload": {
+    "call_id": "call-2-1",
+    "kind": "call_timeout",
+    "text": "nobody answered ws_status in time"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 28,
+   "Entry": "outbox",
+   "Kind": "call_settled",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "agent_id": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "call_id": "call-2-1",
+    "reason": "external",
+    "settled": "answered",
+    "tool": "ws_status"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 29,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 2,
+    "Pos": 29,
+    "Entries": [
+     {
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+       {
+        "type": "output_text",
+        "text": "clean"
+       }
+      ],
+      "arbor": {
+       "served": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "rank": 0
+       },
+       "usage": {
+        "input": 4134,
+        "output": 2,
+        "cache_read": 0,
+        "cache_write": 0,
+        "reasoning": 0
+       },
+       "cost": {
+        "priced": false,
+        "total_micros": null,
+        "source": "unpriced"
+       },
+       "exchange": "art_5e7f35ec90b39c35830fe89541324d0a3145a6ab0aabfef86e574bd955a1503a",
+       "digest": {
+        "context_hash": "94b7530e34c05b790a0af0c450c81cc4",
+        "tools_hash": "bcaa330632778164cb5f07b545949367",
+        "prefix_hash": "48ddcbf9268f162894850b89bd11b025",
+        "items": {
+         "history": 4,
+         "journal": 1,
+         "pending": 0,
+         "total": 7
+        },
+        "chars": 15503,
+        "tools": [
+         "get_time",
+         "spawn",
+         "join",
+         "close",
+         "send",
+         "ws_read",
+         "ws_write",
+         "ws_edit",
+         "ws_list",
+         "ws_outline",
+         "ws_glob",
+         "ws_grep",
+         "ws_shell",
+         "ws_process",
+         "ws_status",
+         "ws_diff",
+         "ws_log",
+         "ws_commit",
+         "ws_checkout",
+         "ws_push"
+        ],
+        "tool_schemas": [
+         "efddc7bd8bbcef73",
+         "adf8455d0fcc1608",
+         "29c7035f2b64c9ee",
+         "1fab07d3bee9859b",
+         "3c566edeb1840c6f",
+         "b4ae4ca941e22cca",
+         "ce59e4e504226c04",
+         "bf00dccc3de20402",
+         "dcc35b951aea3800",
+         "352d7dfa7963466d",
+         "fa8e12fc503bd4be",
+         "6471160f451759cc",
+         "bcaf38f1ce1305a5",
+         "fc41bf4e78a883c2",
+         "cf03ea28c68511a6",
+         "d33bebef00c1f96b",
+         "08a537999c5503df",
+         "e2f6eba71483d61d",
+         "69eaf9d07546c912",
+         "cf03ea28c68511a6"
+        ],
+        "candidates": [
+         "scripted-1"
+        ],
+        "notes": true
+       }
+      }
+     }
+    ],
+    "Processed": null,
+    "Meter": {
+     "model_calls": 1,
+     "steps": 1,
+     "tokens_in": 4134,
+     "tokens_out": 2,
+     "unpriced_calls": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 30,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 3,
+    "Pos": 30,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "e553683eb10e6dae14aa77855621df5a28be5ed1123460b6edae1db38cdd69f4",
+       "before": "d1e863bca9bbc51bb2554ec310f8d4c42810b13d9cdeef6fe00cb805a39710c2"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 31,
+   "Entry": "outbox",
+   "Kind": "reply",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "text": "clean"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 32,
+   "Entry": "message",
+   "Kind": "terminate",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "Seq": 32,
+   "Payload": {
+    "reason": "idle"
+   },
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 33,
+   "Entry": "processed",
+   "Kind": "terminate",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "Seq": 32,
+   "Payload": {
+    "reason": "idle"
+   },
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 34,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "Epoch": 3,
+    "Step": 1,
+    "Pos": 34,
+    "Entries": [
+     {
+      "role": "call",
+      "name": "coding.close",
+      "result": {
+       "result": {
+        "reason": "the workspace ended"
+       },
+       "fact": {
+        "kind": "coding.close",
+        "body": {
+         "reason": "the workspace ended"
+        }
+       },
+       "state": {}
+      }
+     }
+    ],
+    "Processed": [
+     32
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T16:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 35,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "Epoch": 3,
+    "Step": 2,
+    "Pos": 35,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.summary",
+      "body": {
+       "text": "closed the workspace"
+      }
+     },
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "b7025fb7958489b7d94b7abf9a8a519e3cb78fc350f06891822854bab05ab106",
+       "before": "6c3ce7c0d1bb324aebd6e73b7b9b39933d8c3f8940e1b3bb916355bcdd664f86"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T16:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 36,
+   "Entry": "outbox",
+   "Kind": "coding.close",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "reason": "the workspace ended"
+   },
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 37,
+   "Entry": "event",
+   "Kind": "child_event",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "child": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "template": "coding-e2e:workspace:0.1.0-dev.1",
+    "event": "closed",
+    "status": "closed"
+   },
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 38,
+   "Entry": "message",
+   "Kind": "child_event",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 38,
+   "Payload": {
+    "child": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "template": "coding-e2e:workspace:0.1.0-dev.1",
+    "event": "closed",
+    "status": "closed"
+   },
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 39,
+   "Entry": "processed",
+   "Kind": "child_event",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "ToAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "Seq": 38,
+   "Payload": {
+    "child": "coding-e2e.00000000-0000-4000-8000-000000000006",
+    "template": "coding-e2e:workspace:0.1.0-dev.1",
+    "event": "closed",
+    "status": "closed"
+   },
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 40,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 4,
+    "Step": 1,
+    "Pos": 40,
+    "Entries": [
+     {
+      "type": "message",
+      "role": "user",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "closed"
+       }
+      ],
+      "arbor": {
+       "kind": "child_event",
+       "from": "coding-e2e.00000000-0000-4000-8000-000000000006",
+       "seq": 38
+      }
+     }
+    ],
+    "Processed": [
+     38
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T16:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 41,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T16:34:00Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "coding-e2e.00000000-0000-4000-8000-000000000002",
+    "Epoch": 4,
+    "Step": 2,
+    "Pos": 41,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "e553683eb10e6dae14aa77855621df5a28be5ed1123460b6edae1db38cdd69f4",
+       "before": "e553683eb10e6dae14aa77855621df5a28be5ed1123460b6edae1db38cdd69f4"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T16:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  }
+ ],
+ "actors": [
+  {
+   "id": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "name": "fixer",
+   "kind": "agent"
+  },
+  {
+   "id": "coding-e2e.00000000-0000-4000-8000-000000000006",
+   "name": "repo",
+   "kind": "workspace",
+   "parent_id": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "inline": true
+  }
+ ],
+ "activities": [
+  {
+   "id": "coding-e2e.00000000-0000-4000-8000-000000000002:1",
+   "actor": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "name": "fixer",
+   "n": 1,
+   "pos": 5,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 1,
+     "last_step": 1,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "5",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 1,
+     "pos": 5,
+     "steps": [
+      {
+       "from": 1,
+       "to": 1
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "coding-e2e.00000000-0000-4000-8000-000000000002:2",
+   "actor": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "name": "fixer",
+   "n": 2,
+   "pos": 30,
+   "causes": [
+    {
+     "kind": "person",
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "status?"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "waiting",
+     "steps": 4,
+     "first_step": 2,
+     "last_step": 5,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    },
+    {
+     "epoch": 3,
+     "woke": {
+      "kind": "answer",
+      "call_id": "call-2-1",
+      "tool": "ws_status"
+     },
+     "outcome": "replied",
+     "steps": 3,
+     "first_step": 11,
+     "last_step": 13,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 7,
+   "cost_micros": 0,
+   "tokens_in": 11904,
+   "tokens_out": 4,
+   "model_calls": 3,
+   "tool_calls": 2,
+   "duration_ms": 0,
+   "outcome": "replied",
+   "acts": [
+    {
+     "key": "7",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 2,
+     "pos": 7,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "a user",
+        "id": "p1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "status?"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "status?"
+    },
+    {
+     "key": "7.1",
+     "kind": "said",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 2,
+     "pos": 7,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "said",
+      "verb": "Asked the model",
+      "parts": [
+       {
+        "k": "text",
+        "v": "→ called "
+       },
+       {
+        "k": "tool",
+        "v": "spawn"
+       }
+      ]
+     },
+     "rest": [],
+     "model": "scripted-1",
+     "provider": "scripted",
+     "tokens_in": 3794,
+     "tokens_out": 1,
+     "calls": [
+      "spawn"
+     ],
+     "refs": {
+      "exchange": "art_9d2b9d184e88acb536126f2fd714be4f6e088ebdef2eb7e570b774d53ce1f25a"
+     }
+    },
+    {
+     "key": "7.2",
+     "kind": "started",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 2,
+     "pos": 18,
+     "steps": [
+      {
+       "from": 2,
+       "to": 3
+      }
+     ],
+     "lead": {
+      "act": "started",
+      "verb": "Opened",
+      "parts": [
+       {
+        "k": "text",
+        "v": "the workspace "
+       },
+       {
+        "k": "actor",
+        "v": "repo",
+        "id": "coding-e2e.00000000-0000-4000-8000-000000000006"
+       },
+       {
+        "k": "text",
+        "v": " on "
+       },
+       {
+        "k": "code",
+        "v": "app"
+       },
+       {
+        "k": "text",
+        "v": " at "
+       },
+       {
+        "k": "code",
+        "v": "arbor/00000001/repo"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "started",
+       "verb": "Served by",
+       "parts": [
+        {
+         "k": "actor",
+         "v": "repo",
+         "id": "coding-e2e.00000000-0000-4000-8000-000000000006"
+        },
+        {
+         "k": "text",
+         "v": " in 2 steps"
+        }
+       ],
+       "mechanical": true
+      },
+      {
+       "act": "bound",
+       "verb": "Bound",
+       "parts": [
+        {
+         "k": "code",
+         "v": "coding-e2e.00000000-0000-4000-8000-000000000006"
+        }
+       ],
+       "mechanical": true
+      }
+     ],
+     "tool": "spawn",
+     "call_id": "call-1-1",
+     "args_preview": "{\"name\":\"repo\",\"task\":\"app\",\"template\":\"workspace\"}",
+     "result_preview": "{\"child_id\":\"coding-e2e.00000000-0000-4000-8000-000000000006\",\"name\":\"repo\",\"template\":\"workspace\"}",
+     "duration_ms": 0,
+     "to": "coding-e2e.00000000-0000-4000-8000-000000000006",
+     "type": "workspace",
+     "workspace": {
+      "repo": "app",
+      "branch": "arbor/00000001/repo",
+      "base": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+      "head": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00"
+     },
+     "served": {
+      "actor": "coding-e2e.00000000-0000-4000-8000-000000000006",
+      "name": "repo",
+      "steps": 2,
+      "from_step": 6,
+      "to_step": 7
+     },
+     "refs": {
+      "exchange": "art_9d2b9d184e88acb536126f2fd714be4f6e088ebdef2eb7e570b774d53ce1f25a",
+      "call_id": "call-1-1"
+     }
+    },
+    {
+     "key": "11",
+     "kind": "said",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 4,
+     "pos": 11,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "said",
+      "verb": "Asked the model",
+      "parts": [
+       {
+        "k": "text",
+        "v": "→ called "
+       },
+       {
+        "k": "tool",
+        "v": "ws_status"
+       }
+      ]
+     },
+     "rest": [],
+     "duration_ms": 0,
+     "model": "scripted-1",
+     "provider": "scripted",
+     "tokens_in": 3976,
+     "tokens_out": 1,
+     "calls": [
+      "ws_status"
+     ],
+     "refs": {
+      "exchange": "art_34e85cacce06ce7c960802c53c2c790fc5be4c38f6dad585b0c957a82990a7c3"
+     }
+    },
+    {
+     "key": "11.1",
+     "kind": "asked",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 4,
+     "pos": 26,
+     "steps": [
+      {
+       "from": 4,
+       "to": 5
+      },
+      {
+       "from": 11,
+       "to": 11
+      }
+     ],
+     "lead": {
+      "act": "asked",
+      "verb": "Asked",
+      "parts": [
+       {
+        "k": "actor",
+        "v": "repo",
+        "id": "coding-e2e.00000000-0000-4000-8000-000000000006"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "tool",
+        "v": "status"
+       },
+       {
+        "k": "text",
+        "v": " → "
+       },
+       {
+        "k": "quote",
+        "v": "on arbor/00000001/repo at c0ffee00c0ff, the tree is clean"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "asked",
+       "verb": "Served by",
+       "parts": [
+        {
+         "k": "actor",
+         "v": "repo",
+         "id": "coding-e2e.00000000-0000-4000-8000-000000000006"
+        },
+        {
+         "k": "text",
+         "v": " in 3 steps"
+        }
+       ],
+       "mechanical": true
+      },
+      {
+       "act": "withdrew",
+       "verb": "Withdrew",
+       "parts": [
+        {
+         "k": "text",
+         "v": "ws_status's timeout"
+        }
+       ],
+       "mechanical": true
+      }
+     ],
+     "tool": "ws_status",
+     "call_id": "call-2-1",
+     "args_preview": "{\"workspace\":\"repo\"}",
+     "result_preview": "on arbor/00000001/repo at c0ffee00c0ff, the tree is clean",
+     "duration_ms": 0,
+     "to": "coding-e2e.00000000-0000-4000-8000-000000000006",
+     "type": "status",
+     "answered_by": "coding",
+     "answer": "answered",
+     "served": {
+      "actor": "coding-e2e.00000000-0000-4000-8000-000000000006",
+      "name": "repo",
+      "steps": 3,
+      "from_step": 8,
+      "to_step": 10
+     },
+     "refs": {
+      "exchange": "art_34e85cacce06ce7c960802c53c2c790fc5be4c38f6dad585b0c957a82990a7c3",
+      "call_id": "call-2-1"
+     }
+    },
+    {
+     "key": "29",
+     "kind": "said",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 3,
+     "session_step": 12,
+     "pos": 29,
+     "steps": [
+      {
+       "from": 12,
+       "to": 12
+      }
+     ],
+     "lead": {
+      "act": "said",
+      "verb": "Asked the model",
+      "parts": [
+       {
+        "k": "text",
+        "v": "→ replied"
+       }
+      ]
+     },
+     "rest": [],
+     "duration_ms": 0,
+     "model": "scripted-1",
+     "provider": "scripted",
+     "tokens_in": 4134,
+     "tokens_out": 2,
+     "refs": {
+      "exchange": "art_5e7f35ec90b39c35830fe89541324d0a3145a6ab0aabfef86e574bd955a1503a"
+     }
+    },
+    {
+     "key": "30",
+     "kind": "replied",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 3,
+     "session_step": 12,
+     "pos": 30,
+     "steps": [
+      {
+       "from": 12,
+       "to": 13
+      }
+     ],
+     "lead": {
+      "act": "replied",
+      "verb": "Replied",
+      "parts": [
+       {
+        "k": "quote",
+        "v": "clean"
+       }
+      ]
+     },
+     "rest": [],
+     "text": "clean",
+     "type": "reply",
+     "preview": "clean",
+     "refs": {
+      "exchange": "art_5e7f35ec90b39c35830fe89541324d0a3145a6ab0aabfef86e574bd955a1503a"
+     }
+    }
+   ],
+   "quiet": []
+  },
+  {
+   "id": "coding-e2e.00000000-0000-4000-8000-000000000002:4",
+   "actor": "coding-e2e.00000000-0000-4000-8000-000000000002",
+   "name": "fixer",
+   "n": 3,
+   "pos": 41,
+   "causes": [
+    {
+     "kind": "actor",
+     "from": "coding-e2e.00000000-0000-4000-8000-000000000006",
+     "type": "child_event",
+     "preview": "closed"
+    }
+   ],
+   "started_at": "2026-11-11T16:34:00Z",
+   "ended_at": "2026-11-11T16:34:00Z",
+   "turns": [
+    {
+     "epoch": 4,
+     "woke": {
+      "kind": "message",
+      "from_agent": "coding-e2e.00000000-0000-4000-8000-000000000006"
+     },
+     "outcome": "done",
+     "steps": 2,
+     "first_step": 16,
+     "last_step": 17,
+     "started_at": "2026-11-11T16:34:00Z",
+     "ended_at": "2026-11-11T16:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 2,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "34",
+     "kind": "noted",
+     "at": "2026-11-11T16:34:00Z",
+     "turn": 3,
+     "session_step": 14,
+     "pos": 35,
+     "steps": [
+      {
+       "from": 14,
+       "to": 15
+      }
+     ],
+     "lead": {
+      "act": "noted",
+      "verb": "Saw",
+      "parts": [
+       {
+        "k": "actor",
+        "v": "repo",
+        "id": "coding-e2e.00000000-0000-4000-8000-000000000006"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "closed the workspace"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "noted",
+       "verb": "Served by",
+       "parts": [
+        {
+         "k": "actor",
+         "v": "repo",
+         "id": "coding-e2e.00000000-0000-4000-8000-000000000006"
+        },
+        {
+         "k": "text",
+         "v": " in 2 steps"
+        }
+       ],
+       "mechanical": true
+      }
+     ],
+     "text": "closed the workspace",
+     "from": "coding-e2e.00000000-0000-4000-8000-000000000006",
+     "served": {
+      "actor": "coding-e2e.00000000-0000-4000-8000-000000000006",
+      "name": "repo",
+      "steps": 2,
+      "from_step": 14,
+      "to_step": 15
+     }
+    },
+    {
+     "key": "40",
+     "kind": "heard",
+     "at": "2026-11-11T16:34:00Z",
+     "turn": 4,
+     "session_step": 16,
+     "pos": 41,
+     "steps": [
+      {
+       "from": 16,
+       "to": 17
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Heard",
+      "parts": [
+       {
+        "k": "actor",
+        "v": "repo",
+        "id": "coding-e2e.00000000-0000-4000-8000-000000000006"
+       },
+       {
+        "k": "text",
+        "v": " "
+       },
+       {
+        "k": "text",
+        "v": "closed"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "from": "coding-e2e.00000000-0000-4000-8000-000000000006",
+     "type": "child_event",
+     "preview": "{\"child\":\"coding-e2e.00000000-0000-4000-8000-000000000006\",\"template\":\"coding-e2e:workspace:0.1.0-dev.1\",\"event\":\"closed\",\"status\":\"closed\"}",
+     "event": "closed"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  }
+ ]
+}

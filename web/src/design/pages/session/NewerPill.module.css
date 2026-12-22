@@ -1,0 +1,27 @@
+/*
+ * The held list's indicator (NewerPill.tsx): a slot that takes no room, the pill over the list's foot. `box`: over the
+ * foot of the positioned wrapper of a scroll box. `page`: a zero-height strip held to the viewport's foot while its list
+ * is on screen, the pill above it.
+ */
+.slot { display: flex; justify-content: center; pointer-events: none; z-index: 2; }
+.slot[data-at="box"] { position: absolute; inset-inline: 0; bottom: var(--space-3); }
+.slot[data-at="page"] { position: sticky; bottom: var(--space-3); height: 0; align-items: flex-end; }
+
+.pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-sm);
+  padding-inline: var(--space-3);
+  border: var(--border-1) solid var(--accent);
+  border-radius: var(--radius-full);
+  background: var(--paper-float);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--accent-ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pill:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }

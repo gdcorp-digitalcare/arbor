@@ -1,0 +1,50 @@
+/*
+ * The marble strip (MarbleStrip.tsx): the caption and the one-line legend, the SVG the frame's width, the quiet axis.
+ * Geometry is the SVG's; colour is here. A line is the lane colour; a marble is filled in it; a marble that needs a
+ * person is hollow, ringed in the waiting role; a failure is an X in the failure role; the closing bar the line's own
+ * colour; a wait on a person dashes the line in the waiting role; the cursor in the accent. The legend's plain marble
+ * is the soft ink (it is every lane's).
+ */
+.strip { container: marblestrip / inline-size; display: flex; flex-direction: column; gap: var(--space-15); min-width: 0; }
+.head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.legend { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-05) var(--space-2); }
+.item { display: inline-flex; align-items: baseline; gap: var(--space-1); }
+.swatch { width: var(--space-3); height: var(--space-3); overflow: visible; align-self: center; }
+
+.frame { display: block; width: 100%; min-width: 0; }
+.svg { display: block; width: 100%; overflow: visible; }
+
+.laneRow[data-lane="1"] { --lane: var(--lane-1); }
+.laneRow[data-lane="2"] { --lane: var(--lane-2); }
+.laneRow[data-lane="3"] { --lane: var(--lane-3); }
+.laneRow[data-lane="4"] { --lane: var(--lane-4); }
+.laneRow[data-lane="5"] { --lane: var(--lane-5); }
+.laneRow[data-lane="6"] { --lane: var(--lane-6); }
+.laneRow[data-lane="7"] { --lane: var(--lane-7); }
+.laneRow[data-lane="8"] { --lane: var(--lane-8); }
+
+.name { fill: var(--lane); font-family: var(--font-sans); font-size: var(--text-2xs); font-weight: var(--weight-medium); }
+.line { stroke: var(--lane); stroke-width: 1.25; stroke-linecap: round; }
+.done { stroke: var(--lane, var(--ink-soft)); stroke-width: 1.5; stroke-linecap: round; }
+.wait { stroke: var(--warn-ink); stroke-width: 1.75; stroke-dasharray: 3.5 2.5; }
+
+.marble { stroke: none; }
+.marble[data-kind="event"] { fill: var(--lane, var(--ink-soft)); }
+.marble[data-kind="person"] { fill: var(--paper); stroke: var(--warn-ink); stroke-width: 1.5; }
+.marble[data-kind="failure"] { fill: none; stroke: var(--bad-ink); stroke-width: 1.75; stroke-linecap: round; }
+.countBg { fill: var(--paper); }
+.count { fill: var(--ink-mute); font-family: var(--font-sans); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+
+.target { fill: transparent; }
+.marbleAt[data-pick], .waitAt[data-pick] { cursor: pointer; }
+.marbleAt[data-pick]:hover .marble[data-kind="event"] { fill: var(--accent); }
+.marbleAt[data-pick]:hover .marble[data-kind="person"], .marbleAt[data-pick]:hover .marble[data-kind="failure"] { stroke: var(--accent); }
+.waitAt[data-pick]:hover .wait { stroke: var(--accent); }
+
+.cursor { stroke: var(--accent); stroke-width: 1.25; }
+
+.axis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: var(--space-24) var(--space-1); }
+.axis > * { white-space: nowrap; }
+.from { justify-self: start; }
+.span { justify-self: center; }
+.to { justify-self: end; }

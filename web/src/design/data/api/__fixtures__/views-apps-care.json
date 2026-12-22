@@ -1,0 +1,62 @@
+{
+  "as_of": "2026-11-09T17:16:13.116434-08:00",
+  "head": {
+    "name": "local",
+    "version": "v0.1.1-0.20261110005707-98ca64301aef",
+    "health": "healthy"
+  },
+  "apps": [
+    {
+      "name": "care",
+      "state": "serving",
+      "live": {
+        "ingress": "latest",
+        "revision": 3,
+        "release": "0.1.0-dev.2",
+        "published_at": "2026-11-10T00:57:54.264639Z",
+        "published_by": "arbor-node"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:20:58.020531Z",
+        "by": "arbor-node"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 3
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 3,
+        "opened_today": 1
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 219,
+      "turns_today": {
+        "turns": 8,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      },
+      "items": {
+        "sessions": [],
+        "outside": []
+      }
+    }
+  ]
+}

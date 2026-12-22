@@ -1,0 +1,11 @@
+# Settings for seed 17 (a router). No model block: the node's --model defaults apply.
+name: seed-router
+role:
+  user: [anonymous, customer, employee]
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session
+# The experiments service: the stand-in beside this file (stub.py) listens
+# here. A loopback address is refused unless the node allows it:
+# --http-allow 127.0.0.1:8795.
+http:
+  experiments: { url: "http://127.0.0.1:8795" }

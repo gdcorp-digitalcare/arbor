@@ -1,0 +1,244 @@
+/* The session page, Column: the heading, then the column (spine, actors, flow, composer) beside the inspector. */
+
+/* Full-bleed to the shell body's edges: the page owns its gutters. */
+.page {
+  container-type: inline-size;
+  min-width: 0;
+  margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) calc(var(--space-8) * -1);
+  background: var(--paper);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.named { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--width-form);
+  grid-template-areas: "column inspector";
+}
+
+/* The column: the measure, on the floating paper so the reading surface is one sheet. */
+.column {
+  grid-area: column;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper-float);
+}
+
+/* The spine: the session's core across the column, the jumps under it. */
+.spine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.jumps { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.jump {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: var(--space-05);
+}
+.jump:hover { color: var(--ink); text-decoration-color: currentColor; }
+.jump:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--space-05); }
+.jumpNow { color: var(--ink); font-weight: var(--weight-medium); }
+.stepNo { font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--leading-xs); color: var(--ink-mute); font-variant-numeric: tabular-nums; }
+
+/* A block of the column: a label head, then its content. */
+.block { min-width: 0; border-bottom: var(--border-1) solid var(--rule); }
+.blockHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-5) var(--space-2);
+}
+
+/* The actors: the Terminal's packing (data-layout="terminal" on the frame); a pair of rows an actor. */
+.tableFrame { overflow-x: auto; min-width: 0; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: var(--leading-sm); }
+.table th, .table td { padding: var(--space-1) var(--space-2); text-align: start; white-space: nowrap; font-weight: var(--weight-normal); }
+.table thead th { padding-block: var(--space-1); background: var(--paper-soft); }
+.table thead tr:first-child th { padding-top: var(--space-15); border-top: var(--border-1) solid var(--rule); }
+.table thead .under th { padding-bottom: var(--space-15); border-bottom: var(--border-1) solid var(--rule); }
+.table th:first-child, .table td:first-child { padding-inline-start: var(--space-5); }
+.table th:last-child, .table td:last-child { padding-inline-end: var(--space-5); }
+.table .num { text-align: end; vertical-align: top; }
+.actor { border-bottom: var(--border-1) solid var(--rule); transition: background-color var(--dur-fast) var(--ease); }
+.actor:last-child { border-bottom: 0; }
+.actor:hover { background: var(--paper-soft); }
+.facts th, .facts td { padding-top: var(--space-2); padding-bottom: 0; }
+/* The state under the name, past the lane dot and its gap. */
+.state { padding-inline-start: calc(var(--space-2) * 2); }
+/* front's children: indented, the name and the core alike, so the tree reads in the cores. */
+.table .child { padding-inline-start: calc(var(--space-5) + var(--space-4)); }
+.steps td { padding-top: var(--space-05); padding-bottom: var(--space-2); vertical-align: top; }
+.stepsCell { display: flex; align-items: flex-start; gap: var(--space-2); }
+.stepsCore { flex: 1; min-width: 0; }
+.stepsCount { flex: none; min-width: var(--space-5); text-align: end; }
+
+/* The flow: one entry a step or a message, hairlines between. */
+.flow { margin: 0; padding: 0; list-style: none; }
+.entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-15);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-1) solid var(--rule);
+  scroll-margin-top: var(--space-4);
+}
+.entry:last-child { border-bottom: 0; }
+.dateline { display: flex; align-items: baseline; gap: var(--space-3); min-width: 0; }
+.dateline .who { display: flex; min-width: 0; }
+.dateline .stepNo { margin-inline-start: auto; }
+.what { margin: 0; font-size: var(--text-sm); line-height: var(--leading-sm); }
+.hazard { display: inline-flex; vertical-align: text-bottom; margin-inline-end: var(--space-1); color: var(--ink-soft); }
+
+/* The current step's entry: the selection, filled, the accent on its left edge. */
+.selected { background: var(--accent-soft); }
+.selected::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--border-2);
+  background: var(--accent);
+}
+
+/* A held entry: the warn state's ink on its left edge (the state's tone, no ground), so it is found in a long scroll. */
+.held::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--border-2);
+  background: var(--warn-ink);
+}
+
+/* A turn and its reply read as one: no rule between them, the reply's dateline closer. */
+.joined { border-bottom: 0; padding-bottom: var(--space-1); }
+
+/* A message: the prose face at the reading size behind a hairline, so the conversation reads as text set in the ledger. */
+.prose {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-1) solid var(--rule-strong);
+  max-width: var(--width-prose);
+  font-family: var(--font-prose);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--ink);
+}
+
+.payload summary { cursor: pointer; width: max-content; }
+.payload summary:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--space-05); }
+.code {
+  margin: var(--space-15) 0 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-x: auto;
+  background: var(--paper-deep);
+  border-radius: var(--radius-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+}
+
+/* The composer: the column's foot. */
+.composer {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-top: var(--border-1) solid var(--rule);
+  background: var(--paper-soft);
+}
+.grow { flex: 1; min-width: 0; }
+
+/* The inspector: sections split by hairlines, its edge a grip. */
+.inspector {
+  grid-area: inspector;
+  position: relative;
+  min-width: 0;
+  border-inline-start: var(--border-1) solid var(--rule);
+  background: var(--paper);
+}
+.inspector::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: var(--space-24);
+  left: calc((var(--space-1) + var(--border-1)) / -2);
+  box-sizing: border-box;
+  width: var(--space-1);
+  height: var(--space-6);
+  border: var(--border-1) solid var(--rule-strong);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  cursor: col-resize;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.sectionLast { border-bottom: 0; }
+.heldRow { display: flex; align-items: flex-start; gap: var(--space-2); }
+.heldWhat { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; }
+.factList { margin: 0; display: flex; flex-direction: column; }
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-15);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.fact:first-child { padding-top: 0; }
+.fact:last-child { border-bottom: 0; padding-bottom: 0; }
+.fact dt, .fact dd { margin: 0; }
+.fact dd { text-align: end; min-width: 0; }
+
+/* 1024 and 768: the inspector folds above the column as a facts strip (spend, the held call, the facts side by side). */
+@container (max-width: 800px) {
+  .split { grid-template-columns: minmax(0, 1fr); grid-template-areas: "inspector" "column"; }
+  .inspector {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1.4fr);
+    border-inline-start: 0;
+    border-bottom: var(--border-1) solid var(--rule);
+  }
+  .inspector::before { display: none; }
+  .section { border-bottom: 0; border-inline-end: var(--border-1) solid var(--rule); }
+  .sectionLast { border-inline-end: 0; }
+}
+
+/* 390: the strip stacks; the table keeps name, state, Own and Inclusive. */
+@container (max-width: 520px) {
+  .inspector { grid-template-columns: minmax(0, 1fr); }
+  .section { border-inline-end: 0; border-bottom: var(--border-1) solid var(--rule); }
+  .packed { display: none; }
+  .heading, .spine, .blockHead, .entry, .composer { padding-inline: var(--space-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actor { transition: none; }
+}
+.joined + .message { padding-top: var(--space-1); }

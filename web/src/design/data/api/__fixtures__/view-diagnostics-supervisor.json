@@ -1,0 +1,825 @@
+{
+  "as_of": "2026-11-09T17:00:12.654513-08:00",
+  "head": {
+    "env": "local",
+    "id": "seed-supervisor.caa1c1d3-2b0d-4d15-bccf-75c5bbffbb57",
+    "app": "seed-supervisor",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-supervisor",
+    "status": "running",
+    "state": "parked",
+    "kind": "live",
+    "created_at": "2026-11-10T00:59:30.527524Z",
+    "elapsed_ms": 42126,
+    "last_activity_at": "2026-11-10T00:59:40.787306Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 9
+  },
+  "actors": [
+    {
+      "id": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "name": "front",
+      "kind": "agent",
+      "instanced": false
+    },
+    {
+      "id": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "name": "supervisor",
+      "kind": "agent",
+      "instanced": false
+    },
+    {
+      "id": "seed-supervisor.8b539077-07de-4694-bb47-1d4159c768c5",
+      "name": "watcher",
+      "kind": "agent",
+      "instanced": false
+    }
+  ],
+  "counts": {
+    "turns": 8,
+    "failed_turns": 4,
+    "p95_ms": 4248,
+    "logs": 26,
+    "warnings": 2,
+    "errors": 3,
+    "exchanges": 1
+  },
+  "turns": [
+    {
+      "trace_id": "c49086eefa714818c2e472fb8b35b7fd",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "epoch": 1,
+      "started_at": "2026-11-09T16:59:30.538599-08:00",
+      "duration_ms": 2,
+      "session_steps": [
+        1
+      ],
+      "cost_micros": 0,
+      "status": "ok",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "spans": 2
+    },
+    {
+      "trace_id": "eb771ba7f453ed00546fba69a24e833c",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 1,
+      "started_at": "2026-11-09T16:59:30.538607-08:00",
+      "duration_ms": 3,
+      "session_steps": [
+        2
+      ],
+      "cost_micros": 0,
+      "status": "ok",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "spans": 2
+    },
+    {
+      "trace_id": "ece75215a44e20d35c814f30733436a8",
+      "agent": "seed-supervisor.8b539077-07de-4694-bb47-1d4159c768c5",
+      "actor": "watcher",
+      "epoch": 1,
+      "started_at": "2026-11-09T16:59:30.538607-08:00",
+      "duration_ms": 3,
+      "session_steps": [
+        3
+      ],
+      "cost_micros": 0,
+      "status": "ok",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "spans": 2
+    },
+    {
+      "trace_id": "f2dc64efe4dea653419c524702d2d83f",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 2,
+      "started_at": "2026-11-09T16:59:30.543292-08:00",
+      "duration_ms": 3,
+      "session_steps": [
+        4
+      ],
+      "cost_micros": 0,
+      "status": "crash",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "spans": 2,
+      "error": "receive: Error: crash requested\nError: crash requested\n\tat beforeTurn (app.ts:35:39) (bundle.js:2929:39(46))\n\tat runTurn (@arbor/sdk/src/runtime.ts:228:23) (bundle.js:1994:26(67))\n\tat receive (@arbor/sdk/src/runtime.ts:354:19) (bundle.js:2095:28(170))\n"
+    },
+    {
+      "trace_id": "86d1edf60dde89a675770455a418823f",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 3,
+      "started_at": "2026-11-09T16:59:30.604585-08:00",
+      "duration_ms": 3,
+      "session_steps": [
+        5
+      ],
+      "cost_micros": 0,
+      "status": "crash",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "spans": 2,
+      "error": "receive: Error: crash requested\nError: crash requested\n\tat beforeTurn (app.ts:35:39) (bundle.js:2929:39(46))\n\tat runTurn (@arbor/sdk/src/runtime.ts:228:23) (bundle.js:1994:26(67))\n\tat receive (@arbor/sdk/src/runtime.ts:354:19) (bundle.js:2095:28(170))\n"
+    },
+    {
+      "trace_id": "0d6e1d8f9d153ad3a0035dc1806cc61e",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 4,
+      "started_at": "2026-11-09T16:59:31.539944-08:00",
+      "duration_ms": 6,
+      "session_steps": [
+        6
+      ],
+      "cost_micros": 0,
+      "status": "crash",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "spans": 2,
+      "error": "receive: Error: crash requested\nError: crash requested\n\tat beforeTurn (app.ts:35:39) (bundle.js:2929:39(46))\n\tat runTurn (@arbor/sdk/src/runtime.ts:228:23) (bundle.js:1994:26(67))\n\tat receive (@arbor/sdk/src/runtime.ts:354:19) (bundle.js:2095:28(170))\n"
+    },
+    {
+      "trace_id": "0528f25dcb43417adfd65a120c8040aa",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "epoch": 5,
+      "started_at": "2026-11-09T16:59:32.541059-08:00",
+      "duration_ms": 4,
+      "session_steps": [
+        7
+      ],
+      "cost_micros": 0,
+      "status": "error",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "spans": 2
+    },
+    {
+      "trace_id": "26a6ee8d84d59e0071ed9db719eda187",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "epoch": 2,
+      "started_at": "2026-11-09T16:59:36.540774-08:00",
+      "duration_ms": 4248,
+      "session_steps": [
+        8,
+        9
+      ],
+      "cost_micros": 313,
+      "status": "ok",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "spans": 8
+    }
+  ],
+  "logs": [
+    {
+      "id": "70",
+      "at": "2026-11-09T16:59:30.538799-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "msg": "turn start",
+      "epoch": 1,
+      "source": "runtime",
+      "trace_id": "c49086eefa714818c2e472fb8b35b7fd",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:supervisor:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "due": "1",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "resume": "0",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "71",
+      "at": "2026-11-09T16:59:30.538876-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "turn start",
+      "epoch": 1,
+      "source": "runtime",
+      "trace_id": "eb771ba7f453ed00546fba69a24e833c",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "due": "1",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "resume": "0",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "72",
+      "at": "2026-11-09T16:59:30.538954-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.8b539077-07de-4694-bb47-1d4159c768c5",
+      "actor": "watcher",
+      "msg": "turn start",
+      "epoch": 1,
+      "source": "runtime",
+      "trace_id": "ece75215a44e20d35c814f30733436a8",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:watcher:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "due": "1",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "resume": "0",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "76",
+      "at": "2026-11-09T16:59:30.541179-08:00",
+      "level": "debug",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "msg": "step committed",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 1,
+      "source": "runtime",
+      "trace_id": "c49086eefa714818c2e472fb8b35b7fd",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:supervisor:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "final": "true",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "processed": "1",
+        "sends": "0",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "77",
+      "at": "2026-11-09T16:59:30.5412-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "msg": "turn final",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 1,
+      "source": "runtime",
+      "trace_id": "c49086eefa714818c2e472fb8b35b7fd",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:supervisor:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "78",
+      "at": "2026-11-09T16:59:30.541808-08:00",
+      "level": "debug",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "step committed",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 2,
+      "source": "runtime",
+      "trace_id": "eb771ba7f453ed00546fba69a24e833c",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "final": "true",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "processed": "1",
+        "sends": "0",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "79",
+      "at": "2026-11-09T16:59:30.541828-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "turn final",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 2,
+      "source": "runtime",
+      "trace_id": "eb771ba7f453ed00546fba69a24e833c",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "80",
+      "at": "2026-11-09T16:59:30.542364-08:00",
+      "level": "debug",
+      "agent": "seed-supervisor.8b539077-07de-4694-bb47-1d4159c768c5",
+      "actor": "watcher",
+      "msg": "step committed",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 3,
+      "source": "runtime",
+      "trace_id": "ece75215a44e20d35c814f30733436a8",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:watcher:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "final": "true",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "processed": "1",
+        "sends": "0",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "81",
+      "at": "2026-11-09T16:59:30.542378-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.8b539077-07de-4694-bb47-1d4159c768c5",
+      "actor": "watcher",
+      "msg": "turn final",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 3,
+      "source": "runtime",
+      "trace_id": "ece75215a44e20d35c814f30733436a8",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:watcher:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "83",
+      "at": "2026-11-09T16:59:30.543431-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "turn start",
+      "epoch": 2,
+      "source": "runtime",
+      "trace_id": "f2dc64efe4dea653419c524702d2d83f",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "due": "2",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "resume": "0",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "85",
+      "at": "2026-11-09T16:59:30.546029-08:00",
+      "level": "error",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "turn crashed",
+      "epoch": 2,
+      "step": 1,
+      "session_step": 4,
+      "source": "runtime",
+      "trace_id": "f2dc64efe4dea653419c524702d2d83f",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "exception.message": "receive: Error: crash requested\nError: crash requested\n\tat beforeTurn (app.ts:35:39) (bundle.js:2929:39(46))\n\tat runTurn (@arbor/sdk/src/runtime.ts:228:23) (bundle.js:1994:26(67))\n\tat receive (@arbor/sdk/src/runtime.ts:354:19) (bundle.js:2095:28(170))\n",
+        "exception.type": "*script.scriptError",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "policy": "retry",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "87",
+      "at": "2026-11-09T16:59:30.547054-08:00",
+      "level": "debug",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "step committed",
+      "epoch": 2,
+      "step": 1,
+      "session_step": 4,
+      "source": "runtime",
+      "trace_id": "f2dc64efe4dea653419c524702d2d83f",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "final": "false",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "processed": "0",
+        "sends": "1",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "88",
+      "at": "2026-11-09T16:59:30.604675-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "turn start",
+      "epoch": 3,
+      "source": "runtime",
+      "trace_id": "86d1edf60dde89a675770455a418823f",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "due": "2",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "resume": "1",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "89",
+      "at": "2026-11-09T16:59:30.606861-08:00",
+      "level": "error",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "turn crashed",
+      "epoch": 3,
+      "step": 1,
+      "session_step": 5,
+      "source": "runtime",
+      "trace_id": "86d1edf60dde89a675770455a418823f",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "exception.message": "receive: Error: crash requested\nError: crash requested\n\tat beforeTurn (app.ts:35:39) (bundle.js:2929:39(46))\n\tat runTurn (@arbor/sdk/src/runtime.ts:228:23) (bundle.js:1994:26(67))\n\tat receive (@arbor/sdk/src/runtime.ts:354:19) (bundle.js:2095:28(170))\n",
+        "exception.type": "*script.scriptError",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "policy": "retry",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "90",
+      "at": "2026-11-09T16:59:30.607779-08:00",
+      "level": "debug",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "step committed",
+      "epoch": 3,
+      "step": 1,
+      "session_step": 5,
+      "source": "runtime",
+      "trace_id": "86d1edf60dde89a675770455a418823f",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "final": "false",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "processed": "0",
+        "sends": "1",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "91",
+      "at": "2026-11-09T16:59:31.540171-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "turn start",
+      "epoch": 4,
+      "source": "runtime",
+      "trace_id": "0d6e1d8f9d153ad3a0035dc1806cc61e",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "due": "2",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "resume": "2",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "92",
+      "at": "2026-11-09T16:59:31.544794-08:00",
+      "level": "error",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "turn crashed",
+      "epoch": 4,
+      "step": 1,
+      "session_step": 6,
+      "source": "runtime",
+      "trace_id": "0d6e1d8f9d153ad3a0035dc1806cc61e",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "exception.message": "receive: Error: crash requested\nError: crash requested\n\tat beforeTurn (app.ts:35:39) (bundle.js:2929:39(46))\n\tat runTurn (@arbor/sdk/src/runtime.ts:228:23) (bundle.js:1994:26(67))\n\tat receive (@arbor/sdk/src/runtime.ts:354:19) (bundle.js:2095:28(170))\n",
+        "exception.type": "*script.scriptError",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "policy": "retry",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "93",
+      "at": "2026-11-09T16:59:31.546555-08:00",
+      "level": "debug",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "step committed",
+      "epoch": 4,
+      "step": 1,
+      "session_step": 6,
+      "source": "runtime",
+      "trace_id": "0d6e1d8f9d153ad3a0035dc1806cc61e",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "final": "false",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "processed": "0",
+        "sends": "1",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "94",
+      "at": "2026-11-09T16:59:32.541291-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "turn start",
+      "epoch": 5,
+      "source": "runtime",
+      "trace_id": "0528f25dcb43417adfd65a120c8040aa",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "due": "2",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "resume": "3",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "95",
+      "at": "2026-11-09T16:59:32.542028-08:00",
+      "level": "warn",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "agent parked",
+      "epoch": 5,
+      "step": 1,
+      "session_step": 7,
+      "source": "runtime",
+      "trace_id": "0528f25dcb43417adfd65a120c8040aa",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "exception.message": "crashed 3 times; no retries left (lifetime.max_retries = 3)",
+        "exception.type": "*errors.errorString",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "provider_error": "false",
+        "reason": "max_retries",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "96",
+      "at": "2026-11-09T16:59:32.544427-08:00",
+      "level": "debug",
+      "agent": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+      "actor": "front",
+      "msg": "step committed",
+      "epoch": 5,
+      "step": 1,
+      "session_step": 7,
+      "source": "runtime",
+      "trace_id": "0528f25dcb43417adfd65a120c8040aa",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "final": "true",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "processed": "2",
+        "sends": "2",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "161",
+      "at": "2026-11-09T16:59:36.540889-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "msg": "turn start",
+      "epoch": 2,
+      "source": "runtime",
+      "trace_id": "26a6ee8d84d59e0071ed9db719eda187",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:supervisor:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "due": "4",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "resume": "0",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "162",
+      "at": "2026-11-09T16:59:36.543753-08:00",
+      "level": "warn",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "msg": "tool selector matched nothing in the registry",
+      "epoch": 2,
+      "source": "loop",
+      "trace_id": "26a6ee8d84d59e0071ed9db719eda187",
+      "attrs": {
+        "selectors": "[\"supervisor.*\"]",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "183",
+      "at": "2026-11-09T16:59:40.782899-08:00",
+      "level": "debug",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "msg": "step committed",
+      "epoch": 2,
+      "step": 1,
+      "session_step": 8,
+      "source": "runtime",
+      "trace_id": "26a6ee8d84d59e0071ed9db719eda187",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:supervisor:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "final": "false",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "processed": "4",
+        "sends": "0",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "185",
+      "at": "2026-11-09T16:59:40.788999-08:00",
+      "level": "debug",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "msg": "step committed",
+      "epoch": 2,
+      "step": 2,
+      "session_step": 9,
+      "source": "runtime",
+      "trace_id": "26a6ee8d84d59e0071ed9db719eda187",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:supervisor:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "final": "true",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "processed": "0",
+        "sends": "1",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    },
+    {
+      "id": "186",
+      "at": "2026-11-09T16:59:40.789077-08:00",
+      "level": "info",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "msg": "turn final",
+      "epoch": 2,
+      "step": 2,
+      "session_step": 9,
+      "source": "runtime",
+      "trace_id": "26a6ee8d84d59e0071ed9db719eda187",
+      "attrs": {
+        "agent.definition_urn": "seed-supervisor:supervisor:0.1.0-dev.1",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "session.ingress": "latest",
+        "session.kind": "live"
+      }
+    }
+  ],
+  "exchanges": [
+    {
+      "ref": "art_15d28e7177513cbe43341c4b12efa4ddd278839038716f4881743fdc399b580e",
+      "kind": "model",
+      "at": "2026-11-10T00:59:40.780561Z",
+      "agent": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+      "actor": "supervisor",
+      "epoch": 2,
+      "session_step": 8,
+      "model": "@cf/qwen/qwen3-30b-a3b-fp8",
+      "tokens": {
+        "input": 2339,
+        "output": 580,
+        "cache_read": 0,
+        "cache_write": 0,
+        "reasoning": 0
+      },
+      "cost_micros": 313
+    }
+  ],
+  "deliveries": [],
+  "next": {
+    "after": "186"
+  }
+}

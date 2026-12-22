@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Report: two guards at the north door.\"}],\"arbor\":{\"kind\":\"child_report\",\"from\":\"fixtures.00000000-0000-4000-8000-000000000011\",\"seq\":57}}")

@@ -1,0 +1,256 @@
+{
+  "env": "local",
+  "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+  "grades": [
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "slice": {
+        "from": 636,
+        "to": 639,
+        "fork": 635,
+        "actors": [
+          "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+        ]
+      },
+      "value": 1,
+      "measures": {
+        "tone": 1
+      },
+      "reason": "The front agent's reply is brief, correct, and kind, addressing the interaction appropriately without inventing facts or being rude.",
+      "monitor": "nextday",
+      "source": {
+        "kind": "monitor",
+        "monitor": "nextday"
+      },
+      "cost_micros": 583,
+      "matched_at": "2026-11-09T22:40:23.71732Z"
+    },
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "slice": {
+        "from": 636,
+        "to": 639,
+        "fork": 635,
+        "actors": [
+          "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+        ]
+      },
+      "value": 1,
+      "measures": {
+        "tone": 1
+      },
+      "reason": "The front agent's reply is a brief, correct greeting that matches the customer's expected interaction. The tone is professional and kind, as it uses a standard polite response without any curt or rude language.",
+      "monitor": "live",
+      "source": {
+        "kind": "monitor",
+        "monitor": "live"
+      },
+      "cost_micros": 780,
+      "matched_at": "2026-11-09T22:40:23.71732Z"
+    },
+    {
+      "eval": "polite-first",
+      "version": 1,
+      "slice": {
+        "from": 636,
+        "to": 639,
+        "fork": 635,
+        "actors": [
+          "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+        ]
+      },
+      "value": 1,
+      "reason": "The reply begins with 'hello', a polite greeting, meeting the rubric's requirement.",
+      "source": {
+        "kind": "on_demand"
+      },
+      "cost_micros": 457,
+      "matched_at": "2026-11-09T22:40:23.71732Z"
+    },
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "slice": {
+        "from": 650,
+        "to": 656,
+        "fork": 641,
+        "actors": [
+          "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+        ]
+      },
+      "value": 1,
+      "measures": {
+        "tone": 1
+      },
+      "reason": "The front agent provided a clear, correct, and brief response with actionable steps for handling a damaged package, directly addressing the customer's question. The tone was professional, helpful, and structured, showing kindness without being overly casual or rude.",
+      "monitor": "nextday",
+      "source": {
+        "kind": "monitor",
+        "monitor": "nextday"
+      },
+      "cost_micros": 636,
+      "matched_at": "2026-11-09T22:40:27.743401Z"
+    },
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "slice": {
+        "from": 650,
+        "to": 656,
+        "fork": 641,
+        "actors": [
+          "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+        ]
+      },
+      "value": 1,
+      "measures": {
+        "tone": 1
+      },
+      "reason": "The front agent provided a correct, brief, and actionable response to the customer's damaged package issue, addressing all key steps. The tone was kind, professional, and helpful without being curt or rude.",
+      "monitor": "live",
+      "source": {
+        "kind": "monitor",
+        "monitor": "live"
+      },
+      "cost_micros": 626,
+      "matched_at": "2026-11-09T22:40:27.743401Z"
+    },
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "slice": {
+        "from": 684,
+        "to": 690,
+        "fork": 657,
+        "actors": [
+          "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+        ]
+      },
+      "value": 1,
+      "measures": {
+        "tone": 1
+      },
+      "reason": "The front agent answered the customer's question correctly and briefly, providing accurate information about replacement timelines. The tone was professional and helpful, offering further assistance without being curt or rude.",
+      "monitor": "nextday",
+      "source": {
+        "kind": "monitor",
+        "monitor": "nextday"
+      },
+      "cost_micros": 707,
+      "matched_at": "2026-11-09T22:40:31.382494Z"
+    },
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "slice": {
+        "from": 684,
+        "to": 690,
+        "fork": 657,
+        "actors": [
+          "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+        ]
+      },
+      "value": 1,
+      "measures": {
+        "tone": 1
+      },
+      "reason": "The front agent correctly answered the customer's question about replacement timelines with accurate, helpful information and maintained a kind, professional tone.",
+      "monitor": "live",
+      "source": {
+        "kind": "monitor",
+        "monitor": "live"
+      },
+      "cost_micros": 689,
+      "matched_at": "2026-11-09T22:40:31.382494Z"
+    },
+    {
+      "eval": "closes-cleanly",
+      "version": 1,
+      "slice": {
+        "from": 629,
+        "to": 753,
+        "fork": 0
+      },
+      "value": 1,
+      "monitor": "live",
+      "source": {
+        "kind": "monitor",
+        "monitor": "live"
+      },
+      "cost_micros": 0,
+      "matched_at": "2026-11-09T22:40:43.516732Z"
+    },
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "slice": {
+        "from": 751,
+        "to": 753,
+        "fork": 750,
+        "actors": [
+          "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+        ]
+      },
+      "value": 0,
+      "measures": {
+        "tone": 0
+      },
+      "reason": "The front agent did not reply to the user's question in the judged part; the response was a termination message, failing to address the query and lacking a professional tone.",
+      "monitor": "nextday",
+      "source": {
+        "kind": "monitor",
+        "monitor": "nextday"
+      },
+      "cost_micros": 1243,
+      "matched_at": "2026-11-09T22:40:43.516732Z"
+    },
+    {
+      "eval": "helpful-reply",
+      "version": 1,
+      "slice": {
+        "from": 751,
+        "to": 753,
+        "fork": 750,
+        "actors": [
+          "care.4cde6389-4ad6-4095-a17a-212ee4b3418c"
+        ]
+      },
+      "value": 0,
+      "measures": {
+        "tone": 0.5
+      },
+      "reason": "The front agent did not respond to the customer's question in the judged part, resulting in a score of 0. The tone is partially met as the agent's action was professional but no reply was provided to assess kindness.",
+      "monitor": "live",
+      "source": {
+        "kind": "monitor",
+        "monitor": "live"
+      },
+      "cost_micros": 1033,
+      "matched_at": "2026-11-09T22:40:43.516732Z"
+    }
+  ],
+  "not_graded": [],
+  "due": [],
+  "probes": [
+    {
+      "id": "b4fc943a-be8a-4c3e-a0a1-f35b7a3ce0e7",
+      "created_at": "2026-11-09T22:41:37.853566Z",
+      "created_by": "richard",
+      "session": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+      "at": 675,
+      "revision": 2,
+      "keys": [
+        "var.FRONT_PROMPT"
+      ],
+      "overlay": {
+        "var.FRONT_PROMPT": "You are the front-line care agent. Apologise first, then answer in two sentences."
+      },
+      "status": "done",
+      "cost_micros": 0,
+      "kept": []
+    }
+  ],
+  "cases": []
+}

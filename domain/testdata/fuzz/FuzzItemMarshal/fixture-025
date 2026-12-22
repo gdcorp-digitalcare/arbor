@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call\",\"status\":\"completed\",\"callId\":\"call-3-3\",\"name\":\"remember\",\"arguments\":\"{\\\"key\\\":\\\"clue\\\",\\\"text\\\":\\\"The players noticed the cold hearth.\\\"}\"}")

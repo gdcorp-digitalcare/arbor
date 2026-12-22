@@ -1,0 +1,31 @@
+SESSION activity-timer.00000000-0000-4000-8000-000000000001   app activity-timer   closed
+actors: probe (actor)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+probe · activity 2 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · replied
+  ▸ Read a message from a user: “set”
+      Set a timer for 16:34:00
+
+    ◂ 15:34:00 Replied “set”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+probe · activity 3 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · replied
+  ▸ Read a message from a user: “withdraw”
+
+    ◂ 15:34:00 Replied “withdrawn: true”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+probe · activity 4 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · replied
+  ▸ Read a message from a user: “set”
+      Set a timer for 16:34:00
+
+    ◂ 15:34:00 Replied “set”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+probe · activity 5 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Was asked to stop: the session was closed
+      Ended `cancelled`: the session was closed
+      Closed with 1 timer still pending
+
+
+1 bookkeeping activity hidden; --mechanics shows them

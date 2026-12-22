@@ -1,0 +1,141 @@
+{
+  "app": "rpg-game",
+  "client_events": {
+    "table": {
+      "subtypes": [
+        "check_out",
+        "participant_joined"
+      ]
+    }
+  },
+  "client_tools": [
+    {
+      "agent": "dice",
+      "name": "roll",
+      "description": "Roll a die",
+      "params": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "sides": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "sides"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "agent": "dice",
+      "name": "shrug",
+      "description": "",
+      "params": null
+    },
+    {
+      "agent": "table",
+      "name": "pick_seat",
+      "description": "Pick a seat",
+      "params": {
+        "properties": {
+          "seat": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seat"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "exposed": [
+    {
+      "root": "table"
+    }
+  ],
+  "hash": "070b3ee55d6b6959f732de24907cc03b684f16c44904bbfb8356812d06d0106b",
+  "inputs": {
+    "campaign": {
+      "type": "string",
+      "required": true
+    },
+    "hardcore": {
+      "type": "boolean"
+    },
+    "level": {
+      "type": "integer"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "solo",
+        "party"
+      ]
+    }
+  },
+  "kinds": {
+    "notes": {
+      "mime": "text/markdown"
+    },
+    "sheet": {
+      "schema": {
+        "properties": {
+          "harm": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "participants": {
+    "dm": {
+      "max": 1,
+      "principal": true,
+      "join": "self"
+    },
+    "player": {
+      "max": 4,
+      "join": "self"
+    }
+  },
+  "partition": "campaign",
+  "partition_mode": "one",
+  "peers": [],
+  "roots": [
+    {
+      "name": "dice",
+      "instance": "singleton",
+      "admits": [
+        "player"
+      ],
+      "ends_session": false
+    },
+    {
+      "name": "table",
+      "instance": "singleton",
+      "admits": [
+        "dm",
+        "player"
+      ],
+      "ends_session": false
+    }
+  ],
+  "settings": {
+    "vars": {},
+    "labels": {},
+    "models": {},
+    "imports": [],
+    "http": {}
+  },
+  "version": "1.2.0"
+}

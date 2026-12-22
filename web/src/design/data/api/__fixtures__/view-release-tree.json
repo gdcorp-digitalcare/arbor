@@ -1,0 +1,18 @@
+{
+  "env": "local",
+  "as_of": "2026-11-09T17:16:12.934741-08:00",
+  "app": "care",
+  "release": "0.1.0-dev.1",
+  "digest": "e614e1c29a3bdc3c4c4a58484b725c5b92427234288763404a6d70dbf96f5e9d",
+  "entry": "app.ts",
+  "files": 1,
+  "size": 3635,
+  "tree": [
+    {
+      "name": "app.ts",
+      "path": "app.ts",
+      "kind": "ts",
+      "size": 3635
+    }
+  ]
+}

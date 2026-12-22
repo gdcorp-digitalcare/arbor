@@ -1,0 +1,34 @@
+/*
+ * A page's plate, as the page's ground (owner, 2026-11-11): against the top right corner of the shell's content, with
+ * no margin, behind everything the page draws (the content isolates its stacking, so `z-index: -1` is over its paper
+ * and under its text). The file is the specimen alone, as alpha (the print's blue ground is transparent); the box is
+ * filled with the plate's ink and masked by it, held to the same corner. Two more masks fade it to nothing toward the
+ * left and toward the bottom, so it has no edge but the corner's own; they paint in the ink only for their alpha. It
+ * lies under the head's text and the first band, so the theme keeps it faint (--plate-opacity). Tried and set aside:
+ * the print's own blue, a box in the head beside the text (hard stops at its edges), a deep feather on every edge.
+ */
+.plate {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  display: block;
+  width: min(40%, calc(var(--figure-head) * 3));
+  aspect-ratio: 3 / 1;
+  pointer-events: none;
+  user-select: none;
+}
+.image {
+  position: absolute;
+  inset: 0;
+  background: var(--plate-ink);
+  opacity: var(--plate-opacity);
+  mask-image:
+    var(--plate-src),
+    linear-gradient(to right, transparent, var(--ink) 60%),
+    linear-gradient(to bottom, var(--ink) 45%, transparent);
+  mask-size: cover, 100% 100%, 100% 100%;
+  mask-position: top right;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}

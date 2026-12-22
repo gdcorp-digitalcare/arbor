@@ -1,0 +1,12 @@
+# file<TAB>test command, run from the repo root. A mutant is killed when the command fails.
+# domain/coordination.go is left out: two error constructors, and the tool cannot load the file alone.
+domain/step.go	go test -failfast -count=1 ./domain/ ./store/memory/ ./runtime/
+domain/fork.go	go test -failfast -count=1 ./domain/ ./store/memory/ ./runtime/
+domain/meter.go	go test -failfast -count=1 ./domain/ ./store/memory/ ./runtime/
+domain/binding.go	go test -failfast -count=1 ./domain/ ./store/memory/ ./runtime/
+domain/agentstate.go	go test -failfast -count=1 ./domain/ ./store/memory/ ./runtime/
+store/memory/coordination.go	go test -failfast -count=1 ./store/memory/ ./runtime/
+runtime/turn.go	go test -failfast -count=1 ./runtime/
+runtime/node.go	go test -failfast -count=1 ./runtime/
+runtime/dispatcher.go	go test -failfast -count=1 ./runtime/
+runtime/policy.go	go test -failfast -count=1 ./runtime/

@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"served by a fallback\"}],\"arbor\":{\"served\":{\"provider\":\"anthropic\",\"model\":\"claude-sonnet-5\",\"rank\":1},\"usage\":{\"input\":120,\"output\":30,\"cache_read\":100,\"cache_write\":0,\"reasoning\":12}}}")

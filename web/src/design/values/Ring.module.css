@@ -1,0 +1,14 @@
+/* Ring: hairlines in the ink, an outline in the strong rule, a fraction's arc in the accent. Geometry is the SVG's; colour is here. */
+.ring { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; vertical-align: middle; color: var(--ink-soft); }
+.mark { flex: none; display: block; overflow: visible; }
+.sm .mark { width: var(--icon-md); height: var(--icon-md); }
+.md .mark { width: var(--control-lg); height: var(--control-lg); }
+.md { gap: var(--space-3); }
+/* lg: the figure inside the ring, the drawing and the label stacked in one cell. */
+.lg { display: inline-grid; place-items: center; width: var(--space-16); height: var(--space-16); }
+.lg .mark { grid-area: 1 / 1; width: var(--space-16); height: var(--space-16); }
+.inside { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; min-width: 0; color: var(--ink); text-align: center; }
+.growth { fill: none; stroke: currentColor; stroke-linejoin: round; }
+.outline { fill: none; stroke: var(--rule-strong); }
+.arc { fill: none; stroke: var(--accent); stroke-linecap: round; }
+.label { display: inline-flex; align-items: baseline; gap: var(--space-15); min-width: 0; color: var(--ink); }

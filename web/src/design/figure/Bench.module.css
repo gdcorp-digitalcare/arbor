@@ -1,0 +1,25 @@
+/*
+ * The Bench: the kernel's box at the drawing's own proportion (Bench.tsx VIEW: 320 wide, 248 tall). Its colours are
+ * the Stand's: the stage also takes Stand.module.css's .stage, the one module that sets the kernel's properties from
+ * the kit's roles, so the figures are one ink on one paper by day and by night.
+ *
+ * Its height: one of the kit's figure heights (sm, lg, xl), or with none the container's (a page's slot), as the
+ * Stand's is; never wider than the container.
+ */
+.bench {
+  position: relative;
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 40 / 31;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-surface);
+}
+.sm { height: var(--figure-head-sm); }
+.lg { height: var(--figure-head); }
+.xl { height: var(--figure-graph-sm); }
+.link:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* the hand names a station, not a scrub: the plain pointer (weighed over the Stand's ew-resize) */
+.bench > .stage { cursor: default; }

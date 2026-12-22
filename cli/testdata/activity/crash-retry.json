@@ -1,0 +1,368 @@
+{
+  "activities": [
+    {
+      "actor": "activity-desk.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "5",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 5,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-desk.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 5,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-desk.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "batch": [
+            {
+              "from": "p1",
+              "kind": "person",
+              "preview": "hello",
+              "type": "user_msg"
+            }
+          ],
+          "failure": {
+            "attempt": 1,
+            "code": "crash",
+            "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (the model fell over)",
+            "retrying": true
+          },
+          "key": "7",
+          "kind": "crashed",
+          "lead": {
+            "act": "crashed",
+            "parts": [
+              {
+                "k": "text",
+                "v": "on attempt 1"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (the model fell over)"
+              }
+            ],
+            "tone": "bad",
+            "verb": "Failed"
+          },
+          "pos": 7,
+          "rest": [
+            {
+              "act": "crashed",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "a message from "
+                },
+                {
+                  "id": "p1",
+                  "k": "person",
+                  "v": "a user"
+                },
+                {
+                  "k": "text",
+                  "v": ": "
+                },
+                {
+                  "k": "quote",
+                  "v": "hello"
+                }
+              ],
+              "verb": "Was handling"
+            },
+            {
+              "act": "crashed",
+              "mechanical": true,
+              "parts": [],
+              "verb": "Retried"
+            }
+          ],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 2
+        },
+        {
+          "at": "2026-11-11T15:35:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "9",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "hello"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 9,
+          "preview": "hello",
+          "rest": [],
+          "session_step": 3,
+          "steps": [
+            {
+              "from": 3,
+              "to": 3
+            }
+          ],
+          "turn": 3,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:35:00Z",
+          "key": "9.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 9,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_98a16687e3797bfebd6ae00b427add9df9963f05ef8e8cc99021ac7dbfecc1a1"
+          },
+          "rest": [],
+          "session_step": 3,
+          "steps": [
+            {
+              "from": 3,
+              "to": 3
+            }
+          ],
+          "tokens_in": 70,
+          "tokens_out": 4,
+          "turn": 3
+        },
+        {
+          "at": "2026-11-11T15:35:00Z",
+          "key": "10",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "back on my feet"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 10,
+          "preview": "back on my feet",
+          "refs": {
+            "exchange": "art_98a16687e3797bfebd6ae00b427add9df9963f05ef8e8cc99021ac7dbfecc1a1"
+          },
+          "rest": [],
+          "session_step": 3,
+          "steps": [
+            {
+              "from": 3,
+              "to": 4
+            }
+          ],
+          "text": "back on my feet",
+          "turn": 3,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "hello",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 60000,
+      "ended_at": "2026-11-11T15:35:00Z",
+      "id": "activity-desk.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 1,
+      "n": 2,
+      "name": "desk",
+      "outcome": "replied",
+      "pos": 10,
+      "quiet": [
+        {
+          "count": 1,
+          "kind": "settled",
+          "lead": {
+            "act": "noted",
+            "parts": [
+              {
+                "k": "text",
+                "v": "1 turn that changed nothing"
+              }
+            ],
+            "verb": "Took"
+          },
+          "steps": {
+            "from": 2,
+            "to": 2
+          }
+        }
+      ],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 3,
+      "tokens_in": 70,
+      "tokens_out": 4,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "epoch": 2,
+          "first_step": 2,
+          "last_step": 2,
+          "outcome": "failed",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1
+        },
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:35:00Z",
+          "epoch": 3,
+          "first_step": 3,
+          "last_step": 4,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:35:00Z",
+          "steps": 2,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "description": "Answers questions.",
+      "id": "activity-desk.00000000-0000-4000-8000-000000000002",
+      "kind": "agent",
+      "name": "desk"
+    }
+  ],
+  "as_of": "2026-11-11T15:35:00Z",
+  "head": {
+    "app": "activity-desk",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 60000,
+    "id": "activity-desk.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:35:00Z",
+    "placement": "activity-desk",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "idle",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "customer",
+      "id": "p1",
+      "role": "user",
+      "subject": "cust"
+    }
+  ],
+  "total": {
+    "activities": 2,
+    "mechanical": 1
+  }
+}

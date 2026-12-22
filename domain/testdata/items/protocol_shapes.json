@@ -1,0 +1,13 @@
+[
+  {"type":"function_call_result","name":"lookup","callId":"c1","status":"completed","output":"plain string output"},
+  {"type":"function_call_result","name":"lookup","callId":"c2","status":"completed","output":[{"type":"input_text","text":"structured"},{"type":"input_image","image":{"id":"file_123"},"detail":"low"}]},
+  {"type":"function_call","callId":"c3","name":"search","namespace":"tools.web","arguments":"{}","caller":{"type":"program","callerId":"p1"}},
+  {"type":"reasoning","id":"rs_1","content":[{"type":"input_text","text":"summary of thinking"}],"rawContent":[{"type":"reasoning_text","text":"raw chain"}],"providerData":{"encrypted_content":"gAAAA","response_id":"resp_1"}},
+  {"type":"compaction","encrypted_content":"abc123","id":"cmp_1","created_by":"server"},
+  {"type":"unknown","id":"u1","providerData":{"anything":{"nested":[1,2,3]}}},
+  {"type":"shell_call","callId":"s1","status":"completed","action":{"commands":["ls"],"timeoutMs":1000}},
+  {"type":"message","role":"assistant","phase":"commentary","status":"in_progress","content":[{"type":"refusal","refusal":"no"},{"type":"audio","audio":{"id":"a1"},"format":null,"transcript":"hi"},{"type":"image","image":"aGVsbG8="}]},
+  {"type":"message","role":"user","content":[{"type":"input_text","text":"cached prefix","promptCacheBreakpoint":{"mode":"explicit"}},{"type":"input_file","file":{"url":"https://example.com/a.pdf"},"filename":"a.pdf"}]},
+  {"id":"h1","type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"with v1 extras"}],"stats":{"modelUsage":{"model":"gpt-x","tokens":{"input":10,"output":2}},"cost":{"currency":"USD","value":0.0004}},"_feedback":"thumbs-up","_turnAttribution":[{"callId":"k","model":"gpt-x","input":10,"output":2,"total":12}]},
+  {"type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"served by a fallback"}],"arbor":{"served":{"provider":"anthropic","model":"claude-sonnet-5","rank":1},"usage":{"input":120,"output":30,"cache_read":100,"cache_write":0,"reasoning":12}}}
+]

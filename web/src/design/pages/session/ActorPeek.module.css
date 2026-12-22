@@ -1,0 +1,41 @@
+/*
+ * The actor's shared parts: the needs-me mark, the drawer's body (its name, its state line, its facts as a definition
+ * list, the Says block, its last steps ruled between rows).
+ */
+
+/* the needs-me mark: the same symbols as the Overview's needs me, in their tones */
+.needs { display: inline-flex; color: var(--warn-ink); border-radius: var(--radius-control); }
+.needs[data-needs="failed"] { color: var(--bad-ink); }
+.needs:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* A bound actor's principal: the person, shielded, and their name, in the secondary ink. */
+.principal { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-soft); border-radius: var(--radius-control); white-space: nowrap; }
+.principal:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.stateLine { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+.facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
+/* what the agent says of itself: its status line read as text, then its facts */
+.says { display: flex; flex-direction: column; gap: var(--space-2); }
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: var(--space-3);
+}
+.step {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: var(--space-15);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.step + .step { border-top: var(--border-1) solid var(--row-edge); }
+.stepLink { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-soft); text-decoration: none; border-radius: var(--radius-control); }
+.stepLink:hover { color: var(--ink); text-decoration: underline; }
+.stepLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.stepWhat { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+.stepEnd { display: inline-flex; align-items: baseline; gap: var(--space-2); justify-self: end; }
+.heldMark { display: inline-flex; color: var(--warn-ink); }

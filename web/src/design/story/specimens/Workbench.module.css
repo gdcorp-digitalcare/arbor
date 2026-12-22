@@ -1,0 +1,282 @@
+/* The Workbench specimen's local parts: the panes, the tree, the tabs, the table, the activity, the inspector's sections. */
+
+/* Full-bleed to the frame's edges: the bench is the window the frame holds. */
+.specimen {
+  container-type: inline-size;
+  min-width: 0;
+  margin: 0 calc(var(--space-8) * -1) calc(var(--space-8) * -1);
+}
+
+.bench {
+  display: grid;
+  grid-template-columns: var(--width-rail) minmax(0, 1fr) var(--width-form);
+  grid-template-areas: "nav centre inspector";
+  border-top: var(--border-1) solid var(--rule);
+  border-radius: 0 0 var(--radius-surface) var(--radius-surface);
+  background: var(--paper);
+  overflow: clip;
+}
+
+/* A pane: a header bar, then its content. The middle pane carries both edges. */
+.pane { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.nav { grid-area: nav; background: var(--paper); }
+.centre { grid-area: centre; background: var(--paper-float); border-inline: var(--border-1) solid var(--rule); }
+.inspector { grid-area: inspector; background: var(--paper); }
+
+/* A faint grip on each edge between panes, so the edge reads as one that can be dragged. */
+.centre::before,
+.inspector::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - var(--space-3));
+  left: calc((var(--space-1) + var(--border-1)) / -2);
+  box-sizing: border-box;
+  width: var(--space-1);
+  height: var(--space-6);
+  border: var(--border-1) solid var(--rule-strong);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  cursor: col-resize;
+}
+
+.pane-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  height: var(--control-lg);
+  padding-inline: var(--space-3) var(--space-1);
+  background: var(--paper-soft);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.pane-title { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; overflow: hidden; white-space: nowrap; }
+.name {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-heavy);
+  color: var(--ink);
+}
+
+/* The tree: one row per node, indented by --space-4 a level; the selected row is filled, with the accent on its left edge. */
+.tree { margin: 0; padding: var(--space-2) 0; list-style: none; }
+.node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-sm);
+  padding-block: var(--space-05);
+  padding-inline-end: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: default;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.node:hover { background: var(--paper-soft); }
+.d0 { padding-inline-start: var(--space-2); }
+.d1 { padding-inline-start: calc(var(--space-2) + var(--space-4)); }
+.d2 { padding-inline-start: calc(var(--space-2) + var(--space-4) * 2); }
+.d3 { padding-inline-start: calc(var(--space-2) + var(--space-4) * 3); }
+.d4 { padding-inline-start: calc(var(--space-2) + var(--space-4) * 4); }
+.selected, .selected:hover { background: var(--accent-soft); }
+.selected::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--border-2);
+  background: var(--accent);
+}
+.disclosure { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--space-4); color: var(--ink-mute); }
+.node-label { flex: 1; display: flex; min-width: 0; overflow: hidden; }
+.named { display: inline-flex; align-items: baseline; gap: var(--space-2); min-width: 0; white-space: nowrap; }
+.node-count { flex: none; font-size: var(--text-xs); line-height: var(--leading-xs); color: var(--ink-mute); font-variant-numeric: tabular-nums; }
+.selected .node-count { color: var(--ink-soft); }
+
+/* Visually hidden, kept for assistive technology. */
+.hidden {
+  position: absolute;
+  width: var(--space-px);
+  height: var(--space-px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The tabs: document tabs on a strip; the current one is the body's sheet, joined to it, with the accent along its top. */
+.tabs {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-2) var(--space-2) 0;
+  background: var(--paper);
+  border-bottom: var(--border-1) solid var(--rule);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab {
+  flex: none;
+  margin: 0 0 calc(var(--border-1) * -1);
+  height: var(--control-md);
+  padding-inline: var(--space-3);
+  border: var(--border-1) solid transparent;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-normal);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+.tab:hover { color: var(--ink); }
+.tab:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+.current {
+  background: var(--paper-float);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+  border-color: var(--rule);
+  border-bottom-color: var(--paper-float);
+  box-shadow: inset 0 var(--border-2) 0 var(--accent);
+}
+
+/* The middle pane's body: blocks edge to edge, each with a head row, split by hairlines. */
+.body { display: flex; flex-direction: column; min-width: 0; }
+.block { min-width: 0; border-bottom: var(--border-1) solid var(--rule); }
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  min-height: var(--control-lg);
+  padding: var(--space-15) var(--space-2) var(--space-15) var(--space-4);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+
+/* The actor table: a filled head row, hairline rows. */
+.table-frame { overflow-x: auto; min-width: 0; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: var(--leading-sm); }
+.table th {
+  padding: var(--space-15) var(--space-2);
+  text-align: start;
+  white-space: nowrap;
+  background: var(--paper-soft);
+  border-bottom: var(--border-1) solid var(--rule);
+  font-weight: var(--weight-normal);
+}
+.table td { padding: var(--space-2); white-space: nowrap; border-bottom: var(--border-1) solid var(--rule); vertical-align: top; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table th:first-child, .table td:first-child { padding-inline-start: var(--space-4); }
+.table th:last-child, .table td:last-child { padding-inline-end: var(--space-4); }
+.table tbody tr { transition: background-color var(--dur-fast) var(--ease); }
+.table tbody tr:hover { background: var(--paper-soft); }
+.table .num { text-align: end; }
+/* The actor's name with its lane dot, its id under the name (indented past the dot and its gap). */
+.actor { display: inline-flex; flex-direction: column; }
+.actor-id { padding-inline-start: calc(var(--space-2) * 2); }
+.child { padding-inline-start: var(--space-4); }
+
+/* Activity: one grid for the list, each row on its tracks, so the columns line up. */
+.activity {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  column-gap: var(--space-3);
+}
+.event {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: var(--space-15) var(--space-4);
+  border-bottom: var(--border-1) solid var(--rule);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.event:last-child { border-bottom: 0; }
+.event-actor { display: flex; min-width: 0; }
+.event-what { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.line { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* The inspector: sections with small label headings, split by hairlines. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.section-last { border-bottom: 0; }
+.facts { margin: 0; display: flex; flex-direction: column; }
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-15);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.fact:first-child { padding-top: 0; }
+.fact:last-child { border-bottom: 0; padding-bottom: 0; }
+.fact dt, .fact dd { margin: 0; }
+.fact dd { text-align: end; min-width: 0; }
+
+.message { display: flex; flex-direction: column; gap: var(--space-1); }
+.grow { flex: 1; min-width: 0; }
+
+/* The frame's padding drops to --space-4 on a narrow screen (story.module.css); the bench follows it to the edge. */
+@media (max-width: 720px) {
+  .specimen { margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1); }
+}
+
+/* Narrower: the inspector drops below the middle pane, its edge and grip move to its top. */
+@container (max-width: 1040px) {
+  .bench {
+    grid-template-columns: var(--width-rail) minmax(0, 1fr);
+    grid-template-areas: "nav centre" "nav inspector";
+  }
+  .centre { border-inline-end: 0; }
+  .inspector { border-inline-start: var(--border-1) solid var(--rule); border-top: var(--border-1) solid var(--rule); }
+  .inspector::before {
+    top: calc((var(--space-1) + var(--border-1)) / -2);
+    left: calc(50% - var(--space-3));
+    width: var(--space-6);
+    height: var(--space-1);
+    cursor: row-resize;
+  }
+}
+
+/* Narrowest: one column; the navigator folds to the top. */
+@container (max-width: 680px) {
+  .bench {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "nav" "centre" "inspector";
+  }
+  .centre { border-inline-start: 0; border-top: var(--border-1) solid var(--rule); }
+  .inspector { border-inline-start: 0; }
+  .centre::before {
+    top: calc((var(--space-1) + var(--border-1)) / -2);
+    left: calc(50% - var(--space-3));
+    width: var(--space-6);
+    height: var(--space-1);
+    cursor: row-resize;
+  }
+  .activity { display: flex; flex-direction: column; }
+  .event { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-3); row-gap: var(--space-05); }
+  .event > :first-child { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node, .tab, .table tbody tr { transition: none; }
+}

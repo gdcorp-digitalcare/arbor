@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"role\":\"assistant\",\"status\":\"in_progress\",\"phase\":\"commentary\",\"content\":[{\"type\":\"refusal\",\"refusal\":\"no\"},{\"type\":\"audio\",\"audio\":{\"id\":\"a1\"},\"format\":null,\"transcript\":\"hi\"},{\"type\":\"image\",\"image\":\"aGVsbG8=\"}]}")

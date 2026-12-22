@@ -1,0 +1,543 @@
+{
+  "as_of": "2026-11-09T17:00:13.03869-08:00",
+  "head": {
+    "env": "local",
+    "name": "care"
+  },
+  "window": "24h",
+  "cut": "actor",
+  "strip": [
+    {
+      "window": "24h",
+      "spent_micros": 2558,
+      "prior_micros": 0
+    },
+    {
+      "window": "72h",
+      "spent_micros": 2558,
+      "prior_micros": 0
+    },
+    {
+      "window": "7d",
+      "spent_micros": 2558,
+      "prior_micros": 0
+    },
+    {
+      "window": "14d",
+      "spent_micros": 2558,
+      "prior_micros": 0
+    },
+    {
+      "window": "1m",
+      "spent_micros": 2558,
+      "prior_micros": 0
+    }
+  ],
+  "rate": {
+    "per_hour_micros": 852,
+    "month_to_date_micros": 2558,
+    "month_projected_micros": 10216,
+    "last_month_micros": 0
+  },
+  "unit": {
+    "median_micros": {
+      "value": 274,
+      "prior": 0
+    },
+    "p95_micros": {
+      "value": 913,
+      "prior": 0
+    },
+    "per_turn_micros": {
+      "value": 48,
+      "prior": 0
+    },
+    "sessions": {
+      "value": 7,
+      "prior": 0
+    },
+    "turns": {
+      "value": 53,
+      "prior": 0
+    }
+  },
+  "quality": {
+    "beside_micros": 19749,
+    "beside_prior_micros": 0,
+    "components": [
+      {
+        "name": "monitors",
+        "spent_micros": 10079,
+        "prior_micros": 0
+      },
+      {
+        "name": "experiment_runs",
+        "spent_micros": 5454,
+        "prior_micros": 0
+      },
+      {
+        "name": "holdout_runs",
+        "spent_micros": 0,
+        "prior_micros": 0
+      },
+      {
+        "name": "benchmark_runs",
+        "spent_micros": 3759,
+        "prior_micros": 0
+      },
+      {
+        "name": "probes",
+        "spent_micros": 0,
+        "prior_micros": 0
+      },
+      {
+        "name": "on_demand",
+        "spent_micros": 457,
+        "prior_micros": 0
+      }
+    ]
+  },
+  "cap_hits": {
+    "lines": [],
+    "sessions": 0
+  },
+  "limits": {
+    "revision": 3,
+    "budget": {
+      "session_micros": 500000
+    },
+    "caps": [],
+    "actors": {}
+  },
+  "split": {
+    "model_micros": 2558,
+    "tool_micros": 0
+  },
+  "unpriced": 2,
+  "chart": {
+    "start": "2026-11-09T02:00:00Z",
+    "bucket_ms": 3600000,
+    "series": [
+      {
+        "key": "front",
+        "label": "front",
+        "buckets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1982,
+          0,
+          219,
+          0
+        ],
+        "prior": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "key": "researcher",
+        "label": "researcher",
+        "buckets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          357,
+          0,
+          0,
+          0
+        ],
+        "prior": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "key": "observer",
+        "label": "observer",
+        "buckets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "prior": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "key": "supervisor",
+        "label": "supervisor",
+        "buckets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "prior": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "key": "front",
+      "label": "front",
+      "spent_micros": 2201,
+      "prior_micros": 0,
+      "tokens_in": 16048,
+      "tokens_out": 4125,
+      "calls": 11
+    },
+    {
+      "key": "researcher",
+      "label": "researcher",
+      "spent_micros": 357,
+      "prior_micros": 0,
+      "tokens_in": 2289,
+      "tokens_out": 719,
+      "calls": 3
+    },
+    {
+      "key": "observer",
+      "label": "observer",
+      "spent_micros": 0,
+      "prior_micros": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "calls": 0
+    },
+    {
+      "key": "supervisor",
+      "label": "supervisor",
+      "spent_micros": 0,
+      "prior_micros": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "calls": 0
+    }
+  ],
+  "tools": [
+    {
+      "name": "recall",
+      "calls": 1,
+      "spent_micros": 0
+    },
+    {
+      "name": "spawn",
+      "calls": 1,
+      "spent_micros": 0
+    }
+  ],
+  "top": [
+    {
+      "id": "care.9cb2d259-67e2-4f82-85e0-14f7fc926ee4",
+      "revision": 2,
+      "actors": 4,
+      "steps": 20,
+      "spent_micros": 913,
+      "capped": false,
+      "live": false,
+      "per_step_micros": [
+        0,
+        0,
+        0,
+        158,
+        0,
+        171,
+        0,
+        187,
+        0,
+        170,
+        0,
+        0,
+        227,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+      "revision": 2,
+      "actors": 3,
+      "steps": 11,
+      "spent_micros": 392,
+      "capped": false,
+      "live": false,
+      "per_step_micros": [
+        0,
+        0,
+        0,
+        256,
+        0,
+        136,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "care.45a3249e-badc-4f10-a3ca-f3feedcb7bf7",
+      "revision": 2,
+      "actors": 3,
+      "steps": 9,
+      "spent_micros": 383,
+      "capped": false,
+      "live": false,
+      "per_step_micros": [
+        0,
+        0,
+        0,
+        383,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "care.2451f2de-d52d-43eb-9c8f-a4ac89048415",
+      "revision": 2,
+      "actors": 3,
+      "steps": 6,
+      "spent_micros": 274,
+      "capped": false,
+      "live": true,
+      "per_step_micros": [
+        0,
+        0,
+        0,
+        274,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+      "revision": 3,
+      "actors": 3,
+      "steps": 6,
+      "spent_micros": 219,
+      "capped": false,
+      "live": true,
+      "per_step_micros": [
+        0,
+        0,
+        0,
+        219,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc",
+      "revision": 2,
+      "actors": 3,
+      "steps": 6,
+      "spent_micros": 206,
+      "capped": false,
+      "live": true,
+      "per_step_micros": [
+        0,
+        0,
+        0,
+        206,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "care.754fba39-4de3-41ba-93b3-76baae391731",
+      "revision": 2,
+      "actors": 3,
+      "steps": 9,
+      "spent_micros": 171,
+      "capped": false,
+      "live": false,
+      "per_step_micros": [
+        0,
+        0,
+        0,
+        171,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

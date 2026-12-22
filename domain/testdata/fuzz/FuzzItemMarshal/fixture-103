@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"status\":\"completed\",\"callId\":\"call-1-1\",\"name\":\"pick_slot\",\"output\":\"{\\\"slot\\\":\\\"fri\\\"}\"}")

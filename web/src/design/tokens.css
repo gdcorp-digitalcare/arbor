@@ -1,0 +1,96 @@
+/*
+ * Arbor's design tokens: the shared scales. The concrete form of
+ * loa-docs/UI-Mental-Model.md §3.2 for the console. A component reads these and
+ * the roles the theme defines (theme.css); it never writes a length or a colour
+ * of its own (src/design/__tests__/design.test.ts fails one that does).
+ *
+ * What the theme decides instead (the personality, §3.4): the three families
+ * and their weights, every colour role for day and night, the radius, the
+ * shadows, how a label is set and how a surface is told from the page. What a
+ * layout re-sets of these scales (its density) is in layouts.css, under
+ * data-layout.
+ */
+:root {
+  /* Space and size: base 16, packed at the bottom, spread at the top. */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-05: 2px;
+  --space-1: 4px;
+  --space-15: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Type size, each with its line height. 2xs is for a label only. sm is the
+     console's own text (a cell, a control, the nav); base is text that is read
+     (a message, a paragraph). */
+  --text-2xs: 11px;  --leading-2xs: 16px;
+  --text-xs: 12px;   --leading-xs: 16px;
+  --text-sm: 13px;   --leading-sm: 20px;
+  --text-base: 15px; --leading-base: 24px;
+  --text-md: 17px;   --leading-md: 24px;
+  --text-lg: 20px;   --leading-lg: 28px;
+  --text-xl: 24px;   --leading-xl: 32px;
+  --text-2xl: 32px;  --leading-2xl: 36px;
+  --text-3xl: 44px;  --leading-3xl: 48px;
+
+  /* Letter spacing. */
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.08em;
+
+  /* Edges. */
+  --border-1: 1px;
+  --border-2: 2px;
+  --radius-full: 999px;
+
+  /* Controls: one height per size, so a button, an input and a switch line up. */
+  --control-sm: 24px;
+  --control-md: 32px;
+  --control-lg: 40px;
+
+  /* Icons: 12 inside a label or a tag, 14 in a small control, 16 inline, 20 in the nav. */
+  --icon-xs: 12px;
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
+
+  /* Widths: text that is read, a rail, a form, the page. */
+  --width-prose: 68ch;
+  --width-rail: 240px;
+  --width-form: 420px;
+  /* A page fills its pane: with the rail collapsed the content takes the width it gains (owner, 2026-11-09:
+     a 1280 cap left a quarter of a wide screen empty). Prose keeps its own measure, --width-prose. */
+  --width-page: none;
+  /* CardGrid's increments: a column (the narrowest a card goes) and a row (a caption, an md figure and a line of foot in a panel's padding) */
+  --card-col: 150px;
+  --card-row: 136px;
+
+  /* Figures: the height of a page head's drawing, wide (two cards across) and narrow (one card). */
+  --figure-head: 150px;
+  --figure-head-sm: 90px;
+  /* A page whose graph is its dominant (the session's Topology): the canvas's height where the content is wide, and where it is not. */
+  --figure-graph: 440px;
+  --figure-graph-sm: 360px;
+
+  /* The xl Figure's size and leading: the scale's largest, which a container without the room steps down. */
+  --figure-xl: var(--text-3xl);
+  --figure-xl-leading: var(--leading-3xl);
+
+  /* Opacity: disabled, and a scrim under a dialog. */
+  --opacity-disabled: 0.5;
+  --opacity-scrim: 0.6;
+
+  /* Motion: a control answers at once; a surface arrives a little slower. */
+  --dur-fast: 90ms;
+  --dur: 160ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}

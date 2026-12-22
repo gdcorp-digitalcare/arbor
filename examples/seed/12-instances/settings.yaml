@@ -1,0 +1,10 @@
+# Settings for seed 12 (instanced roots). No model block: the node's --model defaults apply.
+name: seed-instances
+# Whoever opens the session becomes dm (the principal role, the first the
+# table's gate admits); anyone who self-joins afterward names player explicitly
+# (POST /v1/apps/{app}/sessions/{id}/participants {"role": "player"}).
+role:
+  dm: [anonymous, customer, employee]
+  player: [anonymous, customer, employee]
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session

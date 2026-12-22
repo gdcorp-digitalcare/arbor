@@ -1,0 +1,39 @@
+/*
+ * The lane graph (LaneGraph.tsx): geometry is the SVG's, colour is here. A lane and its pips in the actor's lane colour
+ * (--lane, one of --lane-1 … --lane-8, as ActorName's dot); a branch and a merge solid in the child's, a message dashed
+ * in the sender's; the held mark in the hazard's ink, the failure's in the cardinal (the one colour kept for failure);
+ * the selection's ring in the accent. A hovered row lights its lane and its pip.
+ */
+.graph { display: block; flex: none; overflow: visible; }
+
+.graph [data-lane="1"] { --lane: var(--lane-1); }
+.graph [data-lane="2"] { --lane: var(--lane-2); }
+.graph [data-lane="3"] { --lane: var(--lane-3); }
+.graph [data-lane="4"] { --lane: var(--lane-4); }
+.graph [data-lane="5"] { --lane: var(--lane-5); }
+.graph [data-lane="6"] { --lane: var(--lane-6); }
+.graph [data-lane="7"] { --lane: var(--lane-7); }
+.graph [data-lane="8"] { --lane: var(--lane-8); }
+
+.lane { stroke: var(--lane); stroke-width: 1.5; opacity: 0.7; }
+.lane[data-hot] { stroke-width: 2.5; opacity: 1; }
+
+.edge { fill: none; }
+.stroke { fill: none; stroke: var(--lane); stroke-width: 1.5; }
+.edge[data-kind="message"] .stroke, .edge[data-kind="pending"] .stroke { stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.8; }
+.edge[data-hot] .stroke { opacity: 1; }
+.edge[data-hot][data-kind="spawn"] .stroke, .edge[data-hot][data-kind="merge"] .stroke { stroke-width: 2.5; }
+.open { fill: var(--paper); stroke: var(--lane); stroke-width: 1; }
+/* a branch's pointer target: wider than its stroke, never drawn */
+.hit { fill: none; stroke: transparent; stroke-width: 8; cursor: pointer; pointer-events: stroke; }
+
+.pip { cursor: pointer; outline: none; }
+.target { fill: transparent; }
+.dot { fill: var(--lane); stroke: var(--paper); stroke-width: 1.5; }
+.mark { fill: var(--paper); stroke: var(--lane); stroke-width: 1.5; stroke-linejoin: round; }
+.pip[data-mark="held"] .mark { stroke: var(--warn-ink); fill: var(--warn-soft); }
+.pip[data-mark="failed"] .mark { stroke: var(--bad-ink); fill: var(--bad-ink); }
+.ring { fill: none; stroke: transparent; stroke-width: 1.5; }
+.pip[data-hot] .ring { stroke: var(--ink-mute); }
+.pip[data-selected] .ring { stroke: var(--accent); stroke-width: 2; }
+.pip:focus-visible .ring { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 2; }

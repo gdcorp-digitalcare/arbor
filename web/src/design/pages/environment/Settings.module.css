@@ -1,0 +1,116 @@
+/*
+ * The environment's Settings: the page's head (the kit's PageHead), the search, the tabs, then the chosen tab's panel:
+ * its intro (the kit's PageIntro), its counter with the change guide's button at the right, a list or a table ruled
+ * between its rows (--row-edge), never above the first or under the last.
+ */
+
+.page {
+  container: envsettings / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+
+/* The fact line's parts (the head is the kit's PageHead). */
+.parts { display: block; overflow: hidden; }
+.partsIn { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: var(--space-05); margin-inline-start: calc(var(--space-4) * -1); }
+.partsIn > *::before { content: "·"; display: inline-block; width: var(--space-4); text-align: center; color: var(--ink-mute); text-decoration: none; }
+
+.hazard { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--warn-ink); }
+
+.find { max-width: var(--width-form); }
+
+/* The tabs and their panel: the strip, then the panel's intro, its counter and its rows. */
+.tabbed { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.elsewhere { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); }
+
+/* A section. */
+.block { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; scroll-margin-top: var(--space-6); }
+.blockHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
+.blockHeadStart { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-width: 0; }
+.sub { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.subHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+
+/* Lists: a row a grid of its name, its middle and its end. */
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; min-width: 0; }
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, var(--width-rail)) minmax(0, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-2);
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.row:first-child { border-top: 0; }
+.row[data-revoked] .rMain { text-decoration: line-through; color: var(--ink-mute); }
+.rMain { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; }
+.rMid { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+.rEnd { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-05); text-align: end; }
+.rWide { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; }
+
+/* A provider: its name and state, where it is, its key, its models; the note under them. */
+.provider {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--card-col) + var(--space-10))) minmax(0, var(--width-rail)) minmax(0, calc(var(--card-col) + var(--space-10))) minmax(0, 1fr);
+  grid-template-areas: "name where key models" ". note note models";
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-3);
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.provider:first-child { border-top: 0; }
+.provider[data-mark] { background: var(--accent-soft); border-radius: var(--radius-control); }
+.pName { grid-area: name; display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.pWhere { grid-area: where; display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; overflow-wrap: anywhere; }
+.pKey { grid-area: key; display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; overflow-wrap: anywhere; }
+.pModels { grid-area: models; display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; }
+.pNote { grid-area: note; }
+
+/* Tables. */
+.table { width: 100%; border-collapse: collapse; table-layout: auto; }
+.table th {
+  padding: 0 var(--space-2) var(--space-15);
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: var(--border-1) solid var(--rule-strong);
+}
+.table td {
+  padding: var(--space-2);
+  vertical-align: top;
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.table tbody tr:first-child td { border-top: 0; }
+.table th:first-child, .table td:first-child { padding-inline-start: 0; }
+.table th:last-child, .table td:last-child { padding-inline-end: 0; }
+.table tr[data-mark] td { background: var(--accent-soft); }
+.num { text-align: end; white-space: nowrap; }
+.table th.num { text-align: end; }
+.cWide { width: 100%; }
+.cFrom, .cSince { white-space: nowrap; }
+.cellLine { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.cellStack { display: flex; flex-direction: column; gap: var(--space-05); }
+
+.features { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; }
+
+/* 860 (the card's 768): a provider's models under its name; the price table loses the cache columns. */
+@container envsettings (max-width: 860px) {
+  .provider { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "name key" "where where" "models models" "note note"; }
+  .cCache, .cSince { display: none; }
+  .row { grid-template-columns: minmax(0, 1fr) minmax(0, max-content); grid-template-areas: "main end" "mid end" "wide wide"; }
+  .rMain { grid-area: main; }
+  .rMid { grid-area: mid; }
+  .rEnd { grid-area: end; }
+  .rWide { grid-area: wide; }
+}
+
+/* 520 (390): a row on two lines; the descriptions go from the tables. */
+@container envsettings (max-width: 520px) {
+  .page { gap: var(--space-8); }
+  .provider { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "where" "key" "models" "note"; }
+  .cFrom, .table[aria-label="Tunables"] .cWide { display: none; }
+  .table[aria-label="Audiences"] .cWide { white-space: normal; }
+  .row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "mid" "end" "wide"; }
+  .rEnd { align-items: flex-start; text-align: start; }
+}

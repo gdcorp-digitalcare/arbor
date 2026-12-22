@@ -1,0 +1,14 @@
+# examples/care-ts on a local Ollama: the default developer setup. Put with
+# `arbor settings replace examples/settings/ollama.yaml` or at boot with
+# `arbor serve --settings examples/settings/ollama.yaml`.
+name: care
+role: { user: [anonymous, customer, employee] }
+app:
+  model:
+    model: qwen3.8:27b
+    api: responses            # Ollama speaks the Responses API at /v1
+    base_url: http://localhost:11434/v1
+    fallbacks:
+      - model: gemma4:26b     # same endpoint, another model, when the primary is down or refuses
+        api: responses        # a fallback is its own endpoint: it names its api and base_url
+        base_url: http://localhost:11434/v1

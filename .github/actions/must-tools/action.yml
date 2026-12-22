@@ -1,0 +1,124 @@
+name: These tools are here
+description: >-
+  Fails the job where a tool the tests need is not there, and says to the
+  tests that it must be. Tests that need git, node, tsc, python3 or the SDK's
+  built declarations skip where the tool is absent, and CI runs go test
+  without -v, so a skip is unseen. About 90 tests skipped in silence for want
+  of git, and no step had checked that git was there; TestDeclarationsTypecheck
+  skipped on every run until 2026-11-14 for want of the built declarations
+  (docs/ci-verdicts.md). The job names the tools its setup provides (tools,
+  comma-separated); the action proves each one the way the tests' helper
+  (tooltest) probes it, by running it, collects every one that is missing
+  into one red job that says what the job must do first, and otherwise sets
+  ARBOR_REQUIRE_TOOLS to the names for the job's later steps, so a test that
+  would still skip there fails instead. A name that tooltest/names.txt does
+  not list fails the job, so this action and the helper cannot drift apart.
+  Place it after the setup steps it declares (setup-node, the SDK's install,
+  make sdk-types) and before the first go test.
+
+inputs:
+  tools:
+    description: >-
+      The tools this job's setup provides, comma-separated, spaces allowed
+      around the commas. Each is a line of tooltest/names.txt.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: these tools are here, and the tests are told so
+      shell: bash
+      env:
+        TOOLS: ${{ inputs.tools }}
+      run: |
+        names=tooltest/names.txt
+        if [ ! -f "$names" ]; then
+          echo "::error title=must-tools: ${names} is missing::The tests' helper lists the names it knows in ${names}, read from the repository root; this step ran elsewhere or the file moved."
+          exit 1
+        fi
+        declare -a want=()
+        IFS=',' read -r -a parts <<< "$TOOLS"
+        for part in "${parts[@]}"; do
+          name="${part#"${part%%[![:space:]]*}"}"
+          name="${name%"${name##*[![:space:]]}"}"
+          if [ -n "$name" ]; then want+=("$name"); fi
+        done
+        if [ "${#want[@]}" -eq 0 ]; then
+          echo "::error title=must-tools: no tools named::The tools input is empty. Name the tools this job's setup provides, from ${names}."
+          exit 1
+        fi
+
+        failed=0
+        proved=""
+        for name in "${want[@]}"; do
+          if ! grep -x -F -- "$name" "$names" >/dev/null; then
+            echo "::error title=must-tools: \"${name}\" is not a name the tests' helper knows::${names} lists the names tooltest knows, and ${name} is not one of them; a name the helper does not know would fail every test that consults it. Fix the name here or add it to tooltest."
+            failed=1
+            continue
+          fi
+          case "$name" in
+            git|node|bash|python3)
+              if ! path="$(command -v "$name")"; then
+                echo "::error title=${name} is missing on ${RUNNER_NAME}::The tests that need ${name} would skip here. The job must have ${name} on the PATH before this step (install it on the runner's host or add a setup step)."
+                failed=1
+                continue
+              fi
+              if ! out="$("$path" --version 2>&1)"; then
+                echo "::error title=${name} is broken on ${RUNNER_NAME}::found ${path}, but ${path} --version exited non-zero: ${out}. The tests that need ${name} would skip here (the helper probes it by running it). Repair or reinstall it on the runner's host."
+                failed=1
+                continue
+              fi
+              echo "${name}: ${path}: ${out%%$'\n'*}"
+              ;;
+            tsc)
+              # where the tests look first: sdk/node_modules/.bin/tsc, the SDK's own
+              # (script/tsgen's and script/build's findTSC, and buildtest.SDK, which
+              # copies the checkout's sdk/)
+              tsc=sdk/node_modules/.bin/tsc
+              if [ ! -x "$tsc" ]; then
+                echo "::error title=tsc is missing on ${RUNNER_NAME}::${tsc} does not exist, so the tests that typecheck TypeScript would skip. The job must run the SDK's install first: pnpm install --frozen-lockfile in sdk/."
+                failed=1
+                continue
+              fi
+              if ! out="$("$tsc" --version 2>&1)"; then
+                echo "::error title=tsc is broken on ${RUNNER_NAME}::found ${tsc}, but ${tsc} --version exited non-zero: ${out}. The tests that typecheck TypeScript would skip. It needs node on the PATH (setup-node) and a complete SDK install (pnpm install --frozen-lockfile in sdk/) before this step."
+                failed=1
+                continue
+              fi
+              echo "tsc: ${tsc}: ${out%%$'\n'*}"
+              ;;
+            sdk-types)
+              # what script/tsgen embeds (sdk.go, go:embed sdkdts): every .d.ts
+              # under script/tsgen/sdkdts, written by make sdk-types
+              dir=script/tsgen/sdkdts
+              files="$(find "$dir" -name '*.d.ts' -type f 2>/dev/null)" || files=""
+              empty="$(find "$dir" -name '*.d.ts' -type f -empty 2>/dev/null)" || empty=""
+              if [ -z "$files" ]; then
+                echo "::error title=sdk-types is missing on ${RUNNER_NAME}::no .d.ts file under ${dir}, so the SDK's declarations are not embedded and TestDeclarationsTypecheck would skip. The job must run make sdk-types (after the SDK's install) first."
+                failed=1
+                continue
+              fi
+              if [ -n "$empty" ]; then
+                echo "::error title=sdk-types is empty on ${RUNNER_NAME}::empty declaration files under ${dir}: ${empty}. Run make sdk-types again after the SDK's install."
+                failed=1
+                continue
+              fi
+              count="$(printf '%s\n' "$files" | wc -l | tr -d ' ')"
+              echo "sdk-types: ${count} declaration files under ${dir}"
+              ;;
+            *)
+              echo "::error title=must-tools: no probe for \"${name}\"::${names} lists ${name} but this action has no check for it. Add one here."
+              failed=1
+              continue
+              ;;
+          esac
+          proved="${proved:+${proved},}${name}"
+        done
+        if [ "$failed" -ne 0 ]; then
+          exit 1
+        fi
+        echo "proved on ${RUNNER_NAME}: ${proved}"
+        # From here on in this job a test that needs one of these tools and
+        # does not find it fails, and never skips (tooltest reads this; unset,
+        # as on a developer's machine, it skips as before).
+        echo "ARBOR_REQUIRE_TOOLS=${proved}" >> "$GITHUB_ENV"

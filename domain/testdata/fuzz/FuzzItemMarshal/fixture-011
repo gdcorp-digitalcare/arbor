@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"providerData\":{},\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"I need help with my account\"}]}")

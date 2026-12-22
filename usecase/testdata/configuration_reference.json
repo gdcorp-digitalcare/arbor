@@ -1,0 +1,3805 @@
+{
+  "groups": [
+    {
+      "title": "Access",
+      "sections": [
+        {
+          "key": "role",
+          "title": "Roles",
+          "sentence": "Who holds each participant role the code declares: audiences your authenticator produces, or attributes it exposes. A caller opens a session at a root when this puts them in a role the root admits.",
+          "fields": [
+            {
+              "path": "role",
+              "type": "map",
+              "required": true,
+              "description": "the role map (role.<role>): for each participant role the bundle declares, who holds it, a list of admits (any one admits; within one, all must match): an audience the deployment's authenticator produces (any ^[a-z][a-z0-9_-]{0,31}$; anonymous, service and authenticated, any signed-in caller, are reserved), or {audience?, attrs?} matching the audience and every attribute the authenticator exposed (an identity's attribute carries several values and matches when the admit's value is one of them, compared whole; a value may hold a space or a comma). A caller may open a session when the map puts them in a role an exposed root admits, and takes that role; the map says nothing about roots",
+              "example": "{\"customer\":[\"customer\",\"anonymous\"],\"dm\":[{\"attrs\":{\"groups\":\"rpg-dm\"}}]}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "capability",
+          "title": "Capabilities",
+          "sentence": "What this environment refuses of the node's modules: the code's imports and uses are its grant; an environment may refuse one, or allow arbor:http only to some hosts; arbor:node (Arbor's own API from the code) needs a policy here, the scopes it acts with and the apps it acts on.",
+          "fields": [
+            {
+              "path": "capability",
+              "type": "map",
+              "required": false,
+              "description": "what the environment refuses of the node's modules, by import specifier (capability.<module>; arbor:<name>, a host module or a resource module alike): false refuses it, true is the default; for arbor:http {\"hosts\": [...]} allows it only to endpoints on those hosts. A bundle's imports and uses are its grant, but for arbor:node (Arbor's own API from actor code), which needs {\"scopes\": [...], \"apps\": [...]}: the coarse scopes it acts with and the apps it acts on (self, * or a name), or it is refused. A refused or absent module blocks a revision and session creation",
+              "example": "{\"arbor:http\":{\"hosts\":[\"billing.example\"]},\"arbor:memory\":false,\"arbor:node\":{\"scopes\":[\"admin:read\"],\"apps\":[\"self\"]}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            }
+          ]
+        },
+        {
+          "key": "http",
+          "title": "Outbound HTTP",
+          "sentence": "Where each outbound endpoint the code declares points in this environment, and the credential it carries: a reference to a secret, resolved where it is used.",
+          "fields": [
+            {
+              "path": "http",
+              "type": "map",
+              "required": false,
+              "description": "the environment's values for the outbound endpoints the bundle declares (bundle({ http })), by name (http.<endpoint>); the environment may refuse arbor:http or narrow its hosts (capability)",
+              "example": "{\"billing\":{\"url\":\"${BILLING_URL}\",\"credential\":\"secret:billing-token\",\"headers\":{\"X-Tenant\":\"${TENANT}\"}}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "http.*.url",
+              "type": "string",
+              "required": false,
+              "description": "the endpoint's base URL, over the bundle's (https://; a \"${VAR}\" reference resolves at use)",
+              "example": "https://billing.example/api/v2",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "http.*.credential",
+              "type": "string",
+              "required": false,
+              "description": "what the endpoint's auth carries, always a reference: \"secret:<ref>\" or \"${VAR}\", resolved at use (a literal is refused, so nothing secret is stored)",
+              "example": "secret:billing-token",
+              "default": "",
+              "secret": true,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "http.*.headers",
+              "type": "map",
+              "required": false,
+              "description": "headers every call to the endpoint sends, each value a reference (\"secret:<ref>\", or a text carrying \"${VAR}\"), resolved at use; a literal is refused",
+              "example": "{\"X-Tenant\":\"${TENANT}\"}",
+              "default": "",
+              "secret": true,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "http.*.timeout",
+              "type": "duration",
+              "required": false,
+              "description": "the endpoint's default timeout, over the bundle's (at most the node's --http-max-timeout)",
+              "example": "15s",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "coding",
+          "title": "Coding",
+          "sentence": "The repositories a workspace may clone and push, the local clone a dev node works beside, what the file operations may not read and the checks an edit must pass: read when a workspace opens.",
+          "fields": [
+            {
+              "path": "coding",
+              "type": "object",
+              "required": false,
+              "description": "the coding policy (docs/2026-11-09-design-coding-tools.md §1): the repositories a workspace may clone, the local clone a dev node works beside, what the file operations may not read, the checks an edit must pass; read when a workspace opens, which keeps it for its life. A bundle that declares uses.coding needs a repository or a local path here",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.repo",
+              "type": "map",
+              "required": false,
+              "description": "the repositories by alias (coding.repo.<alias>): a workspace's spawn names one, { repo: '<alias>' }; the bundle never names a remote",
+              "example": "{\"app\":{\"url\":\"https://github.com/acme/app.git\",\"auth\":\"secret:github-token\",\"push\":\"branch\"}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.repo.*.url",
+              "type": "string",
+              "required": false,
+              "description": "the repository's URL (https://, ssh, or a path on the node), at most 512 characters",
+              "example": "https://github.com/acme/app.git",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.repo.*.ref",
+              "type": "string",
+              "required": false,
+              "description": "the ref a workspace opens at; absent: the remote's default branch",
+              "example": "main",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.repo.*.auth",
+              "type": "string",
+              "required": false,
+              "description": "the credential the node's git uses to fetch and push, always a reference (a literal is refused, so nothing secret is stored): \"secret:<ref>\" to a token (\"user:token\", or a bare token) or a deploy key; resolved at the git call, never in the clone, the sandbox or a recorded call; absent: none",
+              "example": "secret:github-token",
+              "default": "",
+              "secret": true,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.repo.*.push",
+              "type": "enum",
+              "required": false,
+              "description": "what ws_push may do: branch pushes the workspace's own branch (a person approves each push); none refuses every push",
+              "example": "",
+              "default": "branch",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment",
+              "enum": [
+                "branch",
+                "none"
+              ]
+            },
+            {
+              "path": "coding.workspace",
+              "type": "object",
+              "required": false,
+              "description": "the dev node's exception",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.workspace.local",
+              "type": "string",
+              "required": false,
+              "description": "an existing clone on the node a spawn with { local: true } works beside, in a work tree of its own on its own branch; the node must list it under --coding-roots (arbor run sets it to the project's directory)",
+              "example": "/Users/me/src/app",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.sandbox",
+              "type": "enum",
+              "required": false,
+              "description": "the OS sandbox every command of a workspace runs under: auto, the strongest the node has and allows (Seatbelt on macOS, bubblewrap on Linux); seatbelt or bubblewrap by name; none, no isolation, written by a person for a dev box (a warning, and the node must list none in --coding-sandbox): a command there can write the repository's git configuration, so a repository's auth is refused with it (at the settings' write, at a workspace's open and at its push): it could redirect the push or the mirror's fetch and obtain the token; and a node whose --coding-sandbox allows none (or whose sandboxes are unknown) refuses a workspace that holds a credential, a repository's auth or a coding.env secret reference (a process environment is readable by the node's other processes), at its open and push, whatever the workspace's own sandbox (the settings' write cannot know each node's flag). A strategy the node lacks refuses every command (unavailable.sandbox): there is no silent fallback",
+              "example": "",
+              "default": "auto",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment",
+              "enum": [
+                "auto",
+                "seatbelt",
+                "bubblewrap",
+                "none"
+              ]
+            },
+            {
+              "path": "coding.network",
+              "type": "object",
+              "required": false,
+              "description": "what a workspace's processes may reach: their only route out is the node's proxy (HTTP CONNECT and SOCKS5 on loopback, outside the sandbox)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.network.allow",
+              "type": "list",
+              "required": false,
+              "description": "the hosts a process may reach through the node's proxy (exact, or *.suffix for the subdomains); the proxy resolves each and refuses loopback, private, link-local and metadata addresses unless the operator's --http-allow allows them; each host at most 260 characters; the workspace's own listening ports on loopback are implied; tools that ignore HTTP_PROXY (plain ssh, most database drivers) do not connect",
+              "example": "[\"registry.npmjs.org\",\"*.github.com\"]",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.paths",
+              "type": "object",
+              "required": false,
+              "description": "the file operations' paths",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.paths.deny_read",
+              "type": "list",
+              "required": false,
+              "description": "globs the file operations may not read, write or create, added to the built-in .env*, *.pem, *.key and id_*; a glob without / matches a name at any depth",
+              "example": "[\"secrets/**\",\"*.p12\"]",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.env",
+              "type": "map",
+              "required": false,
+              "description": "the child's environment beside the module's own (PATH, a HOME and TMPDIR of the workspace's, the proxy's variables, PAGER=cat and the non-interactive set): name to a literal or a reference (secret:<ref>, ${NAME}) resolved at each command, never stored as its value and redacted from the output; nothing of the node's environment is inherited; a name is at most 64 characters",
+              "example": "{\"NODE_ENV\":\"development\",\"NPM_TOKEN\":\"secret:npm\"}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.shell",
+              "type": "object",
+              "required": false,
+              "description": "the shell's limits: the timeout and its ceiling, the characters returned inline (head and tail; the whole output stored), what an overrun becomes",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.shell.timeout",
+              "type": "duration",
+              "required": false,
+              "description": "a command's default timeout",
+              "example": "",
+              "default": "120s",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.shell.max_timeout",
+              "type": "duration",
+              "required": false,
+              "description": "the most a command may ask for",
+              "example": "",
+              "default": "600s",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.shell.output_chars",
+              "type": "integer",
+              "required": false,
+              "description": "the characters of output returned inline, head and tail",
+              "example": "",
+              "default": "30000",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.shell.on_timeout",
+              "type": "enum",
+              "required": false,
+              "description": "what a command that outruns its timeout becomes",
+              "example": "",
+              "default": "background",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment",
+              "enum": [
+                "background",
+                "kill"
+              ]
+            },
+            {
+              "path": "coding.check",
+              "type": "map",
+              "required": false,
+              "description": "a command run on an edited file of a language before the edit lands (coding.check.<language>: go, python, typescript, ...); a non-zero exit rejects the edit; an agent may have its own (actor.<name>.coding.check.<language>), read for the workspaces it spawns. The check runs through the shell, under the workspace's sandbox, on the candidate's path",
+              "example": "{\"go\":\"gofmt -l\"}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.tool",
+              "type": "object",
+              "required": false,
+              "description": "which edit format the workspace tools offer an agent (docs/2026-11-09-design-coding-tools.md §2.10); an agent may have its own, actor.<name>.coding.tool.*",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.tool.patch",
+              "type": "object",
+              "required": false,
+              "description": "ws_patch, Codex's apply_patch grammar (*** Begin Patch ... *** End Patch), the format GPT models are trained on",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.tool.patch.enabled",
+              "type": "boolean",
+              "required": false,
+              "description": "true offers ws_patch in place of ws_edit and ws_write, false the replace tools; unset, an agent whose model speaks OpenAI's responses or chat API with a GPT, o-series or codex model id gets ws_patch and every other agent ws_edit and ws_write (the research's per-model split)",
+              "example": "true",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.approve",
+              "type": "list",
+              "required": false,
+              "description": "command patterns that hold an agent's shell call for a person's approval, beside the built-in destructive set (rm -r outside the build directories, git push, git reset --hard, git clean -f, git checkout -- ., chmod -R, curl | sh, mkfs, DROP, TRUNCATE): a `*` spans anything, and every simple command of a chain, a pipe, a substitution or a loop is judged; what does not parse is held; an approval is remembered for the session by the whole invocation. Command text decides when to ask, never what is allowed: the sandbox is the boundary",
+              "example": "[\"npm publish*\",\"docker *\"]",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.browser",
+              "type": "enum",
+              "required": false,
+              "description": "whether a workspace may run a browser (W2)",
+              "example": "",
+              "default": "off",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment",
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "path": "coding.keep",
+              "type": "duration",
+              "required": false,
+              "description": "how long a closed workspace's clone is kept on the node before its work tree is pruned (the branch stays)",
+              "example": "",
+              "default": "168h",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.checkpoint",
+              "type": "enum",
+              "required": false,
+              "description": "turn commits a checkpoint at the end of any workspace turn that left the tree dirty (for environments that fork often); absent: only before a checkout over a dirty tree and when the workspace ends",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment",
+              "enum": [
+                "turn"
+              ]
+            },
+            {
+              "path": "coding.trifecta",
+              "type": "enum",
+              "required": false,
+              "description": "a person read the requirements check's warning that a workspace reads untrusted content, holds credentials (a coding.env or repository auth reference) and can reach out (coding.network.allow, or a push), and clears it; a fact, not a control",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment",
+              "enum": [
+                "acknowledged"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Behavior",
+      "sections": [
+        {
+          "key": "var",
+          "title": "Vars",
+          "sentence": "Values for the vars the code declares.",
+          "fields": [
+            {
+              "path": "var",
+              "type": "map",
+              "required": false,
+              "description": "values for the vars the bundle declares (var.<name>)",
+              "example": "{\"GREETING\":\"hi there\"}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "app.model",
+          "title": "Model",
+          "sentence": "The app-wide model, over the node's base and under the code's defaults: a provider and a model it serves, or an endpoint of its own.",
+          "fields": [
+            {
+              "path": "app.model",
+              "type": "object",
+              "required": false,
+              "description": "app-wide model config; over the node's base, under the bundle's defaults",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.provider",
+              "type": "string",
+              "required": false,
+              "description": "one of the fleet's providers (Fleet › Providers): its api, base_url, api_key and headers are this model's, and the fields set here override them; without one, the fields here are the whole configuration",
+              "example": "cf",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.model",
+              "type": "string",
+              "required": false,
+              "description": "the model name (with a provider: an id it serves)",
+              "example": "claude-sonnet-5",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.api",
+              "type": "enum",
+              "required": false,
+              "description": "responses | chat | anthropic, or another API registered on the node",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "anthropic",
+                "chat",
+                "responses"
+              ]
+            },
+            {
+              "path": "app.model.base_url",
+              "type": "string",
+              "required": false,
+              "description": "the API base",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.api_key",
+              "type": "string",
+              "required": false,
+              "description": "a literal key (stored, never shown again), or a \"${ENV}\" / \"secret:<ref>\" reference",
+              "example": "${ANTHROPIC_API_KEY}",
+              "default": "",
+              "secret": true,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.headers",
+              "type": "map",
+              "required": false,
+              "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none",
+              "example": "{\"x-loa-app\":\"{app}\"}",
+              "default": "",
+              "secret": true,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.temperature",
+              "type": "string",
+              "required": false,
+              "description": "0 to 2",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.top_p",
+              "type": "string",
+              "required": false,
+              "description": "in (0, 1]",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.max_tokens",
+              "type": "integer",
+              "required": false,
+              "description": "0 = provider default",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.context_window",
+              "type": "integer",
+              "required": false,
+              "description": "the model's context window in tokens; the token budget defaults from it (0 = unstated)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.reasoning",
+              "type": "enum",
+              "required": false,
+              "description": "a provider maps a level its model lacks to the nearest",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ]
+            },
+            {
+              "path": "app.model.structured",
+              "type": "enum",
+              "required": false,
+              "description": "how an agent's typed reply reaches the model: native (the provider's structured output) or prompted (the schema in the instructions, nothing else in the request); unset is the API's default, native on responses and anthropic, prompted on chat",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "native",
+                "prompted"
+              ]
+            },
+            {
+              "path": "app.model.options",
+              "type": "map",
+              "required": false,
+              "description": "request fields passed to the provider as written, keyed by the API they are for (anthropic, chat, responses): a candidate takes only its own API's entry, so a fallback on another API gets none of the primary's; each key replaces the whole top-level field; the fields the provider builds itself (model, messages, system, tools, tool_choice, stream, input, instructions) and a ${...} or secret: reference are refused",
+              "example": "{\"anthropic\":{\"thinking\":{\"type\":\"adaptive\"}}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.server_tools",
+              "type": "map",
+              "required": false,
+              "description": "the provider's own tools, run on its side (Anthropic's web search and web fetch), keyed by the API they are for (anthropic): a list of tool objects sent as written beside the agent's own tools, never replacing them; a type without a version (web_search, web_fetch) takes the version the model supports; a candidate takes only its own API's list, and a layer that sets an API's list replaces the lower layers' whole. The environment may refuse them (capability.anthropic.server_tools); each search is billed by the provider",
+              "example": "{\"anthropic\":[{\"type\":\"web_search\",\"max_uses\":5}]}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.fallbacks",
+              "type": "list",
+              "required": false,
+              "description": "tried in order when this model cannot serve the call (model.md §17.3); each item has the same shape as the model it falls back from",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.strategy",
+              "type": "object",
+              "required": false,
+              "description": "how hard to try before falling back",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.strategy.retries",
+              "type": "integer",
+              "required": false,
+              "description": "how many times a candidate is retried after a retryable failure, before any output (0..5)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.strategy.backoff",
+              "type": "duration",
+              "required": false,
+              "description": "the first retry's delay; it doubles, jittered, up to max_backoff",
+              "example": "500ms",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.strategy.max_backoff",
+              "type": "duration",
+              "required": false,
+              "description": "the longest a retry waits, however often the delay has doubled",
+              "example": "10s",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.strategy.idle_timeout",
+              "type": "duration",
+              "required": false,
+              "description": "no event from the provider for this long fails the attempt over; a request that doesn't stream has none, bounded by call_timeout",
+              "example": "3m",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.strategy.call_timeout",
+              "type": "duration",
+              "required": false,
+              "description": "bounds the whole call, every attempt and fallback included; past it the call fails unavailable.model_timeout and the turn is retried as for an unreachable model; a call in flight counts as the turn's activity until then; read when a session opens; 0 = 10m",
+              "example": "10m",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.strategy.retract",
+              "type": "boolean",
+              "required": false,
+              "description": "retract streamed output and carry on with a retry or fallback, instead of failing the call",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.strategy.fallback_on_refusal",
+              "type": "boolean",
+              "required": false,
+              "description": "treat a provider's refusal as a reason to try the next candidate",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.limits",
+              "type": "object",
+              "required": false,
+              "description": "admission control for this endpoint",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.limits.max_concurrent",
+              "type": "integer",
+              "required": false,
+              "description": "0 = unlimited",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.limits.per_minute",
+              "type": "integer",
+              "required": false,
+              "description": "0 = unlimited",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.limits.max_queue",
+              "type": "duration",
+              "required": false,
+              "description": "how long a call may wait when every candidate is saturated",
+              "example": "5s",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.price",
+              "type": "object",
+              "required": false,
+              "description": "what this model costs, dollars per million tokens; every bucket required, 0 when free (a local model priced at 0 is priced, not unpriced)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.price.input",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million input tokens",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.price.output",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million output tokens (reasoning included)",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.price.cache_read",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million cached input tokens read",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.price.cache_write",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million input tokens written to the cache",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.model.price.tools",
+              "type": "map",
+              "required": false,
+              "description": "dollars per 1,000 uses of the provider's own tools, by tool name (web_search, web_fetch); a use of a tool listed nowhere leaves the call unpriced, so a free tool is written 0",
+              "example": "{\"web_search\": 10, \"web_fetch\": 0}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            }
+          ]
+        },
+        {
+          "key": "model",
+          "title": "Model roles",
+          "sentence": "A concrete model for each model role the code's agents run on, usually a provider and one of its models; an unmapped role falls back.",
+          "fields": [
+            {
+              "path": "model",
+              "type": "map",
+              "required": false,
+              "description": "the bundle's model roles mapped to concrete configs (model.<role>), over the app-wide model (app.model) for the agents on that role; an unmapped role falls back to its declared default role, then to app.model",
+              "example": "{\"fast\":{\"model\":\"@cf/meta/llama-3.3-70b-instruct-fp8-fast\",\"api\":\"chat\"}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.provider",
+              "type": "string",
+              "required": false,
+              "description": "one of the fleet's providers (Fleet › Providers): its api, base_url, api_key and headers are this model's, and the fields set here override them; without one, the fields here are the whole configuration",
+              "example": "cf",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.model",
+              "type": "string",
+              "required": false,
+              "description": "the model name (with a provider: an id it serves)",
+              "example": "claude-sonnet-5",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.api",
+              "type": "enum",
+              "required": false,
+              "description": "responses | chat | anthropic, or another API registered on the node",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "anthropic",
+                "chat",
+                "responses"
+              ]
+            },
+            {
+              "path": "model.*.base_url",
+              "type": "string",
+              "required": false,
+              "description": "the API base",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.api_key",
+              "type": "string",
+              "required": false,
+              "description": "a literal key (stored, never shown again), or a \"${ENV}\" / \"secret:<ref>\" reference",
+              "example": "${ANTHROPIC_API_KEY}",
+              "default": "",
+              "secret": true,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.headers",
+              "type": "map",
+              "required": false,
+              "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none",
+              "example": "{\"x-loa-app\":\"{app}\"}",
+              "default": "",
+              "secret": true,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.temperature",
+              "type": "string",
+              "required": false,
+              "description": "0 to 2",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.top_p",
+              "type": "string",
+              "required": false,
+              "description": "in (0, 1]",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.max_tokens",
+              "type": "integer",
+              "required": false,
+              "description": "0 = provider default",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.context_window",
+              "type": "integer",
+              "required": false,
+              "description": "the model's context window in tokens; the token budget defaults from it (0 = unstated)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.reasoning",
+              "type": "enum",
+              "required": false,
+              "description": "a provider maps a level its model lacks to the nearest",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ]
+            },
+            {
+              "path": "model.*.structured",
+              "type": "enum",
+              "required": false,
+              "description": "how an agent's typed reply reaches the model: native (the provider's structured output) or prompted (the schema in the instructions, nothing else in the request); unset is the API's default, native on responses and anthropic, prompted on chat",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "native",
+                "prompted"
+              ]
+            },
+            {
+              "path": "model.*.options",
+              "type": "map",
+              "required": false,
+              "description": "request fields passed to the provider as written, keyed by the API they are for (anthropic, chat, responses): a candidate takes only its own API's entry, so a fallback on another API gets none of the primary's; each key replaces the whole top-level field; the fields the provider builds itself (model, messages, system, tools, tool_choice, stream, input, instructions) and a ${...} or secret: reference are refused",
+              "example": "{\"anthropic\":{\"thinking\":{\"type\":\"adaptive\"}}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.server_tools",
+              "type": "map",
+              "required": false,
+              "description": "the provider's own tools, run on its side (Anthropic's web search and web fetch), keyed by the API they are for (anthropic): a list of tool objects sent as written beside the agent's own tools, never replacing them; a type without a version (web_search, web_fetch) takes the version the model supports; a candidate takes only its own API's list, and a layer that sets an API's list replaces the lower layers' whole. The environment may refuse them (capability.anthropic.server_tools); each search is billed by the provider",
+              "example": "{\"anthropic\":[{\"type\":\"web_search\",\"max_uses\":5}]}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.fallbacks",
+              "type": "list",
+              "required": false,
+              "description": "tried in order when this model cannot serve the call (model.md §17.3); each item has the same shape as the model it falls back from",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.strategy",
+              "type": "object",
+              "required": false,
+              "description": "how hard to try before falling back",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.strategy.retries",
+              "type": "integer",
+              "required": false,
+              "description": "how many times a candidate is retried after a retryable failure, before any output (0..5)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.strategy.backoff",
+              "type": "duration",
+              "required": false,
+              "description": "the first retry's delay; it doubles, jittered, up to max_backoff",
+              "example": "500ms",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.strategy.max_backoff",
+              "type": "duration",
+              "required": false,
+              "description": "the longest a retry waits, however often the delay has doubled",
+              "example": "10s",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.strategy.idle_timeout",
+              "type": "duration",
+              "required": false,
+              "description": "no event from the provider for this long fails the attempt over; a request that doesn't stream has none, bounded by call_timeout",
+              "example": "3m",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.strategy.call_timeout",
+              "type": "duration",
+              "required": false,
+              "description": "bounds the whole call, every attempt and fallback included; past it the call fails unavailable.model_timeout and the turn is retried as for an unreachable model; a call in flight counts as the turn's activity until then; read when a session opens; 0 = 10m",
+              "example": "10m",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.strategy.retract",
+              "type": "boolean",
+              "required": false,
+              "description": "retract streamed output and carry on with a retry or fallback, instead of failing the call",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.strategy.fallback_on_refusal",
+              "type": "boolean",
+              "required": false,
+              "description": "treat a provider's refusal as a reason to try the next candidate",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.limits",
+              "type": "object",
+              "required": false,
+              "description": "admission control for this endpoint",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.limits.max_concurrent",
+              "type": "integer",
+              "required": false,
+              "description": "0 = unlimited",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.limits.per_minute",
+              "type": "integer",
+              "required": false,
+              "description": "0 = unlimited",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.limits.max_queue",
+              "type": "duration",
+              "required": false,
+              "description": "how long a call may wait when every candidate is saturated",
+              "example": "5s",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.price",
+              "type": "object",
+              "required": false,
+              "description": "what this model costs, dollars per million tokens; every bucket required, 0 when free (a local model priced at 0 is priced, not unpriced)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.price.input",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million input tokens",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.price.output",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million output tokens (reasoning included)",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.price.cache_read",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million cached input tokens read",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.price.cache_write",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million input tokens written to the cache",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "model.*.price.tools",
+              "type": "map",
+              "required": false,
+              "description": "dollars per 1,000 uses of the provider's own tools, by tool name (web_search, web_fetch); a use of a tool listed nowhere leaves the call unpriced, so a free tool is written 0",
+              "example": "{\"web_search\": 10, \"web_fetch\": 0}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            }
+          ]
+        },
+        {
+          "key": "prompt",
+          "title": "Prompts",
+          "sentence": "Which text each prompt the code declares runs: the shipped default, a version from the store, or a text given here.",
+          "fields": [
+            {
+              "path": "prompt",
+              "type": "map",
+              "required": false,
+              "description": "a prompt the bundle declares, by declared id (prompt.<id>), wherever it is used: a pointer (\"store:<id>@<tag|latest|vN>\", \"file:prompts/<id>.md\", resolved when a session is created) or the text inline ({\"text\": \"...\"})",
+              "example": "{\"welcome\":\"store:welcome@stable\",\"style\":{\"text\":\"Be brief.\"}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "tool",
+          "title": "Tool text",
+          "sentence": "What the model is shown of each of the code's own tools: its name, its description, its parameters' descriptions.",
+          "fields": [
+            {
+              "path": "tool",
+              "type": "map",
+              "required": false,
+              "description": "one of the bundle's own tools by its declared name (tool.<name>), for every agent that loads it: what the model is shown of it. Never a platform tool",
+              "example": "{\"transfer_to_human\":{\"description\":\"Hand the conversation to a person when the customer asks for one.\"}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "tool.*.name",
+              "type": "string",
+              "required": false,
+              "description": "the name the model is shown and calls (the call reaches the declared tool); unset: the declared name",
+              "example": "handoff",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "tool.*.description",
+              "type": "string",
+              "required": false,
+              "description": "the description the model is shown; unset: the bundle's",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "tool.*.params",
+              "type": "map",
+              "required": false,
+              "description": "the tool's parameters by name (tool.<name>.params.<p>), each a parameter the tool declares",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "tool.*.params.*.description",
+              "type": "string",
+              "required": false,
+              "description": "the parameter's description the model is shown; unset: the bundle's",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "actor",
+          "title": "Actors",
+          "sentence": "Overrides for one actor by name: its lifetime, guardrails and caps; an agent's model and the tools it may load.",
+          "fields": [
+            {
+              "path": "actor",
+              "type": "map",
+              "required": false,
+              "description": "one actor by its declared name (actor.<name>): its lifetime, guardrails and caps; an agent's model and the tools it may load (refused on an actor that is not an agent)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.lifetime",
+              "type": "object",
+              "required": false,
+              "description": "overrides the app-wide lifetime for this actor",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.lifetime.max",
+              "type": "duration",
+              "required": false,
+              "description": "the agent's maximum lifetime",
+              "example": "2h",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.lifetime.idle",
+              "type": "duration",
+              "required": false,
+              "description": "terminate after this long without a turn; 0 = never",
+              "example": "30m",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.lifetime.onCrash",
+              "type": "enum",
+              "required": false,
+              "description": "what happens when a turn crashes",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "retry",
+                "park"
+              ]
+            },
+            {
+              "path": "actor.*.lifetime.maxRetries",
+              "type": "integer",
+              "required": false,
+              "description": "how many times a crashed turn is retried before parking (0–10; 0 is the default); a lifetime set here replaces the bundle's lifetime module whole, so this count wins over the bundle's",
+              "example": "",
+              "default": "3",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.lifetime.retry_wakes",
+              "type": "integer",
+              "required": false,
+              "description": "how many times a model-unreachable park stages a retry wake instead of parking for good",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.model",
+              "type": "object",
+              "required": false,
+              "description": "an agent's only: overrides the app-wide and bundle model config for this agent",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.provider",
+              "type": "string",
+              "required": false,
+              "description": "one of the fleet's providers (Fleet › Providers): its api, base_url, api_key and headers are this model's, and the fields set here override them; without one, the fields here are the whole configuration",
+              "example": "cf",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.model",
+              "type": "string",
+              "required": false,
+              "description": "the model name (with a provider: an id it serves)",
+              "example": "claude-sonnet-5",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.api",
+              "type": "enum",
+              "required": false,
+              "description": "responses | chat | anthropic, or another API registered on the node",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "anthropic",
+                "chat",
+                "responses"
+              ]
+            },
+            {
+              "path": "actor.*.model.base_url",
+              "type": "string",
+              "required": false,
+              "description": "the API base",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.api_key",
+              "type": "string",
+              "required": false,
+              "description": "a literal key (stored, never shown again), or a \"${ENV}\" / \"secret:<ref>\" reference",
+              "example": "${ANTHROPIC_API_KEY}",
+              "default": "",
+              "secret": true,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.headers",
+              "type": "map",
+              "required": false,
+              "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none",
+              "example": "{\"x-loa-app\":\"{app}\"}",
+              "default": "",
+              "secret": true,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.temperature",
+              "type": "string",
+              "required": false,
+              "description": "0 to 2",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.top_p",
+              "type": "string",
+              "required": false,
+              "description": "in (0, 1]",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.max_tokens",
+              "type": "integer",
+              "required": false,
+              "description": "0 = provider default",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.context_window",
+              "type": "integer",
+              "required": false,
+              "description": "the model's context window in tokens; the token budget defaults from it (0 = unstated)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.reasoning",
+              "type": "enum",
+              "required": false,
+              "description": "a provider maps a level its model lacks to the nearest",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ]
+            },
+            {
+              "path": "actor.*.model.structured",
+              "type": "enum",
+              "required": false,
+              "description": "how an agent's typed reply reaches the model: native (the provider's structured output) or prompted (the schema in the instructions, nothing else in the request); unset is the API's default, native on responses and anthropic, prompted on chat",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "native",
+                "prompted"
+              ]
+            },
+            {
+              "path": "actor.*.model.options",
+              "type": "map",
+              "required": false,
+              "description": "request fields passed to the provider as written, keyed by the API they are for (anthropic, chat, responses): a candidate takes only its own API's entry, so a fallback on another API gets none of the primary's; each key replaces the whole top-level field; the fields the provider builds itself (model, messages, system, tools, tool_choice, stream, input, instructions) and a ${...} or secret: reference are refused",
+              "example": "{\"anthropic\":{\"thinking\":{\"type\":\"adaptive\"}}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.server_tools",
+              "type": "map",
+              "required": false,
+              "description": "the provider's own tools, run on its side (Anthropic's web search and web fetch), keyed by the API they are for (anthropic): a list of tool objects sent as written beside the agent's own tools, never replacing them; a type without a version (web_search, web_fetch) takes the version the model supports; a candidate takes only its own API's list, and a layer that sets an API's list replaces the lower layers' whole. The environment may refuse them (capability.anthropic.server_tools); each search is billed by the provider",
+              "example": "{\"anthropic\":[{\"type\":\"web_search\",\"max_uses\":5}]}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.fallbacks",
+              "type": "list",
+              "required": false,
+              "description": "tried in order when this model cannot serve the call (model.md §17.3); each item has the same shape as the model it falls back from",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.strategy",
+              "type": "object",
+              "required": false,
+              "description": "how hard to try before falling back",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.strategy.retries",
+              "type": "integer",
+              "required": false,
+              "description": "how many times a candidate is retried after a retryable failure, before any output (0..5)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.strategy.backoff",
+              "type": "duration",
+              "required": false,
+              "description": "the first retry's delay; it doubles, jittered, up to max_backoff",
+              "example": "500ms",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.strategy.max_backoff",
+              "type": "duration",
+              "required": false,
+              "description": "the longest a retry waits, however often the delay has doubled",
+              "example": "10s",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.strategy.idle_timeout",
+              "type": "duration",
+              "required": false,
+              "description": "no event from the provider for this long fails the attempt over; a request that doesn't stream has none, bounded by call_timeout",
+              "example": "3m",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.strategy.call_timeout",
+              "type": "duration",
+              "required": false,
+              "description": "bounds the whole call, every attempt and fallback included; past it the call fails unavailable.model_timeout and the turn is retried as for an unreachable model; a call in flight counts as the turn's activity until then; read when a session opens; 0 = 10m",
+              "example": "10m",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.strategy.retract",
+              "type": "boolean",
+              "required": false,
+              "description": "retract streamed output and carry on with a retry or fallback, instead of failing the call",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.strategy.fallback_on_refusal",
+              "type": "boolean",
+              "required": false,
+              "description": "treat a provider's refusal as a reason to try the next candidate",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.limits",
+              "type": "object",
+              "required": false,
+              "description": "admission control for this endpoint",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.limits.max_concurrent",
+              "type": "integer",
+              "required": false,
+              "description": "0 = unlimited",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.limits.per_minute",
+              "type": "integer",
+              "required": false,
+              "description": "0 = unlimited",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.limits.max_queue",
+              "type": "duration",
+              "required": false,
+              "description": "how long a call may wait when every candidate is saturated",
+              "example": "5s",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.price",
+              "type": "object",
+              "required": false,
+              "description": "what this model costs, dollars per million tokens; every bucket required, 0 when free (a local model priced at 0 is priced, not unpriced)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.price.input",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million input tokens",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.price.output",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million output tokens (reasoning included)",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.price.cache_read",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million cached input tokens read",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.price.cache_write",
+              "type": "string",
+              "required": true,
+              "description": "dollars per million input tokens written to the cache",
+              "example": "0",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.model.price.tools",
+              "type": "map",
+              "required": false,
+              "description": "dollars per 1,000 uses of the provider's own tools, by tool name (web_search, web_fetch); a use of a tool listed nowhere leaves the call unpriced, so a free tool is written 0",
+              "example": "{\"web_search\": 10, \"web_fetch\": 0}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.guardrails",
+              "type": "object",
+              "required": false,
+              "description": "replaces the app-wide tool policy for this agent",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.leaked_calls",
+              "type": "enum",
+              "required": false,
+              "description": "a final reply that prints a tool call as text: retry (ask the model once more, then strip), strip (send it without the call), or off; a tag wrapping prose (ask) is unwrapped and a secret tag removed, never retried, unless off",
+              "example": "",
+              "default": "retry",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "retry",
+                "strip",
+                "off"
+              ]
+            },
+            {
+              "path": "actor.*.guardrails.rules",
+              "type": "list",
+              "required": false,
+              "description": "judged in order; the first whose match selects the tool decides",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.rules[].match",
+              "type": "string",
+              "required": true,
+              "description": "a tool name, \"prefix.*\", or \"*\"",
+              "example": "dns.*",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.rules[].action",
+              "type": "enum",
+              "required": true,
+              "description": "what a call the rule selects meets: allow runs it, warn runs it and records a warning, block refuses it, halt refuses it and ends the turn, approve holds it for a person's approval",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "allow",
+                "warn",
+                "block",
+                "halt",
+                "approve"
+              ]
+            },
+            {
+              "path": "actor.*.guardrails.rules[].reason",
+              "type": "string",
+              "required": false,
+              "description": "shown to the model and recorded on the ledger",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.rules[].to",
+              "type": "object",
+              "required": false,
+              "description": "approve only: who answers the approval, one of {role}, {participant} or {operators: true}; default: the operators in an app that declares participants, else anyone who may post",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.rules[].to.role",
+              "type": "string",
+              "required": false,
+              "description": "the participants in this role answer the approval",
+              "example": "gm",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.rules[].to.participant",
+              "type": "string",
+              "required": false,
+              "description": "this participant, by id, answers the approval",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.rules[].to.operators",
+              "type": "boolean",
+              "required": false,
+              "description": "the operators answer the approval",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.per_turn_cap",
+              "type": "map",
+              "required": false,
+              "description": "bounds the calls of one tool in one turn, by tool name; \"*\" bounds every tool not named",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.max_repeat_calls",
+              "type": "integer",
+              "required": false,
+              "description": "how many identical calls (name and arguments) a turn may make; 0 = unbounded",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.pin_signatures",
+              "type": "boolean",
+              "required": false,
+              "description": "block calls of a registry tool whose parameter schema changed since the session began",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.cycles",
+              "type": "object",
+              "required": false,
+              "description": "the loop-cycle guard: a repeated call whose result cannot have changed is answered with a stub; a repeating cycle of calls brings a note, then ends tool use for the turn",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.cycles.off",
+              "type": "boolean",
+              "required": false,
+              "description": "turn off stubs and cycle detection",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.cycles.no_stubs",
+              "type": "boolean",
+              "required": false,
+              "description": "run every repeated call (cycle detection stays on)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.cycles.max_period",
+              "type": "integer",
+              "required": false,
+              "description": "the longest cycle detected, in calls (1–8)",
+              "example": "",
+              "default": "4",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.cycles.repeats",
+              "type": "integer",
+              "required": false,
+              "description": "repetitions before the model is told it is repeating itself (2–10); one more ends tool use for the turn",
+              "example": "",
+              "default": "3",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.caps",
+              "type": "list",
+              "required": false,
+              "description": "caps on every actor of this definition, after the app-wide ones: a root takes them at creation, a child at its spawn (actor or subtree; a session cap belongs in app.caps)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.caps[].counter",
+              "type": "string",
+              "required": true,
+              "description": "the counter: cost_micros, tokens_in, steps, or any a bundle counts",
+              "example": "steps",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.caps[].scope",
+              "type": "enum",
+              "required": true,
+              "description": "what it counts: the actor alone, or the actor and its descendants",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "actor",
+                "subtree"
+              ]
+            },
+            {
+              "path": "actor.*.caps[].thresholds",
+              "type": "list",
+              "required": true,
+              "description": "one or more lines, each with what reaching it does",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.caps[].thresholds[].at",
+              "type": "integer",
+              "required": true,
+              "description": "the count that reaches it",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.caps[].thresholds[].action",
+              "type": "enum",
+              "required": true,
+              "description": "notify (cap_reached to the parent), tell (a session cap's: notify, and cap_reached to the session's entry root), refuse (a call declaring the counter is refused), stop (the turn ends and the actor is held)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "notify",
+                "tell",
+                "refuse",
+                "stop"
+              ]
+            },
+            {
+              "path": "actor.*.tools",
+              "type": "map",
+              "required": false,
+              "description": "an agent's only: by tool name (actor.<name>.tools.<tool>), whether the agent may load the tool (true) or not (false)",
+              "example": "{\"transfer_to_human\":true}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.coding",
+              "type": "object",
+              "required": false,
+              "description": "the coding policy (docs/2026-11-09-design-coding-tools.md §1): the repositories a workspace may clone, the local clone a dev node works beside, what the file operations may not read, the checks an edit must pass; read when a workspace opens, which keeps it for its life. A bundle that declares uses.coding needs a repository or a local path here",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.coding.check",
+              "type": "map",
+              "required": false,
+              "description": "a command run on an edited file of a language before the edit lands (coding.check.<language>: go, python, typescript, ...); a non-zero exit rejects the edit; an agent may have its own (actor.<name>.coding.check.<language>), read for the workspaces it spawns. The check runs through the shell, under the workspace's sandbox, on the candidate's path",
+              "example": "{\"go\":\"gofmt -l\"}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.coding.tool",
+              "type": "object",
+              "required": false,
+              "description": "which edit format the workspace tools offer an agent (docs/2026-11-09-design-coding-tools.md §2.10); an agent may have its own, actor.<name>.coding.tool.*",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.coding.tool.patch",
+              "type": "object",
+              "required": false,
+              "description": "ws_patch, Codex's apply_patch grammar (*** Begin Patch ... *** End Patch), the format GPT models are trained on",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "actor.*.coding.tool.patch.enabled",
+              "type": "boolean",
+              "required": false,
+              "description": "true offers ws_patch in place of ws_edit and ws_write, false the replace tools; unset, an agent whose model speaks OpenAI's responses or chat API with a GPT, o-series or codex model id gets ws_patch and every other agent ws_edit and ws_write (the research's per-model split)",
+              "example": "true",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env",
+                "actor"
+              ],
+              "live": true,
+              "home": "environment"
+            }
+          ]
+        },
+        {
+          "key": "app.guardrails",
+          "title": "Guardrails",
+          "sentence": "The app-wide tool policy; an agent's own replaces it for that agent.",
+          "fields": [
+            {
+              "path": "app.guardrails",
+              "type": "object",
+              "required": false,
+              "description": "the app-wide tool policy (model.md §6); actor.<name>.guardrails replaces it for one agent",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.leaked_calls",
+              "type": "enum",
+              "required": false,
+              "description": "a final reply that prints a tool call as text: retry (ask the model once more, then strip), strip (send it without the call), or off; a tag wrapping prose (ask) is unwrapped and a secret tag removed, never retried, unless off",
+              "example": "",
+              "default": "retry",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "retry",
+                "strip",
+                "off"
+              ]
+            },
+            {
+              "path": "app.guardrails.rules",
+              "type": "list",
+              "required": false,
+              "description": "judged in order; the first whose match selects the tool decides",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.rules[].match",
+              "type": "string",
+              "required": true,
+              "description": "a tool name, \"prefix.*\", or \"*\"",
+              "example": "dns.*",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.rules[].action",
+              "type": "enum",
+              "required": true,
+              "description": "what a call the rule selects meets: allow runs it, warn runs it and records a warning, block refuses it, halt refuses it and ends the turn, approve holds it for a person's approval",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "allow",
+                "warn",
+                "block",
+                "halt",
+                "approve"
+              ]
+            },
+            {
+              "path": "app.guardrails.rules[].reason",
+              "type": "string",
+              "required": false,
+              "description": "shown to the model and recorded on the ledger",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.rules[].to",
+              "type": "object",
+              "required": false,
+              "description": "approve only: who answers the approval, one of {role}, {participant} or {operators: true}; default: the operators in an app that declares participants, else anyone who may post",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.rules[].to.role",
+              "type": "string",
+              "required": false,
+              "description": "the participants in this role answer the approval",
+              "example": "gm",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.rules[].to.participant",
+              "type": "string",
+              "required": false,
+              "description": "this participant, by id, answers the approval",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.rules[].to.operators",
+              "type": "boolean",
+              "required": false,
+              "description": "the operators answer the approval",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.per_turn_cap",
+              "type": "map",
+              "required": false,
+              "description": "bounds the calls of one tool in one turn, by tool name; \"*\" bounds every tool not named",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.max_repeat_calls",
+              "type": "integer",
+              "required": false,
+              "description": "how many identical calls (name and arguments) a turn may make; 0 = unbounded",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.pin_signatures",
+              "type": "boolean",
+              "required": false,
+              "description": "block calls of a registry tool whose parameter schema changed since the session began",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.cycles",
+              "type": "object",
+              "required": false,
+              "description": "the loop-cycle guard: a repeated call whose result cannot have changed is answered with a stub; a repeating cycle of calls brings a note, then ends tool use for the turn",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.cycles.off",
+              "type": "boolean",
+              "required": false,
+              "description": "turn off stubs and cycle detection",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.cycles.no_stubs",
+              "type": "boolean",
+              "required": false,
+              "description": "run every repeated call (cycle detection stays on)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.cycles.max_period",
+              "type": "integer",
+              "required": false,
+              "description": "the longest cycle detected, in calls (1–8)",
+              "example": "",
+              "default": "4",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.cycles.repeats",
+              "type": "integer",
+              "required": false,
+              "description": "repetitions before the model is told it is repeating itself (2–10); one more ends tool use for the turn",
+              "example": "",
+              "default": "3",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "app.supervisor",
+          "title": "Supervisor",
+          "sentence": "What the app's supervisor may do: observe, or heal.",
+          "fields": [
+            {
+              "path": "app.supervisor",
+              "type": "object",
+              "required": false,
+              "description": "what the app's supervisor may do: observe (the default) or heal",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.supervisor.mode",
+              "type": "enum",
+              "required": false,
+              "description": "observe diagnoses and leaves notes; heal may also steer, terminate a parked agent, or answer for a parked root",
+              "example": "",
+              "default": "observe",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "observe",
+                "heal"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "app.loop",
+          "title": "Loop",
+          "sentence": "How the agent loop treats a model's output.",
+          "fields": [
+            {
+              "path": "app.loop",
+              "type": "object",
+              "required": false,
+              "description": "how the agent loop treats a model's output",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.loop.interim_text",
+              "type": "enum",
+              "required": false,
+              "description": "text a model writes beside tool calls: reply delivers it as an interim reply before the tools run; drop keeps it in the journal only",
+              "example": "",
+              "default": "reply",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "reply",
+                "drop"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "app.tools",
+          "title": "Tools",
+          "sentence": "How this environment treats the code's tools: whether a mock tool (an output schema and no handler) is answered by the model or refused.",
+          "fields": [
+            {
+              "path": "app.tools",
+              "type": "object",
+              "required": false,
+              "description": "how the environment treats the bundle's tools",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment"
+            },
+            {
+              "path": "app.tools.mock",
+              "type": "enum",
+              "required": false,
+              "description": "a mock tool (an output schema and no handler): generate answers its calls with the agent's model in JSON mode, against the schema; refuse blocks a revision and a session that declares one",
+              "example": "",
+              "default": "refuse",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": false,
+              "home": "environment",
+              "enum": [
+                "generate",
+                "refuse"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "schedule",
+          "title": "Schedules",
+          "sentence": "When each schedule the code declares fires in this environment, as a post to its partition: a cron expression or every so often, in UTC; whether a firing waits out a running session; paused or not.",
+          "fields": [
+            {
+              "path": "schedule",
+              "type": "map",
+              "required": false,
+              "description": "arms the schedules the bundle declares (bundle({ schedules })), by name (schedule.<name>): when each fires, as a post to its partition, and whether it is paused; a declared schedule with no spec is not armed",
+              "example": "{\"morning\":{\"spec\":\"0 7 * * 1-5\",\"partition\":\"acme\",\"overlap\":\"skip\"}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "schedule.*.spec",
+              "type": "string",
+              "required": false,
+              "description": "when it fires, in UTC: a five-field cron expression (minute hour day-of-month month day-of-week; @daily and the other macros) or \"every <duration>\" in whole minutes, aligned to the Unix epoch; absent: not armed",
+              "example": "0 7 * * 1-5",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "schedule.*.partition",
+              "type": "string",
+              "required": false,
+              "description": "the partition it posts to, when the app is partitioned and the declaration leaves it to the environment",
+              "example": "acme",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "schedule.*.ingress",
+              "type": "string",
+              "required": false,
+              "description": "the ingress it fires through (docs/2026-10-23-design-ingress.md §3.7): which revision a session it opens runs; the publish refuses one that does not exist or reaches no revision with the schedule's root",
+              "example": "prod",
+              "default": "latest",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "schedule.*.overlap",
+              "type": "enum",
+              "required": false,
+              "description": "skip drops a firing while the partition has a running session; allow posts anyway (under one it lands in the running session, under many it opens another)",
+              "example": "",
+              "default": "skip",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment",
+              "enum": [
+                "skip",
+                "allow"
+              ]
+            },
+            {
+              "path": "schedule.*.paused",
+              "type": "boolean",
+              "required": false,
+              "description": "computes the next run but fires nothing (the console's and arbor schedule's pause and resume write it)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits and ends",
+      "sections": [
+        {
+          "key": "app.budget",
+          "title": "Budget",
+          "sentence": "The default pool for a new session and where it changes mode.",
+          "fields": [
+            {
+              "path": "app.budget",
+              "type": "object",
+              "required": false,
+              "description": "the default pool for a new session and the mode thresholds (model.md §10)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.budget.session_micros",
+              "type": "integer",
+              "required": false,
+              "description": "the default pool, in micro-dollars; 0 = none",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.budget.soft_pct",
+              "type": "integer",
+              "required": false,
+              "description": "conserve mode from here, as a percentage of the pool",
+              "example": "",
+              "default": "80",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.budget.wrap_pct",
+              "type": "integer",
+              "required": false,
+              "description": "wrap_up mode from here, as a percentage of the pool",
+              "example": "",
+              "default": "95",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.budget.overage_pct",
+              "type": "integer",
+              "required": false,
+              "description": "the overage allowance, in percent of the pool, a turn already talking to a person may finish on",
+              "example": "",
+              "default": "10",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.budget.on_exhausted",
+              "type": "enum",
+              "required": false,
+              "description": "what an exhausted session does with a new user message",
+              "example": "",
+              "default": "finish",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "finish",
+                "refuse"
+              ]
+            },
+            {
+              "path": "app.budget.conserve_child_fraction",
+              "type": "string",
+              "required": false,
+              "description": "the share of the parent's headroom a child spawned in conserve mode may get",
+              "example": "",
+              "default": "0.25",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "app.caps",
+          "title": "Caps",
+          "sentence": "Caps on the meter's counters beyond the budget's, for a session, an actor or a subtree.",
+          "fields": [
+            {
+              "path": "app.caps",
+              "type": "list",
+              "required": false,
+              "description": "caps on the meter's counters beyond the budget's: a session cap is pinned on each new session, an actor or subtree cap on each root (docs/2026-10-04-design-kernel.md §7)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor",
+                "session"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.caps[].counter",
+              "type": "string",
+              "required": true,
+              "description": "the counter: cost_micros, tokens_in, steps, or any a bundle counts",
+              "example": "steps",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor",
+                "session"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.caps[].scope",
+              "type": "enum",
+              "required": true,
+              "description": "what it counts: the actor alone, the actor and its descendants, or the whole session",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor",
+                "session"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "actor",
+                "subtree",
+                "session"
+              ]
+            },
+            {
+              "path": "app.caps[].thresholds",
+              "type": "list",
+              "required": true,
+              "description": "one or more lines, each with what reaching it does",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor",
+                "session"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.caps[].thresholds[].at",
+              "type": "integer",
+              "required": true,
+              "description": "the count that reaches it",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor",
+                "session"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.caps[].thresholds[].action",
+              "type": "enum",
+              "required": true,
+              "description": "notify (cap_reached to the parent), tell (a session cap's: notify, and cap_reached to the session's entry root), refuse (a call declaring the counter is refused), stop (the turn ends and the actor is held)",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor",
+                "session"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "notify",
+                "tell",
+                "refuse",
+                "stop"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "app.steps",
+          "title": "Steps",
+          "sentence": "A cap on a session's committed steps: its entry root is told at the cap, and past a grace its actors are held.",
+          "fields": [
+            {
+              "path": "app.steps",
+              "type": "object",
+              "required": false,
+              "description": "the steps cap every new session pins (model.md §2.7): at the cap the entry root is told (cap_reached), past the grace the session's actors are held; an open's steps.cap replaces it",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.steps.cap",
+              "type": "integer",
+              "required": false,
+              "description": "committed steps across the session before its entry root is told; 0 = none",
+              "example": "2000",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.steps.grace",
+              "type": "integer",
+              "required": false,
+              "description": "further steps before the session's actors are held; 0 = a tenth of the cap, at least 10",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "app.lifetime",
+          "title": "Lifetime",
+          "sentence": "How long an agent lives and what happens when a turn crashes, app-wide.",
+          "fields": [
+            {
+              "path": "app.lifetime",
+              "type": "object",
+              "required": false,
+              "description": "app-wide override of the platform default lifetime",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.lifetime.max",
+              "type": "duration",
+              "required": false,
+              "description": "the agent's maximum lifetime",
+              "example": "2h",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.lifetime.idle",
+              "type": "duration",
+              "required": false,
+              "description": "terminate after this long without a turn; 0 = never",
+              "example": "30m",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.lifetime.onCrash",
+              "type": "enum",
+              "required": false,
+              "description": "what happens when a turn crashes",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any",
+              "enum": [
+                "retry",
+                "park"
+              ]
+            },
+            {
+              "path": "app.lifetime.maxRetries",
+              "type": "integer",
+              "required": false,
+              "description": "how many times a crashed turn is retried before parking (0–10; 0 is the default); a lifetime set here replaces the bundle's lifetime module whole, so this count wins over the bundle's",
+              "example": "",
+              "default": "3",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.lifetime.retry_wakes",
+              "type": "integer",
+              "required": false,
+              "description": "how many times a model-unreachable park stages a retry wake instead of parking for good",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "app.retention",
+          "title": "Retention",
+          "sentence": "How long the app keeps what has ended before archiving and purging it.",
+          "fields": [
+            {
+              "path": "app.retention",
+              "type": "object",
+              "required": false,
+              "description": "how long the app keeps what has ended; absent archives closed sessions after 14 days and keeps archives for good",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": true,
+              "home": "any"
+            },
+            {
+              "path": "app.retention.archive_after",
+              "type": "string",
+              "required": false,
+              "description": "archive a session (its rows leave the kernel's tables for one archive file in its blob home) once it has been closed this long; absent is 14 days (336h), \"never\" keeps closed sessions as they are",
+              "example": "24h",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": true,
+              "home": "any"
+            },
+            {
+              "path": "app.retention.purge_after",
+              "type": "string",
+              "required": false,
+              "description": "purge an archived session (its row, its archive file and its blobs) once it has been archived this long; absent, \"\" or \"never\" keeps archived sessions for good",
+              "example": "8760h",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": true,
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "app.artifacts",
+          "title": "Artifacts",
+          "sentence": "Caps on each named-artifact kind: the bytes of one version and the live names in one scope.",
+          "fields": [
+            {
+              "path": "app.artifacts",
+              "type": "map",
+              "required": false,
+              "description": "caps on the bundle's named-artifact kinds, by kind: the bytes of one version and the live names of the kind in one scope",
+              "example": "{\"sheet\":{\"max_bytes\":65536,\"max_count\":200}}",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.artifacts.*.max_bytes",
+              "type": "integer",
+              "required": false,
+              "description": "the most bytes one version may hold",
+              "example": "",
+              "default": "262144 structured, 2097152 text",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.artifacts.*.max_count",
+              "type": "integer",
+              "required": false,
+              "description": "the most live names of the kind one scope may hold",
+              "example": "",
+              "default": "1000",
+              "secret": false,
+              "scopes": [
+                "app"
+              ],
+              "live": false,
+              "home": "any"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

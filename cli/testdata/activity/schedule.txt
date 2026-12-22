@@ -1,0 +1,10 @@
+SESSION brief.00000000-0000-4000-8000-000000000001   app brief   idle
+actors: desk (actor)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 07:00:00 · 0ms · 1 step in 1 turn · $0 · replied
+  ▸ Read the schedule `morning`'s `user_msg`: “brief me”
+
+    ◂ 07:00:00 Replied “on it: brief me”
+
+1 bookkeeping activity hidden; --mechanics shows them

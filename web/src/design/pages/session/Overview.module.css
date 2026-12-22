@@ -1,0 +1,229 @@
+/*
+ * A session's Overview, the page template: the head, the band of cards, the action block (needs me), then the lists
+ * (the mini topology, the tail, the lines). Space sets the blocks apart; the cards are the kit's panels; the lists span
+ * the content width and are ruled between their rows (--row-edge), never above the first or under the last.
+ */
+
+.page {
+  container: overview / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+
+/*
+ * The band: the participants' card (2fr, borderless) beside the metrics grid (3fr), both from the top, nothing
+ * stretched. The metrics are a CardGrid (the kit's: cards in --card-col by --card-row increments, packed dense): cost
+ * 2 × 2 at the xl figure with its spend line pinned to the card's foot, steps and errors 1 × 1. Where the grid has
+ * one column (cost clamped to one) the cost figure steps down to lg's size.
+ */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+/* the metrics' place in the band: a container, so the cost figure knows whether its card has two columns */
+.metrics { container: metrics / inline-size; min-width: 0; }
+/* cost at lg's size while the grid is one column (CardGrid clamps it to one under 2 × --card-col and a gap) */
+.cost { --figure-xl: var(--text-2xl); --figure-xl-leading: var(--leading-2xl); }
+@container metrics (min-width: 316px) {
+  .cost { --figure-xl: var(--text-3xl); --figure-xl-leading: var(--leading-3xl); }
+}
+/* a figure's card: the caption, the figure, then its line or its foot directly under; in a 2-row card the last pinned to the foot */
+.stat { display: flex; flex-direction: column; flex: 1; gap: var(--space-3); min-width: 0; }
+[data-rows="2"] .stat > :last-child { margin-top: auto; }
+/* in a 2-row card the spend line is the chart: it takes the height the figure leaves (the stroke never scales, so it stays a hairline) */
+[data-rows="2"] .cost .spark { flex: 1 1 auto; height: auto; min-height: var(--space-6); margin-top: 0; }
+.spark { display: block; width: 100%; height: var(--space-6); overflow: visible; }
+.spark polyline { stroke: var(--ink-soft); stroke-width: var(--border-2); stroke-linejoin: round; stroke-linecap: round; }
+.footLink {
+  align-self: flex-start;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.footLink:hover { text-decoration: underline; }
+.footLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); border-radius: var(--radius-control); }
+
+/*
+ * The participants' card, on no surface: no inset at its top or start, so with no border to read its title sits level
+ * with the metric cards' top edge and its rows on the page's content edge; the inset stays at its end and foot. The title and its count, then a row a participant on one line, spaced, not ruled
+ * (a short list): the mark (its ring the presence), the name and its audience quiet after it, → the seat (its kind mark), the time at the right. Then the crowd: the next
+ * marks as empty rings overlapped by a quarter, each ringed in the paper so they read as a stack, and the count beyond the rows.
+ */
+.peopleCard { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: 0 calc(var(--space-5) + var(--border-1)) calc(var(--space-5) + var(--border-1)) 0; }
+.peopleHead { display: flex; align-items: center; gap: var(--space-2); }
+/* one grid for the rows, each a subgrid of it, so the seats and the times line up as columns */
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: auto max-content minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+  row-gap: var(--space-2);
+}
+.person { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-width: 0; white-space: nowrap; }
+.personName { display: inline-flex; align-items: baseline; gap: var(--space-15); padding-inline-end: var(--space-2); }
+.personSeat { display: inline-flex; align-items: center; gap: var(--space-15); min-width: 0; padding-inline-start: var(--space-1); }
+.personWhen { justify-self: end; padding-inline-start: var(--space-3); }
+/* a development node's View as, a column of its own at the row's end (data-dev: drawn only there) */
+.people[data-dev] { grid-template-columns: auto max-content minmax(0, 1fr) auto auto; }
+.personAct { justify-self: end; }
+/* a word for assistive technology only (the mark's presence); positioned, so it takes no cell of the row */
+.hidden { position: absolute; width: var(--border-1); height: var(--border-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.crowd { display: inline-flex; align-items: center; gap: var(--space-2); align-self: flex-start; color: inherit; text-decoration: none; border-radius: var(--radius-control); }
+.crowd:hover .stack > * { border-color: var(--ink-soft); }
+.crowd:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.stack { display: inline-flex; }
+.stack > * { box-shadow: 0 0 0 var(--border-2) var(--paper); }
+.stack > * + * { margin-inline-start: calc(var(--control-sm) / -4); }
+
+/* A block's head: its title at the start, its count or link at the end, on the rows' own right edge. */
+.blockHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+/* needs me: its count beside its heading, not at the far edge */
+.blockHeadStart { display: flex; align-items: baseline; gap: var(--space-3); min-width: 0; }
+
+/*
+ * Needs me: an item a row, ruled between items. One grid for the list, each row a subgrid of it, so every kind reads
+ * as one table: the kind's icon, the kind as a word, what it is (two lines), the verbs at the right edge.
+ */
+.needs { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+/* while anything waits: lifted onto the soft paper, the hazard's edge at its start */
+.waiting {
+  background: var(--paper-soft);
+  border-radius: var(--radius-surface);
+  border-inline-start: var(--border-2) solid var(--warn-ink);
+  padding: var(--space-5);
+}
+.needsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: auto max-content minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+}
+.need {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  row-gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+.need + .need { border-top: var(--border-1) solid var(--row-edge); }
+/* the surface's padding is the last item's room below */
+.waiting .need:last-child { padding-bottom: 0; }
+.needIcon { display: inline-flex; color: var(--warn-ink); }
+.failed .needIcon { color: var(--bad-ink); }
+.needText { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; padding-inline-start: var(--space-3); }
+.needLine { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-2); min-width: 0; }
+/* a held call's prompt is prose of several lines (a push's approval): its line breaks and indents are kept, long paths wrap */
+.prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* a held call's deadline keeps the meta line's right edge */
+.deadline { margin-inline-start: auto; }
+/* the spend card's sub when it names a cap other than the money cap: the money cap is its tooltip */
+.capSub { border-bottom: var(--border-1) dotted var(--ink-mute); cursor: help; border-radius: var(--radius-control); }
+.capSub:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.verbs { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+/* an item's verbs keep the right edge */
+.need .verbs { justify-content: flex-end; justify-self: end; }
+/* the tail's held mark: the same symbol as needs me's held call, in its tone */
+.heldMark { display: inline-flex; color: var(--warn-ink); }
+
+.link {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.link:hover { text-decoration: underline; }
+.link:focus-visible, .stepLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); border-radius: var(--radius-control); }
+
+/*
+ * The mini topology: a compact table of the tree, a row an actor, ruled between rows. One grid for the list, each row
+ * a subgrid of it, so name, state, spend and last step read as one table's columns.
+ */
+.topology { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  /* the name two shares; state, spend and last step one each, never narrower than their widest row */
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(max-content, 1fr));
+  column-gap: var(--space-6);
+}
+.node {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: var(--control-md);
+}
+.node + .node { border-top: var(--border-1) solid var(--row-edge); }
+/* the hover's paper bleeds into the gutters (shadows, not padding), so the row's text keeps the block's edges */
+.node:hover { background: var(--paper-soft); box-shadow: calc(var(--space-2) * -1) 0 0 var(--paper-soft), var(--space-2) 0 0 var(--paper-soft); }
+/* the name cell runs the row's full height, so a TreeBranch in it meets the rows above and below */
+.nodeName { display: inline-flex; align-items: center; align-self: stretch; gap: var(--space-15); min-width: 0; }
+/* the TreeBranch keeps its own --space-1 before the mark: the cell's gap after it is taken back */
+.nodeName > [data-depth] { margin-inline-end: calc(var(--space-1) - var(--space-15)); }
+/* the state, and the agent's own status line quiet under it */
+.nodeState { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; text-align: start; padding-block: var(--space-1); }
+.nodeSpend { text-align: end; }
+.nodeLast { text-align: end; }
+
+/* The tail, a row an event, ruled between rows; one grid, so the times and the step links line up. */
+.fold { display: flex; flex-direction: column; gap: var(--space-8); }
+.activity { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+}
+.event {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: var(--space-15);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.event + .event { border-top: var(--border-1) solid var(--row-edge); }
+.when { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.what { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+.stepLink { justify-self: end; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-soft); text-decoration: none; }
+.stepLink:hover { color: var(--ink); text-decoration: underline; }
+
+/* At or under 1100: the participants' card, then the metrics grid under it at the full width. */
+@container overview (max-width: 1100px) {
+  .band { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 390: one column; the tree becomes its line of counts; the tail's rows on two lines. */
+@container overview (max-width: 520px) {
+  .page { gap: var(--space-8); }
+  /* needs me: the icon and the kind on the first line, what under them, the verbs under that, at the start */
+  .needsList { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2); }
+  .needText { grid-column: 1 / -1; padding-inline-start: 0; }
+  .need .verbs { grid-column: 1 / -1; justify-content: flex-start; justify-self: start; }
+  .tree { display: none; }
+  .topology .blockHead { flex-direction: column; gap: var(--space-1); }
+  .events { grid-template-columns: minmax(0, 1fr) auto; }
+  .what { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* the answer drawer's prompt, whole: breaks and indents kept, long paths wrapping */
+.promptWhole { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,0 +1,8 @@
+# Settings for seed 15 (held calls). No model block: the node's --model defaults apply.
+name: seed-held-calls
+role:
+  customer: [anonymous, customer, service]   # the platform opens as the customer
+  staff: [employee]
+  friend: [anonymous, customer]
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session

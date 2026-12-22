@@ -1,0 +1,45 @@
+/* Tag and Count: quiet tokens of metadata. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--space-5);
+  padding-inline: var(--space-15);
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-normal);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.mono { font-family: var(--font-mono); }
+.name { color: var(--ink-mute); }
+
+/* The rule tone, not the well: a well is darker than the page at night and a tag on it would vanish. */
+.neutral { background: var(--rule); color: var(--ink-soft); }
+.accent { background: var(--accent-soft); color: var(--accent-ink); }
+.ok { background: var(--ok-soft); color: var(--ok-ink); }
+.warn { background: var(--warn-soft); color: var(--warn-ink); }
+.bad { background: var(--bad-soft); color: var(--bad-ink); }
+.accent .name, .ok .name, .warn .name, .bad .name { color: inherit; opacity: 0.8; }
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--space-4);
+  height: var(--space-4);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--rule);
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-2xs);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.count-accent { background: var(--accent); color: var(--on-accent); }
+.count-warn { background: var(--warn-soft); color: var(--warn-ink); }

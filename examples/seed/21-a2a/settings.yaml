@@ -1,0 +1,6 @@
+# Settings for seed 21 (an Agent2Agent agent). No model block: neither root calls a model.
+name: seed-a2a
+role:
+  customer: [customer, employee]
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session

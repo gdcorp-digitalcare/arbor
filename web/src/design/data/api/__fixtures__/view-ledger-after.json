@@ -1,0 +1,411 @@
+{
+  "as_of": "2026-10-04T12:00:13Z",
+  "served": {
+    "by": "fold"
+  },
+  "head": {
+    "id": "fixtures.00000000-0000-4000-8000-000000000001",
+    "app": "fixtures",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "fixtures",
+    "status": "running",
+    "state": "idle",
+    "kind": "live",
+    "created_at": "2026-10-04T12:00:00Z",
+    "elapsed_ms": 13000,
+    "last_activity_at": "2026-10-04T12:00:13Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 23
+  },
+  "actors": [
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "name": "table",
+      "kind": "agent",
+      "instanced": false,
+      "created_at": "2026-10-04T12:00:00Z"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000011",
+      "name": "north-door",
+      "kind": "agent",
+      "instanced": false,
+      "parent_id": "fixtures.00000000-0000-4000-8000-000000000002",
+      "created_at": "2026-10-04T12:00:10Z"
+    },
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000006",
+      "name": "whisperer[player]",
+      "kind": "actor",
+      "instanced": true,
+      "created_at": "2026-10-04T12:00:08Z"
+    }
+  ],
+  "rows": [
+    {
+      "session_step": 18,
+      "pos": 49,
+      "at": "2026-10-04T12:00:11Z",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "actor": "table",
+      "epoch": 5,
+      "step": 3,
+      "final": false,
+      "kind": "called",
+      "consumed": [],
+      "calls": [
+        {
+          "tool": "join",
+          "call_id": "call-6-1",
+          "state": "done",
+          "args_preview": "{\"child_ids\":[\"north-door\"]}",
+          "result_preview": "{\"deadline\":\"2026-10-04T12:02:11Z\",\"waiting\":[\"north-door\"]}",
+          "result_step": 19
+        }
+      ],
+      "results": [],
+      "sent": [],
+      "withdrawn": [],
+      "marks": [],
+      "notes": [
+        "arbor.state"
+      ],
+      "cost_micros": 1234,
+      "model": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "tool_calls": [
+          "join"
+        ],
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "acted_for": [],
+      "fork_point": true,
+      "fork_at": 49,
+      "activity": {
+        "id": "fixtures.00000000-0000-4000-8000-000000000002:5",
+        "key": "49"
+      }
+    },
+    {
+      "session_step": 19,
+      "pos": 50,
+      "at": "2026-10-04T12:00:11Z",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "actor": "table",
+      "epoch": 5,
+      "step": 4,
+      "final": true,
+      "kind": "sent",
+      "consumed": [],
+      "calls": [],
+      "results": [
+        {
+          "call_id": "call-6-1",
+          "tool": "join",
+          "preview": "{\"deadline\":\"2026-10-04T12:02:11Z\",\"waiting\":[\"north-door\"]}"
+        }
+      ],
+      "sent": [
+        {
+          "kind": "wake",
+          "pos": 51,
+          "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+          "deliver_at": "2026-10-04T12:02:11Z",
+          "preview": "join timed out after 2m0s; not every child has reported. Answer with what you have."
+        }
+      ],
+      "withdrawn": [],
+      "marks": [],
+      "notes": [
+        "arbor.state"
+      ],
+      "cost_micros": 0,
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "acted_for": [],
+      "fork_point": true,
+      "fork_at": 51,
+      "activity": {
+        "id": "fixtures.00000000-0000-4000-8000-000000000002:5",
+        "key": "49.1"
+      }
+    },
+    {
+      "session_step": 20,
+      "pos": 53,
+      "at": "2026-10-04T12:00:12Z",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "actor": "north-door",
+      "epoch": 1,
+      "step": 1,
+      "final": false,
+      "kind": "consumed",
+      "woke": {
+        "kind": "boot"
+      },
+      "consumed": [
+        {
+          "kind": "boot",
+          "seq": 48,
+          "from_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+          "speaker": {
+            "participant": "p2",
+            "role": "player",
+            "name": "Ana"
+          },
+          "from_step": 17,
+          "preview": "{\"task\":\"Look at the north door.\",\"from\":\"fixtures.00000000-0000-4000-8000-000000000002\",\"from_urn\":\"fixtures:table:0.1.0-dev.1\"}"
+        }
+      ],
+      "calls": [],
+      "results": [],
+      "sent": [],
+      "withdrawn": [],
+      "marks": [],
+      "notes": [
+        "loop.tools_changed"
+      ],
+      "cost_micros": 1234,
+      "model": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "text_preview": "Report: two guards at the north door.",
+        "tool_calls": [],
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "changed": false,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "acted_for": [],
+      "fork_point": true,
+      "fork_at": 53,
+      "activity": {
+        "id": "fixtures.00000000-0000-4000-8000-000000000011:1",
+        "key": "53"
+      }
+    },
+    {
+      "session_step": 21,
+      "pos": 54,
+      "at": "2026-10-04T12:00:12Z",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "actor": "north-door",
+      "epoch": 1,
+      "step": 2,
+      "final": true,
+      "kind": "replied",
+      "consumed": [],
+      "calls": [],
+      "results": [],
+      "sent": [
+        {
+          "kind": "child_report",
+          "pos": 55,
+          "outbox": true,
+          "preview": "Report: two guards at the north door."
+        },
+        {
+          "kind": "child_report",
+          "pos": 57,
+          "to_agent": "fixtures.00000000-0000-4000-8000-000000000002",
+          "preview": "Report: two guards at the north door."
+        }
+      ],
+      "withdrawn": [],
+      "marks": [],
+      "notes": [
+        "arbor.state"
+      ],
+      "cost_micros": 0,
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "acted_for": [],
+      "fork_point": true,
+      "fork_at": 57,
+      "activity": {
+        "id": "fixtures.00000000-0000-4000-8000-000000000011:1",
+        "key": "54"
+      }
+    },
+    {
+      "session_step": 22,
+      "pos": 59,
+      "at": "2026-10-04T12:00:13Z",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "actor": "table",
+      "epoch": 6,
+      "step": 1,
+      "final": false,
+      "kind": "consumed",
+      "woke": {
+        "kind": "message",
+        "from_agent": "fixtures.00000000-0000-4000-8000-000000000011"
+      },
+      "consumed": [
+        {
+          "kind": "child_report",
+          "seq": 57,
+          "from_agent": "fixtures.00000000-0000-4000-8000-000000000011",
+          "speaker": {
+            "participant": "p2",
+            "role": "player",
+            "name": "Ana"
+          },
+          "from_step": 21,
+          "answers": "call-6-1",
+          "preview": "Report: two guards at the north door."
+        }
+      ],
+      "calls": [],
+      "results": [],
+      "sent": [],
+      "withdrawn": [],
+      "marks": [],
+      "notes": [],
+      "cost_micros": 1234,
+      "model": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "text_preview": "The scout is back: two guards hold the north door.",
+        "tool_calls": [],
+        "tokens_in": 120,
+        "tokens_out": 30
+      },
+      "changed": false,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "acted_for": [],
+      "fork_point": true,
+      "fork_at": 59,
+      "activity": {
+        "id": "fixtures.00000000-0000-4000-8000-000000000002:5",
+        "key": "59"
+      }
+    },
+    {
+      "session_step": 23,
+      "pos": 60,
+      "at": "2026-10-04T12:00:13Z",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "actor": "table",
+      "epoch": 6,
+      "step": 2,
+      "final": true,
+      "kind": "replied",
+      "consumed": [],
+      "calls": [],
+      "results": [],
+      "sent": [
+        {
+          "kind": "reply",
+          "pos": 62,
+          "outbox": true,
+          "preview": "The scout is back: two guards hold the north door."
+        }
+      ],
+      "withdrawn": [
+        {
+          "kind": "wake",
+          "seq": 51,
+          "pos": 61,
+          "from_step": 19,
+          "preview": "join timed out after 2m0s; not every child has reported. Answer with what you have."
+        }
+      ],
+      "marks": [],
+      "notes": [
+        "arbor.state"
+      ],
+      "cost_micros": 0,
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "acted_for": [],
+      "fork_point": true,
+      "fork_at": 62,
+      "activity": {
+        "id": "fixtures.00000000-0000-4000-8000-000000000002:5",
+        "key": "60"
+      }
+    }
+  ],
+  "turns": [
+    {
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "actor": "table",
+      "activity": "fixtures.00000000-0000-4000-8000-000000000002:5",
+      "epoch": 5,
+      "woke": {
+        "kind": "message"
+      },
+      "outcome": "handed",
+      "steps": 4,
+      "first_step": 16,
+      "last_step": 19,
+      "started_at": "2026-10-04T12:00:10Z",
+      "ended_at": "2026-10-04T12:00:11Z",
+      "cost_micros": 2468
+    },
+    {
+      "agent": "fixtures.00000000-0000-4000-8000-000000000011",
+      "actor": "north-door",
+      "activity": "fixtures.00000000-0000-4000-8000-000000000011:1",
+      "epoch": 1,
+      "woke": {
+        "kind": "boot"
+      },
+      "outcome": "replied",
+      "steps": 2,
+      "first_step": 20,
+      "last_step": 21,
+      "started_at": "2026-10-04T12:00:12Z",
+      "ended_at": "2026-10-04T12:00:12Z",
+      "cost_micros": 1234
+    },
+    {
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "actor": "table",
+      "activity": "fixtures.00000000-0000-4000-8000-000000000002:5",
+      "epoch": 6,
+      "woke": {
+        "kind": "message",
+        "from_agent": "fixtures.00000000-0000-4000-8000-000000000011"
+      },
+      "outcome": "replied",
+      "steps": 2,
+      "first_step": 22,
+      "last_step": 23,
+      "started_at": "2026-10-04T12:00:13Z",
+      "ended_at": "2026-10-04T12:00:13Z",
+      "cost_micros": 1234
+    }
+  ],
+  "grades": [],
+  "newer": {
+    "after": 62,
+    "state": "89ccba3d8a0d5dd5b7101349"
+  }
+}

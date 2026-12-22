@@ -1,0 +1,104 @@
+{
+  "env": "local",
+  "items": [
+    {
+      "monitor": {
+        "app": "care",
+        "id": "greeting",
+        "name": "Greeting",
+        "on": false,
+        "filter": {},
+        "sample": {
+          "rate": 1,
+          "ceiling": 10
+        },
+        "evals": [
+          "polite-first"
+        ],
+        "trigger": {
+          "kind": "on_match"
+        },
+        "created_at": "2026-11-09T22:40:17.117423Z",
+        "created_by": "richard",
+        "updated_at": "2026-11-09T22:40:17.117423Z"
+      },
+      "week": {
+        "matched": 0,
+        "clipped": 0,
+        "sampled_out": 0,
+        "due": 0,
+        "graded": 0,
+        "spend_micros": 0
+      },
+      "due_now": 0
+    },
+    {
+      "monitor": {
+        "app": "care",
+        "id": "live",
+        "name": "Live replies",
+        "note": "every front turn on latest",
+        "on": true,
+        "filter": {},
+        "sample": {
+          "rate": 1,
+          "ceiling": 50
+        },
+        "evals": [
+          "helpful-reply",
+          "closes-cleanly"
+        ],
+        "trigger": {
+          "kind": "on_match"
+        },
+        "created_at": "2026-11-09T22:40:17.115943Z",
+        "created_by": "richard",
+        "updated_at": "2026-11-09T22:40:17.115943Z"
+      },
+      "week": {
+        "matched": 9,
+        "clipped": 0,
+        "sampled_out": 0,
+        "due": 0,
+        "graded": 9,
+        "spend_micros": 5617
+      },
+      "due_now": 0
+    },
+    {
+      "monitor": {
+        "app": "care",
+        "id": "nextday",
+        "name": "Next day",
+        "on": true,
+        "filter": {},
+        "sample": {
+          "rate": 0.5,
+          "ceiling": 20
+        },
+        "evals": [
+          "helpful-reply"
+        ],
+        "trigger": {
+          "kind": "after",
+          "duration": "24h0m0s"
+        },
+        "created_at": "2026-11-09T22:40:17.116805Z",
+        "created_by": "richard",
+        "updated_at": "2026-11-09T22:40:17.116805Z"
+      },
+      "week": {
+        "matched": 8,
+        "clipped": 0,
+        "sampled_out": 0,
+        "due": 8,
+        "graded": 4,
+        "spend_micros": 3169
+      },
+      "due_now": 4
+    }
+  ],
+  "unmonitored": [
+    "polite-first"
+  ]
+}

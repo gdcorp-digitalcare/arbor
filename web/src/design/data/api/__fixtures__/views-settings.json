@@ -1,0 +1,304 @@
+{
+  "as_of": "2026-11-09T17:00:13.02391-08:00",
+  "head": {
+    "name": "local",
+    "version": "v0.1.1-0.20261110005707-98ca64301aef",
+    "health": "healthy"
+  },
+  "source": {
+    "files": [
+      "examples/settings/cloudflare-ai-gateway.yaml"
+    ],
+    "booted_at": "2026-11-09T16:57:54.463426-08:00"
+  },
+  "providers": [],
+  "circuits": [],
+  "prices": {
+    "version": "builtin-2026-10-04",
+    "built_in": true,
+    "rows": []
+  },
+  "access": {
+    "operator_audiences": [
+      "employee",
+      "service"
+    ],
+    "audiences": [
+      {
+        "audience": "anonymous",
+        "scopes": [
+          "sessions:create",
+          "sessions:read",
+          "sessions:write"
+        ],
+        "operator": false,
+        "from": "reserved"
+      },
+      {
+        "audience": "customer",
+        "scopes": [
+          "packages:read",
+          "sessions:create",
+          "sessions:read",
+          "sessions:write"
+        ],
+        "operator": false,
+        "from": "default"
+      },
+      {
+        "audience": "employee",
+        "scopes": [
+          "admin:read",
+          "packages:read",
+          "sessions:create",
+          "sessions:read",
+          "sessions:read_all",
+          "sessions:write"
+        ],
+        "operator": true,
+        "from": "default"
+      },
+      {
+        "audience": "service",
+        "scopes": [
+          "admin:read",
+          "admin:write",
+          "packages:read",
+          "sessions:create",
+          "sessions:read",
+          "sessions:read_all",
+          "sessions:write"
+        ],
+        "operator": true,
+        "from": "reserved"
+      }
+    ],
+    "issuer": {
+      "built_in": true,
+      "chain": [
+        "users",
+        "local",
+        "jwt"
+      ],
+      "tiers": [
+        "local",
+        "none"
+      ]
+    },
+    "identities": [],
+    "invites": [
+      {
+        "subject": "u_559a760e8f3f462e",
+        "audience": "employee",
+        "attributes": {
+          "bootstrap": "true",
+          "scopes": "admin:write sessions:read_all"
+        },
+        "created_by": "arbor:bootstrap",
+        "created_at": "2026-11-09T22:20:58.159045Z",
+        "invited_at": "2026-11-09T22:20:58.159045Z"
+      }
+    ]
+  },
+  "tunables": {
+    "writable": true,
+    "rows": [
+      {
+        "key": "runtime.idle_hibernate",
+        "type": "duration",
+        "default": "5m0s",
+        "description": "how long a resident holds its lease idle after a turn before hibernating; scaled down as the node fills",
+        "live": true,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "5m0s"
+        },
+        "drift": false
+      },
+      {
+        "key": "runtime.max_residents",
+        "type": "int",
+        "default": "256",
+        "description": "the most leases one node holds at once",
+        "live": true,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "256"
+        },
+        "drift": false
+      },
+      {
+        "key": "runtime.stall_timeout",
+        "type": "duration",
+        "default": "2m0s",
+        "description": "how long a turn may go without activity before the watchdog cancels it (a running turn's watchdog picks a change up at its next check)",
+        "live": true,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "2m0s"
+        },
+        "drift": false
+      },
+      {
+        "key": "runtime.max_turn_duration",
+        "type": "duration",
+        "default": "15m0s",
+        "description": "the absolute budget of one turn (a running turn's watchdog picks a change up at its next check)",
+        "live": true,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "15m0s"
+        },
+        "drift": false
+      },
+      {
+        "key": "runtime.poll_interval",
+        "type": "duration",
+        "default": "1s",
+        "description": "the ClaimDue fallback tick",
+        "live": false,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "1s"
+        },
+        "drift": false
+      },
+      {
+        "key": "runtime.lease_ttl",
+        "type": "duration",
+        "default": "30s",
+        "description": "an agent lease's time to live; renewed every third of it",
+        "live": false,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "30s"
+        },
+        "drift": false
+      },
+      {
+        "key": "runtime.reflect_interval",
+        "type": "duration",
+        "default": "2s",
+        "description": "how often the node writes its reflection and reads the fleet's settings",
+        "live": false,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "2s"
+        },
+        "drift": false
+      },
+      {
+        "key": "loop.max_parallel_tools",
+        "type": "int",
+        "default": "8",
+        "description": "how many of one model response's tool calls run at once",
+        "live": true,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "8"
+        },
+        "drift": false
+      },
+      {
+        "key": "loop.max_calls",
+        "type": "int",
+        "default": "25",
+        "description": "the most model calls one turn makes",
+        "live": true,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "25"
+        },
+        "drift": false
+      },
+      {
+        "key": "node.events",
+        "type": "enum",
+        "default": "stream",
+        "description": "the node's rolling event window (the node page's activity)",
+        "enum": [
+          "stream",
+          "off"
+        ],
+        "live": true,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "stream"
+        },
+        "drift": false
+      },
+      {
+        "key": "exchanges",
+        "type": "enum",
+        "default": "artifacts",
+        "description": "record every model call's request and response as a session artifact (and Langfuse, when configured at boot)",
+        "enum": [
+          "artifacts",
+          "off"
+        ],
+        "live": true,
+        "value": "",
+        "set": false,
+        "nodes": {
+          "Richards-MacBook-Pro.local-33985": "artifacts"
+        },
+        "drift": false
+      }
+    ]
+  },
+  "reference": {
+    "modules": [
+      {
+        "name": "artifacts",
+        "kind": "resource"
+      },
+      {
+        "name": "coding",
+        "kind": "resource"
+      },
+      {
+        "name": "console",
+        "kind": "resource"
+      },
+      {
+        "name": "memory",
+        "kind": "resource"
+      },
+      {
+        "name": "outbound",
+        "kind": "resource"
+      },
+      {
+        "name": "quality",
+        "kind": "resource"
+      },
+      {
+        "name": "schedules",
+        "kind": "resource"
+      }
+    ],
+    "features": [
+      "users",
+      "dev",
+      "fork",
+      "prompts",
+      "metrics",
+      "participants",
+      "exchanges",
+      "supervisor",
+      "seed"
+    ],
+    "http_allow": [],
+    "schema_keys": 181
+  }
+}

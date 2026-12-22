@@ -1,0 +1,87 @@
+/*
+ * An app's Settings: what the Revisions module does not draw. The page, the head, the groups and the key tree are the
+ * Revisions module's (Revisions.module.css, its container `revisions`); this adds the lead and its drift line, the
+ * capabilities' and the schedules' rows (ruled between rows, never above the first or under the last) and the Change…
+ * drawer's body.
+ */
+
+.lead { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; max-width: var(--width-prose); }
+
+/* The drift line: the card's above-the-fold hazard, on the hazard's surface when keys differ from the pin. */
+.drift {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper-soft);
+  border-radius: var(--radius-surface);
+}
+.drift[data-drift] { border-inline-start: var(--border-2) solid var(--warn-ink); }
+.drift[data-refused] { border-inline-start: var(--border-2) solid var(--bad-ink); }
+.driftMain { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--warn-ink); }
+
+.rows { margin: 0; padding: 0 0 var(--space-2); list-style: none; display: flex; flex-direction: column; min-width: 0; }
+
+/* A capability: its name, granted or refused and declared or not, what the grant permits, Change…. */
+.cap {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--card-col) + var(--space-10))) minmax(0, var(--width-rail)) minmax(0, 1fr) max-content;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0 var(--space-2) var(--space-6);
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.cap:first-child { border-top: 0; }
+.capName, .schedName { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; }
+.capState { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+.capWhat { min-width: 0; overflow-wrap: anywhere; }
+.capVerb { justify-self: end; }
+
+/* A schedule: its name and spec, its state, its next tick, its verbs. */
+.sched {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content max-content;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0 var(--space-2) var(--space-6);
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.sched:first-child { border-top: 0; }
+.schedState { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; overflow-wrap: anywhere; }
+.schedNext { white-space: nowrap; }
+.schedVerbs { display: inline-flex; align-items: center; gap: var(--space-3); justify-self: end; }
+.bad { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--bad-ink); }
+
+/* The Change… drawer. */
+.change { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.changeHead { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.copyRow { display: flex; }
+.recipeLine { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.recipeText {
+  display: inline-flex;
+  padding: var(--space-1) var(--space-2);
+  background: var(--paper-soft);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* 768: a capability's grant and a schedule's state under its name. */
+@container revisions (max-width: 860px) {
+  .cap { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "name verb" "state state" "what what"; }
+  .capName { grid-area: name; }
+  .capState { grid-area: state; }
+  .capWhat { grid-area: what; }
+  .capVerb { grid-area: verb; }
+  .sched { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "name next" "state state" "verbs verbs"; }
+  .schedName { grid-area: name; }
+  .schedState { grid-area: state; }
+  .schedNext { grid-area: next; }
+  .schedVerbs { grid-area: verbs; justify-self: start; }
+}
+
+/* 390: the rows flush with the group's head. */
+@container revisions (max-width: 520px) {
+  .cap, .sched { padding-inline-start: 0; }
+}

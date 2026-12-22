@@ -1,0 +1,11 @@
+SESSION activity-desk.00000000-0000-4000-8000-000000000001   app activity-desk   idle
+actors: desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 0ms · 2 steps in 1 turn · 1 model call, 0 tool calls, 73 tokens in, 5 out · $0 · replied
+  ▸ Read a message from a user: “When do you open?”
+
+    Asked the model → replied
+    ◂ 15:34:00 Replied “We open at nine.”
+
+1 bookkeeping activity hidden; --mechanics shows them

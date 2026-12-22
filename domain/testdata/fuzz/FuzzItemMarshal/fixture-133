@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call\",\"status\":\"completed\",\"callId\":\"call-1-2\",\"name\":\"spawn\",\"arguments\":\"{\\\"name\\\":\\\"r2\\\",\\\"task\\\":\\\"q2\\\",\\\"template\\\":\\\"researcher\\\"}\"}")

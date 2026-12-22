@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"status\":\"completed\",\"callId\":\"call-3-4\",\"name\":\"artifact_write\",\"output\":\"{\\\"bytes\\\":41,\\\"kind\\\":\\\"handout\\\",\\\"name\\\":\\\"hall-map\\\",\\\"ref\\\":\\\"handout/hall-map@1\\\",\\\"version\\\":1}\",\"arbor\":{\"cost\":{\"priced\":false,\"total_micros\":null,\"source\":\"unpriced\"}}}")

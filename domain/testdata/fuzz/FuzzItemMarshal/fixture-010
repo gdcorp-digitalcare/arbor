@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"id\":\"msg-010\",\"providerData\":{},\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"\\u003cevent type=\\\"user_action\\\"\\u003e{\\\"action\\\":\\\"clicked_button\\\",\\\"buttonId\\\":\\\"submit\\\"}\\u003c/event\\u003e\"}]}")

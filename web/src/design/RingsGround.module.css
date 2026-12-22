@@ -1,0 +1,27 @@
+/* The rings ground: the whole parent, behind its content, at the ground's opacity; no fade, the rings run to the far corner. */
+.ground {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  opacity: var(--ground-opacity);
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--border-1);
+}
+.ground path { vector-effect: non-scaling-stroke; }
+
+/* The engraving: the parent's box, clipping the round, which is placed (--art-size, --art-left, --art-top) by its centre. */
+.engraving {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  color: var(--ink);
+  opacity: var(--ground-opacity-engraving);
+  pointer-events: none;
+}
+.art { position: absolute; left: var(--art-left); top: var(--art-top); width: var(--art-size); height: var(--art-size); fill: currentColor; stroke: none; }

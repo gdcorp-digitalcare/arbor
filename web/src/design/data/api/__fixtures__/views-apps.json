@@ -1,0 +1,1166 @@
+{
+  "as_of": "2026-11-09T17:00:12.688558-08:00",
+  "head": {
+    "name": "local",
+    "version": "v0.1.1-0.20261110005707-98ca64301aef",
+    "health": "healthy"
+  },
+  "apps": [
+    {
+      "name": "arbor-quality",
+      "state": "serving",
+      "summary": "Arbor's own app of the agents the quality module drives (docs/2026-11-08-design-eval-v2.md §4, docs/2026-10-04-design-resource.md §7): the grader an eval names as its judge, and the…",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.3.6",
+        "published_at": "2026-11-10T00:57:54.460146Z",
+        "published_by": "arbor-node"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:20:58.155892Z",
+        "by": "arbor-node"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "user",
+          "kind": "agent",
+          "instanced": false
+        },
+        {
+          "name": "grader",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "care",
+      "state": "serving",
+      "live": {
+        "ingress": "latest",
+        "revision": 3,
+        "release": "0.1.0-dev.2",
+        "published_at": "2026-11-10T00:57:54.264639Z",
+        "published_by": "arbor-node"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:20:58.020531Z",
+        "by": "arbor-node"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 3
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 3,
+        "opened_today": 1
+      },
+      "steps_per_second": 0.15,
+      "spent_today_micros": 219,
+      "turns_today": {
+        "turns": 8,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-a2a",
+      "state": "serving",
+      "summary": "A trip concierge an Agent2Agent client talks to (docs/2026-11-07-design-a2a.md).",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:49.087548Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:48.958901Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "concierge",
+          "kind": "actor",
+          "instanced": false
+        },
+        {
+          "name": "trip",
+          "kind": "actor",
+          "instanced": true
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-artifacts",
+      "state": "serving",
+      "summary": "Seed 13's campaign table with what the narrator keeps on paper, through the node's artifacts module (docs/2026-10-04-design-resource.md §4).",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:47.765606Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:47.637351Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "table",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-campaign",
+      "state": "serving",
+      "summary": "Seed 12's table and per-player whispers, played over several evenings (model.md §2 \"The hierarchy\", §9 \"Notes\").",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:46.969356Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:46.838231Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "table",
+          "kind": "agent",
+          "instanced": false
+        },
+        {
+          "name": "whisper",
+          "kind": "agent",
+          "instanced": true
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-echo",
+      "state": "serving",
+      "summary": "The plainest app: one root actor, front.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:43.794544Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:43.665716Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "actor",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 1,
+        "opened_today": 1
+      },
+      "steps_per_second": 0.05,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 3,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-guarded",
+      "state": "serving",
+      "summary": "Adds a guarded tool to the watcher app.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:45.642861Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:45.513828Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-held-calls",
+      "state": "serving",
+      "summary": "Builds on 11-participants (a customer and an invited staff member in one conversation; here a friend of the customer may join too).",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:47.500042Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:47.368665Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 1,
+        "opened_today": 1
+      },
+      "steps_per_second": 0.06666666666666667,
+      "spent_today_micros": 106,
+      "turns_today": {
+        "turns": 3,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 1,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-hooks",
+      "state": "serving",
+      "summary": "Adds state, a recorded model call and a var to the echo actor.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:44.055786Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:43.92473Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "actor",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-instances",
+      "state": "serving",
+      "summary": "A tabletop session with one shared room and a private line per player (model.md §4 \"Route modes\").",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:46.706433Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:46.575411Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "table",
+          "kind": "agent",
+          "instanced": false
+        },
+        {
+          "name": "whisper",
+          "kind": "agent",
+          "instanced": true
+        }
+      ],
+      "sessions": {
+        "live": 1,
+        "opened_today": 1
+      },
+      "steps_per_second": 0.16666666666666666,
+      "spent_today_micros": 357,
+      "turns_today": {
+        "turns": 6,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-labels",
+      "state": "serving",
+      "summary": "The first agent, and a label.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:44.318666Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:44.189172Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 2,
+        "opened_today": 2
+      },
+      "steps_per_second": 0.15,
+      "spent_today_micros": 213,
+      "turns_today": {
+        "turns": 5,
+        "failed": 1
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 1,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-memory",
+      "state": "serving",
+      "summary": "Adds working memory to the labels app.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:44.585796Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:44.454146Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-notes",
+      "state": "serving",
+      "summary": "Adds declared notes to the memory app.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:44.847889Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:44.716242Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-participants",
+      "state": "serving",
+      "summary": "Same bookshop assistant as the first agent (seed 03), with two humans in the conversation (model.md §4 \"Participants\").",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:46.446655Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:46.31421Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-prompts",
+      "state": "serving",
+      "summary": "Same app as the supervisor app, but the instructions no longer live in the code.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:46.180892Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:46.047209Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-supervisor",
+      "state": "serving",
+      "summary": "Adds the forest's supervisor to the guarded app.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:45.912775Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:45.78232Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 1,
+        "opened_today": 1
+      },
+      "steps_per_second": 0.2,
+      "spent_today_micros": 313,
+      "turns_today": {
+        "turns": 8,
+        "failed": 3
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 1,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-relay",
+      "state": "serving",
+      "summary": "A lobby where two customers and the staff talk, and where each message decides who reads it.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:48.827455Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:48.696012Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "lobby",
+          "kind": "relay",
+          "instanced": false
+        },
+        {
+          "name": "desk",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-router",
+      "state": "serving",
+      "summary": "A plain actor that routes by a recorded decision.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:48.028199Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:47.898639Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "router",
+          "kind": "actor",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-run",
+      "state": "serving",
+      "summary": "A bookshop's order desk, answered two ways.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:48.293622Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:48.161909Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "clerk",
+          "kind": "agent",
+          "instanced": false
+        },
+        {
+          "name": "analyst",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-skills",
+      "state": "serving",
+      "summary": "A storyteller that loads rules when the story needs them.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:47.232345Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:47.100356Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-team",
+      "state": "serving",
+      "summary": "Adds children to the notes app.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:45.11017Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:44.981131Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 1,
+        "opened_today": 1
+      },
+      "steps_per_second": 0.2,
+      "spent_today_micros": 566,
+      "turns_today": {
+        "turns": 7,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-typed-reply",
+      "state": "serving",
+      "summary": "A support desk whose agent answers with data, not prose, and closes itself to the customer when a person must take the ticket over.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:48.560582Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:48.427241Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "desk",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    },
+    {
+      "name": "seed-watcher",
+      "state": "serving",
+      "summary": "Adds an observer to the team app.",
+      "live": {
+        "ingress": "latest",
+        "revision": 2,
+        "release": "0.1.0-dev.1",
+        "published_at": "2026-11-09T22:21:45.377892Z",
+        "published_by": "richard"
+      },
+      "last_deploy": {
+        "ingress": "latest",
+        "at": "2026-11-09T22:21:45.244872Z",
+        "by": "richard"
+      },
+      "ingresses": [
+        {
+          "name": "latest",
+          "kind": "http",
+          "public": true,
+          "revision": 2
+        }
+      ],
+      "roots": [
+        {
+          "name": "front",
+          "kind": "agent",
+          "instanced": false
+        }
+      ],
+      "sessions": {
+        "live": 0,
+        "opened_today": 0
+      },
+      "steps_per_second": 0,
+      "spent_today_micros": 0,
+      "turns_today": {
+        "turns": 0,
+        "failed": 0
+      },
+      "needs_me": {
+        "held": 0,
+        "failed": 0,
+        "parked": 0,
+        "webhook": 0,
+        "schedule": 0
+      }
+    }
+  ]
+}

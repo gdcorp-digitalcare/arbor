@@ -1,0 +1,174 @@
+{
+  "entries": [
+    {
+      "pos": 2,
+      "entry": "fact",
+      "kind": "participant_joined",
+      "payload": {
+        "participant": "p1",
+        "role": "gm",
+        "subject": "arbortest",
+        "audience": "service"
+      },
+      "at": "2026-10-04T12:00:00Z"
+    },
+    {
+      "pos": 5,
+      "entry": "fact",
+      "kind": "participant_joined",
+      "payload": {
+        "participant": "p2",
+        "role": "player",
+        "subject": "ana",
+        "audience": "player",
+        "name": "Ana"
+      },
+      "at": "2026-10-04T12:00:01Z"
+    },
+    {
+      "pos": 10,
+      "entry": "emitted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "kind": "reply",
+      "payload": {
+        "text": "ok"
+      },
+      "at": "2026-10-04T12:00:02Z"
+    },
+    {
+      "pos": 11,
+      "entry": "fact",
+      "kind": "participant_joined",
+      "payload": {
+        "participant": "p3",
+        "role": "player",
+        "subject": "bo",
+        "audience": "player",
+        "name": "Bo"
+      },
+      "at": "2026-10-04T12:00:03Z"
+    },
+    {
+      "pos": 16,
+      "entry": "emitted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "kind": "reply",
+      "payload": {
+        "text": "ok"
+      },
+      "at": "2026-10-04T12:00:04Z"
+    },
+    {
+      "pos": 17,
+      "entry": "posted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "kind": "user_msg",
+      "payload": {
+        "text": "we enter the hall"
+      },
+      "at": "2026-10-04T12:00:05Z",
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      },
+      "message_id": "00000000-0000-4000-8000-000000000005"
+    },
+    {
+      "pos": 30,
+      "entry": "emitted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "kind": "reply",
+      "payload": {
+        "text": "The hall is quiet; a map lies on the table."
+      },
+      "at": "2026-10-04T12:00:07Z"
+    },
+    {
+      "pos": 33,
+      "entry": "posted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "kind": "user_msg",
+      "payload": {
+        "text": "anything odd here?"
+      },
+      "at": "2026-10-04T12:00:08Z",
+      "speaker": {
+        "participant": "p3",
+        "role": "player"
+      },
+      "message_id": "00000000-0000-4000-8000-000000000009"
+    },
+    {
+      "pos": 39,
+      "entry": "emitted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "kind": "reply",
+      "payload": {
+        "text": "heard by all"
+      },
+      "at": "2026-10-04T12:00:08Z"
+    },
+    {
+      "pos": 40,
+      "entry": "emitted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "kind": "whisper",
+      "payload": {
+        "text": "psst, p1: the flagstone"
+      },
+      "for": "participant:p1",
+      "at": "2026-10-04T12:00:08Z"
+    },
+    {
+      "pos": 41,
+      "entry": "emitted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "kind": "whisper",
+      "payload": {
+        "text": "psst, Ana: the flagstone"
+      },
+      "for": "participant:p2",
+      "at": "2026-10-04T12:00:08Z"
+    },
+    {
+      "pos": 42,
+      "entry": "emitted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000006",
+      "kind": "whisper",
+      "payload": {
+        "text": "psst, Bo: the flagstone"
+      },
+      "for": "participant:p3",
+      "at": "2026-10-04T12:00:08Z"
+    },
+    {
+      "pos": 43,
+      "entry": "posted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "kind": "user_msg",
+      "payload": {
+        "text": "send a scout to the north door"
+      },
+      "at": "2026-10-04T12:00:09Z",
+      "speaker": {
+        "participant": "p2",
+        "role": "player"
+      },
+      "message_id": "00000000-0000-4000-8000-000000000010"
+    },
+    {
+      "pos": 62,
+      "entry": "emitted",
+      "agent": "fixtures.00000000-0000-4000-8000-000000000002",
+      "kind": "reply",
+      "payload": {
+        "text": "The scout is back: two guards hold the north door."
+      },
+      "at": "2026-10-04T12:00:13Z"
+    }
+  ],
+  "next": {
+    "after": 62
+  },
+  "more": false
+}

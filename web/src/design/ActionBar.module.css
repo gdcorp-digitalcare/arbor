@@ -1,0 +1,19 @@
+/*
+ * ActionBar: one hairline box on the paper, its buttons segments of it. The box draws the edge and the dividers; each
+ * button's own border and radius are suppressed (the child selector outweighs a button's variant class), so neighbours
+ * meet with no gap. Controls are --control-md tall; no shadow.
+ */
+.bar {
+  display: inline-flex;
+  align-items: stretch;
+  align-self: flex-start;
+  height: var(--control-md);
+  border: var(--border-1) solid var(--panel-edge);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  overflow: hidden;
+}
+.bar > button { height: 100%; border: 0; border-radius: 0; }
+.bar > button + button { border-inline-start: var(--border-1) solid var(--panel-edge); }
+/* the focus ring inside the box, which clips what falls outside it */
+.bar > button:focus-visible { outline-offset: calc(var(--border-2) * -1); }

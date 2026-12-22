@@ -1,0 +1,184 @@
+/*
+ * An app's Operations (Operations.tsx), on the session Overview's template (pages/session/Overview.module.css has the long
+ * form): the kit's head, needs me on its surface, the band of the sessions beside the cards, then the ways out. Space sets the
+ * blocks apart; lists are ruled between their rows (--row-edge), never above the first or under the last.
+ */
+
+.page {
+  container: operations / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+
+/* The band: the sessions (2fr, borderless) beside the metrics (3fr), both from the top. */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.metrics { container: metrics / inline-size; min-width: 0; }
+/* spend at lg's size while the grid is one column, xl once its card has two */
+.cost { --figure-xl: var(--text-2xl); --figure-xl-leading: var(--leading-2xl); }
+@container metrics (min-width: 316px) {
+  .cost { --figure-xl: var(--text-3xl); --figure-xl-leading: var(--leading-3xl); }
+}
+.stat { display: flex; flex-direction: column; flex: 1; gap: var(--space-3); min-width: 0; }
+[data-rows="2"] .stat > :last-child { margin-top: auto; }
+/* the needs-me card's count in the hazard's ink while anything waits */
+.warnInk { color: var(--warn-ink); }
+
+/* The hours: a bar an hour across the whole day, the one filling in the accent; the axis's three times under it. */
+.hours { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+[data-rows="2"] .cost .hours { flex: 1 1 auto; margin-top: 0; }
+.bars { display: block; width: 100%; height: var(--space-8); }
+[data-rows="2"] .cost .bars { flex: 1 1 auto; height: auto; min-height: var(--space-8); }
+.bars rect { fill: var(--ink-mute); }
+.bars rect[data-now] { fill: var(--accent); }
+.bars line { stroke: var(--rule-strong); stroke-width: var(--border-1); }
+.axis { display: flex; justify-content: space-between; }
+
+/*
+ * The sessions' card, on no surface: no inset at its top or start, so its title sits level with the cards' top edge
+ * and its rows on the page's content edge. A row a session on one line, spaced, not ruled (a short list): one grid,
+ * each row a subgrid of it, so the states, the participants, the spend and the times line up as columns.
+ */
+.sessionsCard { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: 0 calc(var(--space-5) + var(--border-1)) calc(var(--space-5) + var(--border-1)) 0; }
+.cardHead { display: flex; align-items: center; gap: var(--space-2); }
+.sessions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  /* the label as wide as the widest (shrinking first when short), the id beside it, then the room, then the figures at the right */
+  grid-template-columns: max-content minmax(0, max-content) max-content minmax(0, 1fr) max-content max-content max-content;
+  column-gap: var(--space-2);
+  row-gap: var(--space-2);
+}
+.srow { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-width: 0; white-space: nowrap; }
+.sstate { grid-column: 1; display: inline-flex; }
+.sid { grid-column: 3; display: inline-flex; }
+.slink { grid-column: 2; display: inline-flex; min-width: 0; color: inherit; text-decoration: none; border-radius: var(--radius-control); }
+.slink:hover { text-decoration: underline; }
+.speople { grid-column: 5; display: inline-flex; align-items: center; gap: var(--space-1); justify-self: end; padding-inline-start: var(--space-2); color: var(--ink-mute); }
+/* a word for assistive technology only; positioned, so it takes no room */
+.hidden { position: absolute; width: var(--border-1); height: var(--border-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sspent { grid-column: 6; justify-self: end; }
+.swhen { grid-column: 7; justify-self: end; }
+.more {
+  align-self: flex-start;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.more:hover { text-decoration: underline; }
+
+/* A block's head: its title at the start, its count or link at the end. */
+.block { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.blockHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.blockHeadStart { display: flex; align-items: baseline; gap: var(--space-3); min-width: 0; }
+
+/* Needs me: the session page's anatomy, an item a row, ruled between items, one grid for the list. */
+.needs { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.waiting {
+  background: var(--paper-soft);
+  border-radius: var(--radius-surface);
+  border-inline-start: var(--border-2) solid var(--warn-ink);
+  padding: var(--space-5);
+}
+.needsHost { container: needs / inline-size; min-width: 0; }
+.needsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: auto max-content minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+}
+.need {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  row-gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+.need + .need { border-top: var(--border-1) solid var(--row-edge); }
+.waiting .need:last-child { padding-bottom: 0; }
+.needIcon { display: inline-flex; color: var(--warn-ink); }
+.failed .needIcon { color: var(--bad-ink); }
+.needText { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; padding-inline-start: var(--space-3); }
+.needLine { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-2); min-width: 0; }
+/* a held call's prompt is prose of several lines (a push's approval): its line breaks and indents are kept, long paths wrap */
+.prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* a held call's deadline keeps the meta line's right edge */
+.deadline { margin-inline-start: auto; }
+.verbs { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.need .verbs { justify-content: flex-end; justify-self: end; }
+
+.link, .inlineLink {
+  font-family: var(--font-sans);
+  color: var(--accent-ink);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+.link { font-size: var(--text-sm); line-height: var(--leading-sm); }
+.inlineLink { font-size: inherit; }
+.needLine .inlineLink { font-size: var(--text-xs); line-height: var(--leading-xs); }
+.link:hover, .inlineLink:hover, .more:hover { text-decoration: underline; }
+.link:focus-visible, .inlineLink:focus-visible, .slink:focus-visible, .more:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* The ways out: the deployments as a ruled list, then the Revisions line. */
+.fold { display: flex; flex-direction: column; gap: var(--space-6); }
+.deploys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--space-6);
+}
+.deploy {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: var(--space-15);
+}
+.deploy + .deploy { border-top: var(--border-1) solid var(--row-edge); }
+.dwhat { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-2); min-width: 0; }
+.dby, .dwhen { justify-self: end; }
+
+/* At or under 1100: the sessions, then the metrics at the full width. */
+@container operations (max-width: 1100px) {
+  .band { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Needs me's rows, by the list's own width (the page at 390, the Sessions page's drawer): the icon and kind, then what, then the verbs. */
+@container needs (max-width: 520px) {
+  .needsList { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2); }
+  .needText { grid-column: 1 / -1; padding-inline-start: 0; }
+  .need .verbs { grid-column: 1 / -1; justify-content: flex-start; justify-self: start; }
+}
+
+/* 390: a session on two lines; the deployments on two lines. */
+@container operations (max-width: 520px) {
+  .page { gap: var(--space-8); }
+  .sessions { grid-template-columns: max-content minmax(0, 1fr) max-content max-content; row-gap: var(--space-3); }
+  .srow { grid-template-rows: auto auto; row-gap: var(--space-1); }
+  .sstate { grid-column: 1; grid-row: 1; }
+  .slink { grid-column: 2 / 4; grid-row: 1; }
+  .sid { grid-column: 4; grid-row: 1; justify-self: end; }
+  .speople { grid-column: 2; grid-row: 2; justify-self: start; padding-inline-start: 0; }
+  .sspent { grid-column: 3; grid-row: 2; }
+  .swhen { grid-column: 4; grid-row: 2; }
+  .deploys { grid-template-columns: minmax(0, 1fr) auto; }
+  .dwhat { grid-column: 1 / -1; }
+  .dby { justify-self: start; }
+}

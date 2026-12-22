@@ -1,0 +1,56 @@
+{
+  "answerer": {
+    "kind": "held",
+    "agent": "ag_triage",
+    "actor": "triage",
+    "call_id": "call_c0nn3c",
+    "tool": "jira_search",
+    "reason": "client",
+    "arguments": { "jql": "project = SUP" },
+    "prompt": "connect atlassian",
+    "to": { "participant": "p1" },
+    "requested_at": "2026-11-10T16:00:00Z",
+    "expires_at": "2026-11-10T16:30:00Z",
+    "may_answer": true,
+    "connection": "atlassian",
+    "url": "https://auth.atlassian.com/authorize?client_id=c1&state=s1",
+    "session_step": 30,
+    "routes": { "answer": "call.answer" }
+  },
+  "reader": {
+    "kind": "held",
+    "agent": "ag_triage",
+    "actor": "triage",
+    "call_id": "call_c0nn3c",
+    "tool": "jira_search",
+    "reason": "client",
+    "prompt": "connect atlassian",
+    "to": { "role": "agent" },
+    "requested_at": "2026-11-10T16:00:00Z",
+    "expires_at": "2026-11-10T16:30:00Z",
+    "may_answer": false,
+    "connection": "atlassian",
+    "routes": { "answer": "call.answer" }
+  },
+  "chat": {
+    "id": "m-77",
+    "pos": 77,
+    "at": "2026-11-10T16:00:00Z",
+    "what": "held",
+    "kind": "call_waiting",
+    "session_step": 30,
+    "from_agent": "ag_triage",
+    "tool": "jira_search",
+    "payload": {
+      "call_id": "call_c0nn3c",
+      "tool": "jira_search",
+      "reason": "client",
+      "prompt": "connect atlassian",
+      "to": { "operators": true },
+      "connection": "atlassian",
+      "url": "https://auth.atlassian.com/authorize?client_id=c1&state=s2",
+      "requested_at": "2026-11-10T16:00:00Z",
+      "expires_at": "2026-11-10T16:30:00Z"
+    }
+  }
+}

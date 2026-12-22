@@ -1,0 +1,58 @@
+/* The shell: the bar across the top, the rail on the left, the content filling the rest. The outer box is the container the shell's parts query (`shell`); the inner one is the grid. */
+
+.shell {
+  --rail-width: var(--width-rail);
+  container: shell / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+}
+/* A story's frame: as tall as what it shows (or as its parent makes it). */
+.contained { min-height: 0; flex: 1; }
+
+.frame {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "bar bar"
+    "rail content";
+  min-width: 0;
+}
+.bare { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "content"; }
+
+.bar { grid-area: bar; position: sticky; top: 0; z-index: 3; min-width: 0; }
+/* The rail holds to the viewport under the bar, so its foot (the global context) stays in reach while the content scrolls. */
+.rail { grid-area: rail; display: flex; min-width: 0; position: sticky; top: var(--control-lg); align-self: start; height: calc(100dvh - var(--control-lg)); }
+.contained .rail { position: static; align-self: stretch; height: auto; }
+.scrim { display: none; }
+/* The content places and isolates what lies behind the page (its plate, Cyanotype: against its top right corner, under its text). */
+.content { grid-area: content; position: relative; isolation: isolate; min-width: 0; padding: var(--space-6) var(--space-6) var(--space-8); }
+
+/* At or under 768 the rail is a drawer over the content, closed until the bar's toggle opens it. */
+@container shell (max-width: 768px) {
+  .frame { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "content"; }
+  .rail {
+    position: fixed;
+    z-index: 2;
+    top: var(--control-lg);
+    bottom: 0;
+    height: auto;
+    align-self: stretch;
+    left: 0;
+    display: none;
+    max-width: calc(100% - var(--space-12));
+    background: var(--paper);
+    box-shadow: var(--shadow-float);
+  }
+  .frame[data-drawer="open"] .rail { display: flex; }
+  /* in a story's frame the drawer stays inside the frame */
+  .contained .rail, .contained .frame[data-drawer="open"] .scrim { position: absolute; }
+  .frame[data-drawer="open"] .scrim { display: block; position: fixed; z-index: 1; inset: var(--control-lg) 0 0 0; }
+  .content { padding: var(--space-4) var(--space-4) var(--space-6); }
+}

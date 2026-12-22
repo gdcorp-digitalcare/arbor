@@ -1,0 +1,600 @@
+{
+  "activities": [
+    {
+      "actor": "activity-timer.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "5",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 5,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-timer.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "probe",
+      "outcome": "done",
+      "pos": 5,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-timer.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "7",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "set"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 7,
+          "preview": "set",
+          "rest": [
+            {
+              "act": "timer",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "for 16:34:00"
+                }
+              ],
+              "verb": "Set a timer"
+            }
+          ],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "timers": [
+            "2026-11-11T16:34:00Z"
+          ],
+          "turn": 2,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "7.1",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "set"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 7,
+          "preview": "set",
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "text": "set",
+          "turn": 2,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "set",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-timer.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 0,
+      "n": 2,
+      "name": "probe",
+      "outcome": "replied",
+      "pos": 7,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 2,
+          "last_step": 2,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-timer.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "12",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "withdraw"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 12,
+          "preview": "withdraw",
+          "rest": [
+            {
+              "act": "withdrew",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "a timer"
+                }
+              ],
+              "verb": "Withdrew"
+            }
+          ],
+          "session_step": 3,
+          "steps": [
+            {
+              "from": 3,
+              "to": 3
+            }
+          ],
+          "turn": 3,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "12.1",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "withdrawn: true"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 12,
+          "preview": "withdrawn: true",
+          "rest": [],
+          "session_step": 3,
+          "steps": [
+            {
+              "from": 3,
+              "to": 3
+            }
+          ],
+          "text": "withdrawn: true",
+          "turn": 3,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "withdraw",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-timer.00000000-0000-4000-8000-000000000002:3",
+      "model_calls": 0,
+      "n": 3,
+      "name": "probe",
+      "outcome": "replied",
+      "pos": 12,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 3,
+          "first_step": 3,
+          "last_step": 3,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-timer.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "17",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "set"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 17,
+          "preview": "set",
+          "rest": [
+            {
+              "act": "timer",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "for 16:34:00"
+                }
+              ],
+              "verb": "Set a timer"
+            }
+          ],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "timers": [
+            "2026-11-11T16:34:00Z"
+          ],
+          "turn": 4,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "17.1",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "set"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 17,
+          "preview": "set",
+          "rest": [],
+          "session_step": 4,
+          "steps": [
+            {
+              "from": 4,
+              "to": 4
+            }
+          ],
+          "text": "set",
+          "turn": 4,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "set",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-timer.00000000-0000-4000-8000-000000000002:4",
+      "model_calls": 0,
+      "n": 4,
+      "name": "probe",
+      "outcome": "replied",
+      "pos": 17,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 4,
+          "first_step": 4,
+          "last_step": 4,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "activity-timer.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "end_reason": "closed_by_client",
+          "from": "activity-timer.00000000-0000-4000-8000-000000000002",
+          "key": "22",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": ": the session was closed"
+              }
+            ],
+            "verb": "Was asked to stop"
+          },
+          "outcome": {
+            "end_reason": "closed_by_client",
+            "status": "cancelled"
+          },
+          "pos": 22,
+          "preview": "{\"reason\":\"closed_by_client\"}",
+          "rest": [
+            {
+              "act": "outcome",
+              "parts": [
+                {
+                  "k": "code",
+                  "v": "cancelled"
+                },
+                {
+                  "k": "text",
+                  "v": ": the session was closed"
+                }
+              ],
+              "verb": "Ended"
+            },
+            {
+              "act": "closed",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "with 1 timer still pending"
+                }
+              ],
+              "tone": "warn",
+              "verb": "Closed"
+            }
+          ],
+          "session_step": 5,
+          "steps": [
+            {
+              "from": 5,
+              "to": 5
+            }
+          ],
+          "turn": 5,
+          "type": "terminate"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "service",
+          "preview": "the session was closed",
+          "type": "terminate"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "activity-timer.00000000-0000-4000-8000-000000000002:5",
+      "model_calls": 0,
+      "n": 5,
+      "name": "probe",
+      "outcome": "done",
+      "pos": 22,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 5,
+          "first_step": 5,
+          "last_step": 5,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "from_agent": "activity-timer.00000000-0000-4000-8000-000000000002",
+            "kind": "stop"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "activity-timer.00000000-0000-4000-8000-000000000002",
+      "kind": "actor",
+      "name": "probe"
+    }
+  ],
+  "as_of": "2026-11-11T15:34:00Z",
+  "head": {
+    "app": "activity-timer",
+    "closed_at": "2026-11-11T15:34:00Z",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 0,
+    "id": "activity-timer.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:34:00Z",
+    "outcome": {
+      "end_reason": "closed_by_client",
+      "status": "cancelled"
+    },
+    "placement": "activity-timer",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "closed",
+    "status": "closed"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "service",
+      "id": "p1",
+      "role": "user",
+      "subject": "arbortest"
+    }
+  ],
+  "total": {
+    "activities": 5,
+    "mechanical": 1
+  }
+}

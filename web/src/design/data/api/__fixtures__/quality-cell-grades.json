@@ -1,0 +1,79 @@
+{
+  "env": "local",
+  "as_of": "2026-11-09T17:10:06.04415-08:00",
+  "eval": "helpful-reply",
+  "version": 1,
+  "revision": 3,
+  "window": {
+    "name": "7d",
+    "since": "2026-11-03T01:10:06.04415Z",
+    "until": "2026-11-10T01:10:06.04415Z",
+    "prior_since": "2026-10-27T01:10:06.04415Z"
+  },
+  "threshold": 0.7,
+  "readable_n": 3,
+  "cell": {
+    "mean": 0.5,
+    "n": 2
+  },
+  "items": [
+    {
+      "session": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+      "revision": 3,
+      "ingress": "latest",
+      "version": 1,
+      "slice": {
+        "from": 1782,
+        "to": 1788,
+        "fork": 1758,
+        "actors": [
+          "care.99b1dee4-c59b-4585-a3ac-a0ba48bcd59c"
+        ]
+      },
+      "value": 1,
+      "measures": {
+        "tone": 1
+      },
+      "cost_micros": 322,
+      "source": {
+        "kind": "monitor",
+        "monitor": "live"
+      },
+      "matched_at": "2026-11-10T00:59:36.161399Z",
+      "key": "care.f26b6b67-b3e9-48f7-84fd-205c46069743/0000000001/00000000000000001782/monitor:live",
+      "checks": {
+        "passed": 0,
+        "failed": []
+      }
+    },
+    {
+      "session": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+      "revision": 3,
+      "ingress": "latest",
+      "version": 1,
+      "slice": {
+        "from": 1751,
+        "to": 1754,
+        "fork": 1734,
+        "actors": [
+          "care.99b1dee4-c59b-4585-a3ac-a0ba48bcd59c"
+        ]
+      },
+      "value": 0,
+      "measures": {
+        "tone": 1
+      },
+      "cost_micros": 971,
+      "source": {
+        "kind": "monitor",
+        "monitor": "live"
+      },
+      "matched_at": "2026-11-10T00:59:32.653768Z",
+      "key": "care.f26b6b67-b3e9-48f7-84fd-205c46069743/0000000001/00000000000000001751/monitor:live",
+      "checks": {
+        "passed": 0,
+        "failed": []
+      }
+    }
+  ]
+}

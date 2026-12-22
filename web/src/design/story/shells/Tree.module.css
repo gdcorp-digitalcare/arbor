@@ -1,0 +1,257 @@
+/* The Tree shell's parts: the tree, its trigger and its foot, the content's header (the path, the glance), the apps list, the palette. */
+
+/* The frame: the tree beside the content. The palette is placed against it. */
+.shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--width-rail) minmax(0, 1fr);
+  min-width: 0;
+  background: var(--paper);
+}
+
+/* The tree's pane: the trigger at the top, the tree, who I am at the bottom. */
+.nav {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
+  border-inline-end: var(--border-1) solid var(--rule);
+}
+.nav-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--control-lg);
+  padding-inline: var(--space-2);
+  background: var(--paper-soft);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.trigger {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  height: var(--control-sm);
+  padding-inline: var(--space-2) var(--space-1);
+  border: var(--border-1) solid var(--input-edge);
+  border-radius: var(--radius-control);
+  background: var(--input-surface);
+  color: var(--ink-mute);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+}
+.trigger:hover { border-color: var(--rule-strong); }
+.trigger:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.trigger-text { flex: 1; text-align: start; }
+
+.kbd {
+  flex: none;
+  padding-inline: var(--space-1);
+  border: var(--border-1) solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink-mute);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-2xs);
+}
+
+/* The tree: one row per node, indented by --space-3 a level; the current row is filled, with the accent on its left edge. */
+.tree { flex: 1; margin: 0; padding: var(--space-2) 0; list-style: none; }
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-sm);
+  padding-block: var(--space-05);
+  padding-inline-end: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.row:hover { background: var(--paper-soft); }
+.d0 { padding-inline-start: var(--space-2); }
+.d1 { padding-inline-start: calc(var(--space-2) + var(--space-3)); }
+.d2 { padding-inline-start: calc(var(--space-2) + var(--space-3) * 2); }
+.d3 { padding-inline-start: calc(var(--space-2) + var(--space-3) * 3); }
+.d4 { padding-inline-start: calc(var(--space-2) + var(--space-3) * 4); }
+.d5 { padding-inline-start: calc(var(--space-2) + var(--space-3) * 5); }
+.current, .current:hover { background: var(--accent-soft); }
+.current::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--border-2);
+  background: var(--accent);
+}
+.action { color: var(--ink-soft); }
+.disclosure { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--space-4); color: var(--ink-mute); }
+.row-label { flex: 1; display: flex; min-width: 0; overflow: hidden; }
+.named { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; white-space: nowrap; color: var(--ink-mute); }
+.row-end {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+.current .row-end { color: var(--ink-soft); }
+
+/* Visually hidden, kept for assistive technology. */
+.hidden {
+  position: absolute;
+  width: var(--space-px);
+  height: var(--space-px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nav-foot {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--border-1) solid var(--rule);
+}
+
+/* The content: the header, then the body on the floated paper. */
+.content { display: flex; flex-direction: column; min-width: 0; background: var(--paper-float); }
+.head { flex: none; border-bottom: var(--border-1) solid var(--rule); }
+
+/* The path: the way up as text, in the bar's height. */
+.path {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  height: var(--control-lg);
+  margin: 0;
+  padding-inline: var(--space-4);
+  list-style: none;
+  background: var(--paper-soft);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.segment { display: inline-flex; align-items: center; gap: var(--space-1); }
+.sep { display: inline-flex; color: var(--ink-mute); }
+.anchor { position: relative; display: inline-flex; }
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-05);
+  height: var(--control-sm);
+  padding-inline: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+}
+.crumb:hover { color: var(--ink); background: var(--paper); }
+.crumb:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+.crumb[aria-expanded="true"] { color: var(--ink); background: var(--paper); }
+.crumb-last { color: var(--ink); font-weight: var(--weight-heavy); }
+
+/* The glance: three vitals, then the parent's one line. */
+.glance { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.vitals { display: flex; gap: var(--space-8); margin: 0; }
+.vital { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; }
+.vital dt, .vital dd { margin: 0; }
+.parent { margin: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.body { padding: var(--space-6) var(--space-4) var(--space-8); }
+
+/* The apps list, open under its segment. */
+.popover {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+  width: calc(var(--width-rail) - var(--space-8));
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+  background: var(--paper-float);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-float);
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  padding-inline: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+.option:hover { background: var(--paper-soft); }
+.option-current, .option-current:hover { background: var(--accent-soft); }
+.check { display: inline-flex; width: var(--space-4); color: var(--ink-soft); }
+.option-end { margin-inline-start: auto; }
+
+/* The palette: floats over the body, under the header, from the content's left edge plus the gutter. */
+.palette {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--control-lg) + var(--space-24));
+  inset-inline-start: calc(var(--width-rail) + var(--space-8));
+  width: calc(var(--width-form) + var(--space-24) * 2);
+  max-width: calc(100% - var(--width-rail) - var(--space-16));
+  background: var(--paper-float);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+.palette-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-lg);
+  padding-inline: var(--space-3);
+  color: var(--ink-mute);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.palette-input { flex: 1; min-width: 0; }
+.scope {
+  padding-inline: var(--space-15);
+  border: var(--border-1) solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--paper-soft);
+}
+.palette-group { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) 0 var(--space-1); }
+.palette-group + .palette-group { border-top: var(--border-1) solid var(--rule); }
+.palette-group > :first-child { padding-inline: var(--space-3); }
+.palette-list { margin: 0; padding: 0; list-style: none; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-md);
+  padding-inline: var(--space-3) var(--space-1);
+  cursor: pointer;
+}
+.item:hover { background: var(--paper-soft); }
+.item-current, .item-current:hover { background: var(--accent-soft); }
+.item-kind { flex: none; width: var(--space-16); }
+.item-end { margin-inline-start: auto; padding-inline-end: var(--space-2); }
+.item-main { flex: 0 1 auto; display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; white-space: nowrap; }
+.item-name { flex: none; }
+.item-hint { min-width: 0; overflow: hidden; }
+.cli { flex: 0 1 auto; display: flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; min-width: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .row { transition: none; }
+}

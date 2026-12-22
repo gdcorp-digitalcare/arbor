@@ -1,0 +1,18 @@
+# examples/care-ts on llama.cpp (or Bonsai, mlx_lm): Chat Completions on a
+# local port. The researchers run on a smaller model than the front agent.
+name: care
+role: { user: [anonymous, customer, employee] }
+app:
+  model:
+    model: qwen3.8:27b
+    api: chat                 # llama.cpp's server speaks Chat Completions
+    base_url: http://localhost:11435/v1
+actor:
+  researcher:
+    model:
+      model: bonsai
+      api: chat
+      base_url: http://localhost:11435/v1
+  observer:
+    model:
+      reasoning: low        # the same endpoint, less thinking

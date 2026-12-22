@@ -1,0 +1,10 @@
+# Settings for seed 19 (a typed reply). No model block: the node's --model defaults apply.
+# On a chat-API model the reply's schema goes out in the instructions (prompted);
+# app.model.structured: native asks for the API's own structured output instead.
+name: seed-typed-reply
+# The customer opens the session at the desk; an employee joins it.
+role:
+  customer: [anonymous, customer]
+  employee: [employee]
+app:
+  budget: { session_micros: 100000 }    # $0.10 per session

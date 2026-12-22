@@ -1,0 +1,40 @@
+/*
+ * The Sessions page's strip (SessionsStrip.tsx): the caption and the legend, the bars stretched to the list's width,
+ * then a quiet axis, its start, three quarter ticks and its end on a grid of four equal spans, each quarter's label
+ * centred on its tick. The ticks thin by the strip's own width.
+ */
+
+.strip { container: sessionsstrip / inline-size; display: flex; flex-direction: column; gap: var(--space-15); min-width: 0; }
+.head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.caption { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+.legend { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.legendItem { display: inline-flex; align-items: baseline; gap: var(--space-1); }
+
+.bars { display: block; width: 100%; height: var(--space-12); }
+.baseline { stroke: var(--rule-strong); stroke-width: var(--border-1); vector-effect: non-scaling-stroke; }
+.unknown { fill: var(--ink-mute); fill-opacity: 0.12; }
+.incomplete rect { stroke: var(--rule-strong); stroke-width: var(--border-1); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.incomplete .bar-bad, .incomplete .bar-warn, .incomplete .bar-live, .incomplete .bar-ok, .incomplete .bar-neutral { fill-opacity: 0.35; }
+.bar-bad { fill: var(--bad-ink); }
+.bar-warn { fill: var(--warn-ink); }
+.bar-live { fill: var(--live-ink); }
+.bar-ok { fill: var(--ok-ink); }
+.bar-neutral { fill: var(--ink-mute); }
+
+.axis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.axis > * { grid-row: 1; white-space: nowrap; }
+.from { grid-column: 1; justify-self: start; }
+.q1, .q2, .q3 { justify-self: start; transform: translateX(-50%); }
+.q1 { grid-column: 2; }
+.q2 { grid-column: 3; }
+.q3 { grid-column: 4; }
+.to { grid-column: 4; justify-self: end; }
+
+/* Under about 520 (1024 beside the column, and 390): the middle tick only. */
+@container sessionsstrip (max-width: 520px) {
+  .q1, .q3 { display: none; }
+}
+/* Under about 300: the range's ends only. */
+@container sessionsstrip (max-width: 300px) {
+  .q2 { display: none; }
+}

@@ -1,0 +1,81 @@
+/* The Bar and rail story: the kit's shell (src/design/shell) styles itself; this is the story's own, the frame's height, the session crumb's label and the palette it shows open. */
+
+.story { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+/* The session's frame is as tall as the open palette needs; the other levels take the body's or the rail's height. */
+.tall { min-height: calc(var(--space-24) * 5 + var(--space-2)); }
+
+.named { display: inline-flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+
+/* The trigger and the palette it drops: the anchor holds both, so the palette hangs from the trigger's right edge. */
+.anchor { position: relative; flex: none; display: flex; }
+.key {
+  display: inline-block;
+  padding-inline: var(--space-05);
+  border: var(--border-1) solid var(--rule);
+  border-radius: var(--radius-control);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-2xs);
+  color: var(--ink-mute);
+}
+.grow { flex: 1; }
+
+/* The palette: dropped from the trigger, its right edge on the trigger's. */
+.palette {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  box-sizing: border-box;
+  width: calc(var(--width-form) * 1.4);
+  max-width: calc(100cqw - var(--space-8));
+  border: var(--border-1) solid var(--panel-edge);
+  border-radius: var(--radius-surface);
+  background: var(--paper-float);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+.query {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--control-lg);
+  padding-inline: var(--space-4);
+  border-bottom: var(--border-1) solid var(--rule);
+  color: var(--ink-mute);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+.input::placeholder { color: var(--ink-mute); }
+.scope { flex: none; }
+.group { padding-block: var(--space-1); border-bottom: var(--border-1) solid var(--rule); }
+.groupHead { padding: var(--space-1) var(--space-4); }
+.prow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-md);
+  padding-inline: var(--space-4);
+  cursor: pointer;
+}
+.prow:hover { background: var(--paper-soft); }
+.active, .active:hover { background: var(--accent-soft); }
+.kind { flex: none; width: var(--space-16); }
+.ref {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.foot { padding: var(--space-15) var(--space-4); background: var(--paper-soft); }
+.foot .key { margin-inline-end: var(--space-1); }

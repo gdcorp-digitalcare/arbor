@@ -1,0 +1,15 @@
+SESSION withdraw.00000000-0000-4000-8000-000000000001   app withdraw   idle
+actors: desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 0ms · 6 steps in 3 turns · 2 model calls, 1 tool call, 1407 tokens in, 7 out · $0 · replied
+  ▸ Read a message from a user: “pick_slot please”
+
+    Asked the model → called pick_slot
+    ⏸ Asked a user to answer pick_slot → “{"slot":"fri"}”
+      Answered by arbortest after 0ms
+    Read a message from a user: “are you there?”
+    Asked the model → replied · 0ms
+    ◂ 15:34:00 Replied “result: {"slot":"fri"}”
+
+1 bookkeeping activity hidden; --mechanics shows them

@@ -1,0 +1,43 @@
+# App settings for examples/care-ts: the per-environment layer above the
+# bundle (docs/model.md §6). Put with `arbor settings replace` or at boot with
+# `arbor node --settings`. Sessions pin a snapshot of vars at creation.
+name: care
+role: { user: [anonymous, customer, employee] }
+var:
+  RESEARCHER_PROMPT: >-
+    You are a researcher. You are given one question as your task. Answer it
+    accurately and concisely in under 120 words, then stop. If you do not know,
+    say what you would need to find out.
+  FRONT_PROMPT: >-
+    You are the front-line care agent. Be brief and professional.
+    If there are notes from other agents on this session, follow them. Do not write notes yourself.
+    When asked several independent questions at once, call spawn once per
+    question with template 'researcher', then call join with all child ids
+    and a 120 second timeout, and stop. When reports arrive, answer the
+    customer with a combined summary.
+app:
+  lifetime:
+    max: 6h
+    # An agent that has not turned for this long is terminated by the sweeper
+    # (model.md §3), with end_reason idle; omit for no idle limit. This idle
+    # is the roots'; a spawned child idles 15m unless actor.<template>.lifetime
+    # sets its own idle (model.md §7.3a).
+    idle: 48h
+  # Model config layers (docs/model.md §6): node flags, then this app-wide
+  # `app.model`, then `model.<role>` for an agent's model role (none mapped here:
+  # care-ts's `fast` and `smart` run on `app.model`; see
+  # settings/cloudflare-ai-gateway.yaml for a mapping), then each agent's bundle
+  # `defaults`, then `actor.<name>.model`. The front agent and observer stay on
+  # Qwen via Ollama; the researchers run on Bonsai via llama.cpp's Chat
+  # Completions endpoint. Credentials and endpoints live here, never in the
+  # bundle.
+  model:
+    model: qwen3.8:27b
+    api: responses
+    base_url: http://localhost:11434/v1
+actor:
+  researcher:
+    model:
+      model: bonsai
+      api: chat
+      base_url: http://localhost:11435/v1

@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"function_call_result\",\"id\":\"msg-008\",\"providerData\":{},\"status\":\"completed\",\"callId\":\"tool-001\",\"name\":\"calculator\",\"output\":{\"text\":\"[Error] {\\\"message\\\":\\\"Division by zero\\\"}\",\"type\":\"text\"}}")

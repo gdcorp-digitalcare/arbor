@@ -1,0 +1,14 @@
+SESSION withdraw.00000000-0000-4000-8000-000000000001   app withdraw   idle
+actors: desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 0ms · 5 steps in 2 turns · 2 model calls, 1 tool call, 1395 tokens in, 20 out · $0 · replied
+  ▸ Read a message from a user: “refund please”
+
+    Asked the model → called refund
+    ⏸ Asked a person to approve refund → failed: “denied by the operator: refunds over $100 go to billing”
+      Denied by ops after 0ms
+    Asked the model → replied · 0ms
+    ◂ 15:34:00 Replied “result: {"error":"denied by the operator: refunds over $100 go to billing"}”
+
+1 bookkeeping activity hidden; --mechanics shows them

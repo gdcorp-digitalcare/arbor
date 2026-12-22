@@ -1,0 +1,41 @@
+SESSION inbox.00000000-0000-4000-8000-000000000001   app inbox   idle
+actors: desk (agent), counter (actor)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 0ms · 2 steps in 1 turn · 1 model call, 0 tool calls, 137 tokens in, 1 out · $0 · replied
+  ▸ Heard ana joined as `customer`
+  ▸ Heard sam joined as `employee`
+
+    Asked the model → replied
+    ◂ 15:34:00 Replied “ok”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 3 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ An operator set desk to refuse the role `customer`: “handed to a person”
+      Set its inbox to refuse the role `customer`: “handed to a person”
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 4 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ An operator set desk to accept everyone again
+      Set its inbox to accept everyone again
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 5 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · replied
+  ▸ Read a message from ana: “close”
+      Set its inbox to refuse the role `customer`: “resolved”
+
+    ◂ 15:34:00 Replied “closed”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 6 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Counted a message the door refused from the role `customer`
+
+    Refused a message from ana at the door: “resolved”
+

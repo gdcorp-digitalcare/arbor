@@ -1,0 +1,18 @@
+{
+  "participants": [
+    { "id": "p1", "subject": "ana@example.com", "audience": "customer", "role": "customer", "name": "Ana", "joined_at": "2026-11-10T16:00:00Z" }
+  ],
+  "principals": {
+    "bound": { "kind": "participant", "participant": "p1" },
+    "unnamed": { "kind": "participant", "participant": "p9" },
+    "app": { "kind": "app" }
+  },
+  "row_acted_for": ["ana@example.com"],
+  "recorded": [
+    { "role": "assistant", "type": "function_call", "name": "jira_search", "call_id": "c1" },
+    { "role": "tool", "type": "function_call_output", "call_id": "c1", "output": "{}", "arbor": { "acted_for": "ana@example.com" } },
+    { "role": "call", "name": "http.request", "result": {}, "acted_for": "ana@example.com" },
+    { "endpoint": "jira", "key": "k1", "n": 1, "request": { "method": "GET", "url": "https://api.atlassian.com/ex/jira/x/rest/api/3/search", "bytes": 0 }, "latency_ms": 120, "acted_for": "ana@example.com", "connection": "atlassian", "holder": "participant" },
+    { "server": "atlassian", "tool": "search", "connection": "atlassian", "holder": "app" }
+  ]
+}

@@ -1,0 +1,137 @@
+/*
+ * A step of the Ledger: its head, the Commit's slots (a label, then a list or the empty words), the Trace's spans as
+ * an indented grid with a bar each, the verbs at the foot over a rule. In the drawer it is one column; the step's
+ * page puts the commit and the trace side by side.
+ */
+
+/* The step's page. */
+.page {
+  container: ledgerstep / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+.pageNav { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.pageSteps { display: inline-flex; gap: var(--space-4); margin-inline-start: auto; }
+.back { font-family: var(--font-sans); font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--accent-ink); text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.back:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+/* the commit first, whole width, so a call's Request and Response sit side by side; the trace under it */
+.whole { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); align-items: start; }
+.half { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+
+/* The head. */
+.head { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.headLine { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.cost { margin-inline-start: auto; }
+.marks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-1); }
+.mark { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-15); }
+.markIcon { display: inline-flex; color: var(--ink-mute); }
+.mark[data-mark="held"] .markIcon, .mark[data-mark="park"] .markIcon, .mark[data-mark="cap"] .markIcon { color: var(--warn-ink); }
+.mark[data-mark="failed"] .markIcon { color: var(--bad-ink); }
+
+/* Commit: the slots. */
+.commit { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.slot { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.slotHead { display: flex; align-items: baseline; gap: var(--space-2); }
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.message { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; }
+.note { display: flex; gap: var(--space-2); align-items: baseline; flex-wrap: wrap; }
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+/* A disclosure: a row that opens what it names; the content indented under it. */
+.disclosure { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-15);
+  width: 100%;
+  padding: var(--space-05) 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--ink-soft);
+  text-align: start;
+  cursor: pointer;
+}
+.toggle:hover { color: var(--ink); }
+.toggle:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.toggleText { flex: 1; min-width: 0; display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1); }
+.disclosed { padding-inline-start: var(--space-5); min-width: 0; }
+.stepLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-05);
+  margin-inline-start: var(--space-5);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.stepLink:hover { text-decoration: underline; }
+.stepLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* The recorded call. */
+.call { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.callHead { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+
+/* The state's keys that changed: the sign, the key, the values. */
+.changes { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
+.change { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
+.sign { font-family: var(--font-mono); font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--accent-ink); }
+.change[data-change="added"] .sign { color: var(--ok-ink); }
+.change[data-change="removed"] .sign { color: var(--bad-ink); }
+
+/* Trace: the spans, indented by depth, the step's own on the accent's soft paper; a bar places each in the turn. */
+.trace { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.spans {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) max-content;
+  column-gap: var(--space-3);
+}
+.span { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding-block: var(--space-05); }
+.span + .span { border-top: var(--border-1) solid var(--row-edge); }
+.current, .span[data-depth="2"] { background: var(--accent-soft); }
+.spanName { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-1); min-width: 0; }
+.span[data-depth="1"] .spanName { padding-inline-start: var(--space-3); }
+.span[data-depth="2"] .spanName { padding-inline-start: var(--space-6); }
+.spanStep { display: inline-flex; align-items: baseline; gap: var(--space-1); min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
+.spanStep:hover { text-decoration: underline; }
+.spanStep:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.spanBar { display: block; height: var(--space-15); min-width: 0; }
+.bar { display: block; width: 100%; height: 100%; }
+.bar rect { fill: var(--rule-strong); }
+.current .bar rect, .span[data-depth="2"] .bar rect, .span[data-depth="0"] .bar rect { fill: var(--accent); }
+.span[data-status="error"] .bar rect { fill: var(--bad-ink); }
+.spanDur { justify-self: end; white-space: nowrap; }
+.spanError { grid-column: 1 / -1; padding-inline-start: var(--space-6); }
+
+/* The verbs at the foot. */
+.verbs { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-4); border-top: var(--border-1) solid var(--rule); }
+
+/* The step's page under 900: the commit, then the trace. */
+@container ledgerstep (max-width: 900px) {
+  .whole { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The step page's parents (the Ledger at this step, its turn), and the turn's link in the step's head. */
+.parents { display: inline-flex; flex-wrap: wrap; gap: var(--space-4); }
+.turnLink { color: var(--accent-ink); text-decoration: none; }
+.turnLink:hover { text-decoration: underline; }
+.turnLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* The calls, Request and Response, before the commit's slots. */
+.calls { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }

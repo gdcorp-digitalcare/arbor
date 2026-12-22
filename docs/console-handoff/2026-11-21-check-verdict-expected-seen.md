@@ -1,0 +1,8 @@
+# 2026-11-21: check verdicts carry expected and seen
+
+A check's verdict (`module/quality/check.Verdict`, in a grade's `checks`) has two new fields beside `name` and `reason`, both text for a person and both omitted when empty:
+
+- `expected`: what the check asked for. A state path reads `$.escalated = false`, a state hash `the baseline's state hash <12 hex>`, a meter `cost_micros <= 750`, a recorded call `recorded call lookup {"order":"A1"}`, the other slots their label (`sent reply to customer`, `consumed user_msg from client`, `recovered`); `not ` comes first when the check is inverted, ` of <actor>` last when it names one.
+- `seen`: what it found on the step it judged. A state path its value (or `absent`), a state hash the replay's own `state hash <12 hex>`, a meter the sum as a number, a consumed, recorded or sent check what that step held (`user_msg from client`, `call lookup {...}`, `reply "..."`, `outbox reply for role:customer`; `nothing` when the slot was empty), a recovered check the fault (`faulted at step 2 (turn_crashed)`, or `never faulted`), a once check `N sent, none twice`. A check that could not be judged (`na`) has no `seen`; its `reason` says why.
+
+Where they appear: each grade's `checks` on `view/runs/{run}/{case}/{arm}` (the cell) now has `name`, `expected`, `seen` and `reason` per row. The cell's `expected` used to be the check's name and its `seen` the check's reason; both were stand-ins, so `expected` and `seen` now mean what they say and `name` and `reason` are their own fields. The grade rows on the other reads carry the same two fields in their `checks`.

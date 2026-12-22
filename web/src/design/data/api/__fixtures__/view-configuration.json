@@ -1,0 +1,3381 @@
+{
+  "env": "local",
+  "as_of": "2026-11-09T17:16:12.928116-08:00",
+  "app": "care",
+  "revision": 2,
+  "release": "0.1.0-dev.1",
+  "settings_version": 1,
+  "previous": 1,
+  "fields": [
+    {
+      "key": "app",
+      "path": "app",
+      "type": "object",
+      "home": "any",
+      "origin": "environment",
+      "fields": [
+        {
+          "key": "app.lifetime",
+          "path": "app.lifetime",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "app.lifetime.max",
+              "path": "app.lifetime.max",
+              "type": "duration",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.lifetime.idle",
+              "path": "app.lifetime.idle",
+              "type": "duration",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.lifetime.onCrash",
+              "path": "app.lifetime.onCrash",
+              "type": "enum",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.lifetime.maxRetries",
+              "path": "app.lifetime.maxRetries",
+              "type": "int",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.lifetime.retry_wakes",
+              "path": "app.lifetime.retry_wakes",
+              "type": "int",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            }
+          ]
+        },
+        {
+          "key": "app.budget",
+          "path": "app.budget",
+          "type": "object",
+          "home": "any",
+          "origin": "environment",
+          "fields": [
+            {
+              "key": "app.budget.session_micros",
+              "path": "app.budget.session_micros",
+              "type": "int",
+              "home": "any",
+              "default": null,
+              "override": 500000,
+              "effective": 500000,
+              "origin": "environment"
+            },
+            {
+              "key": "app.budget.soft_pct",
+              "path": "app.budget.soft_pct",
+              "type": "int",
+              "home": "any",
+              "default": 80,
+              "override": null,
+              "effective": 80
+            },
+            {
+              "key": "app.budget.wrap_pct",
+              "path": "app.budget.wrap_pct",
+              "type": "int",
+              "home": "any",
+              "default": 95,
+              "override": null,
+              "effective": 95
+            },
+            {
+              "key": "app.budget.overage_pct",
+              "path": "app.budget.overage_pct",
+              "type": "int",
+              "home": "any",
+              "default": 10,
+              "override": null,
+              "effective": 10
+            },
+            {
+              "key": "app.budget.on_exhausted",
+              "path": "app.budget.on_exhausted",
+              "type": "enum",
+              "home": "any",
+              "default": "finish",
+              "override": null,
+              "effective": "finish"
+            },
+            {
+              "key": "app.budget.conserve_child_fraction",
+              "path": "app.budget.conserve_child_fraction",
+              "type": "string",
+              "home": "any",
+              "default": 0.25,
+              "override": null,
+              "effective": 0.25
+            }
+          ]
+        },
+        {
+          "key": "app.caps",
+          "path": "app.caps",
+          "type": "list",
+          "home": "any",
+          "default": null,
+          "override": null,
+          "effective": null
+        },
+        {
+          "key": "app.steps",
+          "path": "app.steps",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "app.steps.cap",
+              "path": "app.steps.cap",
+              "type": "int",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.steps.grace",
+              "path": "app.steps.grace",
+              "type": "int",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            }
+          ]
+        },
+        {
+          "key": "app.guardrails",
+          "path": "app.guardrails",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "app.guardrails.leaked_calls",
+              "path": "app.guardrails.leaked_calls",
+              "type": "enum",
+              "home": "any",
+              "default": "retry",
+              "override": null,
+              "effective": "retry"
+            },
+            {
+              "key": "app.guardrails.rules",
+              "path": "app.guardrails.rules",
+              "type": "list",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.guardrails.per_turn_cap",
+              "path": "app.guardrails.per_turn_cap",
+              "type": "map",
+              "home": "any"
+            },
+            {
+              "key": "app.guardrails.max_repeat_calls",
+              "path": "app.guardrails.max_repeat_calls",
+              "type": "int",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.guardrails.pin_signatures",
+              "path": "app.guardrails.pin_signatures",
+              "type": "bool",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.guardrails.cycles",
+              "path": "app.guardrails.cycles",
+              "type": "object",
+              "home": "any",
+              "fields": [
+                {
+                  "key": "app.guardrails.cycles.off",
+                  "path": "app.guardrails.cycles.off",
+                  "type": "bool",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.guardrails.cycles.no_stubs",
+                  "path": "app.guardrails.cycles.no_stubs",
+                  "type": "bool",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.guardrails.cycles.max_period",
+                  "path": "app.guardrails.cycles.max_period",
+                  "type": "int",
+                  "home": "any",
+                  "default": 4,
+                  "override": null,
+                  "effective": 4
+                },
+                {
+                  "key": "app.guardrails.cycles.repeats",
+                  "path": "app.guardrails.cycles.repeats",
+                  "type": "int",
+                  "home": "any",
+                  "default": 3,
+                  "override": null,
+                  "effective": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "app.supervisor",
+          "path": "app.supervisor",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "app.supervisor.mode",
+              "path": "app.supervisor.mode",
+              "type": "enum",
+              "home": "any",
+              "default": "observe",
+              "override": null,
+              "effective": "observe"
+            }
+          ]
+        },
+        {
+          "key": "app.loop",
+          "path": "app.loop",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "app.loop.interim_text",
+              "path": "app.loop.interim_text",
+              "type": "enum",
+              "home": "any",
+              "default": "reply",
+              "override": null,
+              "effective": "reply"
+            }
+          ]
+        },
+        {
+          "key": "app.tools",
+          "path": "app.tools",
+          "type": "object",
+          "home": "environment",
+          "fields": [
+            {
+              "key": "app.tools.mock",
+              "path": "app.tools.mock",
+              "type": "enum",
+              "home": "environment",
+              "default": "refuse",
+              "override": null,
+              "effective": "refuse"
+            }
+          ]
+        },
+        {
+          "key": "app.retention",
+          "path": "app.retention",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "app.retention.archive_after",
+              "path": "app.retention.archive_after",
+              "type": "string",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.retention.purge_after",
+              "path": "app.retention.purge_after",
+              "type": "string",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            }
+          ]
+        },
+        {
+          "key": "app.artifacts",
+          "path": "app.artifacts",
+          "type": "map",
+          "home": "any"
+        },
+        {
+          "key": "app.model",
+          "path": "app.model",
+          "type": "object",
+          "home": "environment",
+          "origin": "environment",
+          "fields": [
+            {
+              "key": "app.model.provider",
+              "path": "app.model.provider",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.model.model",
+              "path": "app.model.model",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": "@cf/qwen/qwen3-30b-a3b-fp8",
+              "effective": "@cf/qwen/qwen3-30b-a3b-fp8",
+              "origin": "environment"
+            },
+            {
+              "key": "app.model.api",
+              "path": "app.model.api",
+              "type": "enum",
+              "home": "environment",
+              "default": null,
+              "override": "chat",
+              "effective": "chat",
+              "origin": "environment"
+            },
+            {
+              "key": "app.model.base_url",
+              "path": "app.model.base_url",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1",
+              "effective": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1",
+              "origin": "environment"
+            },
+            {
+              "key": "app.model.api_key",
+              "path": "app.model.api_key",
+              "type": "secret-ref",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.model.headers",
+              "path": "app.model.headers",
+              "type": "map",
+              "home": "environment",
+              "origin": "environment",
+              "fields": [
+                {
+                  "key": "app.model.headers.cf-aig-authorization",
+                  "path": "app.model.headers.*",
+                  "home": "environment",
+                  "default": null,
+                  "override": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+                  "effective": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+                  "origin": "environment"
+                }
+              ]
+            },
+            {
+              "key": "app.model.temperature",
+              "path": "app.model.temperature",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.model.top_p",
+              "path": "app.model.top_p",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.model.max_tokens",
+              "path": "app.model.max_tokens",
+              "type": "int",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.model.context_window",
+              "path": "app.model.context_window",
+              "type": "int",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.model.reasoning",
+              "path": "app.model.reasoning",
+              "type": "enum",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.model.structured",
+              "path": "app.model.structured",
+              "type": "enum",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "app.model.options",
+              "path": "app.model.options",
+              "type": "map",
+              "home": "environment"
+            },
+            {
+              "key": "app.model.fallbacks",
+              "path": "app.model.fallbacks",
+              "type": "list",
+              "home": "environment",
+              "default": null,
+              "override": [
+                {
+                  "api": "responses",
+                  "base_url": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/openai",
+                  "headers": {
+                    "cf-aig-authorization": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+                  },
+                  "model": "gpt-4.1-mini"
+                }
+              ],
+              "effective": [
+                {
+                  "api": "responses",
+                  "base_url": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/openai",
+                  "headers": {
+                    "cf-aig-authorization": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+                  },
+                  "model": "gpt-4.1-mini"
+                }
+              ],
+              "origin": "environment"
+            },
+            {
+              "key": "app.model.strategy",
+              "path": "app.model.strategy",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "app.model.strategy.retries",
+                  "path": "app.model.strategy.retries",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.strategy.backoff",
+                  "path": "app.model.strategy.backoff",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.strategy.max_backoff",
+                  "path": "app.model.strategy.max_backoff",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.strategy.timeout",
+                  "path": "app.model.strategy.timeout",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.strategy.retract",
+                  "path": "app.model.strategy.retract",
+                  "type": "bool",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.strategy.fallback_on_refusal",
+                  "path": "app.model.strategy.fallback_on_refusal",
+                  "type": "bool",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "app.model.limits",
+              "path": "app.model.limits",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "app.model.limits.max_concurrent",
+                  "path": "app.model.limits.max_concurrent",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.limits.per_minute",
+                  "path": "app.model.limits.per_minute",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.limits.max_queue",
+                  "path": "app.model.limits.max_queue",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "app.model.price",
+              "path": "app.model.price",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "app.model.price.input",
+                  "path": "app.model.price.input",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.price.output",
+                  "path": "app.model.price.output",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.price.cache_read",
+                  "path": "app.model.price.cache_read",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "app.model.price.cache_write",
+                  "path": "app.model.price.cache_write",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "role",
+      "path": "role",
+      "type": "map",
+      "home": "any",
+      "origin": "environment",
+      "fields": [
+        {
+          "key": "role.user",
+          "path": "role.*",
+          "home": "any",
+          "default": null,
+          "override": [
+            "anonymous",
+            "customer",
+            "employee"
+          ],
+          "effective": [
+            "anonymous",
+            "customer",
+            "employee"
+          ],
+          "origin": "environment"
+        }
+      ]
+    },
+    {
+      "key": "model",
+      "path": "model",
+      "type": "map",
+      "home": "environment",
+      "origin": "environment",
+      "fields": [
+        {
+          "key": "model.fast",
+          "path": "model.*",
+          "type": "object",
+          "home": "environment",
+          "origin": "environment",
+          "fields": [
+            {
+              "key": "model.fast.provider",
+              "path": "model.*.provider",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.fast.model",
+              "path": "model.*.model",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": "@cf/qwen/qwen3-30b-a3b-fp8",
+              "effective": "@cf/qwen/qwen3-30b-a3b-fp8",
+              "origin": "environment"
+            },
+            {
+              "key": "model.fast.api",
+              "path": "model.*.api",
+              "type": "enum",
+              "home": "environment",
+              "default": null,
+              "override": "chat",
+              "effective": "chat",
+              "origin": "environment"
+            },
+            {
+              "key": "model.fast.base_url",
+              "path": "model.*.base_url",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1",
+              "effective": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1",
+              "origin": "environment"
+            },
+            {
+              "key": "model.fast.api_key",
+              "path": "model.*.api_key",
+              "type": "secret-ref",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.fast.headers",
+              "path": "model.*.headers",
+              "type": "map",
+              "home": "environment",
+              "origin": "environment",
+              "fields": [
+                {
+                  "key": "model.fast.headers.cf-aig-authorization",
+                  "path": "model.*.headers.*",
+                  "home": "environment",
+                  "default": null,
+                  "override": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+                  "effective": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+                  "origin": "environment"
+                }
+              ]
+            },
+            {
+              "key": "model.fast.temperature",
+              "path": "model.*.temperature",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.fast.top_p",
+              "path": "model.*.top_p",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.fast.max_tokens",
+              "path": "model.*.max_tokens",
+              "type": "int",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.fast.context_window",
+              "path": "model.*.context_window",
+              "type": "int",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.fast.reasoning",
+              "path": "model.*.reasoning",
+              "type": "enum",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.fast.structured",
+              "path": "model.*.structured",
+              "type": "enum",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.fast.options",
+              "path": "model.*.options",
+              "type": "map",
+              "home": "environment"
+            },
+            {
+              "key": "model.fast.fallbacks",
+              "path": "model.*.fallbacks",
+              "type": "list",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.fast.strategy",
+              "path": "model.*.strategy",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "model.fast.strategy.retries",
+                  "path": "model.*.strategy.retries",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.strategy.backoff",
+                  "path": "model.*.strategy.backoff",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.strategy.max_backoff",
+                  "path": "model.*.strategy.max_backoff",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.strategy.timeout",
+                  "path": "model.*.strategy.timeout",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.strategy.retract",
+                  "path": "model.*.strategy.retract",
+                  "type": "bool",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.strategy.fallback_on_refusal",
+                  "path": "model.*.strategy.fallback_on_refusal",
+                  "type": "bool",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "model.fast.limits",
+              "path": "model.*.limits",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "model.fast.limits.max_concurrent",
+                  "path": "model.*.limits.max_concurrent",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.limits.per_minute",
+                  "path": "model.*.limits.per_minute",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.limits.max_queue",
+                  "path": "model.*.limits.max_queue",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "model.fast.price",
+              "path": "model.*.price",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "model.fast.price.input",
+                  "path": "model.*.price.input",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.price.output",
+                  "path": "model.*.price.output",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.price.cache_read",
+                  "path": "model.*.price.cache_read",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.fast.price.cache_write",
+                  "path": "model.*.price.cache_write",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "model.smart",
+          "path": "model.*",
+          "type": "object",
+          "home": "environment",
+          "origin": "environment",
+          "fields": [
+            {
+              "key": "model.smart.provider",
+              "path": "model.*.provider",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.smart.model",
+              "path": "model.*.model",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": "claude-sonnet-4-5",
+              "effective": "claude-sonnet-4-5",
+              "origin": "environment"
+            },
+            {
+              "key": "model.smart.api",
+              "path": "model.*.api",
+              "type": "enum",
+              "home": "environment",
+              "default": null,
+              "override": "anthropic",
+              "effective": "anthropic",
+              "origin": "environment"
+            },
+            {
+              "key": "model.smart.base_url",
+              "path": "model.*.base_url",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/anthropic",
+              "effective": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/anthropic",
+              "origin": "environment"
+            },
+            {
+              "key": "model.smart.api_key",
+              "path": "model.*.api_key",
+              "type": "secret-ref",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.smart.headers",
+              "path": "model.*.headers",
+              "type": "map",
+              "home": "environment",
+              "origin": "environment",
+              "fields": [
+                {
+                  "key": "model.smart.headers.cf-aig-authorization",
+                  "path": "model.*.headers.*",
+                  "home": "environment",
+                  "default": null,
+                  "override": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+                  "effective": "Bearer ${CLOUDFLARE_GW_API_TOKEN}",
+                  "origin": "environment"
+                }
+              ]
+            },
+            {
+              "key": "model.smart.temperature",
+              "path": "model.*.temperature",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.smart.top_p",
+              "path": "model.*.top_p",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.smart.max_tokens",
+              "path": "model.*.max_tokens",
+              "type": "int",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.smart.context_window",
+              "path": "model.*.context_window",
+              "type": "int",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.smart.reasoning",
+              "path": "model.*.reasoning",
+              "type": "enum",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.smart.structured",
+              "path": "model.*.structured",
+              "type": "enum",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.smart.options",
+              "path": "model.*.options",
+              "type": "map",
+              "home": "environment"
+            },
+            {
+              "key": "model.smart.fallbacks",
+              "path": "model.*.fallbacks",
+              "type": "list",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "model.smart.strategy",
+              "path": "model.*.strategy",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "model.smart.strategy.retries",
+                  "path": "model.*.strategy.retries",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.strategy.backoff",
+                  "path": "model.*.strategy.backoff",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.strategy.max_backoff",
+                  "path": "model.*.strategy.max_backoff",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.strategy.timeout",
+                  "path": "model.*.strategy.timeout",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.strategy.retract",
+                  "path": "model.*.strategy.retract",
+                  "type": "bool",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.strategy.fallback_on_refusal",
+                  "path": "model.*.strategy.fallback_on_refusal",
+                  "type": "bool",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "model.smart.limits",
+              "path": "model.*.limits",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "model.smart.limits.max_concurrent",
+                  "path": "model.*.limits.max_concurrent",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.limits.per_minute",
+                  "path": "model.*.limits.per_minute",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.limits.max_queue",
+                  "path": "model.*.limits.max_queue",
+                  "type": "duration",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "model.smart.price",
+              "path": "model.*.price",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "model.smart.price.input",
+                  "path": "model.*.price.input",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.price.output",
+                  "path": "model.*.price.output",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.price.cache_read",
+                  "path": "model.*.price.cache_read",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "model.smart.price.cache_write",
+                  "path": "model.*.price.cache_write",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "actor",
+      "path": "actor",
+      "type": "map",
+      "home": "any",
+      "fields": [
+        {
+          "key": "actor.front",
+          "path": "actor.*",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "actor.front.lifetime",
+              "path": "actor.*.lifetime",
+              "type": "object",
+              "home": "any",
+              "fields": [
+                {
+                  "key": "actor.front.lifetime.max",
+                  "path": "actor.*.lifetime.max",
+                  "type": "duration",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.lifetime.idle",
+                  "path": "actor.*.lifetime.idle",
+                  "type": "duration",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.lifetime.onCrash",
+                  "path": "actor.*.lifetime.onCrash",
+                  "type": "enum",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.lifetime.maxRetries",
+                  "path": "actor.*.lifetime.maxRetries",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.lifetime.retry_wakes",
+                  "path": "actor.*.lifetime.retry_wakes",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "actor.front.model",
+              "path": "actor.*.model",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "actor.front.model.provider",
+                  "path": "actor.*.model.provider",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.model",
+                  "path": "actor.*.model.model",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.api",
+                  "path": "actor.*.model.api",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.base_url",
+                  "path": "actor.*.model.base_url",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.api_key",
+                  "path": "actor.*.model.api_key",
+                  "type": "secret-ref",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.headers",
+                  "path": "actor.*.model.headers",
+                  "type": "map",
+                  "home": "environment"
+                },
+                {
+                  "key": "actor.front.model.temperature",
+                  "path": "actor.*.model.temperature",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.top_p",
+                  "path": "actor.*.model.top_p",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.max_tokens",
+                  "path": "actor.*.model.max_tokens",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.context_window",
+                  "path": "actor.*.model.context_window",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.reasoning",
+                  "path": "actor.*.model.reasoning",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.structured",
+                  "path": "actor.*.model.structured",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.options",
+                  "path": "actor.*.model.options",
+                  "type": "map",
+                  "home": "environment"
+                },
+                {
+                  "key": "actor.front.model.fallbacks",
+                  "path": "actor.*.model.fallbacks",
+                  "type": "list",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.model.strategy",
+                  "path": "actor.*.model.strategy",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.front.model.strategy.retries",
+                      "path": "actor.*.model.strategy.retries",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.strategy.backoff",
+                      "path": "actor.*.model.strategy.backoff",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.strategy.max_backoff",
+                      "path": "actor.*.model.strategy.max_backoff",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.strategy.timeout",
+                      "path": "actor.*.model.strategy.timeout",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.strategy.retract",
+                      "path": "actor.*.model.strategy.retract",
+                      "type": "bool",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.strategy.fallback_on_refusal",
+                      "path": "actor.*.model.strategy.fallback_on_refusal",
+                      "type": "bool",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                },
+                {
+                  "key": "actor.front.model.limits",
+                  "path": "actor.*.model.limits",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.front.model.limits.max_concurrent",
+                      "path": "actor.*.model.limits.max_concurrent",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.limits.per_minute",
+                      "path": "actor.*.model.limits.per_minute",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.limits.max_queue",
+                      "path": "actor.*.model.limits.max_queue",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                },
+                {
+                  "key": "actor.front.model.price",
+                  "path": "actor.*.model.price",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.front.model.price.input",
+                      "path": "actor.*.model.price.input",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.price.output",
+                      "path": "actor.*.model.price.output",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.price.cache_read",
+                      "path": "actor.*.model.price.cache_read",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.model.price.cache_write",
+                      "path": "actor.*.model.price.cache_write",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "actor.front.guardrails",
+              "path": "actor.*.guardrails",
+              "type": "object",
+              "home": "any",
+              "fields": [
+                {
+                  "key": "actor.front.guardrails.leaked_calls",
+                  "path": "actor.*.guardrails.leaked_calls",
+                  "type": "enum",
+                  "home": "any",
+                  "default": "retry",
+                  "override": null,
+                  "effective": "retry"
+                },
+                {
+                  "key": "actor.front.guardrails.rules",
+                  "path": "actor.*.guardrails.rules",
+                  "type": "list",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.guardrails.per_turn_cap",
+                  "path": "actor.*.guardrails.per_turn_cap",
+                  "type": "map",
+                  "home": "any"
+                },
+                {
+                  "key": "actor.front.guardrails.max_repeat_calls",
+                  "path": "actor.*.guardrails.max_repeat_calls",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.guardrails.pin_signatures",
+                  "path": "actor.*.guardrails.pin_signatures",
+                  "type": "bool",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.front.guardrails.cycles",
+                  "path": "actor.*.guardrails.cycles",
+                  "type": "object",
+                  "home": "any",
+                  "fields": [
+                    {
+                      "key": "actor.front.guardrails.cycles.off",
+                      "path": "actor.*.guardrails.cycles.off",
+                      "type": "bool",
+                      "home": "any",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.guardrails.cycles.no_stubs",
+                      "path": "actor.*.guardrails.cycles.no_stubs",
+                      "type": "bool",
+                      "home": "any",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.front.guardrails.cycles.max_period",
+                      "path": "actor.*.guardrails.cycles.max_period",
+                      "type": "int",
+                      "home": "any",
+                      "default": 4,
+                      "override": null,
+                      "effective": 4
+                    },
+                    {
+                      "key": "actor.front.guardrails.cycles.repeats",
+                      "path": "actor.*.guardrails.cycles.repeats",
+                      "type": "int",
+                      "home": "any",
+                      "default": 3,
+                      "override": null,
+                      "effective": 3
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "actor.front.caps",
+              "path": "actor.*.caps",
+              "type": "list",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "actor.front.tools",
+              "path": "actor.*.tools",
+              "type": "map",
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "actor.observer",
+          "path": "actor.*",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "actor.observer.lifetime",
+              "path": "actor.*.lifetime",
+              "type": "object",
+              "home": "any",
+              "fields": [
+                {
+                  "key": "actor.observer.lifetime.max",
+                  "path": "actor.*.lifetime.max",
+                  "type": "duration",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.lifetime.idle",
+                  "path": "actor.*.lifetime.idle",
+                  "type": "duration",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.lifetime.onCrash",
+                  "path": "actor.*.lifetime.onCrash",
+                  "type": "enum",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.lifetime.maxRetries",
+                  "path": "actor.*.lifetime.maxRetries",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.lifetime.retry_wakes",
+                  "path": "actor.*.lifetime.retry_wakes",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "actor.observer.model",
+              "path": "actor.*.model",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "actor.observer.model.provider",
+                  "path": "actor.*.model.provider",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.model",
+                  "path": "actor.*.model.model",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.api",
+                  "path": "actor.*.model.api",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.base_url",
+                  "path": "actor.*.model.base_url",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.api_key",
+                  "path": "actor.*.model.api_key",
+                  "type": "secret-ref",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.headers",
+                  "path": "actor.*.model.headers",
+                  "type": "map",
+                  "home": "environment"
+                },
+                {
+                  "key": "actor.observer.model.temperature",
+                  "path": "actor.*.model.temperature",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.top_p",
+                  "path": "actor.*.model.top_p",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.max_tokens",
+                  "path": "actor.*.model.max_tokens",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.context_window",
+                  "path": "actor.*.model.context_window",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.reasoning",
+                  "path": "actor.*.model.reasoning",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.structured",
+                  "path": "actor.*.model.structured",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.options",
+                  "path": "actor.*.model.options",
+                  "type": "map",
+                  "home": "environment"
+                },
+                {
+                  "key": "actor.observer.model.fallbacks",
+                  "path": "actor.*.model.fallbacks",
+                  "type": "list",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.model.strategy",
+                  "path": "actor.*.model.strategy",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.observer.model.strategy.retries",
+                      "path": "actor.*.model.strategy.retries",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.strategy.backoff",
+                      "path": "actor.*.model.strategy.backoff",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.strategy.max_backoff",
+                      "path": "actor.*.model.strategy.max_backoff",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.strategy.timeout",
+                      "path": "actor.*.model.strategy.timeout",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.strategy.retract",
+                      "path": "actor.*.model.strategy.retract",
+                      "type": "bool",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.strategy.fallback_on_refusal",
+                      "path": "actor.*.model.strategy.fallback_on_refusal",
+                      "type": "bool",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                },
+                {
+                  "key": "actor.observer.model.limits",
+                  "path": "actor.*.model.limits",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.observer.model.limits.max_concurrent",
+                      "path": "actor.*.model.limits.max_concurrent",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.limits.per_minute",
+                      "path": "actor.*.model.limits.per_minute",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.limits.max_queue",
+                      "path": "actor.*.model.limits.max_queue",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                },
+                {
+                  "key": "actor.observer.model.price",
+                  "path": "actor.*.model.price",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.observer.model.price.input",
+                      "path": "actor.*.model.price.input",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.price.output",
+                      "path": "actor.*.model.price.output",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.price.cache_read",
+                      "path": "actor.*.model.price.cache_read",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.model.price.cache_write",
+                      "path": "actor.*.model.price.cache_write",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "actor.observer.guardrails",
+              "path": "actor.*.guardrails",
+              "type": "object",
+              "home": "any",
+              "fields": [
+                {
+                  "key": "actor.observer.guardrails.leaked_calls",
+                  "path": "actor.*.guardrails.leaked_calls",
+                  "type": "enum",
+                  "home": "any",
+                  "default": "retry",
+                  "override": null,
+                  "effective": "retry"
+                },
+                {
+                  "key": "actor.observer.guardrails.rules",
+                  "path": "actor.*.guardrails.rules",
+                  "type": "list",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.guardrails.per_turn_cap",
+                  "path": "actor.*.guardrails.per_turn_cap",
+                  "type": "map",
+                  "home": "any"
+                },
+                {
+                  "key": "actor.observer.guardrails.max_repeat_calls",
+                  "path": "actor.*.guardrails.max_repeat_calls",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.guardrails.pin_signatures",
+                  "path": "actor.*.guardrails.pin_signatures",
+                  "type": "bool",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.observer.guardrails.cycles",
+                  "path": "actor.*.guardrails.cycles",
+                  "type": "object",
+                  "home": "any",
+                  "fields": [
+                    {
+                      "key": "actor.observer.guardrails.cycles.off",
+                      "path": "actor.*.guardrails.cycles.off",
+                      "type": "bool",
+                      "home": "any",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.guardrails.cycles.no_stubs",
+                      "path": "actor.*.guardrails.cycles.no_stubs",
+                      "type": "bool",
+                      "home": "any",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.observer.guardrails.cycles.max_period",
+                      "path": "actor.*.guardrails.cycles.max_period",
+                      "type": "int",
+                      "home": "any",
+                      "default": 4,
+                      "override": null,
+                      "effective": 4
+                    },
+                    {
+                      "key": "actor.observer.guardrails.cycles.repeats",
+                      "path": "actor.*.guardrails.cycles.repeats",
+                      "type": "int",
+                      "home": "any",
+                      "default": 3,
+                      "override": null,
+                      "effective": 3
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "actor.observer.caps",
+              "path": "actor.*.caps",
+              "type": "list",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "actor.observer.tools",
+              "path": "actor.*.tools",
+              "type": "map",
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "actor.supervisor",
+          "path": "actor.*",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "actor.supervisor.lifetime",
+              "path": "actor.*.lifetime",
+              "type": "object",
+              "home": "any",
+              "fields": [
+                {
+                  "key": "actor.supervisor.lifetime.max",
+                  "path": "actor.*.lifetime.max",
+                  "type": "duration",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.lifetime.idle",
+                  "path": "actor.*.lifetime.idle",
+                  "type": "duration",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.lifetime.onCrash",
+                  "path": "actor.*.lifetime.onCrash",
+                  "type": "enum",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.lifetime.maxRetries",
+                  "path": "actor.*.lifetime.maxRetries",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.lifetime.retry_wakes",
+                  "path": "actor.*.lifetime.retry_wakes",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "actor.supervisor.model",
+              "path": "actor.*.model",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "actor.supervisor.model.provider",
+                  "path": "actor.*.model.provider",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.model",
+                  "path": "actor.*.model.model",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.api",
+                  "path": "actor.*.model.api",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.base_url",
+                  "path": "actor.*.model.base_url",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.api_key",
+                  "path": "actor.*.model.api_key",
+                  "type": "secret-ref",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.headers",
+                  "path": "actor.*.model.headers",
+                  "type": "map",
+                  "home": "environment"
+                },
+                {
+                  "key": "actor.supervisor.model.temperature",
+                  "path": "actor.*.model.temperature",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.top_p",
+                  "path": "actor.*.model.top_p",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.max_tokens",
+                  "path": "actor.*.model.max_tokens",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.context_window",
+                  "path": "actor.*.model.context_window",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.reasoning",
+                  "path": "actor.*.model.reasoning",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.structured",
+                  "path": "actor.*.model.structured",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.options",
+                  "path": "actor.*.model.options",
+                  "type": "map",
+                  "home": "environment"
+                },
+                {
+                  "key": "actor.supervisor.model.fallbacks",
+                  "path": "actor.*.model.fallbacks",
+                  "type": "list",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.model.strategy",
+                  "path": "actor.*.model.strategy",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.supervisor.model.strategy.retries",
+                      "path": "actor.*.model.strategy.retries",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.strategy.backoff",
+                      "path": "actor.*.model.strategy.backoff",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.strategy.max_backoff",
+                      "path": "actor.*.model.strategy.max_backoff",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.strategy.timeout",
+                      "path": "actor.*.model.strategy.timeout",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.strategy.retract",
+                      "path": "actor.*.model.strategy.retract",
+                      "type": "bool",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.strategy.fallback_on_refusal",
+                      "path": "actor.*.model.strategy.fallback_on_refusal",
+                      "type": "bool",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                },
+                {
+                  "key": "actor.supervisor.model.limits",
+                  "path": "actor.*.model.limits",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.supervisor.model.limits.max_concurrent",
+                      "path": "actor.*.model.limits.max_concurrent",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.limits.per_minute",
+                      "path": "actor.*.model.limits.per_minute",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.limits.max_queue",
+                      "path": "actor.*.model.limits.max_queue",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                },
+                {
+                  "key": "actor.supervisor.model.price",
+                  "path": "actor.*.model.price",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.supervisor.model.price.input",
+                      "path": "actor.*.model.price.input",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.price.output",
+                      "path": "actor.*.model.price.output",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.price.cache_read",
+                      "path": "actor.*.model.price.cache_read",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.model.price.cache_write",
+                      "path": "actor.*.model.price.cache_write",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "actor.supervisor.guardrails",
+              "path": "actor.*.guardrails",
+              "type": "object",
+              "home": "any",
+              "fields": [
+                {
+                  "key": "actor.supervisor.guardrails.leaked_calls",
+                  "path": "actor.*.guardrails.leaked_calls",
+                  "type": "enum",
+                  "home": "any",
+                  "default": "retry",
+                  "override": null,
+                  "effective": "retry"
+                },
+                {
+                  "key": "actor.supervisor.guardrails.rules",
+                  "path": "actor.*.guardrails.rules",
+                  "type": "list",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.guardrails.per_turn_cap",
+                  "path": "actor.*.guardrails.per_turn_cap",
+                  "type": "map",
+                  "home": "any"
+                },
+                {
+                  "key": "actor.supervisor.guardrails.max_repeat_calls",
+                  "path": "actor.*.guardrails.max_repeat_calls",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.guardrails.pin_signatures",
+                  "path": "actor.*.guardrails.pin_signatures",
+                  "type": "bool",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.supervisor.guardrails.cycles",
+                  "path": "actor.*.guardrails.cycles",
+                  "type": "object",
+                  "home": "any",
+                  "fields": [
+                    {
+                      "key": "actor.supervisor.guardrails.cycles.off",
+                      "path": "actor.*.guardrails.cycles.off",
+                      "type": "bool",
+                      "home": "any",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.guardrails.cycles.no_stubs",
+                      "path": "actor.*.guardrails.cycles.no_stubs",
+                      "type": "bool",
+                      "home": "any",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.supervisor.guardrails.cycles.max_period",
+                      "path": "actor.*.guardrails.cycles.max_period",
+                      "type": "int",
+                      "home": "any",
+                      "default": 4,
+                      "override": null,
+                      "effective": 4
+                    },
+                    {
+                      "key": "actor.supervisor.guardrails.cycles.repeats",
+                      "path": "actor.*.guardrails.cycles.repeats",
+                      "type": "int",
+                      "home": "any",
+                      "default": 3,
+                      "override": null,
+                      "effective": 3
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "actor.supervisor.caps",
+              "path": "actor.*.caps",
+              "type": "list",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "actor.supervisor.tools",
+              "path": "actor.*.tools",
+              "type": "map",
+              "home": "any"
+            }
+          ]
+        },
+        {
+          "key": "actor.researcher",
+          "path": "actor.*",
+          "type": "object",
+          "home": "any",
+          "fields": [
+            {
+              "key": "actor.researcher.lifetime",
+              "path": "actor.*.lifetime",
+              "type": "object",
+              "home": "any",
+              "fields": [
+                {
+                  "key": "actor.researcher.lifetime.max",
+                  "path": "actor.*.lifetime.max",
+                  "type": "duration",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.lifetime.idle",
+                  "path": "actor.*.lifetime.idle",
+                  "type": "duration",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.lifetime.onCrash",
+                  "path": "actor.*.lifetime.onCrash",
+                  "type": "enum",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.lifetime.maxRetries",
+                  "path": "actor.*.lifetime.maxRetries",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.lifetime.retry_wakes",
+                  "path": "actor.*.lifetime.retry_wakes",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                }
+              ]
+            },
+            {
+              "key": "actor.researcher.model",
+              "path": "actor.*.model",
+              "type": "object",
+              "home": "environment",
+              "fields": [
+                {
+                  "key": "actor.researcher.model.provider",
+                  "path": "actor.*.model.provider",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.model",
+                  "path": "actor.*.model.model",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.api",
+                  "path": "actor.*.model.api",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.base_url",
+                  "path": "actor.*.model.base_url",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.api_key",
+                  "path": "actor.*.model.api_key",
+                  "type": "secret-ref",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.headers",
+                  "path": "actor.*.model.headers",
+                  "type": "map",
+                  "home": "environment"
+                },
+                {
+                  "key": "actor.researcher.model.temperature",
+                  "path": "actor.*.model.temperature",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.top_p",
+                  "path": "actor.*.model.top_p",
+                  "type": "string",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.max_tokens",
+                  "path": "actor.*.model.max_tokens",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.context_window",
+                  "path": "actor.*.model.context_window",
+                  "type": "int",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.reasoning",
+                  "path": "actor.*.model.reasoning",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.structured",
+                  "path": "actor.*.model.structured",
+                  "type": "enum",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.options",
+                  "path": "actor.*.model.options",
+                  "type": "map",
+                  "home": "environment"
+                },
+                {
+                  "key": "actor.researcher.model.fallbacks",
+                  "path": "actor.*.model.fallbacks",
+                  "type": "list",
+                  "home": "environment",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.model.strategy",
+                  "path": "actor.*.model.strategy",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.researcher.model.strategy.retries",
+                      "path": "actor.*.model.strategy.retries",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.strategy.backoff",
+                      "path": "actor.*.model.strategy.backoff",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.strategy.max_backoff",
+                      "path": "actor.*.model.strategy.max_backoff",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.strategy.timeout",
+                      "path": "actor.*.model.strategy.timeout",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.strategy.retract",
+                      "path": "actor.*.model.strategy.retract",
+                      "type": "bool",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.strategy.fallback_on_refusal",
+                      "path": "actor.*.model.strategy.fallback_on_refusal",
+                      "type": "bool",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                },
+                {
+                  "key": "actor.researcher.model.limits",
+                  "path": "actor.*.model.limits",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.researcher.model.limits.max_concurrent",
+                      "path": "actor.*.model.limits.max_concurrent",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.limits.per_minute",
+                      "path": "actor.*.model.limits.per_minute",
+                      "type": "int",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.limits.max_queue",
+                      "path": "actor.*.model.limits.max_queue",
+                      "type": "duration",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                },
+                {
+                  "key": "actor.researcher.model.price",
+                  "path": "actor.*.model.price",
+                  "type": "object",
+                  "home": "environment",
+                  "fields": [
+                    {
+                      "key": "actor.researcher.model.price.input",
+                      "path": "actor.*.model.price.input",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.price.output",
+                      "path": "actor.*.model.price.output",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.price.cache_read",
+                      "path": "actor.*.model.price.cache_read",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.model.price.cache_write",
+                      "path": "actor.*.model.price.cache_write",
+                      "type": "string",
+                      "home": "environment",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "actor.researcher.guardrails",
+              "path": "actor.*.guardrails",
+              "type": "object",
+              "home": "any",
+              "fields": [
+                {
+                  "key": "actor.researcher.guardrails.leaked_calls",
+                  "path": "actor.*.guardrails.leaked_calls",
+                  "type": "enum",
+                  "home": "any",
+                  "default": "retry",
+                  "override": null,
+                  "effective": "retry"
+                },
+                {
+                  "key": "actor.researcher.guardrails.rules",
+                  "path": "actor.*.guardrails.rules",
+                  "type": "list",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.guardrails.per_turn_cap",
+                  "path": "actor.*.guardrails.per_turn_cap",
+                  "type": "map",
+                  "home": "any"
+                },
+                {
+                  "key": "actor.researcher.guardrails.max_repeat_calls",
+                  "path": "actor.*.guardrails.max_repeat_calls",
+                  "type": "int",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.guardrails.pin_signatures",
+                  "path": "actor.*.guardrails.pin_signatures",
+                  "type": "bool",
+                  "home": "any",
+                  "default": null,
+                  "override": null,
+                  "effective": null
+                },
+                {
+                  "key": "actor.researcher.guardrails.cycles",
+                  "path": "actor.*.guardrails.cycles",
+                  "type": "object",
+                  "home": "any",
+                  "fields": [
+                    {
+                      "key": "actor.researcher.guardrails.cycles.off",
+                      "path": "actor.*.guardrails.cycles.off",
+                      "type": "bool",
+                      "home": "any",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.guardrails.cycles.no_stubs",
+                      "path": "actor.*.guardrails.cycles.no_stubs",
+                      "type": "bool",
+                      "home": "any",
+                      "default": null,
+                      "override": null,
+                      "effective": null
+                    },
+                    {
+                      "key": "actor.researcher.guardrails.cycles.max_period",
+                      "path": "actor.*.guardrails.cycles.max_period",
+                      "type": "int",
+                      "home": "any",
+                      "default": 4,
+                      "override": null,
+                      "effective": 4
+                    },
+                    {
+                      "key": "actor.researcher.guardrails.cycles.repeats",
+                      "path": "actor.*.guardrails.cycles.repeats",
+                      "type": "int",
+                      "home": "any",
+                      "default": 3,
+                      "override": null,
+                      "effective": 3
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "actor.researcher.caps",
+              "path": "actor.*.caps",
+              "type": "list",
+              "home": "any",
+              "default": null,
+              "override": null,
+              "effective": null
+            },
+            {
+              "key": "actor.researcher.tools",
+              "path": "actor.*.tools",
+              "type": "map",
+              "home": "any"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "prompt",
+      "path": "prompt",
+      "type": "map",
+      "home": "any"
+    },
+    {
+      "key": "tool",
+      "path": "tool",
+      "type": "map",
+      "home": "any"
+    },
+    {
+      "key": "var",
+      "path": "var",
+      "type": "map",
+      "home": "any",
+      "origin": "environment",
+      "fields": [
+        {
+          "key": "var.FRONT_PROMPT",
+          "path": "var.*",
+          "home": "any",
+          "default": null,
+          "override": "You are the front-line care agent. Be brief and professional. If there are notes from other agents on this session, follow them. Do not write notes yourself. When asked several independent questions at once, call spawn once per question with template 'researcher', then call join with all child ids and a 120 second timeout, and stop. When reports arrive, answer the customer with a combined summary.",
+          "effective": "You are the front-line care agent. Be brief and professional. If there are notes from other agents on this session, follow them. Do not write notes yourself. When asked several independent questions at once, call spawn once per question with template 'researcher', then call join with all child ids and a 120 second timeout, and stop. When reports arrive, answer the customer with a combined summary.",
+          "origin": "environment"
+        },
+        {
+          "key": "var.RESEARCHER_PROMPT",
+          "path": "var.*",
+          "home": "any",
+          "default": null,
+          "override": "You are a researcher. You are given one question as your task. Answer it accurately and concisely in under 120 words, then stop. If you do not know, say what you would need to find out.",
+          "effective": "You are a researcher. You are given one question as your task. Answer it accurately and concisely in under 120 words, then stop. If you do not know, say what you would need to find out.",
+          "origin": "environment"
+        }
+      ]
+    },
+    {
+      "key": "schedule",
+      "path": "schedule",
+      "type": "map",
+      "home": "environment"
+    },
+    {
+      "key": "capability",
+      "path": "capability",
+      "type": "map",
+      "home": "environment",
+      "fields": [
+        {
+          "key": "capability.arbor:memory",
+          "path": "capability.*",
+          "home": "environment",
+          "default": null,
+          "override": null,
+          "effective": null
+        }
+      ]
+    },
+    {
+      "key": "http",
+      "path": "http",
+      "type": "map",
+      "home": "any"
+    },
+    {
+      "key": "coding",
+      "path": "coding",
+      "type": "object",
+      "home": "environment",
+      "fields": [
+        {
+          "key": "coding.repo",
+          "path": "coding.repo",
+          "type": "map",
+          "home": "environment"
+        },
+        {
+          "key": "coding.workspace",
+          "path": "coding.workspace",
+          "type": "object",
+          "home": "environment",
+          "fields": [
+            {
+              "key": "coding.workspace.local",
+              "path": "coding.workspace.local",
+              "type": "string",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            }
+          ]
+        },
+        {
+          "key": "coding.sandbox",
+          "path": "coding.sandbox",
+          "type": "enum",
+          "home": "environment",
+          "default": "required",
+          "override": null,
+          "effective": "required"
+        },
+        {
+          "key": "coding.network",
+          "path": "coding.network",
+          "type": "object",
+          "home": "environment",
+          "fields": [
+            {
+              "key": "coding.network.allow",
+              "path": "coding.network.allow",
+              "type": "list",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            }
+          ]
+        },
+        {
+          "key": "coding.paths",
+          "path": "coding.paths",
+          "type": "object",
+          "home": "environment",
+          "fields": [
+            {
+              "key": "coding.paths.deny_read",
+              "path": "coding.paths.deny_read",
+              "type": "list",
+              "home": "environment",
+              "default": null,
+              "override": null,
+              "effective": null
+            }
+          ]
+        },
+        {
+          "key": "coding.env",
+          "path": "coding.env",
+          "type": "map",
+          "home": "environment"
+        },
+        {
+          "key": "coding.shell",
+          "path": "coding.shell",
+          "type": "object",
+          "home": "environment",
+          "fields": [
+            {
+              "key": "coding.shell.timeout",
+              "path": "coding.shell.timeout",
+              "type": "duration",
+              "home": "environment",
+              "default": "120s",
+              "override": null,
+              "effective": "120s"
+            },
+            {
+              "key": "coding.shell.max_timeout",
+              "path": "coding.shell.max_timeout",
+              "type": "duration",
+              "home": "environment",
+              "default": "600s",
+              "override": null,
+              "effective": "600s"
+            },
+            {
+              "key": "coding.shell.output_chars",
+              "path": "coding.shell.output_chars",
+              "type": "int",
+              "home": "environment",
+              "default": 30000,
+              "override": null,
+              "effective": 30000
+            },
+            {
+              "key": "coding.shell.on_timeout",
+              "path": "coding.shell.on_timeout",
+              "type": "enum",
+              "home": "environment",
+              "default": "background",
+              "override": null,
+              "effective": "background"
+            }
+          ]
+        },
+        {
+          "key": "coding.check",
+          "path": "coding.check",
+          "type": "map",
+          "home": "environment"
+        },
+        {
+          "key": "coding.approve",
+          "path": "coding.approve",
+          "type": "list",
+          "home": "environment",
+          "default": null,
+          "override": null,
+          "effective": null
+        },
+        {
+          "key": "coding.browser",
+          "path": "coding.browser",
+          "type": "enum",
+          "home": "environment",
+          "default": "off",
+          "override": null,
+          "effective": "off"
+        },
+        {
+          "key": "coding.keep",
+          "path": "coding.keep",
+          "type": "duration",
+          "home": "environment",
+          "default": "168h",
+          "override": null,
+          "effective": "168h"
+        },
+        {
+          "key": "coding.checkpoint",
+          "path": "coding.checkpoint",
+          "type": "enum",
+          "home": "environment",
+          "default": null,
+          "override": null,
+          "effective": null
+        },
+        {
+          "key": "coding.trifecta",
+          "path": "coding.trifecta",
+          "type": "enum",
+          "home": "environment",
+          "default": null,
+          "override": null,
+          "effective": null
+        }
+      ]
+    }
+  ],
+  "diff": [
+    {
+      "key": "app.budget.session_micros",
+      "change": "added",
+      "from": null,
+      "to": 500000
+    },
+    {
+      "key": "app.model.api",
+      "change": "added",
+      "from": null,
+      "to": "chat"
+    },
+    {
+      "key": "app.model.base_url",
+      "change": "added",
+      "from": null,
+      "to": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1"
+    },
+    {
+      "key": "app.model.fallbacks",
+      "change": "added",
+      "from": null,
+      "to": [
+        {
+          "api": "responses",
+          "base_url": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/openai",
+          "headers": {
+            "cf-aig-authorization": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+          },
+          "model": "gpt-4.1-mini"
+        }
+      ]
+    },
+    {
+      "key": "app.model.headers.cf-aig-authorization",
+      "change": "added",
+      "from": null,
+      "to": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+    },
+    {
+      "key": "app.model.model",
+      "change": "added",
+      "from": null,
+      "to": "@cf/qwen/qwen3-30b-a3b-fp8"
+    },
+    {
+      "key": "model.fast.api",
+      "change": "added",
+      "from": null,
+      "to": "chat"
+    },
+    {
+      "key": "model.fast.base_url",
+      "change": "added",
+      "from": null,
+      "to": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1"
+    },
+    {
+      "key": "model.fast.headers.cf-aig-authorization",
+      "change": "added",
+      "from": null,
+      "to": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+    },
+    {
+      "key": "model.fast.model",
+      "change": "added",
+      "from": null,
+      "to": "@cf/qwen/qwen3-30b-a3b-fp8"
+    },
+    {
+      "key": "model.smart.api",
+      "change": "added",
+      "from": null,
+      "to": "anthropic"
+    },
+    {
+      "key": "model.smart.base_url",
+      "change": "added",
+      "from": null,
+      "to": "https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/anthropic"
+    },
+    {
+      "key": "model.smart.headers.cf-aig-authorization",
+      "change": "added",
+      "from": null,
+      "to": "Bearer ${CLOUDFLARE_GW_API_TOKEN}"
+    },
+    {
+      "key": "model.smart.model",
+      "change": "added",
+      "from": null,
+      "to": "claude-sonnet-4-5"
+    },
+    {
+      "key": "role.user",
+      "change": "added",
+      "from": null,
+      "to": [
+        "anonymous",
+        "customer",
+        "employee"
+      ]
+    },
+    {
+      "key": "var.FRONT_PROMPT",
+      "change": "added",
+      "from": null,
+      "to": "You are the front-line care agent. Be brief and professional. If there are notes from other agents on this session, follow them. Do not write notes yourself. When asked several independent questions at once, call spawn once per question with template 'researcher', then call join with all child ids and a 120 second timeout, and stop. When reports arrive, answer the customer with a combined summary."
+    },
+    {
+      "key": "var.RESEARCHER_PROMPT",
+      "change": "added",
+      "from": null,
+      "to": "You are a researcher. You are given one question as your task. Answer it accurately and concisely in under 120 words, then stop. If you do not know, say what you would need to find out."
+    }
+  ]
+}

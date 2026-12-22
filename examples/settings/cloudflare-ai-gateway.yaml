@@ -1,0 +1,73 @@
+# examples/care-ts through the Cloudflare AI Gateway host
+# (gateway.ai.cloudflare.com/v1/{account}/{gateway}/{provider}/...): the
+# gateway sits in front of each provider's own path (openai, anthropic,
+# workers-ai, ...) and is reached with one header, cf-aig-authorization,
+# carrying a Cloudflare AI Gateway token.
+#
+# Two billing modes, both authenticated the same way:
+#   - unified billing: the gateway itself bills every call; no provider key
+#     is ever sent, so no api_key is set below.
+#   - BYOK (bring your own key): the provider key is stored in the gateway's
+#     dashboard, keyed by provider; Arbor still sends none.
+# Either way the provider's own auth header (Authorization, x-api-key) is
+# never sent when api_key is empty, so these settings are safe as written.
+#
+# Set the three variables below in .env (see .env.example) — the node loads
+# it at start. Keys live in settings as references, never in a bundle. A
+# node reads them only if its operator lists them: a dev node lists what
+# .env defines; any other starts with
+#   --env-refs CLOUDFLARE_ACCOUNT_ID,CLOUDFLARE_GW_ID,CLOUDFLARE_GW_API_TOKEN
+# (env ARBOR_ENV_REFS), or the values go in the secret plane.
+name: care
+role: { user: [anonymous, customer, employee] }
+var:
+  RESEARCHER_PROMPT: >-
+    You are a researcher. You are given one question as your task. Answer it
+    accurately and concisely in under 120 words, then stop. If you do not know,
+    say what you would need to find out.
+  FRONT_PROMPT: >-
+    You are the front-line care agent. Be brief and professional.
+    If there are notes from other agents on this session, follow them. Do not write notes yourself.
+    When asked several independent questions at once, call spawn once per
+    question with template 'researcher', then call join with all child ids
+    and a 120 second timeout, and stop. When reports arrive, answer the
+    customer with a combined summary.
+app:
+  model:
+    # Open weights on Workers AI, the preferred default: qwen3.8-27b since Cloudflare
+    # retired qwen3-30b-a3b-fp8 on 2026-11-20 (it answers 410). Its predecessor drove a
+    # tool- and artifact-heavy agent correctly where llama-3.3-70b thrashed
+    # (docs/2026-10-04-report-model-comparison-artifacts.md, 2026-10-04).
+    model: "@cf/qwen/qwen3.8-27b"
+    api: chat
+    base_url: https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1
+    headers:
+      cf-aig-authorization: Bearer ${CLOUDFLARE_GW_API_TOKEN}
+    # no api_key: the gateway bills centrally (unified billing) or holds the provider key (BYOK)
+    fallbacks:
+      - model: gpt-4.1-mini
+        api: responses
+        base_url: https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/openai
+        headers:
+          cf-aig-authorization: Bearer ${CLOUDFLARE_GW_API_TOKEN}
+  budget:
+    session_micros: 500000
+# The bundle's model roles (care-ts declares `fast` and `smart`; smart falls
+# back to fast): each role mapped to a concrete model here, layered over
+# `app.model` above for the agents on that role. A role left unmapped would run on
+# `app.model`. The bundle names roles only; endpoints and vendors live here.
+model:
+  fast: # front, researcher
+    model: "@cf/qwen/qwen3.8-27b"
+    api: chat
+    base_url: https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/workers-ai/v1
+    headers:
+      cf-aig-authorization: Bearer ${CLOUDFLARE_GW_API_TOKEN}
+  smart: # supervisor
+    model: claude-sonnet-4-5
+    api: anthropic
+    # the client appends /v1/messages
+    base_url: https://gateway.ai.cloudflare.com/v1/${CLOUDFLARE_ACCOUNT_ID}/${CLOUDFLARE_GW_ID}/anthropic
+    headers:
+      cf-aig-authorization: Bearer ${CLOUDFLARE_GW_API_TOKEN}
+    # no api_key: unified billing or BYOK, as above

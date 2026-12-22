@@ -1,0 +1,211 @@
+{
+  "as_of": "2026-11-09T17:00:12.676855-08:00",
+  "head": {
+    "env": "local",
+    "name": "seed-labels",
+    "state": "serving",
+    "live": {
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    "retention": {
+      "archive_after_days": 14
+    },
+    "since": "2026-11-09T22:25:27.156983Z"
+  },
+  "counts": {
+    "running": 0,
+    "idle": 1,
+    "waiting": 0,
+    "parked": 1,
+    "closed": 4,
+    "archived": 0,
+    "needs_me": 1
+  },
+  "facets": {
+    "ingresses": [
+      "latest"
+    ],
+    "revisions": [
+      2
+    ],
+    "partitions": []
+  },
+  "placements": 1,
+  "total": 6,
+  "rows": [
+    {
+      "id": "seed-labels.5d1d989e-b79c-456c-8dff-2354c0dac574",
+      "state": "idle",
+      "status": "running",
+      "kind": "live",
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "seed-labels",
+      "spent_micros": 133,
+      "budget_micros": 100000,
+      "steps": 5,
+      "created_at": "2026-11-10T00:59:32.560061Z",
+      "last_activity_at": "2026-11-10T00:59:36.144184Z"
+    },
+    {
+      "id": "seed-labels.55db1a5b-8c75-440c-a215-55929cdb989c",
+      "state": "parked",
+      "status": "running",
+      "kind": "live",
+      "needs_me": [
+        {
+          "kind": "park",
+          "agent": "seed-labels.95215077-386f-4091-9ea7-27c0f7cd4c98",
+          "actor": "front",
+          "reason": "cap_reached",
+          "error": "the session cap on steps was reached",
+          "step": 1,
+          "at": "2026-11-10T00:59:30.032827Z",
+          "routes": {
+            "caps": "caps.set",
+            "unpark": "agent.unpark"
+          }
+        }
+      ],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "seed-labels",
+      "spent_micros": 80,
+      "budget_micros": 100000,
+      "steps": 2,
+      "created_at": "2026-11-10T00:59:28.50394Z",
+      "last_activity_at": "2026-11-10T00:59:28.539708Z"
+    },
+    {
+      "id": "seed-labels.05936364-d4f3-40d9-91d6-6fc2ce4606e7",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "seed-labels",
+      "spent_micros": 144,
+      "budget_micros": 100000,
+      "steps": 6,
+      "created_at": "2026-11-09T22:28:06.701909Z",
+      "last_activity_at": "2026-11-10T00:59:24.5522Z",
+      "closed_at": "2026-11-10T00:59:24.5522Z"
+    },
+    {
+      "id": "seed-labels.8bb0d402-0841-45be-82ef-3135472b14c4",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "seed-labels",
+      "spent_micros": 87,
+      "budget_micros": 100000,
+      "steps": 3,
+      "created_at": "2026-11-09T22:27:58.625958Z",
+      "last_activity_at": "2026-11-10T00:59:24.561955Z",
+      "closed_at": "2026-11-10T00:59:24.561955Z"
+    },
+    {
+      "id": "seed-labels.da6f5fb4-ff47-4656-a736-472c9d272e54",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "seed-labels",
+      "spent_micros": 129,
+      "budget_micros": 100000,
+      "steps": 6,
+      "created_at": "2026-11-09T22:27:31.81771Z",
+      "last_activity_at": "2026-11-09T22:27:56.901713Z",
+      "closed_at": "2026-11-09T22:27:56.901713Z"
+    },
+    {
+      "id": "seed-labels.87c2753a-5e95-40a7-a11a-f5e432ce3976",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "seed-labels",
+      "spent_micros": 141,
+      "budget_micros": 100000,
+      "steps": 4,
+      "created_at": "2026-11-09T22:25:27.156983Z",
+      "last_activity_at": "2026-11-09T22:27:56.89666Z",
+      "closed_at": "2026-11-09T22:27:56.89666Z"
+    }
+  ]
+}

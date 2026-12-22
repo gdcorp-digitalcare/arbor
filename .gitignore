@@ -1,0 +1,29 @@
+/bin/
+/dist/
+node_modules/
+examples/*/dist/
+ui/dist/*
+!ui/dist/README.md
+web/node_modules/
+web/dist/
+.env
+*.test
+coverage.out
+.embedded-postgres-go/
+.idea/
+actor-harness-design.md
+actor-harness-proposal.md
+.claude/worktrees/
+refs/
+certs/
+
+# SDK declarations embedded by script/tsgen (make sdk-types); only the README is committed
+script/tsgen/sdkdts/*
+!script/tsgen/sdkdts/README.md
+
+# osutil is a replace target of mutation/mutesting (its go.sum is the one
+# that counts); a go command run inside the copy writes a go.sum of its own
+mutation/mutesting/osutil/go.sum
+
+# the page build leaves a bytecode cache
+docs/site/build/__pycache__/

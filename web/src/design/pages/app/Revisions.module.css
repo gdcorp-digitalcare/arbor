@@ -1,0 +1,364 @@
+/*
+ * The Revisions section (Revisions, a revision, Releases, a release), on the app Overview's template: the head, then the
+ * blocks set apart by space; lists ruled between their rows (--row-edge), never above the first or under the last. The
+ * draft is the one surface, as needs me is on the Overview: the working copy, set apart from the history.
+ */
+
+.page {
+  container: revisions / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+  max-width: var(--width-page);
+}
+
+/* The head is the kit's PageHead (RevisionsCommon.tsx); a fact that carries a tag. */
+.factTag { display: inline-flex; align-items: center; gap: var(--space-1); }
+
+/* A value's parts on one line, a middot between them, each wrapping whole; the middot of a part that starts a line clipped. */
+.parts { display: block; overflow: hidden; }
+.partsIn { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: var(--space-05); margin-inline-start: calc(var(--space-4) * -1); }
+.partsIn > *::before { content: "·"; display: inline-block; width: var(--space-4); text-align: center; color: var(--ink-mute); text-decoration: none; }
+
+/* Blocks. */
+.block { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.blockHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); min-width: 0; }
+.blockHeadEnd { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.blockHeadStart { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-3); min-width: 0; }
+.subBlock { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.lines { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.foot { min-width: 0; }
+
+/* The draft: the working copy on its surface, the accent's edge (staged, not trouble). */
+.draft {
+  background: var(--paper-soft);
+  border-radius: var(--radius-surface);
+  border-inline-start: var(--border-2) solid var(--accent);
+  padding: var(--space-5);
+}
+.changes, .notes, .hits, .history, .releases, .tree, .files, .diff, .actors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.changes {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+  column-gap: var(--space-3);
+}
+.change {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: var(--space-2);
+}
+.change + .change { border-top: var(--border-1) solid var(--row-edge); }
+.values { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-2); min-width: 0; }
+.staged { justify-self: end; text-align: end; }
+
+/* A change's sign: + added, ~ changed, − removed, in the mono, each in its ink. */
+.sign {
+  display: inline-block;
+  width: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-medium);
+  text-align: center;
+  color: var(--ink-mute);
+}
+.added { color: var(--ok-ink); }
+.changed { color: var(--accent-ink); }
+.removed { color: var(--bad-ink); }
+
+.notes { display: flex; flex-direction: column; gap: var(--space-1); }
+.warnNote { display: flex; align-items: baseline; gap: var(--space-2); }
+.warnIcon { display: inline-flex; align-self: center; color: var(--warn-ink); }
+.blockNote { display: flex; }
+
+/* The search over keys: a box, the matches under it as links. */
+.search { display: flex; flex-direction: column; gap: var(--space-2); max-width: var(--width-form); }
+.hits { display: flex; flex-direction: column; gap: var(--space-05); }
+
+.link, .inlineLink, .keyLink {
+  font-family: var(--font-sans);
+  color: var(--accent-ink);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+.inlineLink { font-size: inherit; }
+.keyLink { display: inline-flex; min-width: 0; }
+.link:hover, .inlineLink:hover, .keyLink:hover { text-decoration: underline; }
+.link:focus-visible, .inlineLink:focus-visible, .keyLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* A verb that reads as a link (Compare, Read the prompt): the accent's ink, no box. */
+.textButton {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-medium);
+  color: var(--accent-ink);
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+.textButton:hover:not(:disabled) { text-decoration: underline; }
+.textButton:disabled { color: var(--ink-mute); cursor: default; }
+.textButton:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* The history: one grid, a revision a subgrid row, ruled between rows. */
+.compare { display: inline-flex; align-items: baseline; gap: var(--space-3); }
+.history {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr) max-content max-content max-content;
+  column-gap: var(--space-4);
+}
+.rev {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+  padding-block: var(--space-3);
+}
+.rev + .rev { border-top: var(--border-1) solid var(--row-edge); }
+.pick { display: inline-flex; align-items: center; height: var(--leading-md); }
+.checkbox { margin: 0; accent-color: var(--accent); }
+.revNumber { color: inherit; text-decoration: none; border-radius: var(--radius-control); }
+.revNumber:hover { text-decoration: underline; }
+.revNumber:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.revMain, .relMain { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.revLine { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); min-width: 0; }
+.serving { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); }
+.revSessions, .revWhen, .relBuild { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-05); }
+.revBench {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  column-gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+.revBench:hover { text-decoration: underline; }
+.revBench:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+
+/* Compare, a prompt, a release: the drawer's bodies. */
+.compareBody, .releaseBody { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.diffRow { display: flex; flex-direction: column; gap: var(--space-1); padding-block: var(--space-2); min-width: 0; }
+.diffRow + .diffRow { border-top: var(--border-1) solid var(--row-edge); }
+.diffHead { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.diffIndent { display: flex; padding-inline-start: calc(var(--space-3) + var(--space-2)); min-width: 0; overflow-wrap: anywhere; }
+.diffJson { display: flex; flex-direction: column; gap: var(--space-3); padding-inline-start: calc(var(--space-3) + var(--space-2)); }
+.promptText {
+  background: var(--paper-soft);
+  border-radius: var(--radius-surface);
+  padding: var(--space-4);
+  white-space: pre-wrap;
+}
+
+/* The configuration's groups: a disclosure each, its tree under it. */
+.groups { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.group { display: flex; flex-direction: column; min-width: 0; }
+.group + .group { border-top: var(--border-1) solid var(--row-edge); padding-top: var(--space-2); }
+.groupHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-15) 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+.groupHead:hover .groupTitle { text-decoration: underline; }
+.groupHead:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.groupCount { display: inline-flex; gap: var(--space-2); margin-inline-start: auto; }
+
+/*
+ * The tree: a row a key or a branch, no gaps between rows so the branches' verticals meet. A key's row is one grid of
+ * the key, the value and the tags, with the Access group's sentence under them; its facts open under the row.
+ */
+.tree { display: flex; flex-direction: column; min-width: 0; }
+.treeRow { display: flex; flex-direction: column; min-width: 0; }
+.treeRow[data-highlight] > .treeLine { background: var(--accent-soft); border-radius: var(--radius-control); }
+.treeLine { display: flex; align-items: stretch; min-width: 0; padding-inline-start: var(--space-15); }
+.nodeLabel { display: inline-flex; align-items: center; padding-block: var(--space-1); min-width: 0; }
+.keyCells {
+  flex: 1;
+  display: grid;
+  /* the value and the tags on fixed columns from the right, so the values line up across depths */
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-form)) var(--card-col);
+  grid-template-areas: "key value tags" "sentence sentence sentence";
+  align-items: center;
+  column-gap: var(--space-4);
+  padding-block: var(--space-1);
+  min-width: 0;
+}
+.keyToggle {
+  grid-area: key;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-mute);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  min-width: 0;
+  border-radius: var(--radius-control);
+}
+.keyToggle:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.keyName { display: inline-flex; min-width: 0; overflow: hidden; color: var(--ink); }
+.keyToggle:hover .keyName { text-decoration: underline; }
+.struck { text-decoration: line-through; color: var(--ink-mute); }
+.keyValue { grid-area: value; display: inline-flex; min-width: 0; }
+.keyTags { grid-area: tags; display: inline-flex; align-items: center; gap: var(--space-1); justify-self: end; }
+.sentence { grid-area: sentence; display: flex; flex-wrap: wrap; gap: var(--space-1); padding-inline-start: calc(var(--icon-xs) + var(--space-1)); }
+
+/* A key's facts, under its row, indented to its depth. */
+.keyDetail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block: var(--space-1) var(--space-3);
+  margin-inline-start: calc(var(--space-15) + var(--space-6) + var(--space-1) + var(--icon-xs) + var(--space-1));
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper-soft);
+  border-radius: var(--radius-surface);
+  min-width: 0;
+}
+.keyDetail[data-depth="2"] { margin-inline-start: calc(var(--space-15) + var(--space-6) * 2 + var(--space-1) + var(--icon-xs) + var(--space-1)); }
+.keyDetail[data-depth="3"] { margin-inline-start: calc(var(--space-15) + var(--space-6) * 3 + var(--space-1) + var(--icon-xs) + var(--space-1)); }
+.facts, .manifest {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+.facts dd, .manifest dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.detailVerbs { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.keyPrompt { display: flex; flex-direction: column; align-self: stretch; max-width: var(--width-prose); }
+
+/* Releases: one grid, a release a subgrid row. */
+.releases {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  column-gap: var(--space-5);
+}
+.rel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+  padding-block: var(--space-3);
+}
+.rel + .rel { border-top: var(--border-1) solid var(--row-edge); }
+.versionButton {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+  border-radius: var(--radius-control);
+}
+.versionButton:hover { text-decoration: underline; color: var(--accent-ink); }
+.versionButton:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.relVersion { display: inline-flex; }
+.pinned { display: inline-flex; align-items: baseline; gap: var(--space-1); font-size: var(--text-xs); line-height: var(--leading-xs); }
+.actors { display: flex; flex-direction: column; gap: var(--space-05); }
+.files { display: flex; flex-direction: column; }
+.file {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  min-width: 0;
+}
+.fileOpen { display: flex; flex-direction: column; min-width: 0; }
+.fileOpen + .fileOpen, .file + .file { border-top: var(--border-1) solid var(--row-edge); }
+button.file {
+  grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+  width: 100%;
+  margin: 0;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+button.file:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.source {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper-soft);
+  border-radius: var(--radius-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--ink);
+  overflow-x: auto;
+}
+
+/* The light forms: a block a field, the verbs at the foot. */
+
+/* 768 and under: a revision's sessions and profile under its text; a key's tags under its value. */
+@container revisions (max-width: 860px) {
+  .history { grid-template-columns: max-content max-content minmax(0, 1fr) max-content; }
+  .rev { grid-template-areas: "pick number main when" ". . more more"; row-gap: var(--space-2); }
+  .pick { grid-area: pick; }
+  .revNumber { grid-area: number; }
+  .revMain { grid-area: main; }
+  .revWhen { grid-area: when; }
+  .revSessions { grid-area: more; flex-direction: row; align-items: baseline; justify-self: start; gap: var(--space-2); }
+  .revBench { grid-area: more; justify-self: end; grid-template-columns: repeat(4, max-content); }
+  .keyCells { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "key value" "sentence tags"; row-gap: var(--space-05); }
+  .keyTags { justify-self: end; }
+  .releases { grid-template-columns: max-content minmax(0, 1fr) max-content; }
+  .rel { grid-template-areas: "version main when" ". build build"; row-gap: var(--space-2); }
+  .relVersion { grid-area: version; }
+  .relMain { grid-area: main; }
+  .revWhen { grid-area: when; }
+  .relBuild { grid-area: build; flex-direction: row; align-items: center; justify-self: start; gap: var(--space-2); }
+}
+
+/* 390: two lines a revision (number, age and note; release and change count); a staged change the key over its values. */
+@container revisions (max-width: 520px) {
+  .page { gap: var(--space-8); }
+  .history { grid-template-columns: max-content max-content minmax(0, 1fr) max-content; column-gap: var(--space-2); }
+  .rev { grid-template-areas: "pick number main when"; }
+  .revSessions, .revBench { display: none; }
+  .serving { display: none; }
+  .changes { grid-template-columns: max-content minmax(0, 1fr); }
+  .change { grid-template-areas: "sign key" ". values" ". staged"; row-gap: var(--space-05); }
+  .change > :nth-child(1) { grid-area: sign; }
+  .change > :nth-child(2) { grid-area: key; }
+  .values { grid-area: values; }
+  .staged { grid-area: staged; justify-self: start; text-align: start; }
+  .keyCells { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "key value" "tags tags" "sentence sentence"; }
+  .keyTags { justify-self: start; }
+  .groupCount { margin-inline-start: 0; }
+  .keyDetail, .keyDetail[data-depth="2"], .keyDetail[data-depth="3"] { margin-inline-start: 0; }
+  .releases { grid-template-columns: minmax(0, 1fr) max-content; }
+  .rel { grid-template-areas: "version when" "main main"; }
+  .relBuild { display: none; }
+}

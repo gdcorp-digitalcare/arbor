@@ -1,0 +1,51 @@
+SESSION relay.00000000-0000-4000-8000-000000000001   app relay   idle
+actors: lobby (relay), coach (agent), desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+coach · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+lobby · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Heard ana joined as `customer`
+  ▸ Heard bo joined as `customer`
+  ▸ Heard sam joined as `employee`
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+coach · activity 2 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Heard ana joined as `customer`
+  ▸ Heard bo joined as `customer`
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+lobby · activity 2 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Heard ana joined as `customer`
+  ▸ Heard bo joined as `customer`
+  ▸ Heard sam joined as `employee`
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+lobby · activity 3 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Read a message from ana: “hello lobby”
+
+    Noted “relayed text to everyone”
+      Posted `text` to the outside: “hello lobby”
+    Copied `text` from ana to coach: “hello lobby”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+coach · activity 3 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Read lobby's copy of `text` from ana: “hello lobby”
+
+

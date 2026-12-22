@@ -1,0 +1,1427 @@
+{
+ "session": {
+  "ID": "seed-debounce.00000000-0000-4000-8000-000000000001",
+  "Placement": "seed-debounce",
+  "ExternalID": "",
+  "EntryAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+  "App": "seed-debounce",
+  "Release": "0.1.0-dev.1",
+  "Revision": 2,
+  "Partition": "",
+  "PartitionMode": "",
+  "Build": "0b8e512c2da72a5f2be9392d6729691ca02d4e00879aedce575b1bbcc29a128c",
+  "Manifest": {
+   "app": "seed-debounce",
+   "roots": [
+    "desk",
+    "ticker"
+   ],
+   "session": {
+    "exposed": [
+     {
+      "root": "desk"
+     },
+     {
+      "root": "ticker"
+     }
+    ]
+   },
+   "agents": {
+    "desk": {
+     "kind": "actor",
+     "modules": {
+      "wake": {
+       "debounce": "300ms",
+       "debounceInitial": "0ms",
+       "debounceAfterTurns": 1,
+       "mergeMidTurn": true,
+       "maxSteps": 25
+      }
+     },
+     "initial_state": {
+      "pending": [],
+      "wake": ""
+     }
+    },
+    "ticker": {
+     "kind": "actor",
+     "modules": {
+      "wake": {
+       "debounce": "300ms",
+       "debounceInitial": "0ms",
+       "debounceAfterTurns": 1,
+       "mergeMidTurn": true,
+       "maxSteps": 25
+      }
+     },
+     "initial_state": {
+      "next": "",
+      "ticks": 0
+     }
+    }
+   }
+  },
+  "Params": {
+   "inputs": {},
+   "models": {
+    "desk": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    },
+    "ticker": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "roles": {
+    "user": [
+     "service",
+     "employee"
+    ]
+   },
+   "sources": {
+    "settings": "ed46d8461b05bff47f3f2eb93b729e5c481726ffdb5004beb980803cff3cbc14",
+    "base": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "vars": {}
+  },
+  "Status": "running",
+  "Kind": "live",
+  "Grants": [
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "arbortest"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "arbortest"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "seed-debounce.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "seed-debounce.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "seed-debounce.00000000-0000-4000-8000-000000000003"
+   }
+  ],
+  "Labels": {
+   "arbor.ingress": "latest"
+  },
+  "Meter": {
+   "steps": 6
+  },
+  "Caps": null,
+  "CreatedAt": "2026-11-11T15:34:00Z",
+  "ClosedAt": null,
+  "ForkedFrom": null,
+  "Participants": [
+   {
+    "id": "p1",
+    "role": "user",
+    "subject": "arbortest",
+    "audience": "service",
+    "scopes": [
+     "admin:read",
+     "admin:write",
+     "bundles:publish",
+     "identities:write",
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:read_all",
+     "sessions:write",
+     "settings:write"
+    ],
+    "joined_at": "2026-11-11T15:34:00Z"
+   }
+  ],
+  "Archive": null,
+  "Outcome": null,
+  "Successor": "",
+  "Predecessor": "",
+  "ClockOffset": 0
+ },
+ "agents": [
+  {
+   "ID": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "SessionID": "seed-debounce.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/seed-debounce.00000000-0000-4000-8000-000000000002",
+   "DefinitionURN": "seed-debounce:desk:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "service",
+      "employee"
+     ]
+    },
+    "wake": {
+     "debounce": "300ms",
+     "debounceInitial": "0ms",
+     "debounceAfterTurns": 1,
+     "mergeMidTurn": true,
+     "maxSteps": 25
+    }
+   },
+   "Status": "running",
+   "State": {
+    "pending": [],
+    "wake": ""
+   },
+   "Projection": null,
+   "Epoch": 5,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T15:34:46Z",
+   "LastTurnAt": "2026-11-11T15:34:16Z",
+   "TurnCount": 5,
+   "FailedTurns": 0,
+   "FinalEpoch": 5,
+   "Meter": {
+    "steps": 5
+   },
+   "Subtree": {
+    "steps": 5
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "desk",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 16,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  },
+  {
+   "ID": "seed-debounce.00000000-0000-4000-8000-000000000003",
+   "SessionID": "seed-debounce.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/seed-debounce.00000000-0000-4000-8000-000000000003",
+   "DefinitionURN": "seed-debounce:ticker:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "service",
+      "employee"
+     ]
+    },
+    "wake": {
+     "debounce": "300ms",
+     "debounceInitial": "0ms",
+     "debounceAfterTurns": 1,
+     "mergeMidTurn": true,
+     "maxSteps": 25
+    }
+   },
+   "Status": "running",
+   "State": {
+    "next": "",
+    "ticks": 0
+   },
+   "Projection": null,
+   "Epoch": 1,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T15:34:30Z",
+   "LastTurnAt": "2026-11-11T15:34:00Z",
+   "TurnCount": 1,
+   "FailedTurns": 0,
+   "FinalEpoch": 1,
+   "Meter": {
+    "steps": 1
+   },
+   "Subtree": {
+    "steps": 1
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "ticker",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 2,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  }
+ ],
+ "now": "2026-11-11T15:34:16Z",
+ "rows": [
+  {
+   "Pos": 1,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 2,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000003",
+   "Seq": 2,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 3,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p1",
+    "role": "user",
+    "subject": "arbortest",
+    "audience": "service"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 4,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 4,
+   "Payload": {
+    "text": "I want"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 5,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000003",
+   "Seq": 2,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 6,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000003",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "seed-debounce.00000000-0000-4000-8000-000000000003",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 6,
+    "Entries": [],
+    "Processed": [
+     2
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "38583d8d0facbfc73a6be61393d59e439c072d56e54a2a162fd674355d2afd5a",
+       "before": "38583d8d0facbfc73a6be61393d59e439c072d56e54a2a162fd674355d2afd5a"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 7,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 8,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "seed-debounce.00000000-0000-4000-8000-000000000002",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 8,
+    "Entries": [],
+    "Processed": [
+     1
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "383d067c89c2b3d8b5140297063219b90026ab97d33da46db4a6cb92ed9c8f9f",
+       "before": "383d067c89c2b3d8b5140297063219b90026ab97d33da46db4a6cb92ed9c8f9f"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 9,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 4,
+   "Payload": {
+    "text": "I want"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 10,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "seed-debounce.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 10,
+    "Entries": [],
+    "Processed": [
+     4
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "80aa52bb1352dbc15d72dc808a7000feecd730e94a0e0dc020ad6591b4ddd366",
+       "before": "383d067c89c2b3d8b5140297063219b90026ab97d33da46db4a6cb92ed9c8f9f"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 11,
+   "Entry": "message",
+   "Kind": "settled",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 11,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   },
+   "DeliverAt": "2026-11-11T15:34:10Z"
+  },
+  {
+   "Pos": 12,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 12,
+   "Payload": {
+    "text": "a book"
+   },
+   "At": "2026-11-11T15:34:02Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 13,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 12,
+   "Payload": {
+    "text": "a book"
+   },
+   "At": "2026-11-11T15:34:02Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 14,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:02Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "seed-debounce.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 1,
+    "Pos": 14,
+    "Entries": [],
+    "Processed": [
+     12
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "3795d5e0f9dfb27a0b72ec5f22d406f2e074693136f51dfdef4d1f564c63dd62",
+       "before": "80aa52bb1352dbc15d72dc808a7000feecd730e94a0e0dc020ad6591b4ddd366"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:02Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 15,
+   "Entry": "withdrawn",
+   "Kind": "settled",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 11,
+   "Payload": {},
+   "At": "2026-11-11T15:34:02Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 16,
+   "Entry": "message",
+   "Kind": "settled",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 16,
+   "Payload": {},
+   "At": "2026-11-11T15:34:02Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   },
+   "DeliverAt": "2026-11-11T15:34:12Z"
+  },
+  {
+   "Pos": 17,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 17,
+   "Payload": {
+    "text": "about bees"
+   },
+   "At": "2026-11-11T15:34:04Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 18,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 17,
+   "Payload": {
+    "text": "about bees"
+   },
+   "At": "2026-11-11T15:34:04Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 19,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:04Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "seed-debounce.00000000-0000-4000-8000-000000000002",
+    "Epoch": 4,
+    "Step": 1,
+    "Pos": 19,
+    "Entries": [],
+    "Processed": [
+     17
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "e9730fc5e0a18e53dc2d01b89753114b685edc6b362397a0d28e66c969b39e55",
+       "before": "3795d5e0f9dfb27a0b72ec5f22d406f2e074693136f51dfdef4d1f564c63dd62"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:04Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 20,
+   "Entry": "withdrawn",
+   "Kind": "settled",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 16,
+   "Payload": {},
+   "At": "2026-11-11T15:34:04Z",
+   "Epoch": 4,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 21,
+   "Entry": "message",
+   "Kind": "settled",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 21,
+   "Payload": {},
+   "At": "2026-11-11T15:34:04Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   },
+   "DeliverAt": "2026-11-11T15:34:14Z"
+  },
+  {
+   "Pos": 22,
+   "Entry": "processed",
+   "Kind": "settled",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "Seq": 21,
+   "Payload": {},
+   "At": "2026-11-11T15:34:16Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 23,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:16Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "seed-debounce.00000000-0000-4000-8000-000000000002",
+    "Epoch": 5,
+    "Step": 1,
+    "Pos": 23,
+    "Entries": [],
+    "Processed": [
+     21
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": [
+     {
+      "type": "arbor.state",
+      "body": {
+       "sha256": "383d067c89c2b3d8b5140297063219b90026ab97d33da46db4a6cb92ed9c8f9f",
+       "before": "e9730fc5e0a18e53dc2d01b89753114b685edc6b362397a0d28e66c969b39e55"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:34:16Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 24,
+   "Entry": "outbox",
+   "Kind": "reply",
+   "FromAgent": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "text": "Got 3 messages: I want / a book / about bees"
+   },
+   "At": "2026-11-11T15:34:16Z",
+   "Epoch": 5,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  }
+ ],
+ "actors": [
+  {
+   "id": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "kind": "actor"
+  },
+  {
+   "id": "seed-debounce.00000000-0000-4000-8000-000000000003",
+   "name": "ticker",
+   "kind": "actor"
+  }
+ ],
+ "activities": [
+  {
+   "id": "seed-debounce.00000000-0000-4000-8000-000000000003:1",
+   "actor": "seed-debounce.00000000-0000-4000-8000-000000000003",
+   "name": "ticker",
+   "n": 1,
+   "pos": 6,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 1,
+     "last_step": 1,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "6",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 1,
+     "pos": 6,
+     "steps": [
+      {
+       "from": 1,
+       "to": 1
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "seed-debounce.00000000-0000-4000-8000-000000000002:1",
+   "actor": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 1,
+   "pos": 8,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 2,
+     "last_step": 2,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "8",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 2,
+     "pos": 8,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "seed-debounce.00000000-0000-4000-8000-000000000002:2",
+   "actor": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 2,
+   "pos": 10,
+   "causes": [
+    {
+     "kind": "person",
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "I want"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 3,
+     "last_step": 3,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "10",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 3,
+     "pos": 10,
+     "steps": [
+      {
+       "from": 3,
+       "to": 3
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "a user",
+        "id": "p1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "I want"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "timer",
+       "verb": "Set a timer",
+       "parts": [
+        {
+         "k": "text",
+         "v": "for 15:34:10"
+        }
+       ]
+      }
+     ],
+     "cause": true,
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "I want",
+     "timers": [
+      "2026-11-11T15:34:10Z"
+     ]
+    }
+   ],
+   "quiet": []
+  },
+  {
+   "id": "seed-debounce.00000000-0000-4000-8000-000000000002:3",
+   "actor": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 3,
+   "pos": 14,
+   "causes": [
+    {
+     "kind": "person",
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "a book"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:02Z",
+   "ended_at": "2026-11-11T15:34:02Z",
+   "turns": [
+    {
+     "epoch": 3,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 4,
+     "last_step": 4,
+     "started_at": "2026-11-11T15:34:02Z",
+     "ended_at": "2026-11-11T15:34:02Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "14",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:02Z",
+     "turn": 3,
+     "session_step": 4,
+     "pos": 14,
+     "steps": [
+      {
+       "from": 4,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "a user",
+        "id": "p1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "a book"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "timer",
+       "verb": "Set a timer",
+       "parts": [
+        {
+         "k": "text",
+         "v": "for 15:34:12"
+        }
+       ]
+      },
+      {
+       "act": "withdrew",
+       "verb": "Withdrew",
+       "parts": [
+        {
+         "k": "text",
+         "v": "a timer"
+        }
+       ],
+       "mechanical": true
+      }
+     ],
+     "cause": true,
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "a book",
+     "timers": [
+      "2026-11-11T15:34:12Z"
+     ]
+    }
+   ],
+   "quiet": []
+  },
+  {
+   "id": "seed-debounce.00000000-0000-4000-8000-000000000002:4",
+   "actor": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 4,
+   "pos": 19,
+   "causes": [
+    {
+     "kind": "person",
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "about bees"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:04Z",
+   "ended_at": "2026-11-11T15:34:04Z",
+   "turns": [
+    {
+     "epoch": 4,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 5,
+     "last_step": 5,
+     "started_at": "2026-11-11T15:34:04Z",
+     "ended_at": "2026-11-11T15:34:04Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "19",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:04Z",
+     "turn": 4,
+     "session_step": 5,
+     "pos": 19,
+     "steps": [
+      {
+       "from": 5,
+       "to": 5
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "a user",
+        "id": "p1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "about bees"
+       }
+      ]
+     },
+     "rest": [
+      {
+       "act": "timer",
+       "verb": "Set a timer",
+       "parts": [
+        {
+         "k": "text",
+         "v": "for 15:34:14"
+        }
+       ]
+      },
+      {
+       "act": "withdrew",
+       "verb": "Withdrew",
+       "parts": [
+        {
+         "k": "text",
+         "v": "a timer"
+        }
+       ],
+       "mechanical": true
+      }
+     ],
+     "cause": true,
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "about bees",
+     "timers": [
+      "2026-11-11T15:34:14Z"
+     ]
+    }
+   ],
+   "quiet": []
+  },
+  {
+   "id": "seed-debounce.00000000-0000-4000-8000-000000000002:5",
+   "actor": "seed-debounce.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 5,
+   "pos": 23,
+   "causes": [
+    {
+     "kind": "timer",
+     "from": "seed-debounce.00000000-0000-4000-8000-000000000002",
+     "type": "settled",
+     "preview": "{}"
+    }
+   ],
+   "follows": {
+    "activity": "seed-debounce.00000000-0000-4000-8000-000000000002:4",
+    "step": 5
+   },
+   "started_at": "2026-11-11T15:34:14Z",
+   "ended_at": "2026-11-11T15:34:16Z",
+   "turns": [
+    {
+     "epoch": 5,
+     "woke": {
+      "kind": "message",
+      "from_agent": "seed-debounce.00000000-0000-4000-8000-000000000002"
+     },
+     "outcome": "replied",
+     "steps": 1,
+     "first_step": 6,
+     "last_step": 6,
+     "started_at": "2026-11-11T15:34:14Z",
+     "ended_at": "2026-11-11T15:34:16Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 2000,
+   "outcome": "replied",
+   "acts": [
+    {
+     "key": "23",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:16Z",
+     "turn": 5,
+     "session_step": 6,
+     "pos": 23,
+     "steps": [
+      {
+       "from": 6,
+       "to": 6
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Woke",
+      "parts": [
+       {
+        "k": "text",
+        "v": "at its own timer"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "from": "seed-debounce.00000000-0000-4000-8000-000000000002",
+     "type": "settled",
+     "preview": "{}"
+    },
+    {
+     "key": "23.1",
+     "kind": "replied",
+     "at": "2026-11-11T15:34:16Z",
+     "turn": 5,
+     "session_step": 6,
+     "pos": 23,
+     "steps": [
+      {
+       "from": 6,
+       "to": 6
+      }
+     ],
+     "lead": {
+      "act": "replied",
+      "verb": "Replied",
+      "parts": [
+       {
+        "k": "quote",
+        "v": "Got 3 messages: I want / a book / about bees"
+       }
+      ]
+     },
+     "rest": [],
+     "text": "Got 3 messages: I want / a book / about bees",
+     "type": "reply",
+     "preview": "Got 3 messages: I want / a book / about bees"
+    }
+   ],
+   "quiet": []
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+SESSION activity-team.00000000-0000-4000-8000-000000000001   app activity-team   idle
+actors: front (agent), loud (agent of front), quiet (actor of front)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+front · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+front · activity 2 · 15:34:00 · 9 steps in 3 turns · 3 model calls, 3 tool calls, 2659 tokens in, 9 out · $0 · replied
+  ▸ Read a message from a user: “ask the silent one”
+
+    Asked the model → called spawn, spawn
+    Started quiet (`silent`) with the task “nothing”
+      Bound `activity-team.00000000-0000-4000-8000-000000000007`
+      quiet · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+        ▸ Started by front with the task “nothing”
+
+    Started loud (`researcher`) with the task “q0”
+      Bound `activity-team.00000000-0000-4000-8000-000000000006`
+      loud · activity 1 · 15:34:00 · 0ms · 2 steps in 1 turn · 1 model call, 0 tool calls, 275 tokens in, 14 out · $0 · replied
+        ▸ Started by front with the task “q0”
+
+          Asked the model → replied
+          ◂ 15:34:00 Reported back to front: “answer: Task from activity-team:front:0.1.0-dev.1: q0”
+    Asked the model → called join · 0ms
+    Waited for quiet, loud to report back
+      Gave up after 2m00s: quiet never reported
+    Read loud's report: “answer: Task from activity-team:front:0.1.0-dev.1: q0”
+    Asked the model → replied
+    ◂ 15:36:00 Replied “gave up on the silent one”
+  still expecting quiet
+

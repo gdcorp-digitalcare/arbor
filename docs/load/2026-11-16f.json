@@ -1,0 +1,497 @@
+{
+  "date": "2026-11-16",
+  "runs": [
+    {
+      "config": "two-nodes-valkey",
+      "sessions": 200,
+      "turns": 20,
+      "model_latency_ms": 0,
+      "run": 1,
+      "report": {
+        "label": "two-nodes-valkey, 200 sessions x 20 turns, model at once, run 1",
+        "app": "load-desk",
+        "subject": "loader",
+        "servers": [
+          "http://127.0.0.1:37289",
+          "http://127.0.0.1:44185"
+        ],
+        "sessions": 200,
+        "turns_per_session": 20,
+        "followers": 40,
+        "started_at": "2026-11-16T11:46:37.794682628Z",
+        "method": [
+          "driver: 200 sessions opened at once through the ingress latest (at most 64 connecting at a time, the tails' connects too: a burst past the listener's backlog is reset), spread over 2 node(s) in turn; each driven through 20 turns, a turn posted only after the last one's reply; all sessions in parallel",
+          "driver's clock: an open is POST /v1/apps/{app}/ingress/latest/sessions round trip; a post is POST …/agents/{entry}/messages round trip; a turn is the post sent to its reply frame received on the driver's own SSE tail of the root (GET …/agents/{entry}/events, opened before the first post); exact nearest-rank quantiles",
+          "node numbers: GET /v1/admin/metrics on every node before and after each phase, summed over nodes: turns (arbor.runtime.turns), steps (arbor.meter.steps), commits (the count of arbor.runtime.commit.duration_seconds); step and commit latency from the histograms' buckets the phase added, interpolated within a bucket (step bounds 0.5, 1, 2, 5, 10, 25, 50, 100 ms …; commit bounds 0.1, 0.25, 0.5, 1, 2, 5, 10, 25 ms …), so a quantile is good to its bucket",
+          "followers: 40 passive SSE tails on the roots of the first sessions (one each, wrapping), attached before the drive; lag is a frame's receive time on the driver's clock minus its ledger row's time on the node's clock, which is the instant its commit began, so the lag holds the commit, the pump to the stream and the SSE write (the same clock when the node runs in the driver's process; across machines it includes their skew)",
+          "rates: a phase's count over its wall time on the driver's clock; opens/s is the sessions over the opens' own wall time, and the open phase runs on until the nodes' turn and step counters stop moving (three readings 50 ms apart agree), so its node numbers are the sessions' boot turns",
+          "store: embedded Postgres 17.5 (fergusstrange/embedded-postgres, its default configuration: fsync and synchronous_commit on) on this machine, a fresh database per measurement, each node's own pool, its size LOAD_PG_POOL's or, unset, pgx's default (max(4, CPUs) connections); the size in force is in the Method notes; both nodes on the one database, each with its own pool",
+          "ephemeral: ONE real Valkey server (see the stream store line), both nodes on it, each with its own client",
+          "artifacts: one memory store both nodes share (as a bucket would be)",
+          "sessions: opened alternately through each node's API; either node claims any session's turns",
+          "ephemeral: one real server on loopback (127.0.0.1) on the same machine as the nodes and the driver, valkey_version 7.2.15 (redis_version 7.2.4 as it reports itself), server mode standalone; persistence as the harness starts it (--save \"\" --appendonly no) and the server reports it: save=\"\", appendonly=\"no\": persistence off, no snapshots and no append-only file, nothing is written to disk",
+          "the nodes' client of it, each its own, built by the node's own constructor (arbor.OpenStores, external.go openRedis: not a copy), with the options external.go states: MaxRetries -1 (no command is sent again), DialerRetries 1, DialTimeout 2s, ReadTimeout 5s, WriteTimeout 5s, ContextTimeoutEnabled, two pools: the commands' at 10 connections a CPU and the blocking reads' own at the node's --redis-readers (256 by default); the server is single-node, which the client asks (INFO cluster) and finds",
+          "outbox record: at the start (nodes booted, app published, nothing driven) and at the end of the run, pages of outbox_unpumped_pos_idx and outbox_unpumped_agent_pos_idx as pg_relation_size / block_size read live, and the row count of outbox_event (count(*))",
+          "Postgres pools: 2, one a node, each with MaxConns [4 4] as the pool reports it (LOAD_PG_POOL=4); the server's max_connections is 100 (current_setting, as SHOW reports it)",
+          "driver's turn, where it goes: from each session's ledger at the end of the run; a posted message's row instant (At) is when its commit stamped it, a step's instant (CommittedAt) is when its commit returned; a turn is an agent's steps up to the one marked final; the ledger's instants are the node's clock and the driver's are the driver's, one clock in this harness (nodes and driver are one process)",
+          "not measured: the turn's start. The node's turn histogram times a whole turn (claim to end) and the step histogram pools every step, so the first step's own time is not separate; between the message's commit and the turn's first commit lie the wake (the notice, the claim, the load) and the first step's own work, together",
+          "not measured: the post's sending to the message's commit, and the last commit to the reply frame at the driver; the table's unaccounted row is their sum (the driver's turn less the two ledger spans, at the mean)",
+          "Redis pools: each node's own arbor.redis.pool.waits and .timeouts (calls that waited for a connection and calls that gave up), the growth over the drive, and arbor.redis.pool.connections and .idle at its end, for the commands' pool and the blocking reads' (readers), read from each node's GET /v1/admin/metrics after the node's reflect tick sampled them (the tick is fired by the harness before the drive and after it, not by a timer); n/a where the stream store is not Redis",
+          "work notices: per node, handed = the node's own counter arbor.runtime.notices (one for every notice its dispatcher takes off the store's channel, by outcome), read from its GET /v1/admin/metrics; events = the sum of the counts of the node's notice events, a second figure, which can be fewer (the events' queue of 1,024 drops its oldest silently) and the report says where it is; both of the node's event windows are let hold 1000000 entries (Config.NodeEventsMaxLen; the default 500 would trim a run) so the event figure is whole, a view the node writes and reads nothing from: the node's behaviour is otherwise as before",
+          "work notices: each figure is a delta between a reading before the drive and one after it and its settle, each repeated until two consecutive readings agree (a reading flushes the node's counted run first); a notice in flight at a reading (sent, not yet taken) falls in the next window or in neither, so a few notices of difference at the edges are not drops",
+          "work notices: sent = the notifications a LISTEN connection of the harness's own, opened with the nodes' pool config before the drive, was sent on agent_work; the server sends every listener the same notifications, so a node's listener was sent the same count while its watch was never lost (assumed; a node whose work watch was lost, or opened more than once, is said not to be trusted in its line); the store's channel holds 256 notices and one is dropped silently when it is full",
+          "work notices: both nodes' watches are sent every notice on the database, whichever node hint it carries",
+          "outbox record: the server's autovacuum settings, unchanged by the test and as it reports them (SHOW): autovacuum = on, autovacuum_naptime = 1min, autovacuum_vacuum_threshold = 50, autovacuum_vacuum_scale_factor = 0.2, autovacuum_vacuum_insert_threshold = 1000, autovacuum_vacuum_insert_scale_factor = 0.2, autovacuum_analyze_threshold = 50, autovacuum_analyze_scale_factor = 0.1; outbox_event has no storage options of its own",
+          "model: the scripted provider (no network, no spend), answering one line at once",
+          "app: one agent answering in one model call, its wake policy lingering on nothing (the 'chat' preset's 300ms debounce after the first turn is a policy's wait, left out)",
+          "nodes in the driver's process (tests/load, an httptest server on each node's listener; the driver reaches them over loopback HTTP); exchanges recorded as artifacts (the default) in the memory artifact store",
+          "machine: m7g.2xlarge; go1.27.1, GOMAXPROCS 8"
+        ],
+        "opened": 200,
+        "open_seconds": 0.358092127,
+        "opens_per_sec": 558.5154906240092,
+        "open_ms": {
+          "n": 200,
+          "mean_ms": 70.84472290000001,
+          "p50_ms": 70.611104,
+          "p95_ms": 91.140854,
+          "p99_ms": 110.720388,
+          "max_ms": 113.071424
+        },
+        "open": {
+          "seconds": 0.897741827,
+          "node": {
+            "turns": 200,
+            "turns_by_exit": {
+              "final": 200
+            },
+            "steps": 200,
+            "commits": 200,
+            "claims": 200,
+            "step_ms": {
+              "n": 200,
+              "mean_ms": 8.561889999999998,
+              "p50_ms": 8.115942028985508,
+              "p95_ms": 24.25,
+              "p99_ms": 74.99999999999999
+            },
+            "commit_ms": {
+              "n": 200,
+              "mean_ms": 6.837160809999999,
+              "p50_ms": 4.127659574468085,
+              "p95_ms": 23.695652173913043,
+              "p99_ms": 43.75
+            },
+            "turn_ms": {
+              "n": 200,
+              "mean_ms": 9.758150185,
+              "p50_ms": 25.773195876288657,
+              "p95_ms": 48.96907216494845,
+              "p99_ms": 83.33333333333331
+            },
+            "llm_ms": {
+              "n": 0,
+              "mean_ms": 0,
+              "p50_ms": 0,
+              "p95_ms": 0,
+              "p99_ms": 0
+            }
+          },
+          "turns_per_sec": 222.7811983188347,
+          "steps_per_sec": 222.7811983188347,
+          "commits_per_sec": 222.7811983188347
+        },
+        "posts": 4000,
+        "posts_per_sec": 214.73917996303,
+        "post_ms": {
+          "n": 4000,
+          "mean_ms": 18.028510164500005,
+          "p50_ms": 16.207747,
+          "p95_ms": 35.998021,
+          "p99_ms": 97.6522,
+          "max_ms": 120.038901
+        },
+        "replies": 4000,
+        "timeouts": 0,
+        "replies_per_sec": 214.73917996303,
+        "turn_ms": {
+          "n": 4000,
+          "mean_ms": 823.9371318652511,
+          "p50_ms": 794.103705,
+          "p95_ms": 1157.728037,
+          "p99_ms": 1637.559268,
+          "max_ms": 2560.335977
+        },
+        "drive": {
+          "seconds": 18.627248184,
+          "node": {
+            "turns": 4000,
+            "turns_by_exit": {
+              "final": 4000
+            },
+            "steps": 8000,
+            "commits": 8000,
+            "claims": 0,
+            "step_ms": {
+              "n": 8000,
+              "mean_ms": 23.503615875000023,
+              "p50_ms": 22.09737827715356,
+              "p95_ms": 59.45121951219509,
+              "p99_ms": 91.97154471544717
+            },
+            "commit_ms": {
+              "n": 8000,
+              "mean_ms": 9.072788608875001,
+              "p50_ms": 8.41806908768822,
+              "p95_ms": 22.4931129476584,
+              "p99_ms": 24.6969696969697
+            },
+            "turn_ms": {
+              "n": 4000,
+              "mean_ms": 65.42091811550017,
+              "p50_ms": 71.64156626506025,
+              "p95_ms": 98.75,
+              "p99_ms": 198.71794871794867
+            },
+            "llm_ms": {
+              "n": 4000,
+              "mean_ms": 7.7026364800000025,
+              "p50_ms": 50,
+              "p95_ms": 95,
+              "p99_ms": 99
+            }
+          },
+          "turns_per_sec": 214.73917996303,
+          "steps_per_sec": 429.47835992606,
+          "commits_per_sec": 429.47835992606
+        },
+        "lag": {
+          "followers": 40,
+          "frames": 800,
+          "matched": 800,
+          "ms": {
+            "n": 800,
+            "mean_ms": 17.02050708750001,
+            "p50_ms": 16.258738,
+            "p95_ms": 26.469279,
+            "p99_ms": 34.588946,
+            "max_ms": 59.236176
+          }
+        }
+      },
+      "machine": "m7g.2xlarge",
+      "outbox": {
+        "start": {
+          "rows": 0,
+          "index_pages": {
+            "outbox_unpumped_agent_pos_idx": 1,
+            "outbox_unpumped_pos_idx": 1
+          }
+        },
+        "end": {
+          "rows": 4000,
+          "index_pages": {
+            "outbox_unpumped_agent_pos_idx": 5,
+            "outbox_unpumped_pos_idx": 12
+          }
+        },
+        "autovacuum": {
+          "autovacuum": "on",
+          "autovacuum_analyze_scale_factor": "0.1",
+          "autovacuum_analyze_threshold": "50",
+          "autovacuum_naptime": "1min",
+          "autovacuum_vacuum_insert_scale_factor": "0.2",
+          "autovacuum_vacuum_insert_threshold": "1000",
+          "autovacuum_vacuum_scale_factor": "0.2",
+          "autovacuum_vacuum_threshold": "50"
+        },
+        "table_options": ""
+      },
+      "notices": {
+        "nodes": [
+          {
+            "node": "node-one",
+            "sent": 4200,
+            "sent_by_node_hint": {
+              "": 4200
+            },
+            "handed": 3949,
+            "by_outcome": {
+              "linger_joined": 911,
+              "linger_started": 739,
+              "resident": 2299
+            },
+            "events_handed": 3949,
+            "events_by_outcome": {
+              "linger_joined": 911,
+              "linger_started": 739,
+              "resident": 2299
+            },
+            "resident_by_phase": {
+              "asking": 1898,
+              "idle_hold": 265,
+              "in_turn": 136
+            },
+            "dropped": 251,
+            "watch_opens": 1,
+            "watch_lost": 0,
+            "settled": true,
+            "events": {
+              "claim": 2583,
+              "poll": 1,
+              "pump": 2460,
+              "turn_final": 2583,
+              "turn_start": 2583
+            },
+            "poll_claimed": 0,
+            "residents_end": 123,
+            "lingering_end": 0,
+            "window_entries": 10211,
+            "window_cap": 1000000,
+            "max_residents": 256,
+            "idle_hibernate_ms": 300000,
+            "poll_interval_ms": 1000,
+            "lease_ttl_ms": 30000,
+            "verdict": "the Postgres watch dropped 251 of 4200 notices on node-one"
+          },
+          {
+            "node": "node-two",
+            "sent": 4200,
+            "sent_by_node_hint": {
+              "": 4200
+            },
+            "handed": 4200,
+            "by_outcome": {
+              "linger_joined": 725,
+              "linger_started": 1935,
+              "resident": 1540
+            },
+            "events_handed": 4200,
+            "events_by_outcome": {
+              "linger_joined": 725,
+              "linger_started": 1935,
+              "resident": 1540
+            },
+            "resident_by_phase": {
+              "asking": 1115,
+              "idle_hold": 415,
+              "in_turn": 10
+            },
+            "dropped": 0,
+            "watch_opens": 1,
+            "watch_lost": 0,
+            "settled": true,
+            "events": {
+              "claim": 1617,
+              "poll": 1,
+              "pump": 1540,
+              "turn_final": 1617,
+              "turn_start": 1617
+            },
+            "poll_claimed": 0,
+            "residents_end": 77,
+            "lingering_end": 0,
+            "window_entries": 6393,
+            "window_cap": 1000000,
+            "max_residents": 256,
+            "idle_hibernate_ms": 300000,
+            "poll_interval_ms": 1000,
+            "lease_ttl_ms": 30000,
+            "verdict": "the Postgres watch dropped none of 4200 notices on node-two"
+          }
+        ]
+      },
+      "sessions_found": 200,
+      "extra": {
+        "pg_pool": "Postgres pools: 2, one a node, each with MaxConns [4 4] as the pool reports it (LOAD_PG_POOL=4); the server's max_connections is 100 (current_setting, as SHOW reports it)",
+        "stream_store": "one real server on loopback (127.0.0.1) on the same machine as the nodes and the driver, valkey_version 7.2.15 (redis_version 7.2.4 as it reports itself), server mode standalone; persistence as the harness starts it (--save \"\" --appendonly no) and the server reports it: save=\"\", appendonly=\"no\": persistence off, no snapshots and no append-only file, nothing is written to disk"
+      },
+      "time": {
+        "turn_mean_ms": 65.42091811550017,
+        "rows": [
+          {
+            "name": "turn",
+            "metric": "arbor.runtime.turn.duration_seconds",
+            "n": 4000,
+            "mean_ms": 65.42091811550017,
+            "p50_ms": 71.64156626506025,
+            "p95_ms": 98.75,
+            "p99_ms": 198.71794871794867,
+            "sum_ms": 261683.6724620007,
+            "per_turn_ms": 65.42091811550017,
+            "share_of_turn": 1
+          },
+          {
+            "name": "model call",
+            "metric": "arbor.llm.latency_seconds",
+            "n": 4000,
+            "mean_ms": 7.7026364800000025,
+            "p50_ms": 50,
+            "p95_ms": 95,
+            "p99_ms": 99,
+            "sum_ms": 30810.54592000001,
+            "per_turn_ms": 7.7026364800000025,
+            "share_of_turn": 0.11773965731268174
+          },
+          {
+            "name": "commit",
+            "metric": "arbor.runtime.commit.duration_seconds",
+            "n": 8000,
+            "mean_ms": 9.072788608875001,
+            "p50_ms": 8.41806908768822,
+            "p95_ms": 22.4931129476584,
+            "p99_ms": 24.6969696969697,
+            "sum_ms": 72582.30887100002,
+            "per_turn_ms": 18.145577217750002,
+            "share_of_turn": 0.2773665937508568
+          },
+          {
+            "name": "step",
+            "metric": "arbor.runtime.step.duration_seconds",
+            "n": 8000,
+            "mean_ms": 23.503615875000023,
+            "p50_ms": 22.09737827715356,
+            "p95_ms": 59.45121951219509,
+            "p99_ms": 91.97154471544717,
+            "sum_ms": 188028.92700000017,
+            "per_turn_ms": 47.007231750000045,
+            "share_of_turn": 0.7185351888062639
+          },
+          {
+            "name": "rest of the turn (turn - model call - commit)",
+            "metric": "derived",
+            "n": 4000,
+            "mean_ms": 39.57270441775017,
+            "sum_ms": 158290.81767100067,
+            "per_turn_ms": 39.57270441775017,
+            "share_of_turn": 0.6048937489364615
+          },
+          {
+            "name": "outside the steps (turn - step)",
+            "metric": "derived",
+            "n": 4000,
+            "mean_ms": 18.41368636550013,
+            "sum_ms": 73654.74546200052,
+            "per_turn_ms": 18.41368636550013,
+            "share_of_turn": 0.2814648111937362
+          }
+        ],
+        "tool_calls": {
+          "n": 0,
+          "sum_ms": 0
+        }
+      },
+      "chain": {
+        "messages": 4000,
+        "consumed": 4000,
+        "unconsumed": 0,
+        "mid_turn": 0,
+        "shared_turn": 0,
+        "no_final_step": 0,
+        "wake_ms": {
+          "n": 4000,
+          "mean_ms": 787.9476135000015,
+          "p50_ms": 762.965,
+          "p95_ms": 1117.089,
+          "p99_ms": 1595.791,
+          "max_ms": 2521.843
+        },
+        "work_ms": {
+          "n": 4000,
+          "mean_ms": 9.346155250000013,
+          "p50_ms": 8.902,
+          "p95_ms": 13.704,
+          "p99_ms": 18.023,
+          "max_ms": 51.592
+        },
+        "wake_over_1s": 581,
+        "wake_over_10s": 0,
+        "wake_max_ms": 2521.843,
+        "post_ms": {
+          "n": 4000,
+          "mean_ms": 18.028510164500005,
+          "p50_ms": 16.207747,
+          "p95_ms": 35.998021,
+          "p99_ms": 97.6522,
+          "max_ms": 120.038901
+        },
+        "node_turn_ms": {
+          "n": 4000,
+          "mean_ms": 65.42091811550017,
+          "p50_ms": 71.64156626506025,
+          "p95_ms": 98.75,
+          "p99_ms": 198.71794871794867
+        },
+        "driver_turn_ms": {
+          "n": 4000,
+          "mean_ms": 823.9371318652511,
+          "p50_ms": 794.103705,
+          "p95_ms": 1157.728037,
+          "p99_ms": 1637.559268,
+          "max_ms": 2560.335977
+        },
+        "unaccounted_mean_ms": 26.643363115249624
+      },
+      "redis_pools": {
+        "nodes": [
+          {
+            "node": "node-one",
+            "pools": {
+              "commands": {
+                "waits": 0,
+                "timeouts": 0,
+                "connections": 12,
+                "idle": 12
+              },
+              "readers": {
+                "waits": 0,
+                "timeouts": 0,
+                "connections": 120,
+                "idle": 120
+              }
+            }
+          },
+          {
+            "node": "node-two",
+            "pools": {
+              "commands": {
+                "waits": 0,
+                "timeouts": 0,
+                "connections": 12,
+                "idle": 11
+              },
+              "readers": {
+                "waits": 0,
+                "timeouts": 0,
+                "connections": 120,
+                "idle": 120
+              }
+            }
+          }
+        ]
+      },
+      "pg_pools": [
+        {
+          "node": "node-one",
+          "acquires": 43399,
+          "empty_acquires": 40935,
+          "canceled_acquires": 0,
+          "acquire_ms": 198882.835356,
+          "empty_wait_ms": 198881.953356,
+          "open_at_end": 4,
+          "max": 4
+        },
+        {
+          "node": "node-two",
+          "acquires": 36992,
+          "empty_acquires": 28506,
+          "canceled_acquires": 0,
+          "acquire_ms": 139998.568228,
+          "empty_wait_ms": 139994.936311,
+          "open_at_end": 4,
+          "max": 4
+        }
+      ]
+    }
+  ]
+}

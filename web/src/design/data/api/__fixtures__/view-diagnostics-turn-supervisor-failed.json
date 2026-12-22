@@ -1,0 +1,41 @@
+{
+  "trace_id": "0528f25dcb43417adfd65a120c8040aa",
+  "spans": [
+    {
+      "span_id": "d80b1559a22e4ab7",
+      "name": "arbor.turn",
+      "start_ms": 0,
+      "duration_ms": 4,
+      "status": "error",
+      "attributes": {
+        "agent.definition_urn": "seed-supervisor:front:0.1.0-dev.1",
+        "agent.id": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+        "bundle.app": "seed-supervisor",
+        "bundle.release": "0.1.0-dev.1",
+        "bundle.revision": "2",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "participant.role": "user",
+        "session.id": "seed-supervisor.caa1c1d3-2b0d-4d15-bccf-75c5bbffbb57",
+        "session.ingress": "latest",
+        "session.kind": "live",
+        "session.label.arbor.ingress": "latest",
+        "turn.epoch": "5",
+        "turn.exit": "final"
+      }
+    },
+    {
+      "span_id": "ce9f0657e06bb9bb",
+      "parent_id": "d80b1559a22e4ab7",
+      "name": "arbor.kernel.deliver",
+      "start_ms": 4,
+      "duration_ms": 0,
+      "status": "unset",
+      "attributes": {
+        "agent.id": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+        "node.id": "Richards-MacBook-Pro.local-33985",
+        "session.id": "seed-supervisor.caa1c1d3-2b0d-4d15-bccf-75c5bbffbb57",
+        "session.kind": "live"
+      }
+    }
+  ]
+}

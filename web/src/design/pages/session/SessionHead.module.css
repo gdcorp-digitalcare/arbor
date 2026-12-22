@@ -1,0 +1,60 @@
+/* The session's title: the eyebrow --space-1 above the title row; the row wraps whole, its parts --space-3 apart. */
+.block { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); min-width: 0; }
+
+/*
+ * The head, on a grid of the Overview's band's proportions (2fr for the participants, three 1fr across the metrics,
+ * the band's gap), so the drawing's slot is the metrics' right two thirds, its right edge the band's. The title and
+ * the facts take the columns before it (the title row, the fact line, the labels, the action bar). The plate's slot
+ * is as tall as the text (stretched; never taller than --figure-head) and no wider than three times that, against the
+ * right edge; the plate lies over it, so the head is as tall as its text. The frame is the head's container, so every
+ * page that draws it steps it the same way.
+ */
+.frame { container: sessionhead / inline-size; min-width: 0; }
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "title title figure figure"
+    "facts facts figure figure";
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+  min-width: 0;
+}
+.titleBlock { grid-area: title; min-width: 0; }
+/* the action bar's place under the labels: the bar's own edge is flush with them (ActionBar is the box) */
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-3); }
+.headFacts { grid-area: facts; align-self: start; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.figure { grid-area: figure; align-self: stretch; justify-self: end; display: flex; width: min(100%, calc(var(--figure-head) * 3)); max-height: var(--figure-head); min-width: 0; overflow: hidden; }
+.confirm { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+/* a replay's origin in the fact line: the sentence's own face, a link by its underline on hover */
+.factLink { color: inherit; text-decoration: none; border-radius: var(--radius-control); }
+.factLink:hover { text-decoration: underline; }
+.factLink:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.labels { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-15); padding-top: var(--space-1); }
+
+/*
+ * A value's parts on one line, a middot between them, each wrapping whole. Every part carries its middot in a cell of
+ * --space-4 before it, and the inner line is pulled back by that cell under a clipping box, so the part that starts a
+ * line (the first, or one that wrapped) has its middot cut off.
+ */
+.parts { display: block; overflow: hidden; }
+.partsIn { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: var(--space-05); margin-inline-start: calc(var(--space-4) * -1); }
+.partsIn > *::before { content: "·"; display: inline-block; width: var(--space-4); text-align: center; color: var(--ink-mute); text-decoration: none; }
+
+/* At or under 1100: the head on three columns, the plate one wide. */
+@container sessionhead (max-width: 1100px) {
+  .head {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "title title figure"
+      "facts facts figure";
+  }
+}
+
+/* The rail a drawer (the shell at or under 768): the plate goes, the text takes the head's width. */
+@container shell (max-width: 768px) {
+  .head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "facts"; grid-template-rows: auto auto; }
+  .figure { display: none; }
+}

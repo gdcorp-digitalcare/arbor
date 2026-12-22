@@ -1,0 +1,108 @@
+/*
+ * Drawer: a child seen from its parent, a sheet at the right edge over a scrim,
+ * in one composition: the head (the kind, the title row, the tabs), the body's
+ * sections, the foot's verbs. The three share one inset (--space-5 inline).
+ */
+
+.root { position: fixed; inset: 0; z-index: 10; display: flex; justify-content: flex-end; }
+.scrim { position: absolute; inset: 0; background: var(--ink); opacity: var(--opacity-scrim); }
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(100%, var(--width-form));
+  height: 100%;
+  background: var(--paper);
+  border-inline-start: var(--border-1) solid var(--rule);
+  box-shadow: var(--shadow-modal);
+  outline: none;
+}
+
+/* The head: the eyebrow line (the kind; Open page and the close at the right), the title row, the tabs. */
+.head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  border-bottom: var(--border-1) solid var(--row-edge);
+  min-width: 0;
+}
+.eyebrow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--control-sm); }
+.actions { display: inline-flex; align-items: center; gap: var(--space-2); margin-inline-end: calc(-1 * var(--space-1)); }
+.titleRow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
+.title { min-width: 0; overflow-wrap: anywhere; }
+.tabs { display: flex; padding-top: var(--space-1); }
+.open {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.open:hover { text-decoration: underline; }
+.open:focus-visible, .close:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--border-1); }
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.close:hover { background: var(--paper-soft); color: var(--ink); }
+
+/* The body: the sections, spaced, not ruled; it scrolls between the head and the foot. */
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.section { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.sectionHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+
+/* the facts: label · value rows, the quiet definition list */
+.facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); align-items: baseline; }
+.facts > dd, .fact > dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fact { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
+
+/* the figures: small Figures in a row, unboxed */
+.figures { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-10); }
+
+/* a list: rows ruled between them, never above the first or under the last */
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.list > li { padding-block: var(--space-2); min-width: 0; }
+.list > li:first-child { padding-top: 0; }
+.list > li + li { border-top: var(--border-1) solid var(--row-edge); }
+
+/* a form around the body and the foot */
+.form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* The foot: the verbs, pinned to the bottom under the hairline. */
+.foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  padding: var(--space-4) var(--space-5);
+  border-top: var(--border-1) solid var(--row-edge);
+}
+.verbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.note { font-family: var(--font-sans); font-size: var(--text-xs); line-height: var(--leading-xs); color: var(--ink-mute); }
+
+@media (max-width: 768px) {
+  .panel { width: 100%; }
+}

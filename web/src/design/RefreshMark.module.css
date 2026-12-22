@@ -1,0 +1,42 @@
+/* The refresh indicator: a quiet button in the bar, the glyph and the words in the muted ink; a failure in the hazard's. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  box-sizing: border-box;
+  height: var(--control-sm);
+  padding-inline: var(--space-2);
+  border: var(--border-1) solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-mute);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mark:hover { background: var(--paper); color: var(--ink-soft); }
+.mark:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: calc(var(--border-2) * -1); }
+.failed { color: var(--warn-ink); }
+.failed:hover { color: var(--warn-ink); }
+
+.glyph { display: inline-flex; }
+/* one turn on each read (the glyph re-mounts with the read's time), and turning while a read is in flight */
+.turn { animation: turn 0.7s var(--ease) 1; }
+.spin { animation: turn 0.9s linear infinite; }
+@keyframes turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+/* Reduced motion: no turn; the words carry it. */
+@media (prefers-reduced-motion: reduce) {
+  .turn, .spin { animation: none; }
+}
+
+/* A phone's bar: the glyph alone (its words in its name and title). */
+@container shell (max-width: 520px) {
+  .words { display: none; }
+}

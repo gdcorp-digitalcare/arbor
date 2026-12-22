@@ -1,0 +1,14 @@
+SESSION activity-team.00000000-0000-4000-8000-000000000001   app activity-team   idle
+actors: front (agent), quiet (actor of front)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+front · activity 2 · 15:34:00 · 4 steps in 1 turn · 2 model calls, 1 tool call, 1412 tokens in, 9 out · $0 · replied
+  ▸ Read a message from a user: “fire and forget”
+
+    Asked the model → called spawn
+    Started quiet (`silent`) with the task “nothing”
+    Asked the model → replied · 0ms
+    ◂ 15:34:00 Replied “started quiet; it will report”
+  still expecting quiet
+
+2 bookkeeping activities hidden; --mechanics shows them

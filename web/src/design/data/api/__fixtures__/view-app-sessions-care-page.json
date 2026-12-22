@@ -1,0 +1,99 @@
+{
+  "as_of": "2026-11-09T17:06:19.991445-08:00",
+  "head": {
+    "env": "local",
+    "name": "care",
+    "state": "serving",
+    "live": {
+      "ingress": "latest",
+      "revision": 3,
+      "release": "0.1.0-dev.2"
+    },
+    "retention": {
+      "archive_after_days": 14
+    },
+    "since": "2026-11-09T22:25:13.46515Z"
+  },
+  "counts": {
+    "running": 0,
+    "idle": 3,
+    "waiting": 0,
+    "parked": 0,
+    "closed": 4,
+    "archived": 0,
+    "needs_me": 0
+  },
+  "facets": {
+    "ingresses": [
+      "latest"
+    ],
+    "revisions": [
+      2,
+      3
+    ],
+    "partitions": []
+  },
+  "placements": 1,
+  "total": 4,
+  "rows": [
+    {
+      "id": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "care",
+      "spent_micros": 392,
+      "budget_micros": 500000,
+      "steps": 11,
+      "created_at": "2026-11-09T22:40:23.713132Z",
+      "last_activity_at": "2026-11-09T22:40:43.516732Z",
+      "closed_at": "2026-11-09T22:40:43.516732Z"
+    },
+    {
+      "id": "care.9cb2d259-67e2-4f82-85e0-14f7fc926ee4",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "care",
+      "spent_micros": 913,
+      "budget_micros": 500000,
+      "steps": 20,
+      "created_at": "2026-11-09T22:28:06.695242Z",
+      "last_activity_at": "2026-11-10T00:59:24.54103Z",
+      "closed_at": "2026-11-10T00:59:24.54103Z"
+    }
+  ],
+  "next": {
+    "after": "care.9cb2d259-67e2-4f82-85e0-14f7fc926ee4"
+  }
+}

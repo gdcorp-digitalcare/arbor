@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "kind": "handout",
+      "name": "hall-map",
+      "scope": "session:fixtures.00000000-0000-4000-8000-000000000001",
+      "version": 1,
+      "ref": "art_c579ccacbaa6d1e0c619fb5f0676e93fdc0beabf83e9f965861b25a43b57f6a0",
+      "bytes": 41,
+      "mime": "text/markdown",
+      "created_by": "fixtures.00000000-0000-4000-8000-000000000002",
+      "session_id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "created_at": "2026-10-04T12:00:06Z"
+    }
+  ]
+}

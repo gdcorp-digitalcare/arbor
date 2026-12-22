@@ -1,0 +1,15 @@
+SESSION coding-e2e.00000000-0000-4000-8000-000000000001   app coding-e2e   idle
+actors: fixer (agent), repo (workspace of fixer)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+fixer · activity 2 · 15:34:00 · 0ms · 7 steps in 2 turns · 3 model calls, 2 tool calls, 11904 tokens in, 4 out · $0 · replied
+  ▸ Read a message from a user: “status?”
+
+    Asked the model → called spawn
+    Opened the workspace repo on `app` at `arbor/00000001/repo`
+    Asked the model → called ws_status · 0ms
+    Asked repo: status → “on arbor/00000001/repo at c0ffee00c0ff, the tree is clean” · 0ms
+    Asked the model → replied · 0ms
+    ◂ 15:34:00 Replied “clean”
+
+2 bookkeeping activities hidden; --mechanics shows them

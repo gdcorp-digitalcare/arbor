@@ -1,0 +1,107 @@
+{
+  "as_of": "2026-11-09T17:00:13.02775-08:00",
+  "head": {
+    "env": "local",
+    "name": "care",
+    "state": "serving",
+    "live": {
+      "ingress": "latest",
+      "revision": 3,
+      "release": "0.1.0-dev.2"
+    },
+    "revisions": 3
+  },
+  "window": "24h",
+  "ingresses": [
+    {
+      "name": "latest",
+      "kind": "http",
+      "public": true,
+      "system": true,
+      "target": {
+        "kind": "label",
+        "routes": [
+          {
+            "via": "latest",
+            "revision": 3,
+            "release": "0.1.0-dev.2"
+          }
+        ]
+      },
+      "entrances": {
+        "all": true,
+        "roots": [
+          {
+            "name": "front",
+            "kind": "agent",
+            "instanced": false,
+            "roles": [
+              {
+                "role": "user",
+                "admits": [
+                  "anonymous",
+                  "customer",
+                  "employee"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "traffic": {
+        "open": 3,
+        "opened_today": 1,
+        "steps_per_second": 0.15
+      },
+      "created": {
+        "at": "2026-11-09T22:20:58.020531Z",
+        "by": "arbor-node",
+        "to": {
+          "kind": "label",
+          "label": "latest"
+        }
+      },
+      "moved": {
+        "at": "2026-11-09T22:20:58.020531Z",
+        "by": "arbor-node",
+        "to": {
+          "kind": "label",
+          "label": "latest"
+        }
+      },
+      "log": [
+        {
+          "app": "care",
+          "name": "latest",
+          "seq": 1,
+          "before": null,
+          "after": {
+            "app": "care",
+            "name": "latest",
+            "target": {
+              "kind": "label",
+              "label": "latest"
+            },
+            "kind": "http",
+            "public": true,
+            "updated_by": "arbor-node",
+            "updated_at": "2026-11-09T14:20:58.020531-08:00"
+          },
+          "by": "arbor-node",
+          "at": "2026-11-09T22:20:58.020531Z"
+        }
+      ],
+      "schedules": []
+    }
+  ],
+  "roles": [
+    {
+      "role": "user",
+      "admits": [
+        "anonymous",
+        "customer",
+        "employee"
+      ]
+    }
+  ]
+}

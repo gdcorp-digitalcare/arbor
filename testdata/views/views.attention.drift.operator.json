@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-10-04T12:00:16Z",
+  "items": [
+    {
+      "kind": "tunable_drift",
+      "since": "2026-10-04T12:00:15Z",
+      "nodes": [
+        "node-arbortest"
+      ],
+      "key": "runtime.lease_ttl",
+      "value": "45s",
+      "set": true,
+      "by": "ops",
+      "values": {
+        "node-arbortest": "30s"
+      }
+    }
+  ]
+}

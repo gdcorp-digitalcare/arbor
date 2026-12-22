@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-11-09T14:32:58.67622-08:00",
+  "items": [
+    {
+      "kind": "node",
+      "since": "2026-11-09T14:20:58.158985-08:00",
+      "nodes": [
+        "Richards-MacBook-Pro.local-74718"
+      ],
+      "code": "dev_secret",
+      "reason": "managed identities are on with the development token secret: anyone can forge a token; set --secret (ARBOR_SECRET)"
+    }
+  ]
+}

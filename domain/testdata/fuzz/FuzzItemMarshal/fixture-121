@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Task from activity-team:front:0.1.0-dev.1: q3\"}],\"arbor\":{\"kind\":\"boot\",\"from\":\"activity-team.00000000-0000-4000-8000-000000000002\",\"seq\":14}}")

@@ -1,0 +1,11 @@
+[
+  {"id":"msg-001","type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"Hello, how can I help you?"}],"providerData":{}},
+  {"id":"msg-010","role":"assistant","status":"completed","content":[{"type":"output_text","text":"<event type=\"user_action\">{\"action\":\"clicked_button\",\"buttonId\":\"submit\"}</event>"}],"providerData":{}},
+  {"type":"message","role":"user","content":[{"type":"input_text","text":"I need help with my account"}],"providerData":{}},
+  {"type":"message","role":"user","content":[{"type":"input_image","image":"https://example.com/image.png"}],"providerData":{}},
+  {"role":"user","content":"plain string content"},
+  {"role":"system","content":"breadcrumb: user opened billing","_internalKind":"breadcrumb","messageType":"nav","data":{"page":"billing"}},
+  {"id":"msg-005","type":"function_call","name":"get_weather","callId":"action-001","status":"completed","arguments":"{\"location\":\"San Francisco\"}","providerData":{}},
+  {"id":"msg-007","type":"function_call_result","name":"calculator","callId":"tool-001","status":"completed","output":{"type":"text","text":"{\"answer\":3}"},"providerData":{}},
+  {"id":"msg-008","type":"function_call_result","name":"calculator","callId":"tool-001","status":"completed","output":{"type":"text","text":"[Error] {\"message\":\"Division by zero\"}"},"providerData":{}}
+]

@@ -1,0 +1,16 @@
+# The quality app's project file (docs/2026-10-10-design-application.md §3). Its defaults travel with every
+# build the node makes of it at boot, under what the environment and the operator set (the
+# console's changes are overrides and survive a restart). Operators and the platform only: the
+# quality module opens its grader's sessions and its simulated users' replays as the quality
+# service.
+defaults:
+  # The role map: the one role, user, which the two exposed roots (grader, user) admit, is
+  # held by employees and the platform.
+  role:
+    user: [employee, service]
+  app:
+    # $0.50 a session. The grader reads one moment and answers in two model calls, a few cents
+    # on a Sonnet-class model; a simulated user's replay is at most twenty short turns. The
+    # budget stops one that loops.
+    budget: { session_micros: 500000 }
+    lifetime: { idle: 1h }

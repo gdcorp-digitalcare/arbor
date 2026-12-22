@@ -1,0 +1,521 @@
+{
+  "as_of": "2026-11-09T14:36:56.544874-08:00",
+  "head": {
+    "id": "seed-supervisor.4da9ffa6-ddb5-4b2d-b3ea-957d2db023c7",
+    "app": "seed-supervisor",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-supervisor",
+    "status": "running",
+    "state": "parked",
+    "kind": "live",
+    "created_at": "2026-11-09T22:28:02.669706Z",
+    "elapsed_ms": 533875,
+    "last_activity_at": "2026-11-09T22:28:12.84096Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "spend": {
+    "spent_micros": 378,
+    "budget_micros": 100000,
+    "series": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      378,
+      378
+    ],
+    "mode": "normal",
+    "on_exhausted": "finish",
+    "cap_lines": [
+      {
+        "kind": "money",
+        "counter": "cost_micros",
+        "limit": 100000,
+        "used": 378,
+        "soft": 80000,
+        "wrap_up": 95000,
+        "thresholds": [
+          {
+            "at": 80000,
+            "action": "notify"
+          },
+          {
+            "at": 95000,
+            "action": "notify"
+          },
+          {
+            "at": 100000,
+            "action": "notify"
+          },
+          {
+            "at": 110001,
+            "action": "notify"
+          }
+        ]
+      }
+    ]
+  },
+  "steps": {
+    "count": 9,
+    "turn": {
+      "agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "actor": "supervisor",
+      "epoch": 2,
+      "step": 2,
+      "session_step": 9,
+      "receiving": false
+    }
+  },
+  "needs_me": [
+    {
+      "kind": "park",
+      "agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "actor": "front",
+      "reason": "max_retries",
+      "error": "crashed 3 times; no retries left (lifetime.max_retries = 3)",
+      "step": 1,
+      "at": "2026-11-09T22:28:04.79733Z",
+      "routes": {
+        "caps": "caps.set",
+        "unpark": "agent.unpark"
+      }
+    }
+  ],
+  "errors": {
+    "count": 3,
+    "since": "2026-11-09T22:28:02.669706Z"
+  },
+  "participants": [
+    {
+      "id": "p1",
+      "subject": "customer-dk",
+      "audience": "customer",
+      "role": "user",
+      "joined_at": "2026-11-09T14:28:02.669706-08:00",
+      "last_active_at": "2026-11-09T22:28:02.675976Z"
+    }
+  ],
+  "actors": [
+    {
+      "id": "seed-supervisor.147d3a86-5cb7-4f80-ae99-92a210d9c80c",
+      "name": "watcher",
+      "definition": "watcher",
+      "kind": "agent",
+      "instanced": false,
+      "status": "running",
+      "receiving": false,
+      "epoch": 1,
+      "spend": {
+        "own_micros": 0,
+        "inclusive_micros": 0,
+        "calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "steps": 1
+      },
+      "last": {
+        "session_step": 2,
+        "at": "2026-11-09T22:28:02.687235Z"
+      },
+      "traffic": {
+        "sent": 0,
+        "received": 1
+      },
+      "created_at": "2026-11-09T22:28:02.669706Z",
+      "last_turn_at": "2026-11-09T22:28:02.687235Z"
+    },
+    {
+      "id": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "name": "supervisor",
+      "definition": "supervisor",
+      "kind": "agent",
+      "instanced": false,
+      "status": "running",
+      "receiving": false,
+      "epoch": 2,
+      "spend": {
+        "own_micros": 378,
+        "inclusive_micros": 378,
+        "calls": 5,
+        "tokens_in": 2347,
+        "tokens_out": 769,
+        "steps": 3
+      },
+      "last": {
+        "session_step": 9,
+        "at": "2026-11-09T22:28:12.84096Z"
+      },
+      "traffic": {
+        "sent": 0,
+        "received": 5
+      },
+      "created_at": "2026-11-09T22:28:02.669706Z",
+      "last_turn_at": "2026-11-09T22:28:12.84096Z"
+    },
+    {
+      "id": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "name": "front",
+      "definition": "front",
+      "kind": "agent",
+      "instanced": false,
+      "status": "parked",
+      "receiving": false,
+      "epoch": 5,
+      "needs": "park",
+      "says": {
+        "status": "parked"
+      },
+      "spend": {
+        "own_micros": 0,
+        "inclusive_micros": 0,
+        "calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "steps": 5
+      },
+      "last": {
+        "session_step": 7,
+        "at": "2026-11-09T22:28:04.79733Z"
+      },
+      "traffic": {
+        "sent": 4,
+        "received": 3
+      },
+      "created_at": "2026-11-09T22:28:02.669706Z",
+      "last_turn_at": "2026-11-09T22:28:04.79733Z"
+    }
+  ],
+  "activity": [
+    {
+      "pos": 590,
+      "at": "2026-11-09T22:28:12.84096Z",
+      "entry": "event",
+      "kind": "supervisor.diagnosis",
+      "from_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 589,
+      "at": "2026-11-09T22:28:12.84096Z",
+      "entry": "event",
+      "kind": "supervisor.diagnosis",
+      "from_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 588,
+      "at": "2026-11-09T22:28:12.84096Z",
+      "entry": "event",
+      "kind": "supervisor.diagnosis",
+      "from_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 587,
+      "at": "2026-11-09T22:28:12.84096Z",
+      "entry": "event",
+      "kind": "supervisor.diagnosis",
+      "from_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 586,
+      "at": "2026-11-09T22:28:12.84096Z",
+      "entry": "step",
+      "from_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2,
+      "step": 2,
+      "session_step": 9,
+      "final": true
+    },
+    {
+      "pos": 585,
+      "at": "2026-11-09T22:28:12.838328Z",
+      "entry": "step",
+      "from_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2,
+      "step": 1,
+      "session_step": 8,
+      "cost_micros": 378
+    },
+    {
+      "pos": 584,
+      "at": "2026-11-09T22:28:12.838328Z",
+      "entry": "processed",
+      "kind": "park",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 583,
+      "at": "2026-11-09T22:28:12.838328Z",
+      "entry": "processed",
+      "kind": "turn_crashed",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 582,
+      "at": "2026-11-09T22:28:12.838328Z",
+      "entry": "processed",
+      "kind": "turn_crashed",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 581,
+      "at": "2026-11-09T22:28:12.838328Z",
+      "entry": "processed",
+      "kind": "turn_crashed",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 497,
+      "at": "2026-11-09T22:28:04.79733Z",
+      "entry": "message",
+      "kind": "park",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 496,
+      "at": "2026-11-09T22:28:04.79733Z",
+      "entry": "event",
+      "kind": "park",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 5,
+      "mark": "park"
+    },
+    {
+      "pos": 495,
+      "at": "2026-11-09T22:28:04.79733Z",
+      "entry": "outbox",
+      "kind": "error",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 5
+    },
+    {
+      "pos": 494,
+      "at": "2026-11-09T22:28:04.79733Z",
+      "entry": "step",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 5,
+      "step": 1,
+      "session_step": 7,
+      "final": true
+    },
+    {
+      "pos": 493,
+      "at": "2026-11-09T22:28:04.79733Z",
+      "entry": "processed",
+      "kind": "user_msg",
+      "to_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 5
+    },
+    {
+      "pos": 492,
+      "at": "2026-11-09T22:28:04.79733Z",
+      "entry": "processed",
+      "kind": "user_msg",
+      "to_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 5
+    },
+    {
+      "pos": 491,
+      "at": "2026-11-09T22:28:03.798106Z",
+      "entry": "message",
+      "kind": "turn_crashed",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 490,
+      "at": "2026-11-09T22:28:03.798106Z",
+      "entry": "event",
+      "kind": "turn_crashed",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 4,
+      "mark": "failed"
+    },
+    {
+      "pos": 489,
+      "at": "2026-11-09T22:28:03.798106Z",
+      "entry": "step",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 4,
+      "step": 1,
+      "session_step": 6
+    },
+    {
+      "pos": 485,
+      "at": "2026-11-09T22:28:02.79611Z",
+      "entry": "message",
+      "kind": "turn_crashed",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 484,
+      "at": "2026-11-09T22:28:02.79611Z",
+      "entry": "event",
+      "kind": "turn_crashed",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 3,
+      "mark": "failed"
+    },
+    {
+      "pos": 483,
+      "at": "2026-11-09T22:28:02.79611Z",
+      "entry": "step",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 3,
+      "step": 1,
+      "session_step": 5
+    },
+    {
+      "pos": 482,
+      "at": "2026-11-09T22:28:02.692122Z",
+      "entry": "message",
+      "kind": "turn_crashed",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 2
+    },
+    {
+      "pos": 481,
+      "at": "2026-11-09T22:28:02.692122Z",
+      "entry": "event",
+      "kind": "turn_crashed",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 2,
+      "mark": "failed"
+    },
+    {
+      "pos": 480,
+      "at": "2026-11-09T22:28:02.692122Z",
+      "entry": "step",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 2,
+      "step": 1,
+      "session_step": 4
+    },
+    {
+      "pos": 479,
+      "at": "2026-11-09T22:28:02.687309Z",
+      "entry": "step",
+      "from_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 3,
+      "final": true
+    },
+    {
+      "pos": 478,
+      "at": "2026-11-09T22:28:02.687309Z",
+      "entry": "processed",
+      "kind": "boot",
+      "to_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 1
+    },
+    {
+      "pos": 477,
+      "at": "2026-11-09T22:28:02.687235Z",
+      "entry": "step",
+      "from_agent": "seed-supervisor.147d3a86-5cb7-4f80-ae99-92a210d9c80c",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 2,
+      "final": true
+    },
+    {
+      "pos": 476,
+      "at": "2026-11-09T22:28:02.687235Z",
+      "entry": "processed",
+      "kind": "boot",
+      "to_agent": "seed-supervisor.147d3a86-5cb7-4f80-ae99-92a210d9c80c",
+      "epoch": 1
+    },
+    {
+      "pos": 475,
+      "at": "2026-11-09T22:28:02.687235Z",
+      "entry": "step",
+      "from_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 1,
+      "final": true
+    },
+    {
+      "pos": 474,
+      "at": "2026-11-09T22:28:02.687235Z",
+      "entry": "processed",
+      "kind": "boot",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 1
+    },
+    {
+      "pos": 473,
+      "at": "2026-11-09T22:28:02.675976Z",
+      "entry": "message",
+      "kind": "user_msg",
+      "to_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 5
+    },
+    {
+      "pos": 472,
+      "at": "2026-11-09T22:28:02.673082Z",
+      "entry": "message",
+      "kind": "user_msg",
+      "to_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 5
+    },
+    {
+      "pos": 471,
+      "at": "2026-11-09T22:28:02.669706Z",
+      "entry": "event",
+      "kind": "participant_joined"
+    },
+    {
+      "pos": 470,
+      "at": "2026-11-09T22:28:02.669706Z",
+      "entry": "message",
+      "kind": "boot",
+      "to_agent": "seed-supervisor.1cfa60e6-0b9c-47a4-90c2-8ab63cd6d9b6",
+      "epoch": 1
+    },
+    {
+      "pos": 469,
+      "at": "2026-11-09T22:28:02.669706Z",
+      "entry": "message",
+      "kind": "boot",
+      "to_agent": "seed-supervisor.147d3a86-5cb7-4f80-ae99-92a210d9c80c",
+      "epoch": 1
+    },
+    {
+      "pos": 468,
+      "at": "2026-11-09T22:28:02.669706Z",
+      "entry": "message",
+      "kind": "boot",
+      "to_agent": "seed-supervisor.6682c6a1-4d21-4038-8272-e0d3e7d3d5a2",
+      "epoch": 1
+    }
+  ]
+}

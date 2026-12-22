@@ -1,0 +1,296 @@
+/* The Collapsing rail shell: a top line (the ⌘K trigger over the rails, the breadcrumb over the body), the rails, the body, the palette over them. */
+
+.shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: var(--control-lg) auto;
+  grid-template-areas:
+    "trigger crumbs"
+    "rails body";
+  min-height: calc(var(--space-24) * 5);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* The ⌘K trigger: as wide as the rails together, at the top of them. */
+.trigger {
+  grid-area: trigger;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-2);
+  background: var(--paper-soft);
+  border-bottom: var(--border-1) solid var(--rule);
+  border-inline-end: var(--border-1) solid var(--rule);
+}
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  height: var(--control-sm);
+  padding-inline: var(--space-2);
+  border: var(--border-1) solid var(--input-edge);
+  border-radius: var(--radius-control);
+  background: var(--input-surface);
+  color: var(--ink-mute);
+  font: inherit;
+  cursor: pointer;
+}
+.search:hover { border-color: var(--rule-strong); }
+.search:focus-visible { outline: var(--border-2) solid var(--accent); outline-offset: var(--space-05); }
+.search-text { flex: 1; text-align: start; }
+.pressed { border-color: var(--rule-strong); background: var(--paper); }
+.kbd {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-2xs);
+  color: var(--ink-mute);
+  padding: 0 var(--space-1);
+  border: var(--border-1) solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+}
+
+/* The breadcrumb over the body: the way up, spelled out. */
+.crumbs {
+  grid-area: crumbs;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-inline: var(--space-6);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.crumb-list { display: flex; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.crumb { position: relative; display: flex; align-items: center; gap: var(--space-1); }
+.sep { display: inline-flex; color: var(--ink-mute); }
+.crumb-link { color: var(--ink-soft); text-decoration: none; }
+.crumb-link:hover { color: var(--ink); }
+.crumb-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-sm);
+  padding-inline: var(--space-15);
+  border: var(--border-1) solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink-mute);
+  font: inherit;
+  cursor: pointer;
+}
+.crumb-button:hover, .open { border-color: var(--rule); background: var(--paper-soft); }
+
+/* The apps switcher, dropping from its segment. */
+.menu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-1));
+  left: var(--space-4);
+  min-width: calc(var(--space-24) * 2 + var(--space-16));
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: var(--border-1) solid var(--panel-edge);
+  border-radius: var(--radius-surface);
+  background: var(--paper-float);
+  box-shadow: var(--shadow-float);
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+}
+.option:hover { background: var(--paper-soft); }
+.chosen, .chosen:hover { background: var(--accent-soft); }
+.tick { display: inline-flex; width: var(--icon-xs); color: var(--accent-ink); }
+.option-hint { margin-inline-start: auto; }
+
+/* The rails: one per level descended through. */
+.rails { grid-area: rails; display: flex; min-height: 0; }
+.rail {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-inline-end: var(--border-1) solid var(--rule);
+}
+
+/* A parent level, collapsed. */
+.narrow {
+  width: var(--control-lg);
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  background: var(--paper-soft);
+}
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border: var(--border-1) solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  text-decoration: none;
+}
+.mark:hover { border-color: var(--ink-mute); }
+.mark-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-05);
+  margin: 0;
+  padding: var(--space-1) 0 0;
+  list-style: none;
+  border-top: var(--border-1) solid var(--rule);
+}
+.nav-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-control);
+  color: var(--ink-mute);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  text-decoration: none;
+}
+.nav-mark:hover { background: var(--paper); color: var(--ink); }
+/* The item on the path down: filled with paper and inked, never the accent. */
+.path { background: var(--paper); color: var(--ink); font-weight: var(--weight-heavy); box-shadow: inset 0 0 0 var(--border-1) var(--rule); }
+.vertical {
+  margin-top: var(--space-2);
+  writing-mode: vertical-rl;
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-transform);
+  font-weight: var(--label-weight);
+  color: var(--ink-mute);
+  white-space: nowrap;
+}
+.initial {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-full);
+  border: var(--border-1) solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+}
+
+/* The current level, expanded. */
+.wide {
+  width: calc(var(--space-24) * 2 + var(--space-8));
+  background: var(--paper);
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-05);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-1) solid var(--rule);
+}
+.title {
+  font-family: var(--font-title);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-heavy);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav-list { margin: 0; padding: var(--space-2) 0; list-style: none; }
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--control-sm);
+  padding-inline: var(--space-4);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.item:hover { background: var(--paper-soft); color: var(--ink); }
+.current, .current:hover { background: var(--accent-soft); color: var(--accent-ink); font-weight: var(--weight-medium); }
+.current::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--border-2);
+  background: var(--accent);
+}
+.vitals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: auto 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-1) solid var(--rule);
+}
+.vital { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.vital dd { margin: 0; }
+.you {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-05);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-1) solid var(--rule);
+  background: var(--paper-soft);
+}
+
+/* The body the shell frames. */
+.body { grid-area: body; min-width: 0; padding: var(--space-6); }
+
+/* The palette, floating over the body from the wide rail's left edge (two narrow rails in), below the wide rail's head so what it is scoped to stays in view. */
+.tall { min-height: calc(var(--space-24) * 6); }
+.palette {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--control-lg) + var(--space-24) - var(--space-4));
+  left: calc(var(--control-lg) * 2 + var(--space-2));
+  width: calc(var(--space-24) * 7);
+  display: flex;
+  flex-direction: column;
+  border: var(--border-1) solid var(--panel-edge);
+  border-radius: var(--radius-surface);
+  background: var(--paper-float);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+.palette-input { padding: var(--space-3); border-bottom: var(--border-1) solid var(--rule); }
+.group { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-3) var(--space-1); }
+.rows { margin: 0; padding: 0; list-style: none; }
+.prow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-md);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+}
+.prow:hover { background: var(--paper-soft); }
+.selection, .selection:hover { background: var(--accent-soft); }
+.kind { width: var(--space-16); flex: none; }
+.phint { margin-inline-start: auto; }
+.command { display: flex; align-items: baseline; gap: var(--space-2); flex: none; }
+.cli { display: flex; align-items: center; gap: var(--space-1); min-width: 0; margin-inline-start: auto; }
+.palette-foot { padding: var(--space-2) var(--space-3); border-top: var(--border-1) solid var(--rule); background: var(--paper-soft); }

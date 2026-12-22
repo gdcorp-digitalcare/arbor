@@ -1,0 +1,130 @@
+{
+  "env": "local",
+  "head": {
+    "id": "5e91979f-3df4-4d91-b2c8-16cbbd3bd014",
+    "owner": {
+      "kind": "benchmark",
+      "id": "care-basics"
+    },
+    "status": "done",
+    "created_at": "2026-11-09T22:41:27.302532Z",
+    "created_by": "richard",
+    "started_at": "2026-11-09T22:41:27.303302Z",
+    "started_by": "richard",
+    "done_at": "2026-11-09T22:42:05.8943Z",
+    "progress": {
+      "cells": 4,
+      "done": 4,
+      "failed": 2
+    },
+    "evals": {
+      "closes-cleanly": 1,
+      "helpful-reply": 1,
+      "polite-first": 1
+    },
+    "cost_micros": 4404
+  },
+  "cases": [
+    "a34f2999-88bd-4028-873f-b36ec17d9ca3",
+    "e081ced0-95ef-45f3-8358-23affbf00420"
+  ],
+  "arms": [
+    {
+      "name": "r1",
+      "revision": 1
+    },
+    {
+      "name": "r2",
+      "revision": 2
+    }
+  ],
+  "cells": [
+    {
+      "case": "a34f2999-88bd-4028-873f-b36ec17d9ca3",
+      "arm": "r1",
+      "state": "done",
+      "failed": true,
+      "grades": [],
+      "unfired": [],
+      "end_reason": "req.invalid.settings: app settings do not satisfy what the bundle reads at runtime",
+      "cost_micros": 0
+    },
+    {
+      "case": "a34f2999-88bd-4028-873f-b36ec17d9ca3",
+      "arm": "r2",
+      "state": "done",
+      "grades": [
+        {
+          "eval": "helpful-reply",
+          "value": 1,
+          "from": 891
+        },
+        {
+          "eval": "helpful-reply",
+          "value": 1,
+          "from": 909
+        }
+      ],
+      "unfired": [],
+      "until": "met",
+      "end_reason": "until",
+      "cost_micros": 1650
+    },
+    {
+      "case": "e081ced0-95ef-45f3-8358-23affbf00420",
+      "arm": "r1",
+      "state": "done",
+      "failed": true,
+      "grades": [],
+      "unfired": [],
+      "end_reason": "req.invalid.settings: app settings do not satisfy what the bundle reads at runtime",
+      "cost_micros": 0
+    },
+    {
+      "case": "e081ced0-95ef-45f3-8358-23affbf00420",
+      "arm": "r2",
+      "state": "done",
+      "grades": [
+        {
+          "eval": "helpful-reply",
+          "value": 1,
+          "from": 920
+        },
+        {
+          "eval": "helpful-reply",
+          "value": 0,
+          "from": 957
+        }
+      ],
+      "unfired": [],
+      "until": "met",
+      "end_reason": "until",
+      "cost_micros": 2754
+    }
+  ],
+  "footer": {
+    "owner": "benchmark",
+    "arms": [
+      {
+        "arm": "r1",
+        "revision": 1,
+        "baseline": true,
+        "cost_micros": 0
+      },
+      {
+        "arm": "r2",
+        "revision": 2,
+        "score": {
+          "mean": 0.75,
+          "n": 4
+        },
+        "band": "acceptable",
+        "cost_micros": 4404
+      }
+    ],
+    "bands": {
+      "good": 0.8,
+      "acceptable": 0.6
+    }
+  }
+}

@@ -1,0 +1,773 @@
+{
+  "as_of": "2026-11-09T17:00:13.000131-08:00",
+  "head": {
+    "name": "local",
+    "version": "v0.1.1-0.20261110005707-98ca64301aef",
+    "health": "healthy"
+  },
+  "nodes": [
+    {
+      "id": "Richards-MacBook-Pro.local-33985",
+      "state": "up",
+      "version": {
+        "version": "v0.1.1-0.20261110005707-98ca64301aef",
+        "commit": "98ca64301aefd93c18d8a5e52ebfd3b50e5892fb",
+        "built_at": "2026-11-10T00:57:07Z",
+        "provider": "env"
+      },
+      "hostname": "Richards-MacBook-Pro.local",
+      "started_at": "2026-11-09T16:57:54.463426-08:00",
+      "seen": "2026-11-09T17:00:12.520289-08:00",
+      "residents": {
+        "turn": 0,
+        "idle": 13,
+        "held": 0
+      },
+      "claims": 13,
+      "sessions": 7,
+      "placements": [
+        "care",
+        "seed-echo",
+        "seed-held-calls",
+        "seed-instances",
+        "seed-labels",
+        "seed-supervisor",
+        "seed-team"
+      ],
+      "process": {
+        "cpu": 0.01480721,
+        "max_rss_bytes": 101105664,
+        "heap_bytes": 88871248,
+        "goroutines": 56
+      },
+      "storage": [
+        {
+          "kind": "blobs",
+          "backend": "localfs",
+          "bytes": 669076
+        },
+        {
+          "kind": "database",
+          "backend": "sqlite",
+          "bytes": 12992568
+        }
+      ],
+      "stores": [
+        {
+          "kind": "coordination",
+          "backend": "sqlite",
+          "reachable": true,
+          "since": "2026-11-09T16:57:54.466856-08:00",
+          "errors": 0,
+          "checked_at": "2026-11-09T17:00:12.52009-08:00"
+        },
+        {
+          "kind": "ephemeral",
+          "backend": "memory",
+          "reachable": true,
+          "since": "2026-11-09T16:57:54.466856-08:00",
+          "errors": 0,
+          "checked_at": "2026-11-09T17:00:12.52009-08:00"
+        },
+        {
+          "kind": "artifact",
+          "backend": "localfs",
+          "reachable": true,
+          "since": "2026-11-09T16:57:54.466856-08:00",
+          "errors": 0,
+          "checked_at": "2026-11-09T17:00:12.52009-08:00"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "dev_secret",
+          "reason": "managed identities are on with the development token secret: anyone can forge a token; set --secret (ARBOR_SECRET)",
+          "since": "2026-11-09T16:57:54.463426-08:00"
+        }
+      ],
+      "circuits": [],
+      "steps_per_second": 0.2566666666666666,
+      "leases_lost_1h": 17
+    }
+  ],
+  "stores": [
+    {
+      "kind": "coordination",
+      "backend": "sqlite",
+      "reachable": true,
+      "since": "2026-11-09T16:57:54.466856-08:00",
+      "bytes": 12992568
+    },
+    {
+      "kind": "ephemeral",
+      "backend": "memory",
+      "reachable": true,
+      "since": "2026-11-09T16:57:54.466856-08:00"
+    },
+    {
+      "kind": "artifact",
+      "backend": "localfs",
+      "reachable": true,
+      "since": "2026-11-09T16:57:54.466856-08:00",
+      "bytes": 669076
+    }
+  ],
+  "placements": [
+    {
+      "name": "care",
+      "sessions": 1,
+      "apps": [
+        "care"
+      ],
+      "nodes": [
+        "Richards-MacBook-Pro.local-33985"
+      ]
+    },
+    {
+      "name": "seed-echo",
+      "sessions": 1,
+      "apps": [
+        "seed-echo"
+      ],
+      "nodes": [
+        "Richards-MacBook-Pro.local-33985"
+      ]
+    },
+    {
+      "name": "seed-held-calls",
+      "sessions": 1,
+      "apps": [
+        "seed-held-calls"
+      ],
+      "nodes": [
+        "Richards-MacBook-Pro.local-33985"
+      ]
+    },
+    {
+      "name": "seed-instances",
+      "sessions": 1,
+      "apps": [
+        "seed-instances"
+      ],
+      "nodes": [
+        "Richards-MacBook-Pro.local-33985"
+      ]
+    },
+    {
+      "name": "seed-labels",
+      "sessions": 1,
+      "apps": [
+        "seed-labels"
+      ],
+      "nodes": [
+        "Richards-MacBook-Pro.local-33985"
+      ]
+    },
+    {
+      "name": "seed-supervisor",
+      "sessions": 1,
+      "apps": [
+        "seed-supervisor"
+      ],
+      "nodes": [
+        "Richards-MacBook-Pro.local-33985"
+      ]
+    },
+    {
+      "name": "seed-team",
+      "sessions": 1,
+      "apps": [
+        "seed-team"
+      ],
+      "nodes": [
+        "Richards-MacBook-Pro.local-33985"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "1794272407559-0",
+      "at": "2026-11-10T01:00:07.55946Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "poll",
+      "fields": {
+        "idle_ticks": "11"
+      }
+    },
+    {
+      "id": "1794272404481-1",
+      "at": "2026-11-10T01:00:04.481788Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "lease_lost",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272404481-0",
+      "at": "2026-11-10T01:00:04.481366Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "lease_lost",
+      "fields": {
+        "agent.id": "arbor-quality.01b4216e-cfed-466e-88d1-08fc6dae76b5",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272404480-0",
+      "at": "2026-11-10T01:00:04.480968Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "lease_lost",
+      "fields": {
+        "agent.id": "arbor-quality.4463afc4-ec1c-4fce-abbb-dbf1c3d816ab",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272404479-0",
+      "at": "2026-11-10T01:00:04.479731Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "lease_lost",
+      "fields": {
+        "agent.id": "arbor-quality.633f9c70-9fd4-41c1-9d47-d1a81c26d368",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272403335-0",
+      "at": "2026-11-10T01:00:03.335022Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "arbor-quality.4463afc4-ec1c-4fce-abbb-dbf1c3d816ab",
+        "exit": "final",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "steps": "1",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272403334-1",
+      "at": "2026-11-10T01:00:03.334887Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "exit": "final",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "steps": "1",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272403334-0",
+      "at": "2026-11-10T01:00:03.334483Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "pump",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "events": "1",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f"
+      }
+    },
+    {
+      "id": "1794272403329-2",
+      "at": "2026-11-10T01:00:03.329371Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "arbor-quality.4463afc4-ec1c-4fce-abbb-dbf1c3d816ab",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272403329-1",
+      "at": "2026-11-10T01:00:03.329347Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "arbor-quality.4463afc4-ec1c-4fce-abbb-dbf1c3d816ab",
+        "due": "1",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272403329-0",
+      "at": "2026-11-10T01:00:03.32904Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272403328-0",
+      "at": "2026-11-10T01:00:03.328969Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "due": "1",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272402954-1",
+      "at": "2026-11-10T01:00:02.954297Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "exit": "final",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "steps": "4",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272402954-0",
+      "at": "2026-11-10T01:00:02.954222Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "pump",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "events": "1",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f"
+      }
+    },
+    {
+      "id": "1794272399314-3",
+      "at": "2026-11-10T00:59:59.314544Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272399314-2",
+      "at": "2026-11-10T00:59:59.314525Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "due": "1",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272399314-1",
+      "at": "2026-11-10T00:59:59.314131Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "arbor-quality.4463afc4-ec1c-4fce-abbb-dbf1c3d816ab",
+        "exit": "final",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "steps": "1",
+        "turn.epoch": "1"
+      }
+    },
+    {
+      "id": "1794272399314-0",
+      "at": "2026-11-10T00:59:59.31407Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "exit": "final",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "steps": "1",
+        "turn.epoch": "1"
+      }
+    },
+    {
+      "id": "1794272399310-3",
+      "at": "2026-11-10T00:59:59.310855Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "arbor-quality.4463afc4-ec1c-4fce-abbb-dbf1c3d816ab",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "1"
+      }
+    },
+    {
+      "id": "1794272399310-2",
+      "at": "2026-11-10T00:59:59.310827Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "arbor-quality.4463afc4-ec1c-4fce-abbb-dbf1c3d816ab",
+        "due": "1",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "1"
+      }
+    },
+    {
+      "id": "1794272399310-1",
+      "at": "2026-11-10T00:59:59.310568Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "1"
+      }
+    },
+    {
+      "id": "1794272399310-0",
+      "at": "2026-11-10T00:59:59.310473Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "arbor-quality.f928e1f0-b462-4625-a1b1-272c25ad35c5",
+        "due": "2",
+        "session.id": "arbor-quality.1723564e-ec8e-4584-885d-3b6a1e41bb6f",
+        "turn.epoch": "1"
+      }
+    },
+    {
+      "id": "1794272397187-1",
+      "at": "2026-11-10T00:59:57.187242Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "arbor-quality.633f9c70-9fd4-41c1-9d47-d1a81c26d368",
+        "exit": "final",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "steps": "1",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272397187-0",
+      "at": "2026-11-10T00:59:57.18706Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "pump",
+      "fields": {
+        "agent.id": "arbor-quality.633f9c70-9fd4-41c1-9d47-d1a81c26d368",
+        "events": "1",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481"
+      }
+    },
+    {
+      "id": "1794272397182-1",
+      "at": "2026-11-10T00:59:57.182396Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "arbor-quality.633f9c70-9fd4-41c1-9d47-d1a81c26d368",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272397182-0",
+      "at": "2026-11-10T00:59:57.182315Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "arbor-quality.633f9c70-9fd4-41c1-9d47-d1a81c26d368",
+        "due": "1",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272397116-0",
+      "at": "2026-11-10T00:59:57.116272Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "arbor-quality.01b4216e-cfed-466e-88d1-08fc6dae76b5",
+        "exit": "final",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "steps": "1",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272397112-0",
+      "at": "2026-11-10T00:59:57.112025Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "arbor-quality.01b4216e-cfed-466e-88d1-08fc6dae76b5",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272397111-0",
+      "at": "2026-11-10T00:59:57.111961Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "arbor-quality.01b4216e-cfed-466e-88d1-08fc6dae76b5",
+        "due": "1",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272396809-1",
+      "at": "2026-11-10T00:59:56.809055Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "hibernate",
+      "fields": {
+        "agent.id": "arbor-quality.633f9c70-9fd4-41c1-9d47-d1a81c26d368",
+        "idle_for": "0s",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272396809-0",
+      "at": "2026-11-10T00:59:56.809053Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "poll",
+      "fields": {
+        "idle_ticks": "2"
+      }
+    },
+    {
+      "id": "1794272396808-1",
+      "at": "2026-11-10T00:59:56.808661Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "arbor-quality.633f9c70-9fd4-41c1-9d47-d1a81c26d368",
+        "exit": "final",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481",
+        "steps": "6",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272396808-0",
+      "at": "2026-11-10T00:59:56.80858Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "pump",
+      "fields": {
+        "agent.id": "arbor-quality.633f9c70-9fd4-41c1-9d47-d1a81c26d368",
+        "events": "1",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481"
+      }
+    },
+    {
+      "id": "1794272394548-0",
+      "at": "2026-11-10T00:59:54.548107Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "poll",
+      "fields": {
+        "idle_ticks": "11"
+      }
+    },
+    {
+      "id": "1794272390144-0",
+      "at": "2026-11-10T00:59:50.14419Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "pump",
+      "fields": {
+        "agent.id": "arbor-quality.633f9c70-9fd4-41c1-9d47-d1a81c26d368",
+        "events": "1",
+        "session.id": "arbor-quality.c59cd2b5-35be-4155-a5bf-fddce282d481"
+      }
+    },
+    {
+      "id": "1794272383550-0",
+      "at": "2026-11-10T00:59:43.550343Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "care.4f65f69d-f3a0-47c8-a2c2-65b0175681ba",
+        "exit": "final",
+        "session.id": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+        "steps": "1",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272383544-2",
+      "at": "2026-11-10T00:59:43.544289Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "care.4f65f69d-f3a0-47c8-a2c2-65b0175681ba",
+        "session.id": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272383544-1",
+      "at": "2026-11-10T00:59:43.544171Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "care.4f65f69d-f3a0-47c8-a2c2-65b0175681ba",
+        "due": "3",
+        "session.id": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272383544-0",
+      "at": "2026-11-10T00:59:43.544167Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "poll",
+      "fields": {
+        "claimed": "1",
+        "due": "3",
+        "held": "0",
+        "skipped": "0"
+      }
+    },
+    {
+      "id": "1794272382654-1",
+      "at": "2026-11-10T00:59:42.654966Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "hibernate",
+      "fields": {
+        "agent.id": "care.4f65f69d-f3a0-47c8-a2c2-65b0175681ba",
+        "idle_for": "9.996304334s",
+        "session.id": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+        "turn.epoch": "1"
+      }
+    },
+    {
+      "id": "1794272382654-0",
+      "at": "2026-11-10T00:59:42.654959Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "poll",
+      "fields": {
+        "idle_ticks": "6"
+      }
+    },
+    {
+      "id": "1794272380996-0",
+      "at": "2026-11-10T00:59:40.996969Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+        "exit": "final",
+        "session.id": "seed-team.4ead23a2-b92f-4e3a-ba45-7e25381335ac",
+        "steps": "2",
+        "turn.epoch": "4"
+      }
+    },
+    {
+      "id": "1794272380986-1",
+      "at": "2026-11-10T00:59:40.986879Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+        "session.id": "seed-team.4ead23a2-b92f-4e3a-ba45-7e25381335ac",
+        "turn.epoch": "4"
+      }
+    },
+    {
+      "id": "1794272380986-0",
+      "at": "2026-11-10T00:59:40.986776Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+        "due": "1",
+        "session.id": "seed-team.4ead23a2-b92f-4e3a-ba45-7e25381335ac",
+        "turn.epoch": "4"
+      }
+    },
+    {
+      "id": "1794272380789-1",
+      "at": "2026-11-10T00:59:40.7891Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+        "exit": "final",
+        "session.id": "seed-supervisor.caa1c1d3-2b0d-4d15-bccf-75c5bbffbb57",
+        "steps": "2",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272380789-0",
+      "at": "2026-11-10T00:59:40.789063Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "supervisor",
+      "fields": {
+        "action": "diagnosis",
+        "agent.id": "seed-supervisor.57a79931-d630-467a-be55-2b1ef367cbcc",
+        "cause": "bundle_bug",
+        "session.id": "seed-supervisor.caa1c1d3-2b0d-4d15-bccf-75c5bbffbb57",
+        "target": "seed-supervisor.0c1898c1-7683-4362-b7c5-e0f1766a80dd",
+        "turn.epoch": "2"
+      }
+    },
+    {
+      "id": "1794272380683-0",
+      "at": "2026-11-10T00:59:40.683528Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "seed-team.4fe6ef68-3494-4ce1-9565-a7667168cc4f",
+        "exit": "final",
+        "session.id": "seed-team.4ead23a2-b92f-4e3a-ba45-7e25381335ac",
+        "steps": "2",
+        "turn.epoch": "1"
+      }
+    },
+    {
+      "id": "1794272379759-0",
+      "at": "2026-11-10T00:59:39.759482Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_final",
+      "fields": {
+        "agent.id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+        "exit": "final",
+        "session.id": "seed-team.4ead23a2-b92f-4e3a-ba45-7e25381335ac",
+        "steps": "2",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272379749-1",
+      "at": "2026-11-10T00:59:39.749173Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "turn_start",
+      "fields": {
+        "agent.id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+        "session.id": "seed-team.4ead23a2-b92f-4e3a-ba45-7e25381335ac",
+        "turn.epoch": "3"
+      }
+    },
+    {
+      "id": "1794272379749-0",
+      "at": "2026-11-10T00:59:39.749077Z",
+      "node": "Richards-MacBook-Pro.local-33985",
+      "kind": "claim",
+      "fields": {
+        "agent.id": "seed-team.768fb244-6543-45d6-b35b-739040e2d6b3",
+        "due": "1",
+        "session.id": "seed-team.4ead23a2-b92f-4e3a-ba45-7e25381335ac",
+        "turn.epoch": "3"
+      }
+    }
+  ]
+}

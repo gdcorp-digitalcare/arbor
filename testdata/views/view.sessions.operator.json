@@ -1,0 +1,117 @@
+{
+  "as_of": "2026-10-04T12:00:13Z",
+  "head": {
+    "name": "fixtures",
+    "state": "serving",
+    "live": {
+      "ingress": "latest",
+      "revision": 2,
+      "release": "0.1.0-dev.1"
+    },
+    "retention": {
+      "archive_after_days": 14
+    },
+    "since": "2026-10-04T12:00:00Z"
+  },
+  "counts": {
+    "running": 0,
+    "idle": 1,
+    "waiting": 0,
+    "parked": 0,
+    "closed": 0,
+    "archived": 0,
+    "needs_me": 0
+  },
+  "closed_by": {
+    "succeeded": 0,
+    "failed": 0,
+    "cancelled": 0,
+    "closed": 0,
+    "none": 0
+  },
+  "archived_by": {
+    "succeeded": 0,
+    "failed": 0,
+    "cancelled": 0,
+    "closed": 0,
+    "none": 0
+  },
+  "facets": {
+    "ingresses": [
+      "latest"
+    ],
+    "revisions": [
+      1,
+      2
+    ],
+    "partitions": []
+  },
+  "placements": 1,
+  "total": 1,
+  "rows": [
+    {
+      "id": "fixtures.00000000-0000-4000-8000-000000000001",
+      "state": "idle",
+      "status": "running",
+      "kind": "live",
+      "needs_me": [],
+      "participants": {
+        "count": 3,
+        "newest": [
+          "p3",
+          "p2",
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "table",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "fixtures",
+      "spent_micros": 9872,
+      "budget_micros": 2000000,
+      "steps": 23,
+      "created_at": "2026-10-04T12:00:00Z",
+      "last_activity_at": "2026-10-04T12:00:13Z",
+      "labels": [
+        {
+          "key": "arbor.ingress",
+          "value": "latest"
+        }
+      ]
+    }
+  ],
+  "opened": {
+    "from": "2026-10-04T12:00:00Z",
+    "to": "2026-10-04T12:00:13Z",
+    "step_seconds": 60,
+    "buckets": [
+      {
+        "at": "2026-10-04T12:00:00Z",
+        "counts": {
+          "running": 0,
+          "idle": 1,
+          "waiting": 0,
+          "parked": 0,
+          "closed": 0,
+          "archived": 0
+        },
+        "closed_by": {
+          "succeeded": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "closed": 0,
+          "none": 0
+        },
+        "archived_by": {
+          "succeeded": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "closed": 0,
+          "none": 0
+        }
+      }
+    ],
+    "older": 0
+  }
+}

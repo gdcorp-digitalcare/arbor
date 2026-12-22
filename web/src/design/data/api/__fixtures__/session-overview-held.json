@@ -1,0 +1,250 @@
+{
+  "as_of": "2026-11-09T14:36:56.516945-08:00",
+  "head": {
+    "id": "seed-held-calls.fcf899f5-9751-43fe-8a88-c662ced3cf3c",
+    "app": "seed-held-calls",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-held-calls",
+    "status": "running",
+    "state": "waiting",
+    "kind": "live",
+    "created_at": "2026-11-09T22:27:56.613811Z",
+    "elapsed_ms": 539903,
+    "last_activity_at": "2026-11-09T22:27:58.23815Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "spend": {
+    "spent_micros": 92,
+    "budget_micros": 100000,
+    "series": [
+      0,
+      92,
+      92
+    ],
+    "mode": "normal",
+    "on_exhausted": "finish",
+    "cap_lines": [
+      {
+        "kind": "money",
+        "counter": "cost_micros",
+        "limit": 100000,
+        "used": 92,
+        "soft": 80000,
+        "wrap_up": 95000,
+        "thresholds": [
+          {
+            "at": 80000,
+            "action": "notify"
+          },
+          {
+            "at": 95000,
+            "action": "notify"
+          },
+          {
+            "at": 100000,
+            "action": "notify"
+          },
+          {
+            "at": 110001,
+            "action": "notify"
+          }
+        ]
+      }
+    ]
+  },
+  "steps": {
+    "count": 3,
+    "turn": {
+      "agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "actor": "front",
+      "epoch": 2,
+      "step": 2,
+      "session_step": 3,
+      "receiving": false
+    }
+  },
+  "needs_me": [
+    {
+      "kind": "held",
+      "agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "actor": "front",
+      "call_id": "chatcmpl-tool-b5d0d1392e68683d",
+      "tool": "refund",
+      "reason": "approval",
+      "arguments": {
+        "order": "8",
+        "amount": 250
+      },
+      "prompt": "a refund of $250 is over $100",
+      "to": {
+        "operators": true
+      },
+      "requested_at": "2026-11-09T14:27:58.237965-08:00",
+      "expires_at": "2026-11-09T15:27:58.237965-08:00",
+      "may_answer": true,
+      "routes": {
+        "answer": "call.answer"
+      },
+      "session_step": 3
+    }
+  ],
+  "errors": {
+    "count": 0,
+    "since": "2026-11-09T22:27:56.613811Z"
+  },
+  "participants": [
+    {
+      "id": "p1",
+      "subject": "customer-dk",
+      "audience": "customer",
+      "role": "customer",
+      "joined_at": "2026-11-09T14:27:56.613811-08:00",
+      "last_active_at": "2026-11-09T22:27:58.23815Z"
+    }
+  ],
+  "actors": [
+    {
+      "id": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "name": "front",
+      "definition": "front",
+      "kind": "agent",
+      "instanced": false,
+      "status": "running",
+      "receiving": false,
+      "epoch": 2,
+      "needs": "held",
+      "held": [
+        "refund"
+      ],
+      "spend": {
+        "own_micros": 92,
+        "inclusive_micros": 92,
+        "calls": 1,
+        "tokens_in": 706,
+        "tokens_out": 167,
+        "steps": 3
+      },
+      "last": {
+        "session_step": 3,
+        "at": "2026-11-09T22:27:58.23815Z"
+      },
+      "traffic": {
+        "sent": 1,
+        "received": 4
+      },
+      "created_at": "2026-11-09T22:27:56.613811Z",
+      "last_turn_at": "2026-11-09T22:27:58.23815Z"
+    }
+  ],
+  "activity": [
+    {
+      "pos": 440,
+      "at": "2026-11-09T22:27:58.23815Z",
+      "entry": "outbox",
+      "kind": "call_waiting",
+      "from_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 2,
+      "mark": "held"
+    },
+    {
+      "pos": 439,
+      "at": "2026-11-09T22:27:58.23815Z",
+      "entry": "message",
+      "kind": "wake",
+      "from_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "to_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9"
+    },
+    {
+      "pos": 438,
+      "at": "2026-11-09T22:27:58.23815Z",
+      "entry": "step",
+      "from_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 2,
+      "step": 2,
+      "session_step": 3,
+      "final": true,
+      "mark": "held"
+    },
+    {
+      "pos": 437,
+      "at": "2026-11-09T22:27:58.236801Z",
+      "entry": "step",
+      "from_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 2,
+      "step": 1,
+      "session_step": 2,
+      "cost_micros": 92
+    },
+    {
+      "pos": 436,
+      "at": "2026-11-09T22:27:58.236801Z",
+      "entry": "processed",
+      "kind": "user_msg",
+      "to_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 2
+    },
+    {
+      "pos": 435,
+      "at": "2026-11-09T22:27:58.236801Z",
+      "entry": "processed",
+      "kind": "user_msg",
+      "to_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 2
+    },
+    {
+      "pos": 382,
+      "at": "2026-11-09T22:27:56.739101Z",
+      "entry": "step",
+      "from_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 1,
+      "step": 1,
+      "session_step": 1,
+      "final": true
+    },
+    {
+      "pos": 381,
+      "at": "2026-11-09T22:27:56.739101Z",
+      "entry": "processed",
+      "kind": "boot",
+      "to_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 1
+    },
+    {
+      "pos": 380,
+      "at": "2026-11-09T22:27:56.615517Z",
+      "entry": "message",
+      "kind": "user_msg",
+      "to_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 2
+    },
+    {
+      "pos": 379,
+      "at": "2026-11-09T22:27:56.614958Z",
+      "entry": "message",
+      "kind": "user_msg",
+      "to_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 2
+    },
+    {
+      "pos": 378,
+      "at": "2026-11-09T22:27:56.613811Z",
+      "entry": "event",
+      "kind": "participant_joined"
+    },
+    {
+      "pos": 377,
+      "at": "2026-11-09T22:27:56.613811Z",
+      "entry": "message",
+      "kind": "boot",
+      "to_agent": "seed-held-calls.af815dc1-91df-4cbc-afd1-21d48450fae9",
+      "epoch": 1
+    }
+  ]
+}

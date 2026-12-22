@@ -1,0 +1,57 @@
+{
+  "benchmark": {
+    "app": "fixtures",
+    "name": "hall",
+    "bands": {
+      "good": 0.85,
+      "acceptable": 0.7
+    },
+    "updated_at": "2026-10-04T12:00:15Z",
+    "updated_by": "ops"
+  },
+  "cases": [
+    {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "number": 1,
+      "name": "the flagstone",
+      "created_at": "2026-10-04T12:00:15Z",
+      "created_by": "ops",
+      "session": "fixtures.00000000-0000-4000-8000-000000000001",
+      "at": 35,
+      "prefix": "0000000000000000000000000000000000000000000000000000000000000000",
+      "slice": {
+        "from": 36,
+        "to": 42,
+        "fork": 35,
+        "actors": [
+          "fixtures.00000000-0000-4000-8000-000000000006"
+        ]
+      },
+      "feed": "recorded",
+      "grades": [
+        {
+          "eval": "looks",
+          "version": 1,
+          "value": 1,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "number": 2,
+      "name": "a fresh start",
+      "created_at": "2026-10-04T12:00:15Z",
+      "created_by": "ops",
+      "feed": "given",
+      "grades": []
+    }
+  ],
+  "tally": {
+    "tuning": 2,
+    "holdout": 0,
+    "regression": 0
+  },
+  "history": [],
+  "runs": []
+}

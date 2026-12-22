@@ -1,0 +1,894 @@
+{
+ "session": {
+  "ID": "activity-desk.00000000-0000-4000-8000-000000000001",
+  "Placement": "activity-desk",
+  "ExternalID": "",
+  "EntryAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+  "App": "activity-desk",
+  "Release": "0.1.0-dev.1",
+  "Revision": 2,
+  "Partition": "",
+  "PartitionMode": "",
+  "Build": "29e4e3eccb1dc7cb191d375f3ec17b364692a2acb535ef2fcea3e2e1b7a99b1c",
+  "Manifest": {
+   "app": "activity-desk",
+   "roots": [
+    "desk"
+   ],
+   "session": {
+    "exposed": [
+     {
+      "root": "desk"
+     }
+    ]
+   },
+   "agents": {
+    "desk": {
+     "instructions": "DESK: you help.",
+     "modules": {
+      "wake": {
+       "debounce": "300ms",
+       "debounceInitial": "0ms",
+       "debounceAfterTurns": 1,
+       "mergeMidTurn": true,
+       "maxSteps": 25
+      }
+     },
+     "describe": {
+      "summary": "Answers questions."
+     }
+    }
+   }
+  },
+  "Params": {
+   "inputs": {},
+   "models": {
+    "desk": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "roles": {
+    "user": [
+     "customer"
+    ]
+   },
+   "sources": {
+    "settings": "19c4e2d5264c1c2e6a5e25070cb5b18263e6d2956e8c8306b90b36eca98bfce6",
+    "base": {
+     "model": "scripted-1",
+     "api": "scripted",
+     "base_url": "http://scripted.invalid"
+    }
+   },
+   "vars": {}
+  },
+  "Status": "running",
+  "Kind": "live",
+  "Grants": [
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "cust"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "subject",
+     "value": "cust"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "activity-desk.00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.read",
+     "session.terminate"
+    ]
+   },
+   {
+    "principal": {
+     "kind": "role",
+     "value": "user"
+    },
+    "actions": [
+     "session.post",
+     "session.tail"
+    ],
+    "agent_id": "activity-desk.00000000-0000-4000-8000-000000000002"
+   }
+  ],
+  "Labels": {
+   "arbor.ingress": "latest"
+  },
+  "Meter": {
+   "model_calls": 1,
+   "steps": 4,
+   "tokens_in": 70,
+   "tokens_out": 4,
+   "unpriced_calls": 1
+  },
+  "Caps": null,
+  "CreatedAt": "2026-11-11T15:34:00Z",
+  "ClosedAt": null,
+  "ForkedFrom": null,
+  "Participants": [
+   {
+    "id": "p1",
+    "role": "user",
+    "subject": "cust",
+    "audience": "customer",
+    "scopes": [
+     "packages:read",
+     "sessions:create",
+     "sessions:read",
+     "sessions:write"
+    ],
+    "joined_at": "2026-11-11T15:34:00Z"
+   }
+  ],
+  "Archive": null,
+  "Outcome": null,
+  "Successor": "",
+  "Predecessor": "",
+  "ClockOffset": 0
+ },
+ "agents": [
+  {
+   "ID": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "SessionID": "activity-desk.00000000-0000-4000-8000-000000000001",
+   "ParentID": "",
+   "Path": "/activity-desk.00000000-0000-4000-8000-000000000002",
+   "DefinitionURN": "activity-desk:desk:0.1.0-dev.1",
+   "Modules": {
+    "http": {
+     "admits": [
+      "customer"
+     ]
+    },
+    "wake": {
+     "debounce": "300ms",
+     "debounceInitial": "0ms",
+     "debounceAfterTurns": 1,
+     "mergeMidTurn": true,
+     "maxSteps": 25
+    }
+   },
+   "Status": "running",
+   "State": {},
+   "Projection": null,
+   "Epoch": 3,
+   "LeaseHolder": "node-arbortest",
+   "LeaseExpiresAt": "2026-11-11T15:35:30Z",
+   "LastTurnAt": "2026-11-11T15:35:00Z",
+   "TurnCount": 2,
+   "FailedTurns": 0,
+   "FinalEpoch": 3,
+   "Meter": {
+    "model_calls": 1,
+    "steps": 4,
+    "tokens_in": 70,
+    "tokens_out": 4,
+    "unpriced_calls": 1
+   },
+   "Subtree": {
+    "model_calls": 1,
+    "steps": 4,
+    "tokens_in": 70,
+    "tokens_out": 4,
+    "unpriced_calls": 1
+   },
+   "Caps": null,
+   "MaxLifetimeAt": "2026-11-11T21:34:00Z",
+   "Idle": "0s",
+   "Granted": null,
+   "Name": "desk",
+   "InstanceKey": "",
+   "Principal": {
+    "kind": "app"
+   },
+   "StateRelease": "0.1.0-dev.1",
+   "LedgerHead": 8,
+   "CreatedAt": "2026-11-11T15:34:00Z",
+   "ClosedAt": null,
+   "ClosedPos": 0
+  }
+ ],
+ "now": "2026-11-11T15:35:00Z",
+ "rows": [
+  {
+   "Pos": 1,
+   "Entry": "message",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 2,
+   "Entry": "event",
+   "Kind": "participant_joined",
+   "FromAgent": "",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "participant": "p1",
+    "role": "user",
+    "subject": "cust",
+    "audience": "customer"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 0,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 3,
+   "Entry": "message",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "hello"
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  },
+  {
+   "Pos": 4,
+   "Entry": "processed",
+   "Kind": "boot",
+   "FromAgent": "",
+   "ToAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "Seq": 1,
+   "Payload": {},
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 5,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 1,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "activity-desk.00000000-0000-4000-8000-000000000002",
+    "Epoch": 1,
+    "Step": 1,
+    "Pos": 5,
+    "Entries": [
+     {
+      "kind": "boot",
+      "payload": {},
+      "role": "user",
+      "seq": 1
+     }
+    ],
+    "Processed": [
+     1
+    ],
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 6,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "activity-desk.00000000-0000-4000-8000-000000000002",
+    "Epoch": 2,
+    "Step": 1,
+    "Pos": 6,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": false,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:34:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 7,
+   "Entry": "event",
+   "Kind": "turn_crashed",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "epoch": 2,
+    "step": 1,
+    "reason": "crash",
+    "error": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (the model fell over)",
+    "recorded": "crash",
+    "policy": "retry",
+    "crash": {
+     "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (the model fell over)"
+    },
+    "batch": [
+     3
+    ]
+   },
+   "At": "2026-11-11T15:34:00Z",
+   "Epoch": 2,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 8,
+   "Entry": "processed",
+   "Kind": "user_msg",
+   "FromAgent": "",
+   "ToAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "Seq": 3,
+   "Payload": {
+    "text": "hello"
+   },
+   "At": "2026-11-11T15:35:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 9,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:35:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "activity-desk.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 1,
+    "Pos": 9,
+    "Entries": [
+     {
+      "type": "message",
+      "role": "user",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "hello"
+       }
+      ],
+      "arbor": {
+       "kind": "user_msg",
+       "seq": 3,
+       "speaker": {
+        "participant": "p1",
+        "role": "user"
+       }
+      }
+     },
+     {
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+       {
+        "type": "output_text",
+        "text": "back on my feet"
+       }
+      ],
+      "arbor": {
+       "served": {
+        "provider": "scripted",
+        "model": "scripted-1",
+        "rank": 0
+       },
+       "usage": {
+        "input": 70,
+        "output": 4,
+        "cache_read": 0,
+        "cache_write": 0,
+        "reasoning": 0
+       },
+       "cost": {
+        "priced": false,
+        "total_micros": null,
+        "source": "unpriced"
+       },
+       "exchange": "art_98a16687e3797bfebd6ae00b427add9df9963f05ef8e8cc99021ac7dbfecc1a1",
+       "digest": {
+        "context_hash": "2c62581240acebc7bbc0e7ca565d2526",
+        "tools_hash": "fe1e7f416a470c87d834a7278332b209",
+        "items": {
+         "history": 0,
+         "journal": 0,
+         "pending": 1,
+         "total": 1
+        },
+        "chars": 201,
+        "tools": [
+         "get_time"
+        ],
+        "tool_schemas": [
+         "efddc7bd8bbcef73"
+        ],
+        "candidates": [
+         "scripted-1"
+        ]
+       }
+      }
+     }
+    ],
+    "Processed": [
+     3
+    ],
+    "Meter": {
+     "model_calls": 1,
+     "steps": 1,
+     "tokens_in": 70,
+     "tokens_out": 4,
+     "unpriced_calls": 1
+    },
+    "Final": false,
+    "Notes": [
+     {
+      "type": "loop.tools_changed",
+      "body": {
+       "agent_id": "activity-desk.00000000-0000-4000-8000-000000000002",
+       "added": [
+        {
+         "name": "get_time",
+         "schema_hash": "efddc7bd8bbcef73"
+        }
+       ],
+       "removed": [],
+       "hash": "fe1e7f416a470c87d834a7278332b209"
+      }
+     }
+    ],
+    "CommittedAt": "2026-11-11T15:35:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": true
+  },
+  {
+   "Pos": 10,
+   "Entry": "step",
+   "Kind": "",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": null,
+   "At": "2026-11-11T15:35:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": {
+    "AgentID": "activity-desk.00000000-0000-4000-8000-000000000002",
+    "Epoch": 3,
+    "Step": 2,
+    "Pos": 10,
+    "Entries": [],
+    "Processed": null,
+    "Meter": {
+     "steps": 1
+    },
+    "Final": true,
+    "Notes": null,
+    "CommittedAt": "2026-11-11T15:35:00Z"
+   },
+   "OriginPos": 0,
+   "ForkPoint": false
+  },
+  {
+   "Pos": 11,
+   "Entry": "outbox",
+   "Kind": "reply",
+   "FromAgent": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "ToAgent": "",
+   "Seq": 0,
+   "Payload": {
+    "text": "back on my feet"
+   },
+   "At": "2026-11-11T15:35:00Z",
+   "Epoch": 3,
+   "TraceContext": "",
+   "Step": null,
+   "OriginPos": 0,
+   "ForkPoint": true,
+   "Speaker": {
+    "participant": "p1",
+    "role": "user"
+   }
+  }
+ ],
+ "actors": [
+  {
+   "id": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "kind": "agent",
+   "description": "Answers questions."
+  }
+ ],
+ "activities": [
+  {
+   "id": "activity-desk.00000000-0000-4000-8000-000000000002:1",
+   "actor": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 1,
+   "pos": 5,
+   "causes": [
+    {
+     "kind": "start",
+     "type": "boot"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:34:00Z",
+   "turns": [
+    {
+     "epoch": 1,
+     "woke": {
+      "kind": "boot"
+     },
+     "outcome": "done",
+     "steps": 1,
+     "first_step": 1,
+     "last_step": 1,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 1,
+   "cost_micros": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "model_calls": 0,
+   "tool_calls": 0,
+   "duration_ms": 0,
+   "outcome": "done",
+   "acts": [
+    {
+     "key": "5",
+     "kind": "heard",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 1,
+     "session_step": 1,
+     "pos": 5,
+     "steps": [
+      {
+       "from": 1,
+       "to": 1
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Started",
+      "parts": [
+       {
+        "k": "text",
+        "v": "with the session"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "type": "boot"
+    }
+   ],
+   "quiet": [],
+   "mechanical": true
+  },
+  {
+   "id": "activity-desk.00000000-0000-4000-8000-000000000002:2",
+   "actor": "activity-desk.00000000-0000-4000-8000-000000000002",
+   "name": "desk",
+   "n": 2,
+   "pos": 10,
+   "causes": [
+    {
+     "kind": "person",
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "hello"
+    }
+   ],
+   "started_at": "2026-11-11T15:34:00Z",
+   "ended_at": "2026-11-11T15:35:00Z",
+   "turns": [
+    {
+     "epoch": 2,
+     "outcome": "failed",
+     "steps": 1,
+     "first_step": 2,
+     "last_step": 2,
+     "started_at": "2026-11-11T15:34:00Z",
+     "cost_micros": 0
+    },
+    {
+     "epoch": 3,
+     "woke": {
+      "kind": "message"
+     },
+     "outcome": "replied",
+     "steps": 2,
+     "first_step": 3,
+     "last_step": 4,
+     "started_at": "2026-11-11T15:34:00Z",
+     "ended_at": "2026-11-11T15:35:00Z",
+     "cost_micros": 0
+    }
+   ],
+   "steps": 3,
+   "cost_micros": 0,
+   "tokens_in": 70,
+   "tokens_out": 4,
+   "model_calls": 1,
+   "tool_calls": 0,
+   "duration_ms": 60000,
+   "outcome": "replied",
+   "acts": [
+    {
+     "key": "7",
+     "kind": "crashed",
+     "at": "2026-11-11T15:34:00Z",
+     "turn": 2,
+     "session_step": 2,
+     "pos": 7,
+     "steps": [
+      {
+       "from": 2,
+       "to": 2
+      }
+     ],
+     "lead": {
+      "act": "crashed",
+      "verb": "Failed",
+      "parts": [
+       {
+        "k": "text",
+        "v": "on attempt 1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (the model fell over)"
+       }
+      ],
+      "tone": "bad"
+     },
+     "rest": [
+      {
+       "act": "crashed",
+       "verb": "Was handling",
+       "parts": [
+        {
+         "k": "text",
+         "v": "a message from "
+        },
+        {
+         "k": "person",
+         "v": "a user",
+         "id": "p1"
+        },
+        {
+         "k": "text",
+         "v": ": "
+        },
+        {
+         "k": "quote",
+         "v": "hello"
+        }
+       ]
+      },
+      {
+       "act": "crashed",
+       "verb": "Retried",
+       "parts": [],
+       "mechanical": true
+      }
+     ],
+     "batch": [
+      {
+       "kind": "person",
+       "from": "p1",
+       "type": "user_msg",
+       "preview": "hello"
+      }
+     ],
+     "failure": {
+      "code": "crash",
+      "reason": "receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (the model fell over)",
+      "retrying": true,
+      "attempt": 1
+     }
+    },
+    {
+     "key": "9",
+     "kind": "heard",
+     "at": "2026-11-11T15:35:00Z",
+     "turn": 3,
+     "session_step": 3,
+     "pos": 9,
+     "steps": [
+      {
+       "from": 3,
+       "to": 3
+      }
+     ],
+     "lead": {
+      "act": "heard",
+      "verb": "Read",
+      "parts": [
+       {
+        "k": "text",
+        "v": "a message from "
+       },
+       {
+        "k": "person",
+        "v": "a user",
+        "id": "p1"
+       },
+       {
+        "k": "text",
+        "v": ": "
+       },
+       {
+        "k": "quote",
+        "v": "hello"
+       }
+      ]
+     },
+     "rest": [],
+     "cause": true,
+     "from": "p1",
+     "type": "user_msg",
+     "preview": "hello"
+    },
+    {
+     "key": "9.1",
+     "kind": "said",
+     "at": "2026-11-11T15:35:00Z",
+     "turn": 3,
+     "session_step": 3,
+     "pos": 9,
+     "steps": [
+      {
+       "from": 3,
+       "to": 3
+      }
+     ],
+     "lead": {
+      "act": "said",
+      "verb": "Asked the model",
+      "parts": [
+       {
+        "k": "text",
+        "v": "→ replied"
+       }
+      ]
+     },
+     "rest": [],
+     "model": "scripted-1",
+     "provider": "scripted",
+     "tokens_in": 70,
+     "tokens_out": 4,
+     "refs": {
+      "exchange": "art_98a16687e3797bfebd6ae00b427add9df9963f05ef8e8cc99021ac7dbfecc1a1"
+     }
+    },
+    {
+     "key": "10",
+     "kind": "replied",
+     "at": "2026-11-11T15:35:00Z",
+     "turn": 3,
+     "session_step": 3,
+     "pos": 10,
+     "steps": [
+      {
+       "from": 3,
+       "to": 4
+      }
+     ],
+     "lead": {
+      "act": "replied",
+      "verb": "Replied",
+      "parts": [
+       {
+        "k": "quote",
+        "v": "back on my feet"
+       }
+      ]
+     },
+     "rest": [],
+     "text": "back on my feet",
+     "type": "reply",
+     "preview": "back on my feet",
+     "refs": {
+      "exchange": "art_98a16687e3797bfebd6ae00b427add9df9963f05ef8e8cc99021ac7dbfecc1a1"
+     }
+    }
+   ],
+   "quiet": [
+    {
+     "kind": "settled",
+     "count": 1,
+     "steps": {
+      "from": 2,
+      "to": 2
+     },
+     "lead": {
+      "act": "noted",
+      "verb": "Took",
+      "parts": [
+       {
+        "k": "text",
+        "v": "1 turn that changed nothing"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

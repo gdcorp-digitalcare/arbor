@@ -1,0 +1,56 @@
+/* The environment's chip: a quiet pill, the colour only on its dot (and, for production, a hairline edge in it). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-15);
+  flex: none;
+  box-sizing: border-box;
+  height: var(--control-sm);
+  padding-inline: var(--space-2) var(--space-3);
+  border: var(--border-1) solid var(--rule);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  white-space: nowrap;
+}
+.dot { flex: none; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); background: var(--ink-mute); }
+/* the word "Environment" for a screen reader and a wide bar; the name carries it to the eye */
+.label { color: var(--ink-mute); }
+.name { font-weight: var(--weight-medium); }
+
+.chip[data-colour="prod"] { border-color: var(--bad-ink); }
+[data-colour="prod"] > .dot { background: var(--bad-ink); }
+[data-colour="staging"] > .dot { background: var(--warn-ink); }
+[data-colour="1"] > .dot { background: var(--lane-1); }
+[data-colour="2"] > .dot { background: var(--lane-2); }
+[data-colour="4"] > .dot { background: var(--lane-4); }
+[data-colour="5"] > .dot { background: var(--lane-5); }
+[data-colour="7"] > .dot { background: var(--lane-7); }
+[data-colour="8"] > .dot { background: var(--lane-8); }
+
+/* The health: a steady dot and its word, after a quiet rule. */
+.health { display: inline-flex; align-items: center; gap: var(--space-1); padding-inline-start: var(--space-15); border-inline-start: var(--border-1) solid var(--rule); color: var(--ink-soft); }
+.hdot { width: var(--space-15); height: var(--space-15); border-radius: var(--radius-full); background: var(--ink-mute); }
+.ok .hdot { background: var(--ok-ink); }
+.live .hdot { background: var(--live-ink); }
+.warn .hdot { background: var(--warn-ink); }
+.bad .hdot { background: var(--bad-ink); }
+.neutral .hdot { background: transparent; border: var(--border-1) solid var(--ink-mute); box-sizing: border-box; }
+
+/* The breadcrumb's first crumb: the dot and the name in the crumb's own face, production's name in the bad ink, the health after a quiet rule. */
+.crumb { display: inline-flex; align-items: center; gap: var(--space-15); min-width: 0; white-space: nowrap; }
+.crumbName { font-weight: var(--weight-medium); color: var(--ink); }
+.crumb[data-colour="prod"] .crumbName { color: var(--bad-ink); }
+.crumbHealth { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-05); padding-inline-start: var(--space-15); border-inline-start: var(--border-1) solid var(--rule); color: var(--ink-soft); font-size: var(--text-xs); line-height: var(--leading-xs); }
+.hidden { position: absolute; width: var(--space-px); height: var(--space-px); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@container shell (max-width: 1024px) {
+  .label { display: none; }
+}
+@container shell (max-width: 520px) {
+  .hword { display: none; }
+  .health, .crumbHealth { padding-inline-start: var(--space-1); }
+}

@@ -1,0 +1,11 @@
+/* Core: band edges in the ink, an outline in the strong rule, marks in their state's colour (the only fill). Geometry is the SVG's; colour is here. */
+.core { display: grid; gap: var(--space-2); width: 100%; min-width: 0; color: var(--ink-soft); }
+.frame { display: block; width: 100%; min-width: 0; }
+.strip { display: block; width: 100%; overflow: visible; }
+.sm .strip { height: var(--control-sm); }
+.md .strip { height: var(--control-md); }
+.outline { fill: none; stroke: var(--rule-strong); }
+.edge { fill: none; stroke: currentColor; stroke-linejoin: round; }
+.warn { fill: var(--warn-ink); stroke: none; }
+.bad { fill: var(--bad-ink); stroke: none; }
+.accent { fill: none; stroke: var(--accent); stroke-linecap: round; }

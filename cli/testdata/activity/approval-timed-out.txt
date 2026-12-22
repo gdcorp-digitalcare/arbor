@@ -1,0 +1,14 @@
+SESSION withdraw.00000000-0000-4000-8000-000000000001   app withdraw   idle
+actors: desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:34:00 · 1h00m · 5 steps in 2 turns · 2 model calls, 1 tool call, 1386 tokens in, 11 out · $0 · replied
+  ▸ Read a message from a user: “refund please”
+
+    Asked the model → called refund
+    ⏸ Asked a person to approve refund → failed: “approval timed out”
+      Timed out: nobody answered after 1h00m
+    Asked the model → replied · 0ms
+    ◂ 16:34:00 Replied “result: {"error":"approval timed out"}”
+
+1 bookkeeping activity hidden; --mechanics shows them

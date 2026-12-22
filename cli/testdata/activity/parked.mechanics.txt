@@ -1,0 +1,25 @@
+SESSION activity-desk.00000000-0000-4000-8000-000000000001   app activity-desk   parked
+actors: desk (agent)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 1 · 15:35:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+desk · activity 2 · 15:35:00 · 4 steps in 4 turns · $0 · parked
+  ▸ Read a message from a user: “hello”
+
+    ✗ Failed on attempt 1: “receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)”
+      Was handling a message from a user: “hello”
+      Retried
+    ✗ Failed on attempt 2: “receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)”
+      Was handling a message from a user: “hello”
+      Retried
+    ✗ Failed on attempt 3: “receive: loop: model gateway: no candidate served the call: scripted/scripted-1: failed (always down)”
+      Was handling a message from a user: “hello”
+      Not retried
+    ✗ Parked: “crashed 3 times; no retries left (lifetime.max_retries = 3)”
+    (Took 3 turns that changed nothing)
+  ✗ crashed 3 times; no retries left (lifetime.max_retries = 3)
+

@@ -1,0 +1,221 @@
+{
+  "as_of": "2026-11-09T17:00:12.665518-08:00",
+  "head": {
+    "env": "local",
+    "name": "care",
+    "state": "serving",
+    "live": {
+      "ingress": "latest",
+      "revision": 3,
+      "release": "0.1.0-dev.2"
+    },
+    "retention": {
+      "archive_after_days": 14
+    },
+    "since": "2026-11-09T22:25:13.46515Z"
+  },
+  "counts": {
+    "running": 0,
+    "idle": 3,
+    "waiting": 0,
+    "parked": 0,
+    "closed": 4,
+    "archived": 0,
+    "needs_me": 0
+  },
+  "facets": {
+    "ingresses": [
+      "latest"
+    ],
+    "revisions": [
+      2,
+      3
+    ],
+    "partitions": []
+  },
+  "placements": 1,
+  "total": 7,
+  "rows": [
+    {
+      "id": "care.f26b6b67-b3e9-48f7-84fd-205c46069743",
+      "state": "idle",
+      "status": "running",
+      "kind": "live",
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 3,
+      "release": "0.1.0-dev.2",
+      "placement": "care",
+      "spent_micros": 219,
+      "budget_micros": 500000,
+      "steps": 6,
+      "created_at": "2026-11-10T00:59:32.551086Z",
+      "last_activity_at": "2026-11-10T00:59:43.548725Z"
+    },
+    {
+      "id": "care.2451f2de-d52d-43eb-9c8f-a4ac89048415",
+      "state": "idle",
+      "status": "running",
+      "kind": "live",
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "care",
+      "spent_micros": 274,
+      "budget_micros": 500000,
+      "steps": 6,
+      "created_at": "2026-11-09T22:40:29.764855Z",
+      "last_activity_at": "2026-11-09T22:40:40.026834Z"
+    },
+    {
+      "id": "care.cd9a987d-0b6b-47ca-ad13-d74a4115d7dc",
+      "state": "idle",
+      "status": "running",
+      "kind": "live",
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "care",
+      "spent_micros": 206,
+      "budget_micros": 500000,
+      "steps": 6,
+      "created_at": "2026-11-09T22:40:29.754417Z",
+      "last_activity_at": "2026-11-09T22:40:40.027087Z"
+    },
+    {
+      "id": "care.7f4c27ce-3581-4e64-b6db-41763d7427a9",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "care",
+      "spent_micros": 392,
+      "budget_micros": 500000,
+      "steps": 11,
+      "created_at": "2026-11-09T22:40:23.713132Z",
+      "last_activity_at": "2026-11-09T22:40:43.516732Z",
+      "closed_at": "2026-11-09T22:40:43.516732Z"
+    },
+    {
+      "id": "care.9cb2d259-67e2-4f82-85e0-14f7fc926ee4",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "care",
+      "spent_micros": 913,
+      "budget_micros": 500000,
+      "steps": 20,
+      "created_at": "2026-11-09T22:28:06.695242Z",
+      "last_activity_at": "2026-11-10T00:59:24.54103Z",
+      "closed_at": "2026-11-10T00:59:24.54103Z"
+    },
+    {
+      "id": "care.754fba39-4de3-41ba-93b3-76baae391731",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "care",
+      "spent_micros": 171,
+      "budget_micros": 500000,
+      "steps": 9,
+      "created_at": "2026-11-09T22:27:31.814222Z",
+      "last_activity_at": "2026-11-09T22:27:56.901283Z",
+      "closed_at": "2026-11-09T22:27:56.901283Z"
+    },
+    {
+      "id": "care.45a3249e-badc-4f10-a3ca-f3feedcb7bf7",
+      "state": "closed",
+      "status": "closed",
+      "kind": "live",
+      "outcome": {
+        "status": "cancelled",
+        "end_reason": "closed_by_client"
+      },
+      "needs_me": [],
+      "participants": {
+        "count": 1,
+        "newest": [
+          "p1"
+        ]
+      },
+      "ingress": "latest",
+      "root": "front",
+      "revision": 2,
+      "release": "0.1.0-dev.1",
+      "placement": "care",
+      "spent_micros": 383,
+      "budget_micros": 500000,
+      "steps": 9,
+      "created_at": "2026-11-09T22:25:13.46515Z",
+      "last_activity_at": "2026-11-09T22:27:56.916264Z",
+      "closed_at": "2026-11-09T22:27:56.916264Z"
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "activities": [
+    {
+      "actor": "withdraw.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "5",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 5,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "withdraw.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 5,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "withdraw.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "7",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "refund please"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 7,
+          "preview": "refund please",
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 2,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "calls": [
+            "refund"
+          ],
+          "key": "7.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ called "
+              },
+              {
+                "k": "tool",
+                "v": "refund"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 7,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_d5342229ac39169bd054e61d498f7aa6cb6560fda9d372569fd329f39ef6f3cb"
+          },
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "tokens_in": 637,
+          "tokens_out": 1,
+          "turn": 2
+        },
+        {
+          "args_preview": "{}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-1-1",
+          "key": "7.2",
+          "kind": "asked_person",
+          "lead": {
+            "act": "asked_person",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a person"
+              },
+              {
+                "k": "text",
+                "v": " to approve "
+              },
+              {
+                "k": "tool",
+                "v": "refund"
+              }
+            ],
+            "tone": "warn",
+            "verb": "Waiting on"
+          },
+          "needs": {
+            "call_id": "call-1-1",
+            "kind": "approval",
+            "prompt": "refund needs a person's approval before it runs",
+            "prompt_by": "node",
+            "since": "2026-11-11T15:34:00Z",
+            "to": {
+              "anyone": true
+            },
+            "tool": "refund"
+          },
+          "pos": 8,
+          "refs": {
+            "call_id": "call-1-1",
+            "exchange": "art_d5342229ac39169bd054e61d498f7aa6cb6560fda9d372569fd329f39ef6f3cb"
+          },
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 3
+            }
+          ],
+          "tool": "refund",
+          "turn": 2,
+          "type": "approval"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "refund please",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "id": "withdraw.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 1,
+      "n": 2,
+      "name": "desk",
+      "needs": {
+        "call_id": "call-1-1",
+        "kind": "approval",
+        "prompt": "refund needs a person's approval before it runs",
+        "prompt_by": "node",
+        "since": "2026-11-11T15:34:00Z",
+        "to": {
+          "anyone": true
+        },
+        "tool": "refund"
+      },
+      "outcome": "waiting_on_person",
+      "pos": 8,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 2,
+      "tokens_in": 637,
+      "tokens_out": 1,
+      "tool_calls": 1,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 2,
+          "last_step": 3,
+          "outcome": "waiting",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 2,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "withdraw.00000000-0000-4000-8000-000000000002",
+      "kind": "agent",
+      "name": "desk"
+    }
+  ],
+  "as_of": "2026-11-11T15:34:00Z",
+  "head": {
+    "app": "withdraw",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 0,
+    "id": "withdraw.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:34:00Z",
+    "placement": "withdraw",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "waiting",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "service",
+      "id": "p1",
+      "role": "user",
+      "subject": "arbortest"
+    }
+  ],
+  "total": {
+    "activities": 2,
+    "mechanical": 1
+  }
+}

@@ -1,0 +1,38 @@
+SESSION seed-debounce.00000000-0000-4000-8000-000000000001   app seed-debounce   idle
+actors: desk (actor), ticker (actor)
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+ticker · activity 1 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · done
+  ▸ Started with the session
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+ticker · activity 2 · 15:34:00 · 0ms · 1 step in 1 turn · $0 · replied
+  ▸ Read a message from a user: “start”
+      Set a timer for 15:35:00
+
+    ◂ 15:34:00 Replied “ticking every minute”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+ticker · activity 3 · 15:35:00 · 0ms · 1 step in 1 turn · $0 · replied
+  continues activity 2
+  ▸ Woke at its own timer
+      Set a timer for 15:36:00
+
+    ◂ 15:35:00 Replied “tick 1”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+ticker · activity 4 · 15:36:00 · 0ms · 1 step in 1 turn · $0 · replied
+  continues activity 3
+  ▸ Woke at its own timer
+      Set a timer for 15:37:00
+
+    ◂ 15:36:00 Replied “tick 2”
+
+────────────────────────────────────────────────────────────────────────────────────────────────
+ticker · activity 5 · 15:36:00 · 0ms · 1 step in 1 turn · $0 · replied
+  ▸ Read a message from a user: “stop”
+      Withdrew a timer
+
+    ◂ 15:36:00 Replied “stopped after 2 ticks”
+

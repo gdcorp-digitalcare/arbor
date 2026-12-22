@@ -1,0 +1,390 @@
+{
+  "as_of": "2026-11-10T18:03:00.000000Z",
+  "head": {
+    "env": "local",
+    "id": "seed-coding.5e55a0f1-0000-4000-8000-000000000001",
+    "app": "seed-coding",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "ingress": "latest",
+    "placement": "seed-coding",
+    "status": "running",
+    "state": "waiting",
+    "kind": "live",
+    "created_at": "2026-11-10T17:59:58.000000Z",
+    "elapsed_ms": 180000,
+    "last_activity_at": "2026-11-10T18:01:35.000000Z"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "steps": {
+    "count": 14
+  },
+  "actors": [
+    {
+      "id": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "name": "extender",
+      "kind": "agent",
+      "instanced": false,
+      "created_at": "2026-11-10T17:59:58.000000Z"
+    },
+    {
+      "id": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+      "name": "ext",
+      "kind": "actor",
+      "instanced": false,
+      "parent_id": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "created_at": "2026-11-10T18:00:05.000000Z",
+      "spawned_step": 3
+    }
+  ],
+  "rows": [
+    {
+      "session_step": 1,
+      "pos": 100,
+      "at": "2026-11-10T18:00:00.000000Z",
+      "agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "actor": "extender",
+      "epoch": 1,
+      "step": 1,
+      "final": true,
+      "kind": "consumed",
+      "woke": {
+        "kind": "boot"
+      },
+      "consumed": [
+        {
+          "kind": "boot",
+          "seq": 99
+        }
+      ],
+      "calls": [],
+      "results": [],
+      "sent": [],
+      "marks": [],
+      "notes": [],
+      "cost_micros": 0,
+      "changed": false,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "fork_point": true,
+      "fork_at": 100
+    },
+    {
+      "session_step": 2,
+      "pos": 104,
+      "at": "2026-11-10T18:00:04.000000Z",
+      "agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "actor": "extender",
+      "epoch": 2,
+      "step": 1,
+      "final": false,
+      "kind": "replied",
+      "woke": {
+        "kind": "message"
+      },
+      "consumed": [
+        {
+          "kind": "user_msg",
+          "seq": 102,
+          "speaker": {
+            "participant": "pt-owner",
+            "role": "owner"
+          },
+          "preview": "The slug tests fail on main. Fix Title and run the tests, then push."
+        }
+      ],
+      "calls": [
+        {
+          "tool": "spawn",
+          "call_id": "toolu_01",
+          "state": "held",
+          "args_preview": "{\"template\":\"workspace\",\"name\":\"ext\",\"task\":\"app\"}",
+          "result_preview": "{\"name\":\"ext\",\"template\":\"workspace\"}",
+          "duration_ms": 118
+        }
+      ],
+      "results": [],
+      "sent": [
+        {
+          "kind": "reply",
+          "pos": 105,
+          "outbox": true,
+          "preview": "I'll open a workspace on the repository and run the tests."
+        }
+      ],
+      "marks": [],
+      "notes": [
+        "arbor.state"
+      ],
+      "cost_micros": 15507,
+      "model": {
+        "provider": "anthropic",
+        "model": "claude-sonnet-4-5",
+        "text_preview": "I'll open a workspace on the repository and run the tests.",
+        "tool_calls": [
+          "spawn"
+        ],
+        "tokens_in": 4589,
+        "tokens_out": 116
+      },
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "fork_point": false
+    },
+    {
+      "session_step": 3,
+      "pos": 106,
+      "at": "2026-11-10T18:00:05.000000Z",
+      "agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "actor": "extender",
+      "epoch": 2,
+      "step": 2,
+      "final": false,
+      "kind": "spawned",
+      "consumed": [],
+      "calls": [],
+      "results": [
+        {
+          "call_id": "toolu_01",
+          "tool": "spawn",
+          "preview": "{\"name\":\"ext\",\"template\":\"workspace\"}",
+          "duration_ms": 118
+        }
+      ],
+      "sent": [
+        {
+          "kind": "spawn",
+          "pos": 107,
+          "to_agent": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+          "spawn": true
+        },
+        {
+          "kind": "boot",
+          "pos": 108,
+          "to_agent": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+          "preview": "{\"task\":\"app\"}"
+        }
+      ],
+      "marks": [
+        {
+          "kind": "spawn",
+          "detail": "spawn"
+        }
+      ],
+      "notes": [
+        "arbor.state"
+      ],
+      "cost_micros": 0,
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "fork_point": false
+    },
+    {
+      "session_step": 4,
+      "pos": 110,
+      "at": "2026-11-10T18:00:06.000000Z",
+      "agent": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+      "actor": "ext",
+      "epoch": 1,
+      "step": 1,
+      "final": true,
+      "kind": "replied",
+      "summary": "opened arbor/s1/app at 3c1ae80",
+      "woke": {
+        "kind": "boot"
+      },
+      "consumed": [
+        {
+          "kind": "boot",
+          "seq": 108,
+          "from_agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+          "from_step": 3,
+          "preview": "{\"task\":\"app\"}"
+        }
+      ],
+      "calls": [],
+      "results": [],
+      "sent": [
+        {
+          "kind": "coding.open",
+          "pos": 111,
+          "outbox": true,
+          "preview": "opened arbor/s1/app at 3c1ae80"
+        }
+      ],
+      "marks": [],
+      "notes": [
+        "arbor.summary",
+        "arbor.state"
+      ],
+      "cost_micros": 0,
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "fork_point": true,
+      "fork_at": 111
+    },
+    {
+      "session_step": 5,
+      "pos": 113,
+      "at": "2026-11-10T18:00:09.000000Z",
+      "agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "actor": "extender",
+      "epoch": 2,
+      "step": 3,
+      "final": false,
+      "kind": "replied",
+      "consumed": [],
+      "calls": [
+        {
+          "tool": "ws_shell",
+          "call_id": "toolu_02",
+          "state": "answered",
+          "args_preview": "{\"workspace\":\"ext\",\"command\":\"go test ./...\"}"
+        }
+      ],
+      "results": [],
+      "sent": [
+        {
+          "kind": "reply",
+          "pos": 114,
+          "outbox": true,
+          "preview": "The workspace is ready. Let me run the tests."
+        }
+      ],
+      "marks": [],
+      "notes": [
+        "arbor.state"
+      ],
+      "cost_micros": 16602,
+      "model": {
+        "provider": "anthropic",
+        "model": "claude-sonnet-4-5",
+        "text_preview": "The workspace is ready. Let me run the tests.",
+        "tool_calls": [
+          "ws_shell"
+        ],
+        "tokens_in": 5120,
+        "tokens_out": 92
+      },
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "fork_point": false
+    },
+    {
+      "session_step": 6,
+      "pos": 115,
+      "at": "2026-11-10T18:00:09.000000Z",
+      "agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+      "actor": "extender",
+      "epoch": 2,
+      "step": 4,
+      "final": true,
+      "kind": "held",
+      "consumed": [],
+      "calls": [],
+      "results": [],
+      "sent": [
+        {
+          "kind": "shell",
+          "pos": 116,
+          "to_agent": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+          "preview": "{\"call\":{\"id\":\"toolu_02\"},\"command\":\"go test ./...\"}"
+        },
+        {
+          "kind": "wake",
+          "pos": 117,
+          "to_agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+          "deliver_at": "2026-11-10T18:10:09.000000Z",
+          "preview": "{\"call_id\":\"x\"}"
+        },
+        {
+          "kind": "call_waiting",
+          "pos": 118,
+          "outbox": true,
+          "preview": "{\"call_id\":\"toolu_02\",\"tool\":\"ws_shell\"}"
+        }
+      ],
+      "marks": [
+        {
+          "kind": "held",
+          "detail": "call_requested",
+          "call_id": "toolu_02",
+          "served_by": "seed-coding.b0000000-0000-4000-8000-0000000000e2"
+        }
+      ],
+      "notes": [
+        "loop.call_requested",
+        "arbor.state"
+      ],
+      "cost_micros": 0,
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "fork_point": true,
+      "fork_at": 118
+    },
+    {
+      "session_step": 7,
+      "pos": 120,
+      "at": "2026-11-10T18:00:13.000000Z",
+      "agent": "seed-coding.b0000000-0000-4000-8000-0000000000e2",
+      "actor": "ext",
+      "epoch": 2,
+      "step": 1,
+      "final": true,
+      "kind": "replied",
+      "summary": "ran go test ./...: exit 1",
+      "woke": {
+        "kind": "message",
+        "from_agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1"
+      },
+      "consumed": [
+        {
+          "kind": "shell",
+          "seq": 116,
+          "from_agent": "seed-coding.a0000000-0000-4000-8000-0000000000e1",
+          "from_step": 6,
+          "preview": "{\"call\":{\"id\":\"toolu_02\"},\"command\":\"go test ./...\"}"
+        }
+      ],
+      "calls": [],
+      "results": [],
+      "sent": [
+        {
+          "kind": "coding.exec",
+          "pos": 121,
+          "outbox": true,
+          "preview": "--- FAIL: TestTitle (0.00s) slug_test.go:12: Title(\"what's new\") = \"what-s-new\", want \"whats-new\" FAIL"
+        }
+      ],
+      "marks": [],
+      "notes": [
+        "arbor.summary",
+        "arbor.state"
+      ],
+      "cost_micros": 0,
+      "changed": true,
+      "bound": [],
+      "remembered": [],
+      "closed": false,
+      "fork_point": true,
+      "fork_at": 121
+    }
+  ],
+  "grades": []
+}

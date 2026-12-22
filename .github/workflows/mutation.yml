@@ -1,0 +1,471 @@
+name: Mutation
+
+# Mutation testing of the kernel: inject small bugs into the files listed in
+# mutation/targets.tsv, run each file's test command against every one, and
+# report the mutants no test caught. Mechanical (no model in the loop). The
+# sweep fails only when the tool breaks (a baseline that fails, a file with no
+# mutants run) or a shard dies, never because mutants survive. A shard that dies
+# still hands on what it finished, and the report is built from whatever shards
+# produced, with the missing ones listed at its top. docs/model.md §2 "Mutation
+# sweep" says how to read the report and how to run a file locally.
+
+# Weekly, after Sunday's nightly, on the Loa CI runners on AWS (label loa-ci, an ephemeral instance per job; docs/model.md §2.14), and by
+# hand (Actions > Mutation > Run workflow, or
+# `gh workflow run mutation.yml -f files=runtime/policy.go -f shards=1`).
+#
+# A weekly run sweeps only the target files whose inputs changed since they
+# were last swept green (docs/scheduled-work.md): a file's blob, the tree of its
+# package directory, the tree of mutation/, go.sum and its test command, named
+# by scripts/scheduled-inputs.sh. When none changed it says so and ends in
+# seconds. The record is one Actions cache entry, mutation-swept-<run>-<attempt>,
+# saved by the report job and read, newest first, by the next plan; an entry
+# GitHub evicted just means every file is swept again. A run by hand sweeps what
+# it is asked to (all, or files=) as it always did, and records what it swept.
+on:
+  # No cron of its own: the sweep starts when a Stress run ends, and its plan
+  # goes on only after a Sunday's nightly (scripts/sweep-gate.sh). The sweep
+  # and the nightly no longer share a host (each job has an instance of its own). Under its own Sunday 17:43
+  # UTC cron GitHub started the sweep anywhere from that evening to the next
+  # morning, and in three weeks of four it ran beside Monday's nightly
+  # (2026-11-16). Started by the nightly's end it begins when the runners come
+  # free (13:00 to 19:40 UTC on the Sundays read) and, at two shards at once,
+  # is done hours before the next nightly really starts. A Sunday whose
+  # nightly never runs sweeps nothing, and the marker carries the files to
+  # the next. The trigger is read from the default branch's copy of this file.
+  workflow_run:
+    workflows: [Stress]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "Files to mutate, comma-separated, as listed in mutation/targets.tsv (all: every file)"
+        required: false
+        default: "all"
+      shards:
+        description: "Matrix jobs to spread the mutants over (1 to 20)"
+        required: false
+        default: "6" # one per self-hosted runner
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read # the gate lists the Stress workflow's runs
+
+jobs:
+  # The spend guard (conductor, 2026-12-13): this run does not start once the
+  # account's month-to-date AWS spend reaches its line, and ends FAILED, never
+  # green or skipped, so a night that did not run never reads as a green one.
+  spend:
+    name: spend guard
+    runs-on: [self-hosted, linux, x64, loa-light]
+    timeout-minutes: 5
+    steps:
+      # the two always-on light runners (loa-light-1 and loa-light-2, label loa-light),
+      # never one of the ephemeral heavy runners (loa-ci-*, label loa-ci)
+      - name: on the light runner
+        run: |
+          case "$RUNNER_NAME" in
+          loa-light-*) echo "light lane: $RUNNER_NAME" ;;
+          *) echo "::error title=a light job on ${RUNNER_NAME}::this job asks for loa-light, the two always-on light runners (loa-light-1 and loa-light-2); ${RUNNER_NAME} carries that label too, so heavy and light work could meet. Take loa-light off it."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/actions/spend-gate
+      - uses: ./.github/actions/spend-gate
+        with:
+          line: '200'
+          what: the mutation sweep
+
+  plan:
+    # a Stress run somebody started by hand ends here, on no runner at all
+    needs: spend
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule' || github.event.workflow_run.display_title == 'Stress, the nightly' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+      files: ${{ steps.plan.outputs.files }}
+      run: ${{ steps.plan.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Whether this run goes on at all (scripts/sweep-gate.sh): by hand, or
+      # after a Sunday's nightly, and never while a Stress run is queued or in
+      # progress. The runners carry no gh: curl and the job's token.
+      - id: gate
+        name: does the sweep go on
+        env:
+          EVENT: ${{ github.event_name }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_CREATED: ${{ github.event.workflow_run.created_at }}
+          RUN_TITLE: ${{ github.event.workflow_run.display_title }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -sSf --max-time 30 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/stress.yml/runs?per_page=30" > "$RUNNER_TEMP/stress-runs.json"
+          verdict="$(scripts/sweep-gate.sh "$RUNNER_TEMP/stress-runs.json")"
+          echo "$verdict"
+          { echo "## Mutation sweep"; echo; echo "$verdict"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          case "$verdict" in
+            go:*) echo "go=true" >> "$GITHUB_OUTPUT" ;;
+            stop:*) echo "go=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::the gate said neither go nor stop"; exit 1 ;;
+          esac
+
+      # the newest marker, of whichever run saved it last (the prefix; the key
+      # itself matches nothing)
+      - name: the last green identities
+        if: github.event_name == 'workflow_run' && steps.gate.outputs.go == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: swept-prev
+          key: mutation-swept-none
+          restore-keys: mutation-swept-
+
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          GO: ${{ steps.gate.outputs.go }}
+          FILES: ${{ github.event.inputs.files || 'all' }}
+          SHARDS: ${{ github.event.inputs.shards || '6' }}
+        run: |
+          if [ "$GO" != true ]; then
+            { echo "run=false"; echo "files="; echo "count=1"; echo "shards=[0]"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # a run the nightly's end started takes the files whose inputs changed, and as many
+          # shards as it has files up to SHARDS (a shard is a runner for hours:
+          # one file's mutants take about 75 minutes of one, and six shards for
+          # one file would hold six runners to split what one does). A run by hand
+          # is as it was.
+          if [ "$EVENT" = workflow_run ]; then
+            selected="$(scripts/scheduled-inputs.sh mutation-select swept-prev/mutation-swept.tsv)"
+            if [ -z "$selected" ]; then
+              msg="mutation sweep: no target changed since it was last swept green: not run"
+              echo "$msg"
+              { echo "## Mutation sweep"; echo; echo "$msg"; } >> "$GITHUB_STEP_SUMMARY"
+              { echo "run=false"; echo "files="; echo "count=1"; echo "shards=[0]"; } >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            n="$(printf '%s\n' "$selected" | wc -l | tr -d ' ')"
+            if [ "$n" -lt "$SHARDS" ]; then SHARDS="$n"; fi
+            files="$(printf '%s\n' "$selected" | tr '\n' ' ')"
+            {
+              echo "## Mutation sweep"; echo
+              echo "$n target(s) changed since they were last swept green, over $SHARDS shard(s):"; echo
+              printf '%s\n' "$selected" | sed 's/^/- /'
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "files=${files% }" >> "$GITHUB_OUTPUT"
+            echo "count=$SHARDS" >> "$GITHUB_OUTPUT"
+            echo "shards=$(seq 0 $((SHARDS - 1)) | paste -sd, - | sed 's/.*/[&]/')" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+          case "$SHARDS" in ''|*[!0-9]*) echo "shards must be a number" >&2; exit 1 ;; esac
+          if [ "$SHARDS" -lt 1 ] || [ "$SHARDS" -gt 20 ]; then echo "shards must be 1 to 20" >&2; exit 1; fi
+          files=""
+          if [ "$FILES" != all ]; then
+            files="$(echo "$FILES" | tr ',' ' ')"
+            case "$files" in *[!A-Za-z0-9_./\ -]*) echo "bad file list" >&2; exit 1 ;; esac
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "count=$SHARDS" >> "$GITHUB_OUTPUT"
+          echo "shards=$(seq 0 $((SHARDS - 1)) | paste -sd, - | sed 's/.*/[&]/')" >> "$GITHUB_OUTPUT"
+
+  sweep:
+    name: sweep (shard ${{ matrix.shard }})
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # the longest shard of the first run took 64 minutes over 16 shards; over 6, about
+    # three hours; a shard past this is hung
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      # Every shard at once (devops, 2026-12-13). The two-at-a-time cap was
+      # from when the sweep shared four runners with pull requests' jobs (all
+      # six at once held every runner for over four hours, 2026-11-15); on the
+      # pool each shard has an instance of its own, and a capped shard sits
+      # queued while it waits, so the scale-up launches a runner for it every
+      # minute that never gets a job (docs/flakes.md, 2026-12-13). The same
+      # instance-hours, done sooner; no pool job may cap its matrix
+      # (internal/boundaries, TestNoPoolJobWaitsQueuedBehindASibling).
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    # a shard's records reach the report as an output of its own (shard_N, one
+    # name per shard: a matrix leg's outputs overwrite another's of the same name),
+    # declared for every shard the plan allows
+    outputs:
+      shard_0: ${{ steps.hand.outputs.shard_0 }}
+      shard_1: ${{ steps.hand.outputs.shard_1 }}
+      shard_2: ${{ steps.hand.outputs.shard_2 }}
+      shard_3: ${{ steps.hand.outputs.shard_3 }}
+      shard_4: ${{ steps.hand.outputs.shard_4 }}
+      shard_5: ${{ steps.hand.outputs.shard_5 }}
+      shard_6: ${{ steps.hand.outputs.shard_6 }}
+      shard_7: ${{ steps.hand.outputs.shard_7 }}
+      shard_8: ${{ steps.hand.outputs.shard_8 }}
+      shard_9: ${{ steps.hand.outputs.shard_9 }}
+      shard_10: ${{ steps.hand.outputs.shard_10 }}
+      shard_11: ${{ steps.hand.outputs.shard_11 }}
+      shard_12: ${{ steps.hand.outputs.shard_12 }}
+      shard_13: ${{ steps.hand.outputs.shard_13 }}
+      shard_14: ${{ steps.hand.outputs.shard_14 }}
+      shard_15: ${{ steps.hand.outputs.shard_15 }}
+      shard_16: ${{ steps.hand.outputs.shard_16 }}
+      shard_17: ${{ steps.hand.outputs.shard_17 }}
+      shard_18: ${{ steps.hand.outputs.shard_18 }}
+      shard_19: ${{ steps.hand.outputs.shard_19 }}
+    env:
+      SHARDS: ${{ strategy.job-total }}
+      FILES: ${{ needs.plan.outputs.files }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      # a runner that cannot sandbox would skip the coding module's confinement tests
+      - uses: ./.github/actions/must-sandbox
+
+      # git, bash and python3 are proved by running them, and the tests are told they must be there (a skip is unseen: docs/ci-verdicts.md)
+      - uses: ./.github/actions/must-tools
+        with:
+          tools: git,bash
+
+      # the version is pinned in mutation/TOOL; the tool is built from mutation/mutesting, whose
+      # go.mod repeats it and replaces osutil with a copy that builds on linux/arm64 (syscall.Dup2
+      # does not exist there), so the two must agree
+      - name: install go-mutesting
+        run: |
+          read -r name module version < mutation/TOOL
+          grep -q "[[:space:]]$module $version" mutation/mutesting/go.mod || { echo "mutation/mutesting/go.mod does not require $module $version (mutation/TOOL)" >&2; exit 1; }
+          (cd mutation/mutesting && go build -o "$(go env GOPATH)/bin/$name" "$module/cmd/$name")
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      # each mutant's tests run under a memory bound (a cgroup scope: the user's own systemd
+      # manager's where the host lingers this user, else root's through sudo, else a watchdog;
+      # the step's first line says which and why) and the records are appended as each mutant
+      # finishes. A step timeout (not only the job's) leaves the later always() steps time to
+      # upload what the shard has.
+      - name: sweep
+        timeout-minutes: 225
+        # The bound must be the user scope (no root): a shard that gets anything else stops
+        # before its first mutant and says what it got and why (mutation/run.sh). The host has
+        # lingering on for the runner user since 2026-11-13, and a sweep there proved the user
+        # scope (run 43469161970) before this was set, so that the runner user can lose sudo
+        # without the sweep falling to the root scope or the watchdog unseen.
+        env:
+          MUT_REQUIRE_BOUND: ucgroup
+        run: |
+          # shellcheck disable=SC2086
+          mutation/run.sh mutation-out "${{ matrix.shard }}" "$SHARDS" $FILES
+
+      # The records go to the report as this job's output, which needs no artifact
+      # storage: the organization's allowance can be spent for the month, and then every
+      # upload below is refused. A shard's records are about 2 KB packed for one file and
+      # tens of KB for a full sweep; past 120 KB (an environment variable's bound in the
+      # report job is 128 KB) they are kept on the runner instead; on a loa-ci instance, gone when the job ends,
+      # the report job does not find them, so the artifact is the copy then.
+      - name: hand the records to the report
+        id: hand
+        if: always()
+        env:
+          SHARD: ${{ matrix.shard }}
+          KEPT: mutation/${{ github.run_id }}-shards/shard-${{ matrix.shard }} # a re-run shard replaces its own
+        run: |
+          data="$(scripts/ci-kept.sh pack mutation-out 'results-*.jsonl' baseline.tsv 'done-*.tsv')"
+          echo "packed: ${#data} bytes"
+          if [ "${#data}" -le 120000 ]; then
+            echo "shard_$SHARD=$data" >> "$GITHUB_OUTPUT"
+          else
+            dest="$(scripts/ci-kept.sh keep "$KEPT" mutation-out/results-*.jsonl mutation-out/baseline.tsv mutation-out/done-*.tsv)"
+            echo "::warning::shard $SHARD's records are ${#data} bytes packed, past the output's 120 KB: kept on the host at $dest"
+          fi
+
+      # one day: only the report reads it, and it deletes it once merged. A refused
+      # upload is a warning, never the shard's failure.
+      - uses: actions/upload-artifact@v4
+        id: upload
+        if: always()
+        continue-on-error: true
+        with:
+          name: mutation-shard-${{ matrix.shard }}
+          path: |
+            mutation-out/results-*.jsonl
+            mutation-out/baseline.tsv
+            mutation-out/done-*.tsv
+          if-no-files-found: ignore
+          retention-days: 1
+
+      - name: say a refused upload
+        if: always() && steps.upload.outcome == 'failure'
+        run: echo "::warning::the shard artifact was not uploaded (the artifact storage may be spent for the month); the report reads the records from this job's output"
+
+  # runs whatever the shards did (a failed sweep included): a partial sweep reports.
+  # Not when the plan found nothing to sweep (it said so) or itself failed.
+  report:
+    needs: [plan, sweep]
+    if: ${{ always() && needs.plan.outputs.run == 'true' }}
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: write # to delete the per-shard artifacts once merged
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true # none uploaded: the shards' outputs below have the records
+        with:
+          pattern: mutation-shard-*
+          path: shards
+
+      # a shard with no artifact: its output, else the copy it kept on the host (too big
+      # for an output), else nothing, and the report lists it missing
+      - name: the shards' records from their outputs
+        env:
+          SHARDS: ${{ needs.plan.outputs.count }}
+          KEPT: ${{ github.run_id }}-shards
+          SHARD_0: ${{ needs.sweep.outputs.shard_0 }}
+          SHARD_1: ${{ needs.sweep.outputs.shard_1 }}
+          SHARD_2: ${{ needs.sweep.outputs.shard_2 }}
+          SHARD_3: ${{ needs.sweep.outputs.shard_3 }}
+          SHARD_4: ${{ needs.sweep.outputs.shard_4 }}
+          SHARD_5: ${{ needs.sweep.outputs.shard_5 }}
+          SHARD_6: ${{ needs.sweep.outputs.shard_6 }}
+          SHARD_7: ${{ needs.sweep.outputs.shard_7 }}
+          SHARD_8: ${{ needs.sweep.outputs.shard_8 }}
+          SHARD_9: ${{ needs.sweep.outputs.shard_9 }}
+          SHARD_10: ${{ needs.sweep.outputs.shard_10 }}
+          SHARD_11: ${{ needs.sweep.outputs.shard_11 }}
+          SHARD_12: ${{ needs.sweep.outputs.shard_12 }}
+          SHARD_13: ${{ needs.sweep.outputs.shard_13 }}
+          SHARD_14: ${{ needs.sweep.outputs.shard_14 }}
+          SHARD_15: ${{ needs.sweep.outputs.shard_15 }}
+          SHARD_16: ${{ needs.sweep.outputs.shard_16 }}
+          SHARD_17: ${{ needs.sweep.outputs.shard_17 }}
+          SHARD_18: ${{ needs.sweep.outputs.shard_18 }}
+          SHARD_19: ${{ needs.sweep.outputs.shard_19 }}
+        run: |
+          for i in $(seq 0 $(( ${SHARDS:-0} - 1 ))); do
+            dir="shards/mutation-shard-$i"
+            if [ -d "$dir" ]; then echo "shard $i: from its artifact"; continue; fi
+            var="SHARD_$i"
+            kept="$HOME/ci-kept/mutation/$KEPT/shard-$i"
+            if [ -n "${!var:-}" ]; then
+              printf '%s' "${!var}" | scripts/ci-kept.sh unpack "$dir"
+              echo "shard $i: from its output"
+            elif [ -d "$kept" ]; then
+              mkdir -p "$dir" && cp -R "$kept"/. "$dir"/
+              echo "shard $i: from the host, $kept"
+            else
+              echo "shard $i: no records"
+            fi
+          done
+
+      # the planned shard count and files tell it which shards are missing
+      - name: merge the shards
+        env:
+          SHARDS: ${{ needs.plan.outputs.count }}
+          FILES: ${{ needs.plan.outputs.files }}
+        run: |
+          mkdir -p shards
+          rc=0
+          # shellcheck disable=SC2086
+          mutation/report.py shards mutation-report "${SHARDS:-0}" $FILES > /dev/null || rc=$?
+          head -c 900000 mutation-report/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      # What was swept green, for the next scheduled run's plan: each planned shard's
+      # done file lists the target as done (not baseline_failed, not tool_broke) and the
+      # results hold a mutant of it. That is stricter than the report's own exit, which a
+      # partial sweep does not fail, and looser than "no mutant survived": survivors are
+      # the sweep's finding, not its failure, and the file's answer is known. A target not
+      # swept green keeps its older identity in the marker, so it is swept again. Only
+      # after the merge step passed (the report did not fail).
+      - name: the previous marker
+        uses: actions/cache/restore@v4
+        with:
+          path: swept-prev
+          key: mutation-swept-none
+          restore-keys: mutation-swept-
+
+      - name: record what was swept green
+        env:
+          SHARDS: ${{ needs.plan.outputs.count }}
+          FILES: ${{ needs.plan.outputs.files }}
+        run: |
+          mkdir -p swept-new
+          # shellcheck disable=SC2086
+          scripts/scheduled-inputs.sh mutation-merge swept-prev/mutation-swept.tsv shards "$SHARDS" $FILES > swept-new/mutation-swept.tsv
+          {
+            echo
+            echo "Marker saved, the last green identity of each target:"
+            echo
+            sed 's/^/    /' swept-new/mutation-swept.tsv
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/cache/save@v4
+        with:
+          path: swept-new
+          key: mutation-swept-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # one artifact: the report (report.md, totals.json) and every mutant's raw record
+      - name: keep the raw records beside the report
+        if: always()
+        run: |
+          mkdir -p mutation-report
+          cp shards/*/results-*.jsonl mutation-report/ || true
+
+      # The summary above holds report.md (up to 900 KB of it), readable whatever happens
+      # to the upload below. The whole report and the raw records are also kept on the
+      # runner, outside the job's workspace, at the path the summary gives (on a loa-ci
+      # instance only until the job ends, so the artifact is the copy).
+      - name: keep the report on the host
+        if: always()
+        env:
+          KEPT: mutation/${{ github.run_id }}-${{ github.run_attempt }}-report
+        run: |
+          dest="$(scripts/ci-kept.sh keep "$KEPT" mutation-report/.)"
+          echo "kept at $dest"
+          {
+            echo
+            echo "The whole report and every mutant's raw record are kept on this runner at \`$dest\`; a loa-ci instance is gone when its job ends, so the uploaded artifact is the copy."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # 30 days: the summary and the host keep the report too. A refused upload is a
+      # warning, never the report's failure.
+      - uses: actions/upload-artifact@v4
+        id: upload
+        if: always()
+        continue-on-error: true
+        with:
+          name: mutation-report
+          path: mutation-report/
+          retention-days: 30
+
+      - name: say a refused upload
+        if: always() && steps.upload.outcome == 'failure'
+        run: echo "::warning::the mutation-report artifact was not uploaded (the artifact storage may be spent for the month); the report is in this run's summary and kept on the runner, which is gone when the job ends (the path is in the summary)"
+
+      - name: drop the per-shard artifacts
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --paginate --jq '.artifacts[] | select(.name | startswith("mutation-shard-")) | .id' |
+            while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"; done

@@ -1,0 +1,2 @@
+/* A held call's verbs sit in their row's own verbs box; a refusal takes a line of its own under them. */
+.error { flex-basis: 100%; }

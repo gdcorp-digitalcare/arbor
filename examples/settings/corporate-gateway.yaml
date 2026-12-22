@@ -1,0 +1,39 @@
+# examples/care-ts through a corporate model gateway: one
+# OpenAI-compatible endpoint, a bearer token in a header, and the gateway
+# deciding which vendor serves which model name. The price sheet can carry
+# the gateway's own rates (`arbor admin price set`), or the gateway returns
+# cost and that wins.
+#
+# ${LLM_GATEWAY_API_KEY} here is a reference, not the key itself: this file,
+# once put (`arbor settings replace`), is stored and shown back exactly as
+# written; the node resolves the reference against its own environment
+# only where it builds the gateway's client, never earlier (docs/model.md
+# §6 "Model config is layered"). The node reads LLM_GATEWAY_API_KEY only if
+# its operator lists it (--env-refs LLM_GATEWAY_API_KEY, env
+# ARBOR_ENV_REFS; a dev node lists what .env defines).
+name: care
+role: { user: [customer] }
+app:
+  model:
+    model: company/frontline-large
+    api: chat
+    base_url: https://llm-gateway.example.internal/v1
+    headers:
+      Authorization: Bearer ${LLM_GATEWAY_API_KEY}
+      X-Cost-Center: care
+    fallbacks:
+      - model: company/frontline-small     # cheaper, same gateway
+        api: chat                          # a fallback is its own endpoint: it names its api,
+        base_url: https://llm-gateway.example.internal/v1   # its base_url and its headers
+        headers:
+          Authorization: Bearer ${LLM_GATEWAY_API_KEY}
+          X-Cost-Center: care
+  lifetime:
+    max: 6h
+    idle: 24h
+  budget:
+    session_micros: 2000000               # $2 per session; conserve from 80%, wrap up from 95%
+actor:
+  researcher:
+    model:
+      model: company/research-fast

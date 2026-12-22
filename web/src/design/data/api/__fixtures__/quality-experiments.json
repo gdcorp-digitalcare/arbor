@@ -1,0 +1,29 @@
+{
+  "env": "local",
+  "items": [
+    {
+      "id": "ad79bba0-1f05-4f52-805e-41ce85fe71e3",
+      "question": "Does a warmer front prompt answer better?",
+      "base": 2,
+      "status": "testing",
+      "created_at": "2026-11-09T22:41:31.893374Z",
+      "current": {
+        "name": "c1",
+        "status": "run",
+        "keys": [
+          "var.FRONT_PROMPT"
+        ]
+      },
+      "dropped": 0,
+      "cases": 2,
+      "latest": {
+        "run": "f0d24271-a0ce-4bc7-ac91-fd2c35587aa1",
+        "candidate": "c1",
+        "better": 0,
+        "of": 1,
+        "mean_delta": -0.25
+      },
+      "cost_micros": 6604
+    }
+  ]
+}

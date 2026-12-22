@@ -1,0 +1,151 @@
+name: Bench
+
+# One Go benchmark on a machine of its own: an instance of the AWS pool,
+# which runs this job and nothing else, so the figures are the benchmark's.
+# By hand only (`gh workflow run bench.yml -f ref=<branch> -f bench=<regexp>`);
+# no schedule and no pull request runs it, and no check depends on it. The
+# figures are in the job's log and its summary; nothing is uploaded.
+#
+# It runs `go test -tags <tags> -run '^$' -bench <bench> -benchmem
+# -count=<count> -timeout 19m <package>` from the repository root of the ref
+# it is given. A benchmark that needs a real stream store finds its server
+# through ARBOR_VALKEY_SERVER, built here as the load run builds it
+# (scripts/build-valkey.sh, this workflow's ref's) when `valkey` is set.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: the branch, tag or commit to measure
+        required: true
+        default: main
+      bench:
+        description: the benchmarks' regexp (-bench)
+        required: true
+      package:
+        description: the package (a path from the repository root)
+        default: .
+      tags:
+        description: the build tags
+        default: integration
+      count:
+        description: how many times each benchmark runs (-count)
+        default: "3"
+      valkey:
+        description: build a valkey-server and name it in ARBOR_VALKEY_SERVER
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PNPM_VERSION: "10.33.0"
+  NODE_VERSION: "22"
+
+jobs:
+  bench:
+    name: bench
+    # The AWS pool by name, never a shared host. Any instance type of the pool; the log says which.
+    runs-on: [self-hosted, linux, arm64, loa-ci]
+    # under the instance's own hour
+    timeout-minutes: 40
+    steps:
+      - name: which machine
+        run: |
+          case "$RUNNER_NAME" in loa-ci-*) ;; *) echo "::error::not a Loa CI instance on AWS ($RUNNER_NAME): a benchmark needs a machine to itself"; exit 1 ;; esac
+          token=$(curl -sf --max-time 5 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token)
+          type=$(curl -sf --max-time 5 -H "X-aws-ec2-metadata-token: $token" http://169.254.169.254/latest/meta-data/instance-type)
+          line="instance type: ${type:-unknown}  cores: $(nproc)  memory: $(free -m | awk '/^Mem:/{print $2}') MB  kernel: $(uname -r)"
+          echo "$line"; echo "$line" >> "$GITHUB_STEP_SUMMARY"
+
+      # the inputs are words of a command line: refuse anything that is not one
+      - name: what was asked
+        env:
+          BENCH: ${{ inputs.bench }}
+          PACKAGE: ${{ inputs.package }}
+          TAGS: ${{ inputs.tags }}
+          COUNT: ${{ inputs.count }}
+        run: |
+          bad() { echo "::error::the input $1 is not $2: $3"; exit 1; }
+          [[ "$BENCH" =~ ^[A-Za-z0-9_\|\^\$/.\*\(\)-]+$ ]] || bad bench "a benchmark regexp of letters, digits and | ^ \$ / . * ( ) -" "$BENCH"
+          [[ "$PACKAGE" =~ ^[A-Za-z0-9_.][A-Za-z0-9_./-]*$ ]] || bad package "a package path" "$PACKAGE"
+          [[ "$TAGS" =~ ^[a-z0-9_,]*$ ]] || bad tags "build tags separated by commas" "$TAGS"
+          [[ "$COUNT" =~ ^[1-9][0-9]?$ ]] || bad count "a number from 1 to 99" "$COUNT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: what is measured
+        run: git log -1 --format='commit %H%n%cI  %s' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false # the self-hosted runner keeps its module and build caches
+
+      # our private modules, when a dependency of ours is one (loaapp/workspace)
+      - uses: ./.github/actions/loa-modules
+        with:
+          app-id: ${{ vars.LOA_MODULES_APP_ID }}
+          private-key: ${{ secrets.LOA_MODULES_APP_KEY }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: install the SDK's toolchain
+        working-directory: sdk
+        run: pnpm install --frozen-lockfile --store-dir "$HOME/.pnpm-store/${{ runner.name }}"
+
+      - name: build the SDK's declarations
+        run: make sdk-types
+
+      # as load.yml builds it: from checksummed source, this workflow's
+      # ref's script, so any ref can be measured with it
+      - name: a real Valkey server for the benchmark
+        if: ${{ inputs.valkey }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/build-valkey.sh" -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github.raw' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/scripts/build-valkey.sh?ref=$GITHUB_SHA"
+          bin="$(bash "$RUNNER_TEMP/build-valkey.sh" "$RUNNER_TEMP/valkey" | tail -1)"
+          [ -x "$bin" ] || { echo "::error::no valkey-server was built"; exit 1; }
+          echo "ARBOR_VALKEY_SERVER=$bin" >> "$GITHUB_ENV"
+          # the Redis suites fail, not skip, without the server from here on (RequireValkey, pull request 839)
+          echo "ARBOR_REQUIRE_VALKEY=1" >> "$GITHUB_ENV"
+          "$bin" --version | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # compiled first, so a build failure is not read as the benchmark's
+      - name: compile the package's tests
+        env:
+          PACKAGE: ${{ inputs.package }}
+          TAGS: ${{ inputs.tags }}
+        run: go test -tags "$TAGS" -run '^$' -count=1 "$PACKAGE"
+
+      - name: the benchmark
+        env:
+          BENCH: ${{ inputs.bench }}
+          PACKAGE: ${{ inputs.package }}
+          TAGS: ${{ inputs.tags }}
+          COUNT: ${{ inputs.count }}
+        run: |
+          set -o pipefail
+          go test -tags "$TAGS" -run '^$' -bench "$BENCH" -benchmem -count="$COUNT" -timeout 19m "$PACKAGE" | tee "$RUNNER_TEMP/bench.txt"
+          { echo '```'; grep -E '^(goos|goarch|pkg|cpu|Benchmark|PASS|ok|FAIL)' "$RUNNER_TEMP/bench.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -q '^Benchmark' "$RUNNER_TEMP/bench.txt" || { echo "::error::no benchmark matched $BENCH in $PACKAGE: nothing was measured"; exit 1; }
+
+      - name: nothing of Valkey's is left running
+        if: ${{ always() && inputs.valkey }}
+        run: |
+          if pids="$(pgrep -x valkey-server)"; then
+            echo "::error::valkey-server still running: $pids"
+            exit 1
+          fi
+          echo "no valkey-server process"

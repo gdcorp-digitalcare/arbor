@@ -1,0 +1,239 @@
+{
+  "activities": [
+    {
+      "actor": "brief.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-10-12T07:00:00Z",
+          "cause": true,
+          "key": "6",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 6,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-10-12T07:00:00Z",
+      "id": "brief.00000000-0000-4000-8000-000000000002:1",
+      "mechanical": true,
+      "model_calls": 0,
+      "n": 1,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 6,
+      "quiet": [],
+      "started_at": "2026-10-12T07:00:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-10-12T07:00:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-10-12T07:00:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "brief.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-10-12T07:00:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "8",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "the schedule "
+              },
+              {
+                "k": "code",
+                "v": "morning"
+              },
+              {
+                "k": "text",
+                "v": "'s "
+              },
+              {
+                "k": "code",
+                "v": "user_msg"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "brief me"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 8,
+          "preview": "brief me",
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 2,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-10-12T07:00:00Z",
+          "key": "8.1",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "on it: brief me"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 8,
+          "preview": "on it: brief me",
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "text": "on it: brief me",
+          "turn": 2,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "schedule",
+          "preview": "brief me",
+          "schedule": "morning",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-10-12T07:00:00Z",
+      "id": "brief.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 0,
+      "n": 2,
+      "name": "desk",
+      "outcome": "replied",
+      "pos": 8,
+      "quiet": [],
+      "started_at": "2026-10-12T07:00:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-10-12T07:00:00Z",
+          "epoch": 2,
+          "first_step": 2,
+          "last_step": 2,
+          "outcome": "replied",
+          "started_at": "2026-10-12T07:00:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "message"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "brief.00000000-0000-4000-8000-000000000002",
+      "kind": "actor",
+      "name": "desk"
+    }
+  ],
+  "as_of": "2026-10-12T07:00:00Z",
+  "head": {
+    "app": "brief",
+    "created_at": "2026-10-12T07:00:00Z",
+    "elapsed_ms": 0,
+    "external_id": "schedule:morning:2026-10-12T07:00:00Z",
+    "id": "brief.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-10-12T07:00:00Z",
+    "partition": {
+      "mode": "one",
+      "name": "acme"
+    },
+    "placement": "brief",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "idle",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "service",
+      "id": "p1",
+      "role": "user",
+      "subject": "app:brief"
+    }
+  ],
+  "total": {
+    "activities": 2,
+    "mechanical": 1
+  }
+}

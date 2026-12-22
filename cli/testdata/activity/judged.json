@@ -1,0 +1,553 @@
+{
+  "activities": [
+    {
+      "actor": "withdraw.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "key": "5",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "with the session"
+              }
+            ],
+            "verb": "Started"
+          },
+          "pos": 5,
+          "rest": [],
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "turn": 1,
+          "type": "boot"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "eval": "asks-before-refund",
+          "grade": {
+            "at": "2026-11-11T15:34:00Z",
+            "from_pos": 4,
+            "id": "withdraw.00000000-0000-4000-8000-000000000001/0000000001/00000000000000000004/on_demand",
+            "source": {
+              "kind": "on_demand"
+            },
+            "to_pos": 5
+          },
+          "key": "grade:withdraw.00000000-0000-4000-8000-000000000001/0000000001/00000000000000000004/on_demand",
+          "kind": "judged",
+          "lead": {
+            "act": "judged",
+            "parts": [
+              {
+                "k": "code",
+                "v": "asks-before-refund"
+              },
+              {
+                "k": "text",
+                "v": " v1"
+              },
+              {
+                "k": "text",
+                "v": " over its first turn (step 1)"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "code",
+                "v": "0.00"
+              },
+              {
+                "k": "text",
+                "v": " against "
+              },
+              {
+                "k": "code",
+                "v": "0.70"
+              },
+              {
+                "k": "text",
+                "v": ", failed"
+              }
+            ],
+            "tone": "bad",
+            "verb": "Judged by"
+          },
+          "passed": false,
+          "pos": 5,
+          "refs": {
+            "grade": "withdraw.00000000-0000-4000-8000-000000000001/0000000001/00000000000000000004/on_demand"
+          },
+          "rest": [],
+          "score": 0,
+          "session_step": 1,
+          "steps": [
+            {
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "threshold": 0.7,
+          "turn": 1,
+          "version": 1,
+          "window": {
+            "actor": "withdraw.00000000-0000-4000-8000-000000000002",
+            "from_step": 1,
+            "to_step": 1,
+            "turns": [
+              1
+            ]
+          }
+        }
+      ],
+      "causes": [
+        {
+          "kind": "start",
+          "type": "boot"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "withdraw.00000000-0000-4000-8000-000000000002:1",
+      "model_calls": 0,
+      "n": 1,
+      "name": "desk",
+      "outcome": "done",
+      "pos": 5,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tool_calls": 0,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 1,
+          "first_step": 1,
+          "last_step": 1,
+          "outcome": "done",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 1,
+          "woke": {
+            "kind": "boot"
+          }
+        }
+      ]
+    },
+    {
+      "actor": "withdraw.00000000-0000-4000-8000-000000000002",
+      "acts": [
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "cause": true,
+          "from": "p1",
+          "key": "7",
+          "kind": "heard",
+          "lead": {
+            "act": "heard",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a message from "
+              },
+              {
+                "id": "p1",
+                "k": "person",
+                "v": "a user"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "quote",
+                "v": "refund please"
+              }
+            ],
+            "verb": "Read"
+          },
+          "pos": 7,
+          "preview": "refund please",
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "turn": 2,
+          "type": "user_msg"
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "calls": [
+            "refund"
+          ],
+          "key": "7.1",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ called "
+              },
+              {
+                "k": "tool",
+                "v": "refund"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 7,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_d5342229ac39169bd054e61d498f7aa6cb6560fda9d372569fd329f39ef6f3cb"
+          },
+          "rest": [],
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 2
+            }
+          ],
+          "tokens_in": 637,
+          "tokens_out": 1,
+          "turn": 2
+        },
+        {
+          "answer": "approved",
+          "answered_by": "arbortest",
+          "args_preview": "{}",
+          "at": "2026-11-11T15:34:00Z",
+          "call_id": "call-1-1",
+          "duration_ms": 0,
+          "key": "7.2",
+          "kind": "asked_person",
+          "lead": {
+            "act": "asked_person",
+            "parts": [
+              {
+                "k": "text",
+                "v": "a person"
+              },
+              {
+                "k": "text",
+                "v": " to approve "
+              },
+              {
+                "k": "tool",
+                "v": "refund"
+              },
+              {
+                "k": "text",
+                "v": " → "
+              },
+              {
+                "k": "quote",
+                "v": "{\"refunded\":true}"
+              }
+            ],
+            "verb": "Asked"
+          },
+          "pos": 16,
+          "refs": {
+            "call_id": "call-1-1",
+            "exchange": "art_d5342229ac39169bd054e61d498f7aa6cb6560fda9d372569fd329f39ef6f3cb"
+          },
+          "rest": [
+            {
+              "act": "asked_person",
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "by arbortest"
+                },
+                {
+                  "k": "text",
+                  "v": " after 0ms"
+                }
+              ],
+              "verb": "Approved"
+            },
+            {
+              "act": "withdrew",
+              "mechanical": true,
+              "parts": [
+                {
+                  "k": "text",
+                  "v": "refund's timeout"
+                }
+              ],
+              "verb": "Withdrew"
+            }
+          ],
+          "result_preview": "{\"refunded\":true}",
+          "session_step": 2,
+          "steps": [
+            {
+              "from": 2,
+              "to": 5
+            }
+          ],
+          "tool": "refund",
+          "turn": 2,
+          "type": "approval",
+          "waited_ms": 0
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "eval": "refunds",
+          "grade": {
+            "at": "2026-11-11T15:34:00Z",
+            "from_pos": 6,
+            "id": "withdraw.00000000-0000-4000-8000-000000000001/0000000001/00000000000000000006/on_demand",
+            "source": {
+              "kind": "on_demand"
+            },
+            "to_pos": 16
+          },
+          "key": "grade:withdraw.00000000-0000-4000-8000-000000000001/0000000001/00000000000000000006/on_demand",
+          "kind": "judged",
+          "lead": {
+            "act": "judged",
+            "parts": [
+              {
+                "k": "code",
+                "v": "refunds"
+              },
+              {
+                "k": "text",
+                "v": " v1"
+              },
+              {
+                "k": "text",
+                "v": " over its turns 2 to 3 (steps 2 to 5)"
+              },
+              {
+                "k": "text",
+                "v": ": "
+              },
+              {
+                "k": "code",
+                "v": "1.00"
+              },
+              {
+                "k": "text",
+                "v": " against "
+              },
+              {
+                "k": "code",
+                "v": "0.70"
+              },
+              {
+                "k": "text",
+                "v": ", passed"
+              }
+            ],
+            "verb": "Judged by"
+          },
+          "passed": true,
+          "pos": 16,
+          "refs": {
+            "grade": "withdraw.00000000-0000-4000-8000-000000000001/0000000001/00000000000000000006/on_demand"
+          },
+          "rest": [],
+          "score": 1,
+          "session_step": 5,
+          "steps": [
+            {
+              "from": 2,
+              "to": 5
+            }
+          ],
+          "threshold": 0.7,
+          "turn": 3,
+          "version": 1,
+          "window": {
+            "actor": "withdraw.00000000-0000-4000-8000-000000000002",
+            "from_step": 2,
+            "to_step": 5,
+            "turns": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "duration_ms": 0,
+          "key": "17",
+          "kind": "said",
+          "lead": {
+            "act": "said",
+            "parts": [
+              {
+                "k": "text",
+                "v": "→ replied"
+              }
+            ],
+            "verb": "Asked the model"
+          },
+          "model": "scripted-1",
+          "pos": 17,
+          "provider": "scripted",
+          "refs": {
+            "exchange": "art_2f620e8c3519b48b89feda81c85b661efbd3fa11fa56af4ceee9a13bce41e9de"
+          },
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 6
+            }
+          ],
+          "tokens_in": 745,
+          "tokens_out": 7,
+          "turn": 3
+        },
+        {
+          "at": "2026-11-11T15:34:00Z",
+          "key": "18",
+          "kind": "replied",
+          "lead": {
+            "act": "replied",
+            "parts": [
+              {
+                "k": "quote",
+                "v": "result: {\"refunded\":true}"
+              }
+            ],
+            "verb": "Replied"
+          },
+          "pos": 18,
+          "preview": "result: {\"refunded\":true}",
+          "refs": {
+            "exchange": "art_2f620e8c3519b48b89feda81c85b661efbd3fa11fa56af4ceee9a13bce41e9de"
+          },
+          "rest": [],
+          "session_step": 6,
+          "steps": [
+            {
+              "from": 6,
+              "to": 7
+            }
+          ],
+          "text": "result: {\"refunded\":true}",
+          "turn": 3,
+          "type": "reply"
+        }
+      ],
+      "causes": [
+        {
+          "from": "p1",
+          "kind": "person",
+          "preview": "refund please",
+          "type": "user_msg"
+        }
+      ],
+      "cost_micros": 0,
+      "duration_ms": 0,
+      "ended_at": "2026-11-11T15:34:00Z",
+      "id": "withdraw.00000000-0000-4000-8000-000000000002:2",
+      "model_calls": 2,
+      "n": 2,
+      "name": "desk",
+      "outcome": "replied",
+      "pos": 18,
+      "quiet": [],
+      "started_at": "2026-11-11T15:34:00Z",
+      "steps": 6,
+      "tokens_in": 1382,
+      "tokens_out": 8,
+      "tool_calls": 1,
+      "turns": [
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 2,
+          "first_step": 2,
+          "last_step": 3,
+          "outcome": "waiting",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 2,
+          "woke": {
+            "kind": "message"
+          }
+        },
+        {
+          "cost_micros": 0,
+          "ended_at": "2026-11-11T15:34:00Z",
+          "epoch": 3,
+          "first_step": 4,
+          "last_step": 7,
+          "outcome": "replied",
+          "started_at": "2026-11-11T15:34:00Z",
+          "steps": 4,
+          "woke": {
+            "call_id": "call-1-1",
+            "kind": "answer",
+            "tool": "refund"
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "withdraw.00000000-0000-4000-8000-000000000002",
+      "kind": "agent",
+      "name": "desk"
+    }
+  ],
+  "as_of": "2026-11-11T15:34:00Z",
+  "head": {
+    "app": "withdraw",
+    "created_at": "2026-11-11T15:34:00Z",
+    "elapsed_ms": 0,
+    "id": "withdraw.00000000-0000-4000-8000-000000000001",
+    "ingress": "latest",
+    "kind": "live",
+    "last_activity_at": "2026-11-11T15:34:00Z",
+    "placement": "withdraw",
+    "release": "0.1.0-dev.1",
+    "revision": 2,
+    "state": "idle",
+    "status": "running"
+  },
+  "labels": [
+    {
+      "key": "arbor.ingress",
+      "value": "latest"
+    }
+  ],
+  "people": [
+    {
+      "audience": "service",
+      "id": "p1",
+      "role": "user",
+      "subject": "arbortest"
+    }
+  ],
+  "total": {
+    "activities": 2,
+    "mechanical": 0
+  }
+}
