@@ -36,15 +36,20 @@ starts. A second cron for the weekly legs would start a second run at the same m
 **Since 2026-12-12** (conductor, the owner's go): the hyperv host is retired and every stress leg, the survey, the
 kept plans and the sweep run on the AWS pool (`loa-ci`), each on an instance of its own. So there is no start window
 any more (the 2026-11-29 rule that a scheduled run from 06:00 UTC stopped at its plan, and that `stress-branch.yml`
-dispatched nothing from 06:00 to 18:00, is gone), and the sweep no longer waits for a Stress run to end. Until
-`store-fixes` merges, the branch has the nightly (`stress-branch.yml`, its 02:07 cron, the weekly legs on Sundays UTC)
-and main runs once a week, the Sunday 03:17 UTC cron (Saturday night Pacific), with the weekly legs; at the merge they
-swap back to main nightly. The leg timeouts are set from their first AWS runs.
+dispatched nothing from 06:00 to 18:00, is gone), and the sweep no longer waits for a Stress run to end. The leg
+timeouts are set from their first AWS runs.
 
-Backend's store branch, `store-fixes`, gets the same nightly after main's (`stress-branch.yml`, since 2026-11-20,
-until it merges after 4 December): when the Mutation run that main's scheduled Stress started has ended, it
-dispatches `stress.yml` on the branch's head (the weekly legs on Sundays since 2026-12-12), once a night and only
-while the branch has commits main lacks. Main's nightly is never delayed by it. A dispatched run always runs the plan
+**Two nights (conductor, 2026-12-15).** `store-fixes` is the release branch (the owner, 2026-12-15): stability fixes
+land there and merge forward into main, features land on main only. EventBridge rules in the Loa CI account start
+both nights, since GitHub's crons started hours late or not at all (main's Sunday 03:17 cron ran no run from
+2026-11-29 to 2026-12-15, and is gone). At 03:00 UTC `loa-ci-nightly-schedule` dispatches `stress-branch.yml`, which
+dispatches `stress.yml` on the release branch's head once a night whenever the branch exists (it no longer asks
+whether the branch has commits main lacks: after a forward merge it has none). At 04:20 UTC
+`loa-ci-main-nightly-schedule` dispatches `stress.yml` on main. Both take `nightly=true`, with the weekly legs on
+Sundays (UTC). The Sunday mutation sweep follows main's night only, since a run started by another run's end
+sweeps main's head (`scripts/sweep-gate.sh`); the release branch's sweep is the dispatch at the end of its count. Each night has its own spend line in `stress.yml`'s guard: main's stops at $120 of the month and the
+release branch's at $140, so once the month passes $120 main's night goes quiet first and says so, a failed spend
+guard, never a skipped run. The owner raises the AWS cap rather than change the lines (conductor, 2026-12-15). A dispatched run always runs the plan
 survey, so the branch's night is the three stress legs, the survey and the kept plans: about 2 h 15 to 3 h, as main's
 weekday night. A red run there is backend's to read first.
 
@@ -91,18 +96,19 @@ Why each is where it is:
 
 ## Main's whole suite, twice a day (since 2026-11-17)
 
-Main's full run is a workflow dispatch of `ci.yml`, started at 06:23 and 18:23 UTC by a systemd timer on the hyperv
-host (`scripts/ci-dispatch`: the timer, its service and `install.sh`; a fine-grained token for loaapp/arbor with
-Actions: read and write only, kept on the host, never in the repository). GitHub's own cron, `23 6,18 * * *`, starts
+Main's full run is a workflow dispatch of `ci.yml`, started at 06:23 and 18:23 UTC by an EventBridge rule in the loa-ci
+account (loaapp/loa-ci, `runners/ci-full.tf` and its README's "Main's full CI run": the nights' connection, the
+owner's fine-grained token for loaapp/arbor with Actions: read and write only, kept in the account's connection,
+never in the repository). Until 2026-12-18 a systemd timer on the hyperv host made the call. GitHub's own cron, `23 6,18 * * *`, starts
 seven to nine hours late in this organization (the 18:23 of 2026-11-17 had not started six and a half hours on), so
 it is the fallback only: a scheduled run skips its suites when a dispatched run on main started in the eleven hours
-before it, and `go` names that run. A timer time missed while the host was off fires at its next boot. By hand:
+before it, and `go` names that run. A call GitHub refuses is retried for two hours, and its alarm says so. By hand:
 `gh workflow run ci.yml --ref main`. The run is main's whole go suite and
 integration, on the AWS runners, with the plan survey's whole grid when `store/postgres/` or `store/plantest/`
 changed since the last green scheduled run. A merge to main no longer runs either suite; its run keeps the light jobs
 (sdk, client, web, build), and `go` says the suites are scheduled. The owner's decision of 2026-11-17, to keep
-November's AWS spend within $150. Until the owner installs the host's timer, main's full run is the fallback cron
-alone: it still runs twice a day, seven to nine hours late.
+November's AWS spend within $150. While the rule is off or its call fails, main's full run is the fallback cron alone:
+it still runs twice a day, four to nine hours late.
 
 ## Integration is a nightly and a release gate, not a merge gate (since 2026-11-19)
 

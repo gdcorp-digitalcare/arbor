@@ -6,6 +6,7 @@ import (
 
 	"github.com/loaapp/arbor/domain"
 	"github.com/loaapp/arbor/nodemod"
+	"github.com/loaapp/arbor/relaymod"
 	"github.com/loaapp/arbor/script"
 	"github.com/loaapp/arbor/script/httpmod"
 	"github.com/loaapp/arbor/secrets"
@@ -18,7 +19,7 @@ import (
 // arbor:node (docs/2026-10-11-design-node.md) over node. The node's loader and the
 // build's (builder.go, `arbor build`) take their registry from here, so the
 // lint and the manifest extraction know the modules the node runs.
-func hostModules(cfg httpmod.Config, node nodemod.Config) (*script.Modules, error) {
+func hostModules(cfg httpmod.Config, node nodemod.Config, relay relaymod.Config) (*script.Modules, error) {
 	mod, err := httpmod.New(cfg)
 	if err != nil {
 		return nil, err
@@ -30,6 +31,9 @@ func hostModules(cfg httpmod.Config, node nodemod.Config) (*script.Modules, erro
 	if err := mods.Register(nodemod.Name, nodemod.New(node).Build); err != nil {
 		return nil, domain.Internal("register arbor:node", err)
 	}
+	if err := mods.Register(relaymod.Name, relaymod.New(relay).Build); err != nil {
+		return nil, domain.Internal("register arbor:relay", err)
+	}
 	return mods, nil
 }
 
@@ -37,7 +41,7 @@ func hostModules(cfg httpmod.Config, node nodemod.Config) (*script.Modules, erro
 // the node's set, configured to reach nothing (a build runs no session,
 // so arbor:http never sends and arbor:node never calls).
 func BuildHostModules() *script.Modules {
-	mods, err := hostModules(httpmod.Config{}, nodemod.Config{})
+	mods, err := hostModules(httpmod.Config{}, nodemod.Config{}, relaymod.Config{})
 	if err != nil {
 		// a zero config has nothing to refuse; failing here is a bug
 		panic(err)
@@ -73,7 +77,9 @@ func nodeHostModules(cfg Config, deps Deps, stores Stores, tel *telemetry.Teleme
 	// arbor:node over the App's use cases (node_module.go), wrapped as
 	// WithNodeAPI says
 	nc := nodemod.Config{Node: deps.node, Artifacts: stores.Artifacts, Tracer: tel.Tracer("arbor.node")}
-	return hostModules(hc, nc)
+	// arbor:relay answers through the use case, read when a call runs
+	// (relay_module.go)
+	return hostModules(hc, nc, relaymod.Config{Answer: deps.relay})
 }
 
 // envProbe is the sheet's and the requirements read's look at this node's

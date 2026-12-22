@@ -41,7 +41,7 @@ func TestAnOrphanTreeIsPlacedAgainNotAdopted(t *testing.T) {
 	require.NoError(t, err)
 
 	// the row lost, the tree and its branch left, with a file the tree's own
-	require.NoError(t, f.store.Delete(ctx, "p.a1"))
+	dropRow(t, ctx, f.store, "p.a1")
 	require.NoError(t, os.WriteFile(filepath.Join(w.Clone, "left-behind.txt"), []byte("not the workspace's\n"), 0o644))
 	again, err := f.m.Open(ctx, f.ref, "p.a1", coding.OpenInput{Repo: "app", Name: "repo"})
 	require.NoError(t, err)
@@ -61,7 +61,7 @@ func TestAnOrphanTreeIsPlacedAgainNotAdopted(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(again.Clone, "work.txt"), []byte("work\n"), 0o644))
 	git(t, again.Clone, "add", "-A")
 	git(t, again.Clone, "commit", "-m", "work")
-	require.NoError(t, f.store.Delete(ctx, "p.a1"))
+	dropRow(t, ctx, f.store, "p.a1")
 	_, err = f.m.Open(ctx, f.ref, "p.a1", coding.OpenInput{Repo: "app", Name: "repo"})
 	assert.True(t, domain.HasCode(err, gitws.CodeBranchExists), "%v", err)
 	assert.Contains(t, err.Error(), w.Branch)

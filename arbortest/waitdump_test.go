@@ -319,19 +319,27 @@ func TestADumpWhileTheStoreIsHeldPrintsWhatItCan(t *testing.T) {
 	before := dumpDeadline
 	dumpDeadline = 50 * time.Millisecond
 	t.Cleanup(func() { dumpDeadline = before })
+	// The gate is the transaction above, held until the dump has read. A node's call may hold the store's
+	// mutex for now and let it go to the next waiter (this test's own call, which holds until the gate is
+	// let go) as its context ends: a dump read in that hand-over sees waiters and no holder. The hand-over
+	// ends by itself (a waiter takes the mutex), so the dump is taken again until it names a holder, bounded
+	// by the guard, never by a measure of time.
+	holderLine := regexp.MustCompile(`(?m)^  holder: \w+ for \S+$`)
 	got := make(chan string, 1)
-	go func() { got <- n.WaitDump(ses.Session.ID) }()
 	var msg string
-	select {
-	case msg = <-got:
-	case <-time.After(dumpGuard):
-		t.Fatal("the dump hung behind the held store")
+	for !holderLine.MatchString(msg) {
+		go func() { got <- n.WaitDump(ses.Session.ID) }()
+		select {
+		case msg = <-got:
+		case <-time.After(dumpGuard):
+			t.Fatal("the dump hung behind the held store")
+		}
 	}
 
 	store0 := strings.Index(msg, "== store wait of "+n.App.Cfg.NodeID)
 	require.GreaterOrEqual(t, store0, 0, msg)
 	assert.Less(t, store0, strings.Index(msg, "== actors of "), "the store's queue first")
-	assert.Regexp(t, regexp.MustCompile(`(?m)^  holder: \w+ for \S+$`), msg)
+	assert.Regexp(t, holderLine, msg)
 	for _, section := range []string{"== actors of " + ses.Session.ID + "\n  cannot read: deadline\n",
 		"== backlog of " + n.App.Cfg.NodeID + "\n  cannot read: deadline\n",
 		"== streams of " + ses.Session.ID + "\n  cannot read: deadline\n"} {

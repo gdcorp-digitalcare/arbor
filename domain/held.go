@@ -244,6 +244,12 @@ type CallAddressee struct {
 	Role        string `json:"role,omitempty" arbor:""`
 	Participant string `json:"participant,omitempty" arbor:""`
 	Operators   bool   `json:"operators,omitempty" arbor:""`
+	// Parent is the actor that spawned the holder: the hold waits on it, and
+	// it answers through the node's relay (usecase.AnswerChildHold), which
+	// checks the answerer is that parent. No participant answers it at the
+	// door; an operator or the service still may. The holder is told in its
+	// step (child_event "held", ChildEventHeld).
+	Parent bool `json:"parent,omitempty" arbor:""`
 }
 
 // Describe is the addressee in a sentence: "participant p1", "role gm",
@@ -254,6 +260,8 @@ func (to *CallAddressee) Describe() string {
 		return "anyone who may post"
 	case to.Operators:
 		return "the operators"
+	case to.Parent:
+		return "its parent"
 	case to.Participant != "":
 		return "participant " + to.Participant
 	}
@@ -261,19 +269,19 @@ func (to *CallAddressee) Describe() string {
 }
 
 // addresseeDetails checks a declared addressee: exactly one of
-// participant, role or operators, and a well-formed role name.
+// participant, role, operators or parent, and a well-formed role name.
 func addresseeDetails(field string, to *CallAddressee) []Detail {
 	if to == nil {
 		return nil
 	}
 	n := 0
-	for _, set := range []bool{to.Participant != "", to.Role != "", to.Operators} {
+	for _, set := range []bool{to.Participant != "", to.Role != "", to.Operators, to.Parent} {
 		if set {
 			n++
 		}
 	}
 	if n != 1 {
-		return []Detail{FieldDetail(field, "one_of", "to names exactly one of participant, role or operators")}
+		return []Detail{FieldDetail(field, "one_of", "to names exactly one of participant, role, operators or parent")}
 	}
 	if to.Role != "" && !ValidRoleName(to.Role) {
 		return []Detail{FieldDetail(field+".role", "format", fmt.Sprintf("%q is not a role name", to.Role))}
@@ -538,6 +546,11 @@ type AnswerInput struct {
 	// Token is an external call's completion token: whoever holds it may
 	// answer. It is checked and dropped, never stored.
 	Token string `json:"token,omitempty"`
+	// ByParent is the actor answering as the holder's parent, for a hold
+	// addressed to the parent (CallAddressee.Parent). Never on the wire:
+	// only usecase.AnswerChildHold sets it, from the activation of the
+	// actor whose code made the call.
+	ByParent string `json:"-"`
 }
 
 // CheckCallAnswer validates an answer against the agent it is addressed to
@@ -579,7 +592,7 @@ func CheckCallAnswer(a Agent, who Caller, in AnswerInput) (CallAnswer, error) {
 			return CallAnswer{}, err
 		}
 		out.Kind, out.Result = AnswerResult, append(json.RawMessage(nil), in.Result...)
-		if err := mayAnswer(c, who, in.Token, &out); err != nil {
+		if err := mayAnswer(a, c, who, in, &out); err != nil {
 			return CallAnswer{}, err
 		}
 		return out, nil
@@ -596,7 +609,7 @@ func CheckCallAnswer(a Agent, who Caller, in AnswerInput) (CallAnswer, error) {
 		if *in.Approved {
 			out.Kind = AnswerApprove
 		}
-		if err := mayAnswer(c, who, in.Token, &out); err != nil {
+		if err := mayAnswer(a, c, who, in, &out); err != nil {
 			return CallAnswer{}, err
 		}
 		return out, nil
@@ -628,7 +641,7 @@ func CheckCallAnswer(a Agent, who Caller, in AnswerInput) (CallAnswer, error) {
 	default:
 		return CallAnswer{}, Invalid("an answer needs result or error", FieldDetail("result", "required", "the call's result, or error with why it failed"))
 	}
-	if err := mayAnswer(c, who, in.Token, &out); err != nil {
+	if err := mayAnswer(a, c, who, in, &out); err != nil {
 		return CallAnswer{}, err
 	}
 	return out, nil
@@ -678,11 +691,14 @@ func CallDecidedRefusal(in AnswerInput) *Error {
 // or a service answering for them; an external call an operator, a service
 // or its token's holder. A delegated caller is judged as the person it
 // acts for (Identity.Actor).
-func mayAnswer(c HeldCall, who Caller, token string, out *CallAnswer) error {
+func mayAnswer(a Agent, c HeldCall, who Caller, in AnswerInput, out *CallAnswer) error {
 	switch c.Reason {
 	case HoldApproval, HoldClient:
 		if c.To == nil || who.addressed(*c.To) {
 			return nil
+		}
+		if c.To.Parent && in.ByParent != "" && in.ByParent == a.ParentID {
+			return nil // the holder's parent, through the relay
 		}
 		if who.Privileged() {
 			if !c.To.Operators {
@@ -695,7 +711,7 @@ func mayAnswer(c HeldCall, who Caller, token string, out *CallAnswer) error {
 		if who.Privileged() {
 			return nil
 		}
-		if token != "" && c.TokenHash != "" && HashCallToken(token) == c.TokenHash {
+		if in.Token != "" && c.TokenHash != "" && HashCallToken(in.Token) == c.TokenHash {
 			return nil
 		}
 		return Forbidden(fmt.Sprintf("tool call %q is completed by a service, an operator, or the holder of its token", c.CallID))

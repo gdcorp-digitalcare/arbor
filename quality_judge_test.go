@@ -32,7 +32,7 @@ func TestQualityAppBootPublishIsIdempotent(t *testing.T) {
 		revs, err := a.ListRevisions.Do(svc, apps.QualityApp)
 		require.NoError(t, err)
 		require.Len(t, revs, 1, "boot %d: one revision, the build's with its defaults", boot)
-		assert.Equal(t, "0.3.35", revs[0].ReleaseVersion, "package.json's version")
+		assert.Equal(t, "0.3.40", revs[0].ReleaseVersion, "package.json's version")
 		var numbers []int
 		for _, r := range revs {
 			numbers = append(numbers, r.Number)

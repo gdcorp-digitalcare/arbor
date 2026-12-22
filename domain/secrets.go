@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 )
@@ -28,6 +29,11 @@ const SecretRefPrefix = "secret:"
 // value may carry one or more (ReadSettingsFile no longer expands them at
 // load; secrets.ResolveRef does, at use, against the node's own environment).
 var envRef = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
+
+// credentialRef matches ${credential:<name>}: a credential source's token,
+// filled per request (docs/2026-12-20-design-credential-sources.md). Its name is
+// a credential name (ValidCredentialName), and never an environment reference.
+var credentialRef = regexp.MustCompile(`\$\{credential:([a-z][a-z0-9_-]{0,31})\}`)
 
 // ExpandEnvRefs replaces every ${NAME} in text with lookup(NAME); a name
 // that lookup does not know is reported in missing, in the order found,
@@ -329,12 +335,20 @@ func walkJSONStrings(prefix string, tree any, f func(path, value string)) {
 type TemplatePart struct {
 	Ref  bool
 	Text string
+	// Credential is the name of a credential source when the part is a
+	// "${credential:<name>}" reference: not a Ref, since it is never sent to
+	// the secret resolver (the environment's) but left for the request path,
+	// which asks the source (docs/2026-12-20-design-credential-sources.md).
+	// Text is the reference as written.
+	Credential string
 }
 
 // SplitReferences cuts value into its literal text and its references by the
 // resolver's own grammar (secrets.ResolveRef): a value that starts with
 // "secret:" is one reference, whole; otherwise each "${NAME}" (envRef, the
-// matcher ExpandEnvRefs uses) is one. Joining the texts gives value back.
+// matcher ExpandEnvRefs uses) is one, and each "${credential:<name>}"
+// (credentialRef) is a credential part, never a Ref. Joining the texts gives
+// value back.
 func SplitReferences(value string) []TemplatePart {
 	if value == "" {
 		return nil
@@ -342,14 +356,26 @@ func SplitReferences(value string) []TemplatePart {
 	if strings.HasPrefix(value, SecretRefPrefix) {
 		return []TemplatePart{{Ref: true, Text: value}}
 	}
+	type hit struct {
+		at         [2]int
+		credential string
+	}
+	var hits []hit
+	for _, m := range envRef.FindAllStringIndex(value, -1) {
+		hits = append(hits, hit{at: [2]int{m[0], m[1]}})
+	}
+	for _, m := range credentialRef.FindAllStringSubmatchIndex(value, -1) {
+		hits = append(hits, hit{at: [2]int{m[0], m[1]}, credential: value[m[2]:m[3]]})
+	}
+	sort.Slice(hits, func(i, j int) bool { return hits[i].at[0] < hits[j].at[0] })
 	var out []TemplatePart
 	last := 0
-	for _, m := range envRef.FindAllStringIndex(value, -1) {
-		if m[0] > last {
-			out = append(out, TemplatePart{Text: value[last:m[0]]})
+	for _, h := range hits {
+		if h.at[0] > last {
+			out = append(out, TemplatePart{Text: value[last:h.at[0]]})
 		}
-		out = append(out, TemplatePart{Ref: true, Text: value[m[0]:m[1]]})
-		last = m[1]
+		out = append(out, TemplatePart{Ref: h.credential == "", Text: value[h.at[0]:h.at[1]], Credential: h.credential})
+		last = h.at[1]
 	}
 	if last < len(value) {
 		out = append(out, TemplatePart{Text: value[last:]})

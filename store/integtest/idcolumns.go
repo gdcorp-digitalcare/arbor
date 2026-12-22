@@ -184,11 +184,18 @@ func IDColumns() []IDColumn {
 		ref("coding_workspace", "actor", agentKey),
 		ref("coding_workspace", "session", sessionKey),
 		{Table: "coding_workspace", Column: "app", Key: appKey},
+		{Table: "coding_workspace", Column: "host_id", Why: "a remote host's handle at its provisioner, which no column keys"},
 		ref("coding_approval", "session", sessionKey),
+		{Table: "coding_environment", Column: "id", Why: "the environment's own id, which no column keys"},
 		{Table: "coding_wait", Column: "id", Why: "a wait's key"},
 		ref("coding_wait", "actor", agentKey),
 		ref("coding_wait", "session", sessionKey),
 		ref("coding_wait", "agent", agentKey),
 		{Table: "coding_wait", Column: "call_id", Why: "a tool call's id, which no column keys"},
+		ref("coding_call", "actor", agentKey),
+		ref("coding_call", "session", sessionKey),
+		{Table: "coding_call", Column: "call_id", Why: "a tool call's id, which no column keys"},
+		ref("coding_owed_destroy", "actor", agentKey),
+		ref("coding_owed_destroy", "session", sessionKey),
 	}
 }

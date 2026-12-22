@@ -244,6 +244,81 @@
               "home": "environment"
             },
             {
+              "path": "coding.workspace.provisioner",
+              "type": "enum",
+              "required": false,
+              "description": "where this environment's workspaces live: local, the node's own engines and disk (the default); docker, a container of the Docker on the machine the node runs on, made from the Workspace image the node's --coding-docker-image names, one workspace to a container and its disk a volume kept while the workspace is kept; agentcore, a session of an Amazon Bedrock AgentCore runtime the operator made (the node's --coding-agentcore-runtime), which keeps no disk: the workspace is saved before its host ends and built again from its branch. The environment's choice alone: a session, an actor and the bundle cannot set it, and a node that was not given the backend refuses the open (unavailable.workspace_remote), never opens it local. A workspace on a host refuses a policy it cannot honour: coding.paths.deny_read, coding.check, a coding.sandbox other than auto and coding.browser on (conflict.coding_remote_policy); coding.env is carried to each shell command, and the host's image must take it (shell.caller_env). Read when a workspace opens, which keeps it for its life",
+              "example": "",
+              "default": "local",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment",
+              "enum": [
+                "local",
+                "docker",
+                "agentcore"
+              ]
+            },
+            {
+              "path": "coding.workspace.host",
+              "type": "object",
+              "required": false,
+              "description": "the size of the host a workspace lives on (docker): a zero field is the backend's default, and the node's ceilings (--coding-host-max-cpus, --coding-host-max-memory-mib, --coding-host-max-pids) refuse a size past them at the open",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.workspace.host.cpus",
+              "type": "string",
+              "required": false,
+              "description": "the cores a host may use, fractions allowed",
+              "example": "2",
+              "default": "1",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.workspace.host.memory_mib",
+              "type": "integer",
+              "required": false,
+              "description": "the memory a host may use, in MiB, with no swap beyond it",
+              "example": "4096",
+              "default": "1024",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
+              "path": "coding.workspace.host.pids",
+              "type": "integer",
+              "required": false,
+              "description": "the processes a host may hold: each running command holds about ten more for its sandbox helper, so the least is 160",
+              "example": "512",
+              "default": "256",
+              "secret": false,
+              "scopes": [
+                "env"
+              ],
+              "live": true,
+              "home": "environment"
+            },
+            {
               "path": "coding.sandbox",
               "type": "enum",
               "required": false,
@@ -679,8 +754,8 @@
               "path": "app.model.headers",
               "type": "map",
               "required": false,
-              "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none",
-              "example": "{\"x-loa-app\":\"{app}\"}",
+              "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none. A value may also carry ${credential:<name>}, a token the node mints from a credential source its operator defines (the node's --credential-sources file, never an app's setting) and fills in on each request over https (never stored); the source must list this app, and the reference is written only here, in a header",
+              "example": "{\"x-loa-app\":\"{app}\",\"authorization\":\"Bearer ${credential:gateway}\"}",
               "default": "",
               "secret": true,
               "scopes": [
@@ -1207,8 +1282,8 @@
               "path": "model.*.headers",
               "type": "map",
               "required": false,
-              "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none",
-              "example": "{\"x-loa-app\":\"{app}\"}",
+              "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none. A value may also carry ${credential:<name>}, a token the node mints from a credential source its operator defines (the node's --credential-sources file, never an app's setting) and fills in on each request over https (never stored); the source must list this app, and the reference is written only here, in a header",
+              "example": "{\"x-loa-app\":\"{app}\",\"authorization\":\"Bearer ${credential:gateway}\"}",
               "default": "",
               "secret": true,
               "scopes": [
@@ -1920,8 +1995,8 @@
               "path": "actor.*.model.headers",
               "type": "map",
               "required": false,
-              "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none",
-              "example": "{\"x-loa-app\":\"{app}\"}",
+              "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none. A value may also carry ${credential:<name>}, a token the node mints from a credential source its operator defines (the node's --credential-sources file, never an app's setting) and fills in on each request over https (never stored); the source must list this app, and the reference is written only here, in a header",
+              "example": "{\"x-loa-app\":\"{app}\",\"authorization\":\"Bearer ${credential:gateway}\"}",
               "default": "",
               "secret": true,
               "scopes": [
@@ -2454,7 +2529,7 @@
               "path": "actor.*.guardrails.rules[].to",
               "type": "object",
               "required": false,
-              "description": "approve only: who answers the approval, one of {role}, {participant} or {operators: true}; default: the operators in an app that declares participants, else anyone who may post",
+              "description": "approve or allow only (allow: the approval the tool asks for itself, the call not held before it runs): who answers the approval, one of {role}, {participant}, {operators: true} or {parent: true}; default: the operators in an app that declares participants, else anyone who may post",
               "example": "",
               "default": "",
               "secret": false,
@@ -2500,6 +2575,21 @@
               "type": "boolean",
               "required": false,
               "description": "the operators answer the approval",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "actor.*.guardrails.rules[].to.parent",
+              "type": "boolean",
+              "required": false,
+              "description": "the actor that spawned the one asking answers the approval, through its code; its parent is told when the call is held",
               "example": "",
               "default": "",
               "secret": false,
@@ -2933,7 +3023,7 @@
               "path": "app.guardrails.rules[].to",
               "type": "object",
               "required": false,
-              "description": "approve only: who answers the approval, one of {role}, {participant} or {operators: true}; default: the operators in an app that declares participants, else anyone who may post",
+              "description": "approve or allow only (allow: the approval the tool asks for itself, the call not held before it runs): who answers the approval, one of {role}, {participant}, {operators: true} or {parent: true}; default: the operators in an app that declares participants, else anyone who may post",
               "example": "",
               "default": "",
               "secret": false,
@@ -2979,6 +3069,21 @@
               "type": "boolean",
               "required": false,
               "description": "the operators answer the approval",
+              "example": "",
+              "default": "",
+              "secret": false,
+              "scopes": [
+                "app",
+                "actor"
+              ],
+              "live": false,
+              "home": "any"
+            },
+            {
+              "path": "app.guardrails.rules[].to.parent",
+              "type": "boolean",
+              "required": false,
+              "description": "the actor that spawned the one asking answers the approval, through its code; its parent is told when the call is held",
               "example": "",
               "default": "",
               "secret": false,

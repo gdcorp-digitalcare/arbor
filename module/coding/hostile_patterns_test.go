@@ -48,13 +48,13 @@ func TestSettingsRefuseWhatTheSandboxReadsTwoWays(t *testing.T) {
 	// check (the sandbox's own refusal is of the profile's text, which a glob
 	// never ends in a bare backslash): taken at the write, as by the engine
 	assert.Empty(t, codingShape(t, &coding.Config{Paths: &coding.Paths{DenyRead: []string{`a\`}}}))
-	assert.Empty(t, codingShape(t, &coding.Config{Workspace: &coding.LocalWorkspace{Local: "/Users/me/app"}}))
+	assert.Empty(t, codingShape(t, &coding.Config{Workspace: &coding.WorkspaceSection{Local: "/Users/me/app"}}))
 	assert.Equal(t, []string{"coding.workspace.local:format.path"},
-		codingShape(t, &coding.Config{Workspace: &coding.LocalWorkspace{Local: "/Users/me/ap\"p"}}))
+		codingShape(t, &coding.Config{Workspace: &coding.WorkspaceSection{Local: "/Users/me/ap\"p"}}))
 	assert.Equal(t, []string{"coding.workspace.local:format.path"},
-		codingShape(t, &coding.Config{Workspace: &coding.LocalWorkspace{Local: "/Users/me/app\n"}}))
+		codingShape(t, &coding.Config{Workspace: &coding.WorkspaceSection{Local: "/Users/me/app\n"}}))
 	assert.Equal(t, []string{"coding.workspace.local:format.path"},
-		codingShape(t, &coding.Config{Workspace: &coding.LocalWorkspace{Local: `/Users/me/app\x`}}), "a backslash passed the write and failed at the open")
+		codingShape(t, &coding.Config{Workspace: &coding.WorkspaceSection{Local: `/Users/me/app\x`}}), "a backslash passed the write and failed at the open")
 }
 
 // The two cannot drift: what the settings refuse is what the engine's policy

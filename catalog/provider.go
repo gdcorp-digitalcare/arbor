@@ -113,6 +113,18 @@ func (p Provider) Validate(apis ...string) error {
 	}
 	// a value may name the calling app ({app}) or its partition, nothing else
 	ds = append(ds, domain.HeaderPlaceholderDetails("", p.Headers)...)
+	// a credential source is an app's (credential.<name> of its environment
+	// document): a provider is the fleet's, with no app to ask for one
+	for _, k := range sortedKeys(p.Headers) {
+		if domain.HasCredentialRef(p.Headers[k]) {
+			ds = append(ds, domain.FieldDetail("headers."+k, "credential_place", "a provider's header takes no ${credential:<name>}: a credential source is an app's, written in its model header"))
+		}
+	}
+	for field, v := range map[string]string{"api_key": p.APIKey, "base_url": p.BaseURL} {
+		if domain.HasCredentialRef(v) {
+			ds = append(ds, domain.CredentialPlaceDetail(field))
+		}
+	}
 	seen := map[string]bool{}
 	for i, m := range p.Models {
 		at := fmt.Sprintf("models[%d]", i)

@@ -237,7 +237,9 @@ func (m *Module) notePurge(session string, ws []Workspace) error {
 // The record stays, owed, until the prune after the grace (SweepPurges). A
 // purge told of a session whose rows still exist and whose record was never
 // written notes its branches from the rows first, so it erases them.
-func (m *Module) SessionPurged(ctx context.Context, s module.SessionRef) error {
+// purgeMirror is what SessionPurged does for a workspace's branch in the mirror:
+// it notes the branches from the rows if no record exists, then erases them.
+func (m *Module) purgeMirror(ctx context.Context, s module.SessionRef) error {
 	if m.d.Git == nil {
 		return nil
 	}

@@ -25,6 +25,8 @@ func TestARoleIsWrittenWithItsArticle(t *testing.T) {
 	n := actNames{actor: func(id string) string { return id }, person: func(id string) string { return id }}
 	assert.Equal(t, "an `approver`", plainClause(Clause{Parts: addresseeParts(&domain.CallAddressee{Role: "approver"}, n)}))
 	assert.Equal(t, "a `staff`", plainClause(Clause{Parts: addresseeParts(&domain.CallAddressee{Role: "staff"}, n)}))
+	assert.Equal(t, "its parent", plainClause(Clause{Parts: addresseeParts(&domain.CallAddressee{Parent: true}, n)}))
+	assert.True(t, needAddressee(&domain.CallAddressee{Parent: true}).Parent)
 	door := &Act{Kind: ActRefused, Type: "inbox", Role: "employee"}
 	assert.Equal(t, "Refused a message from an `employee` at the door", plainClause(leadOf(door, nil, n)))
 

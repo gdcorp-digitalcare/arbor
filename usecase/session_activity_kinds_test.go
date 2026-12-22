@@ -136,3 +136,38 @@ func TestAnOperatorsInboxControlIsToldInWords(t *testing.T) {
 		require.NotNil(t, a.Acts[0].Inbox)
 	}
 }
+
+// A child's hold on a call addressed to its parent is told in words, as the child asking its parent to
+// approve the tool (docs/2026-12-19-design-child-holds.md): neither "reported held" nor a report. Heard by
+// the parent, and told by the child's own step.
+func TestAChildsHoldIsToldAsAskingItsParent(t *testing.T) {
+	s, agents, _ := activityFixture()
+	t0 := s.CreatedAt
+	payload := json.RawMessage(`{"child":"back-1","event":"held","hold":{"call_id":"c1","tool":"ws_push","expires_at":"2026-11-10T09:30:00Z"}}`)
+	rows := []domain.LedgerEntry{
+		{Pos: 1, Entry: "message", Kind: string(domain.KindChildEvent), FromAgent: "back-1", ToAgent: "front-1", Seq: 1, Payload: payload, At: t0},
+		{Pos: 2, Entry: "processed", Kind: string(domain.KindChildEvent), FromAgent: "back-1", ToAgent: "front-1", Seq: 1, Payload: payload, At: t0},
+		{Pos: 3, Entry: domain.EntryStep, FromAgent: "front-1", At: t0, Step: &domain.TurnStep{AgentID: "front-1", Epoch: 1, Step: 1, Final: true}},
+	}
+	ops := activityRead(domain.SessionCaller(domain.Identity{Subject: "ops", Audience: domain.AudienceEmployee, Scopes: []string{domain.ScopeSessionsReadAll}}, s), s, agents)
+	a := ops.assemble(rows, nil).activities().At(0).public()
+	require.NotEmpty(t, a.Acts)
+	var words []string
+	for _, act := range a.Acts {
+		for _, c := range append([]Clause{act.Lead}, act.Rest...) {
+			words = append(words, plainClause(c))
+		}
+	}
+	joined := strings.Join(words, " | ")
+	assert.Contains(t, joined, "asked its parent to approve `ws_push`", "heard in words")
+	assert.NotContains(t, joined, "reported", "a hold is no report")
+	for _, act := range a.Acts {
+		assert.NotEqual(t, "warn", act.Lead.Tone, "a hold is no warning")
+	}
+
+	// the child's own step tells its parent
+	n := actNames{actor: func(id string) string { return id }, person: func(id string) string { return id }}
+	c, ok := actExtra{kind: extraTold, to: "front-1", typ: domain.ChildEventHeld, preview: "ws_push"}.clause(n)
+	require.True(t, ok)
+	assert.Equal(t, "front-1 it asked its parent to approve `ws_push`", strings.TrimPrefix(plainClause(c), "Told "))
+}

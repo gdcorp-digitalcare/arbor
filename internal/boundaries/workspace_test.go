@@ -30,6 +30,14 @@ var workspaceImports = map[string][]string{
 	"script/httpmod":     {"egress"},
 	"module/coding":      {"engine", "engine/fault", "engine/files", "engine/gitws", "engine/proxy", "engine/sandbox", "engine/state/files"},
 	"module/coding/host": {"engine", "engine/fault"},
+	// the reply types the engine and the host share (engine.Reply, Call,
+	// ProcessView) and nothing of the daemon's own packages: workspace/1's
+	// shapes are read as plain JSON
+	"module/coding/remote": {"engine"},
+	// the stand-in daemon, a test helper (a path ending in test): the
+	// workspace module's own tool set over its engine's test fixture, behind
+	// its MCP binding, so that a tool answers in the daemon's shapes
+	"module/coding/daemontest": {"engine", "engine/enginetest", "engine/fault", "engine/gitws", "engine/sandbox", "mcp", "tool", "toolset"},
 }
 
 // The workspace module is imported where workspaceImports lists it and

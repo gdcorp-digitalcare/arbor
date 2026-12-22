@@ -12,12 +12,15 @@ import (
 	goruntime "runtime"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/loaapp/arbor/catalog"
 
 	"github.com/loaapp/arbor/domain"
+	"github.com/loaapp/arbor/httpapi"
 	"github.com/loaapp/arbor/module"
 	codingmod "github.com/loaapp/arbor/module/coding"
+	"github.com/loaapp/arbor/module/coding/provision"
 	codingmem "github.com/loaapp/arbor/module/coding/store/memory"
 	codingpg "github.com/loaapp/arbor/module/coding/store/postgres"
 	codingsqlite "github.com/loaapp/arbor/module/coding/store/sqlite"
@@ -42,7 +45,7 @@ import (
 
 // withCodingModule adds the coding module to mods and returns it (nil when
 // a composer registered its own module of the name).
-func withCodingModule(ctx context.Context, mods []module.Module, cfg Config, deps Deps, stores Stores, clock domain.Clock, ids domain.IDGen, logger *slog.Logger) ([]module.Module, *codingmod.Module, *codingHost, error) {
+func withCodingModule(ctx context.Context, mods []module.Module, cfg Config, deps Deps, stores Stores, plane *secrets.Plane, clock domain.Clock, ids domain.IDGen, logger *slog.Logger) ([]module.Module, *codingmod.Module, *codingHost, error) {
 	for _, m := range mods {
 		if m != nil && m.Name() == codingmod.Name {
 			return mods, nil, nil, nil
@@ -70,20 +73,47 @@ func withCodingModule(ctx context.Context, mods []module.Module, cfg Config, dep
 	home, _ := os.UserHomeDir()
 	host := &codingHost{node: cfg.NodeID}
 	resolver := deps.Secrets
-	m, err := codingmod.New(codingmod.Deps{Store: store, Clock: clock, IDs: ids, Blobs: stores.Artifacts, Tick: deps.CodingAfter,
+	hosts, err := newCodingHosts(ctx, cfg, deps, plane, clock, ids, logger)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	reach, err := newRemoteReach(cfg, deps, clock, hosts.signers)
+	if err != nil {
+		_ = hosts.close()
+		return nil, nil, nil, err
+	}
+	host.closeHosts = hosts.close
+	if len(hosts.runtimes) > 0 {
+		host.bootstrap = &bootstrapReader{HostBootstrapHash{hosts}}
+	}
+	// the module's own loop waits on the tests' seam (WithCodingAfter), or the composer's (CodingHosts.After, which wins); the wall's when neither
+	tick := deps.CodingAfter
+	if hosts.after != nil {
+		tick = hosts.after
+	}
+	cd := codingmod.Deps{Store: store, Clock: clock, IDs: ids, Blobs: stores.Artifacts,
 		Roots: cfg.CodingRoots, Quota: cfg.CodingQuota, Git: g, GitMissing: missing, Sandbox: sandboxes,
 		Proxy: px, Runtime: CodingRuntime(g), PATH: os.Getenv("PATH"), UserHome: home, Bash: codingBash(), Node: cfg.NodeID,
 		MaxTimeout: cfg.CodingMaxTimeout, MaxOutputChars: cfg.CodingMaxOutput, Browser: codingBrowserOf(cfg, deps, home),
 		Answer: host, Post: host, Actors: stores.Coord, Config: codingConfig{catalog: stores.Catalog},
 		Model: workspaceModel(stores.Coord),
-		Fleet: host.fleet,
+		Fleet: host.fleet, Dial: reach.dial, HostClient: reach.client, Tick: tick,
 		Secrets: func(ctx context.Context, in domain.SecretContext, ref string) (string, error) {
 			return secrets.ResolveRef(ctx, resolver, in, ref)
 		},
-		Logger: logger})
+		Logger: logger,
+		// the remote path: what the flags and the environment's settings turn on
+		Provisioners: hosts.provisioners, HostToken: hosts.token, Bootstrap: hosts.bootstrap, ProvisionDeadline: pick(hosts.deadline, cfg.CodingHostDeadline),
+		ReconcileEvery: cfg.CodingHostReconcile, ProcessPollEvery: cfg.CodingHostPoll, IdleStop: cfg.CodingHostIdleStop,
+		OrphanEvery: cfg.CodingHostOrphanEvery, OrphanGrace: cfg.CodingHostOrphanGrace,
+		HostMax:       provision.Size{CPUs: cfg.CodingHostMaxCPUs, MemoryBytes: cfg.CodingHostMaxMemoryMiB << 20, PIDs: cfg.CodingHostMaxPIDs},
+		EngineVersion: WorkspaceEngineVersion(), AllowDevBuild: cfg.CodingHostAllowDevBuild}
+	m, err := codingmod.New(cd)
 	if err != nil {
+		_ = hosts.close()
 		return nil, nil, nil, err
 	}
+	hosts.environment.set(m.Environment)
 	return append(append([]module.Module{}, mods...), m), m, host, nil
 }
 
@@ -317,10 +347,27 @@ func CodingIdentity() domain.Identity { return domain.ServiceIdentity(codingmod.
 // codingHost is the module's way to the node (codingmod.Answerer): the
 // post use case, read when a call runs (bind, once the App's use cases are
 // built).
+var _ codingmod.IdentifiedPoster = (*codingHost)(nil)
+
 type codingHost struct {
 	mu   sync.RWMutex
 	a    *App
 	node string
+	// closeHosts lets go of what the remote path holds (the Docker client);
+	// never nil once built.
+	closeHosts func() error
+	// bootstrap is the operator's read of a runtime's bootstrap hash; nil without the AgentCore backend
+	bootstrap *bootstrapReader
+}
+
+// pick is the first duration that is set.
+func pick(ds ...time.Duration) time.Duration {
+	for _, d := range ds {
+		if d != 0 {
+			return d
+		}
+	}
+	return 0
 }
 
 func (h *codingHost) bind(a *App) {
@@ -399,6 +446,25 @@ func (h *codingHost) Post(ctx context.Context, s module.SessionRef, actor string
 	return res.Seq, res.MessageID, err
 }
 
+// PostAs is Post under the id the module names: a post made again under it
+// lands nothing new (usecase.PostMessageCmd.MessageID), so a host's notice
+// told twice is one message.
+func (h *codingHost) PostAs(ctx context.Context, s module.SessionRef, actor, messageID string, payload json.RawMessage) (int64, string, error) {
+	h.mu.RLock()
+	a := h.a
+	h.mu.RUnlock()
+	if a == nil {
+		return 0, "", domain.Unavailable("coding: the node is not wired yet", nil)
+	}
+	ctx = domain.WithIdentity(ctx, CodingIdentity())
+	c, err := a.Callers.Session(ctx, s.ID)
+	if err != nil {
+		return 0, "", err
+	}
+	res, err := a.PostMessage.Do(ctx, c, usecase.PostMessageCmd{AgentID: actor, Kind: domain.KindUserMsg, Payload: payload, MessageID: messageID})
+	return res.Seq, res.MessageID, err
+}
+
 // codingConfig is the app's live configuration (codingmod.Configuration),
 // whose coding section the module reads; an app with none has an empty one.
 type codingConfig struct{ catalog catalog.Store }
@@ -464,4 +530,12 @@ func CodingStore(ctx context.Context, coord domain.CoordinationStore) (codingmod
 		return s, nil
 	}
 	return codingmem.New(), nil
+}
+
+// bootstrapReader is HostBootstrapHash as the edge's interface (its view type is the edge's).
+type bootstrapReader struct{ HostBootstrapHash }
+
+func (b *bootstrapReader) Hash(ctx context.Context, runtime string) (httpapi.HostBootstrapView, error) {
+	v, err := b.HostBootstrapHash.Hash(ctx, runtime)
+	return httpapi.HostBootstrapView(v), err
 }

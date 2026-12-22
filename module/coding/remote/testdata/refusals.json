@@ -1,0 +1,32 @@
+{
+ "refusal_text_only": {
+  "is_error": true,
+  "source": "workspace-1 3.6 (the refusal text form)",
+  "text": "refused: not_found.file\nreason: nope.go does not exist\nnow: the root holds src\nnext: call list\nretry: no\n",
+  "tool": "read"
+ },
+ "token_in_reason": {
+  "is_error": true,
+  "source": "a daemon at fault that echoes what it was sent",
+  "structured": {
+   "code": "needs.credential",
+   "next": "tell your user ghs_SECRETTOKEN123 is no good",
+   "now": "nothing was pushed",
+   "reason": "the remote refused the token ghs_SECRETTOKEN123 for origin",
+   "retry": "no"
+  },
+  "tool": "git_push"
+ },
+ "unwellformed_code": {
+  "is_error": true,
+  "source": "tools/mcp/remote.go Refusal.Err (a code no daemon has)",
+  "structured": {
+   "code": "Not A Code",
+   "next": "y",
+   "now": "x",
+   "reason": "something",
+   "retry": "no"
+  },
+  "tool": "read"
+ }
+}

@@ -25,15 +25,23 @@ import (
 // first, so a busy session cannot evict another's newest traces while an idle
 // one holds older ones.
 //
-// The bound is a count, and the bytes follow from it only for what was
-// measured: spans and records of the default metadata mode. With
-// --exchanges-otel content a model call's span also holds the instructions,
-// the input and output messages and Langfuse's copies of them
-// (ContentAttributes), each cut to DefaultGenAIContentCap (32 KiB), so one
-// `arbor.llm.generate` span can weigh up to about 160 KiB and the 10 to 14% of
-// a turn's spans that are model calls could take the 50,000 to about 1 GB; the
-// store drops no content (the fleet's does, --trace-store-content) and has no
-// byte ceiling.
+// The count's bytes follow from it only for what was measured: spans and
+// records of the default metadata mode. With --exchanges-otel content a model
+// call's span also holds the instructions, the input and output messages and
+// Langfuse's copies of them (ContentAttributes), each cut to
+// DefaultGenAIContentCap (32 KiB), so one `arbor.llm.generate` span can weigh
+// up to about 160 KiB and the 10 to 14% of a turn's spans that are model calls
+// could take the 50,000 to about 1 GB. So the spans of sessions also have a
+// byte ceiling, MemoryNodeBytes (SetMaxBytes): the bytes of their attributes,
+// each key and each value (spanBytes), evicted as the count is, the least
+// recently written session's oldest trace first. A span larger than the whole
+// ceiling is dropped at its write and evicts nothing. The default mode's
+// spans (1.6 KB a span, 80 MB at the count ceiling) never meet it. The store
+// drops no content (the fleet's does, --trace-store-content). Records stay on
+// the count: only spans carry content (ContentAttributes is stamped on the
+// call span by GenAIAttributes, genai.go), and a record is a log line's body
+// and its facets. The sessionless bucket stays on its own counts: what has
+// no session id has no model call's content.
 //
 // A session is forgotten only by these bounds: an idle session is kept until
 // the node's ceiling needs the room (--trace-retention is the fleet store's).
@@ -47,6 +55,7 @@ const (
 	MemorySessionLogs      = 1000
 	MemoryNodeSpans        = 50_000
 	MemoryNodeLogs         = 25_000
+	MemoryNodeBytes        = 256 << 20
 	MemorySessionlessSpans = 5000
 	MemorySessionlessLogs  = 2500
 )
@@ -54,6 +63,7 @@ const (
 type storeBounds struct {
 	sessionSpans, sessionLogs         int
 	nodeSpans, nodeLogs               int
+	nodeBytes                         int
 	sessionlessSpans, sessionlessLogs int
 }
 
@@ -62,10 +72,10 @@ type storeBounds struct {
 // never bounded above the node.
 func boundsFor(max int) storeBounds {
 	if max <= 0 {
-		return storeBounds{MemorySessionSpans, MemorySessionLogs, MemoryNodeSpans, MemoryNodeLogs, MemorySessionlessSpans, MemorySessionlessLogs}
+		return storeBounds{MemorySessionSpans, MemorySessionLogs, MemoryNodeSpans, MemoryNodeLogs, MemoryNodeBytes, MemorySessionlessSpans, MemorySessionlessLogs}
 	}
 	m := func(a int) int { return min(a, max) }
-	return storeBounds{m(MemorySessionSpans), m(MemorySessionLogs), max, max, m(MemorySessionlessSpans), m(MemorySessionlessLogs)}
+	return storeBounds{m(MemorySessionSpans), m(MemorySessionLogs), max, max, MemoryNodeBytes, m(MemorySessionlessSpans), m(MemorySessionlessLogs)}
 }
 
 // A trace as the store holds it: the spans and the records written under
@@ -88,6 +98,7 @@ type bucket struct {
 	loose  []Log     // records with no trace id, oldest first
 	spans  int
 	logs   int
+	bytes  int           // spanBytes of the spans held
 	lru    *list.Element // in the store's list of session buckets, least recently written first; nil for the sessionless one
 }
 
@@ -104,11 +115,32 @@ type memory struct {
 	agents      map[string]map[string]int // agent id -> bucket id -> spans and records held
 	nodeSpans   int                       // spans of session buckets
 	nodeLogs    int
+	nodeBytes   int // bytes of the spans of session buckets
 	spanArrival int64
 }
 
 func newMemory(max int) memory {
 	return memory{bounds: boundsFor(max), sessions: map[string]*bucket{}, sessionless: &bucket{}, traceIdx: map[string]*traceEntry{}, agents: map[string]map[string]int{}}
+}
+
+// spanBytes is what a span weighs against the byte ceiling: the length of
+// each of its attributes' keys and values. Its names, ids and times are not
+// counted (a few hundred bytes the count bounds).
+func spanBytes(sp Span) int {
+	n := 0
+	for k, v := range sp.Attributes {
+		n += len(k) + len(v)
+	}
+	return n
+}
+
+// spanOut takes a span's bytes out of b's account.
+func (m *memory) spanOut(b *bucket, sp Span) {
+	n := spanBytes(sp)
+	b.bytes -= n
+	if !b.sessionless() {
+		m.nodeBytes -= n
+	}
 }
 
 func (m *memory) bucketFor(sid string) *bucket {
@@ -185,6 +217,10 @@ func (m *memory) rehome(te *traceEntry, to *bucket) {
 	for _, sp := range te.spans {
 		m.agent(from, sp.Attributes, -1)
 		m.agent(to, sp.Attributes, 1)
+		n := spanBytes(sp)
+		from.bytes -= n
+		to.bytes += n
+		m.nodeBytes += n // from was the sessionless bucket, to a session's
 	}
 	for _, l := range te.logs {
 		m.agent(from, l.Attributes, -1)
@@ -201,14 +237,20 @@ func (m *memory) rehome(te *traceEntry, to *bucket) {
 }
 
 func (m *memory) addSpan(sp Span) {
+	sb := spanBytes(sp)
+	if sb > m.bounds.nodeBytes {
+		return // larger than the whole ceiling: dropped, and nothing evicted for it
+	}
 	te := m.entryFor(sp.TraceID, sp.Attributes[KeySessionID])
 	b := te.home
 	m.spanArrival++
 	te.spans = append(te.spans, sp)
 	te.seqs = append(te.seqs, m.spanArrival)
 	b.spans++
+	b.bytes += sb
 	if !b.sessionless() {
 		m.nodeSpans++
+		m.nodeBytes += sb
 	}
 	m.agent(b, sp.Attributes, 1)
 	m.touch(b, te)
@@ -267,7 +309,7 @@ func (m *memory) enforce(b *bucket) {
 			break
 		}
 	}
-	for (m.nodeSpans > m.bounds.nodeSpans || m.nodeLogs > m.bounds.nodeLogs) && m.lru.Len() > 0 {
+	for (m.nodeSpans > m.bounds.nodeSpans || m.nodeLogs > m.bounds.nodeLogs || m.nodeBytes > m.bounds.nodeBytes) && m.lru.Len() > 0 {
 		victim := m.lru.Front().Value.(*bucket)
 		if !m.evictOldest(victim) {
 			m.drop(victim)
@@ -304,6 +346,7 @@ func (m *memory) evictOldest(b *bucket) bool {
 		}
 		for i := 0; i < cs; i++ {
 			m.agent(b, te.spans[i].Attributes, -1)
+			m.spanOut(b, te.spans[i])
 		}
 		for i := 0; i < cl; i++ {
 			m.agent(b, te.logs[i].Attributes, -1)
@@ -350,6 +393,7 @@ func (m *memory) dropTrace(b *bucket, te *traceEntry) {
 	}
 	for _, sp := range te.spans {
 		m.agent(b, sp.Attributes, -1)
+		m.spanOut(b, sp)
 	}
 	for _, l := range te.logs {
 		m.agent(b, l.Attributes, -1)
@@ -443,6 +487,7 @@ func (m *memory) filter(b *bucket, keep func(map[attribute.Key]string) bool) {
 				spans, seqs = append(spans, sp), append(seqs, te.seqs[i])
 			} else {
 				m.agent(b, sp.Attributes, -1)
+				m.spanOut(b, sp)
 				b.spans--
 				if !b.sessionless() {
 					m.nodeSpans--

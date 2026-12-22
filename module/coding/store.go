@@ -34,6 +34,103 @@ const (
 	StatePruned = "pruned"
 )
 
+// HostState is where a remote workspace's host is in its life
+// (Workspace.Host.State), kept beside the workspace's own State: the
+// workspace is open or closed for the actor, the host is being made, up,
+// stopped, gone or finished with. A local workspace has no host and the
+// empty state.
+type HostState string
+
+// The host's states.
+const (
+	// HostProvisioning is a host being made: its handle or its setup is not
+	// done, and Deadline bounds the wait.
+	HostProvisioning HostState = "provisioning"
+	// HostOpen is a host that answered ready.
+	HostOpen HostState = "open"
+	// HostStopped is a host stopped with its disk kept.
+	HostStopped HostState = "stopped"
+	// HostLost is a host that is gone or never became ready; the next
+	// operation makes another.
+	HostLost HostState = "lost"
+	// HostClosed is a host that was destroyed or is finished with.
+	HostClosed HostState = "closed"
+)
+
+// Valid says s is one of the host's states.
+func (s HostState) Valid() bool {
+	switch s {
+	case HostProvisioning, HostOpen, HostStopped, HostLost, HostClosed:
+		return true
+	}
+	return false
+}
+
+// HostPlacement says where a remote workspace's host is: the backend that
+// made it, its handle and endpoint, its state and the generation of the
+// host (a replacement after a loss is the next generation), and what the
+// node that drives its provisioning holds. The zero value is a local
+// workspace: no host, and every read treats the row as local.
+type HostPlacement struct {
+	// Backend is the provisioner that made the host, ID its handle there and
+	// Endpoint where the daemon answers; each "" until known.
+	Backend  string
+	ID       string
+	Endpoint string
+	// State is the host's state; "" for a local workspace.
+	State HostState
+	// Generation counts the hosts the workspace has had (a rebuild after a
+	// loss is the next generation); it never goes down.
+	Generation int
+	// Version counts the changes of the host (Store.SetHost adds one to it
+	// on every change): the compare-and-set is on it, so of two nodes that
+	// read the same host and each change it, one swaps, whether or not
+	// the change moves the state. The store keeps it; a to's own is ignored.
+	Version int
+	// Reason is why the host is lost or closed, in words an agent can read.
+	Reason string
+	// Deadline bounds the state: a provisioning host not ready by then is
+	// lost. The zero value is none.
+	Deadline time.Time
+	// NextAt is when the sweep next needs to look at the row (Store.Hosts
+	// reads the rows due by it); the zero value is now.
+	NextAt time.Time
+	// CreatedAt is when this host was made, ActiveAt when it was last in use
+	// (set when it opens and by an operation, written at most once a minute
+	// per workspace per node; the idle stop reads it; zeroed when the host
+	// ends) and StateAt the last change of State (the keep expiry of a stopped
+	// or lost host reads it); each zero when not yet known.
+	CreatedAt time.Time
+	ActiveAt  time.Time
+	StateAt   time.Time
+	// TokenSHA256 is the hex SHA-256 of the host's bearer token, the hash
+	// alone: the row never holds the token, which only the module derives
+	// or holds in memory and the secret plane keeps.
+	TokenSHA256 string
+	// ReadyShown says the actor was told the host is ready; false while a
+	// notice is owed.
+	ReadyShown bool
+	// AttendNode and AttendUntil are the lease of the node driving the host
+	// (Store.Attend): one node at a time advances a provisioning host.
+	AttendNode  string
+	AttendUntil time.Time
+	// SavedAt is when the workspace was last saved to its remote.
+	SavedAt time.Time
+	// SaveFailures counts the saves of this open host that were not whole since the last whole one, SaveCause
+	// says why the last was not (the daemon's own words, cut to MaxSaveCause, kept as text and never read
+	// back) and EndsBy when the host ends at the latest, where that is known: a host that holds work no save
+	// carried says so on its row (remote_ephemeral.go).
+	SaveFailures int
+	SaveCause    string
+	EndsBy       time.Time
+}
+
+// MaxSaveCause is the longest cause of a failed save the row keeps.
+const MaxSaveCause = 240
+
+// Remote says the row's workspace has a host (it is not local).
+func (h HostPlacement) Remote() bool { return h.State != "" }
+
 // Codes the module's store and lifecycle answer.
 const (
 	CodeWorkspaceNotFound = "not_found.workspace"
@@ -96,6 +193,9 @@ type Workspace struct {
 	LeftOut  LeftOut
 	OpenedAt time.Time
 	ClosedAt time.Time
+	// Host is where a remote workspace's host is; the zero value is a local
+	// workspace, whose tree is on Node.
+	Host HostPlacement
 }
 
 // LeftOutListed is how many names of the paths a checkpoint left out the
@@ -170,6 +270,82 @@ type ApprovalStore interface {
 	Approval(ctx context.Context, session, key string) (by string, ok bool, err error)
 }
 
+// CallRecord is what the node keeps of a changing call it sends to a host: the generation of the
+// host it was first sent to, and who holds it now (a lease, so that two nodes handed the same call do
+// not both send it). It says nothing of what the call did.
+type CallRecord struct {
+	Actor, Session, CallID string
+	Generation             int
+	// Holder is the node sending the call, until Until: a node that finds the call held by another
+	// node, within its lease, does not send it.
+	Holder string
+	Until  time.Time
+	At     time.Time
+	// Attempts counts the times a node took the call to send it (1 at the first), so that a repeat is told from
+	// the first send; Outcome is what the last send came to when it ended (the Outcome constants), "" while it is
+	// not known (a send is on record with no answer).
+	Attempts int
+	Outcome  string
+}
+
+// What a send of a changing call came to, as EndCall records it.
+const (
+	// CallAnswered: the host answered (its reply is the call's, and may be lost on the way to the actor).
+	CallAnswered = "answered"
+	// CallRefused: the host refused the call, so nothing was done and a repeat is a new decision.
+	CallRefused = "refused"
+)
+
+// CallStore keeps which host generation each changing call was first sent to, and who is sending it:
+// the node writes it before it sends, and reads it back when the same call comes again, so that a call
+// that may have run on a host that was since replaced is never run a second time on the new one (the
+// new host has no memory of the old one's call ids), and a call that two nodes are handed at once is
+// sent by the one that wrote the record first.
+type CallStore interface {
+	// RecordCall keeps the call if no record of it exists, and returns the record as kept. mine says the
+	// caller may send the call: no record existed, or the record is of the same generation and is held by
+	// the caller already or its lease is out (the caller then holds it). A record of another generation
+	// is returned with mine false, and so is one of the same generation held by another node within its
+	// lease. The decision is one statement, not a read and a write.
+	RecordCall(ctx context.Context, r CallRecord) (kept CallRecord, mine bool, err error)
+	// EndCall lets go of the caller's hold on a call and records what the send came to (CallAnswered,
+	// CallRefused, or "" for a send with no answer: a host cut off, unreachable): a repeat is then the next
+	// holder's. A hold that is another node's is left.
+	EndCall(ctx context.Context, actor, callID, holder, outcome string) error
+	// ForgetCalls removes the records made before the time, and says how many.
+	ForgetCalls(ctx context.Context, before time.Time) (int, error)
+}
+
+// OwedDestroy is a host the node asked a backend to destroy and the backend would not: kept until it is
+// done, whatever becomes of the workspace's row, on a backend that cannot list its hosts to find it
+// again. EndsBy is when the backend ends the host by itself at the latest (zero: no stated end), after
+// which the debt is dropped.
+type OwedDestroy struct {
+	Backend, Handle, Actor, Session string
+	Generation                      int
+	FirstFailure, NextAttempt       time.Time
+	EndsBy                          time.Time
+	Attempts                        int
+	Cause                           string
+}
+
+// OwedStore keeps the destroys that are owed. There is no lease on a debt: two nodes may ask the backend for the same destroy at the same
+// time, which is harmless because a destroy is idempotent by the provisioner's contract (a host that is not there is not an error), and the
+// attempt count and the next attempt are last-writer-wins. A debt's rows outlive the workspace's row, a purge and a delete included: they
+// are removed when the destroy is done or when EndsBy, the end the backend states for the host, has passed.
+type OwedStore interface {
+	// OweDestroy keeps the debt; a repeat keeps the first.
+	OweDestroy(ctx context.Context, o OwedDestroy) error
+	// DueDestroys are the debts whose next attempt is due, oldest first, at most limit.
+	DueDestroys(ctx context.Context, now time.Time, limit int) ([]OwedDestroy, error)
+	// DestroyAttempted counts a failed attempt, sets the next and the cause (cut to MaxSaveCause).
+	DestroyAttempted(ctx context.Context, backend, handle string, next time.Time, cause string) error
+	// DestroyDone removes the debt (a destroy made, or given up); a repeat is no error.
+	DestroyDone(ctx context.Context, backend, handle string) error
+	// OwedDestroys are every debt, for the tests and the consistency checker.
+	OwedDestroys(ctx context.Context) ([]OwedDestroy, error)
+}
+
 // Store is the coding module's storage: the workspaces' rows, the session's
 // approvals and the agents' held waits (host.Store). A memory, a SQLite and
 // a Postgres implementation, held to one contract (module/coding/storetest).
@@ -206,9 +382,44 @@ type Store interface {
 	// Held is the open rows whose tree node holds, by OpenedAt then actor:
 	// what a node reads at its start to bring their engines back.
 	Held(ctx context.Context, node string) ([]Workspace, error)
-	// Delete removes the actor's row and its held waits; none is not an
-	// error.
-	Delete(ctx context.Context, actor string) error
+	// SetHost changes a remote row's host by compare-and-set on its version:
+	// when the row's host version is version and the row has a host, the
+	// host becomes to (every field but the lease, which Attend keeps, and
+	// the version, which becomes version+1) and the row as it is now is
+	// returned with swapped true; otherwise nothing changes and the row as
+	// it is now is returned with swapped false, so the caller reads the
+	// winner's state. Of any number of nodes that read the same version and
+	// each change the host, exactly one swaps, a change that keeps the
+	// state included. to.State must be a host state and to.Generation not
+	// below the row's (req.invalid.params); a row with no host, a local
+	// one, is conflict.workspace_state (a remote row is created with its
+	// host: Create), and so is a closed host, which is final. The
+	// workspace's own State is not asked: a closed workspace's host may be
+	// stopped or destroyed. not_found.workspace.
+	SetHost(ctx context.Context, actor string, version int, to HostPlacement) (w Workspace, swapped bool, err error)
+	// Hosts is the remote rows whose host state is one of states and which
+	// are due by now (NextAt at or before now; none is due) and not under
+	// another node's live lease (Attend), by NextAt then actor, at most
+	// limit (0: all): what the sweep of node reads, so a limit is never
+	// filled by rows the node cannot take.
+	Hosts(ctx context.Context, states []HostState, node string, now time.Time, limit int) ([]Workspace, error)
+	// Attend takes the lease on a remote row's host for node until until:
+	// held true when the row's lease is free (none, or expired at now) or
+	// node's own (renewed); false when another node holds it past now.
+	// Expiry is judged by the now the caller passes, its injected clock
+	// (domain.Clock), never the store's: nodes of a fleet share a clock
+	// within a skew shorter than the lease. An empty node, or an until not
+	// after now, is req.invalid.params; not_found.workspace;
+	// conflict.workspace_state on a local row. A closed workspace's host may
+	// still be attended: the lease is the host's.
+	Attend(ctx context.Context, actor, node string, now, until time.Time) (held bool, err error)
+	// Release gives up node's lease on actor's row; another node's lease,
+	// an unleased row and a missing row change nothing and are no error.
+	Release(ctx context.Context, actor, node string) error
+	// Delete removes the actor's row and its held waits and returns the row
+	// it removed (found true), so a placed host's handle is not lost; none
+	// is not an error (found false).
+	Delete(ctx context.Context, actor string) (w Workspace, found bool, err error)
 	// DeleteSession removes the session's rows, its approvals and its held
 	// waits, and returns its workspaces, so their trees can be removed; a
 	// session with none returns none.
@@ -223,13 +434,45 @@ type Store interface {
 	// approval and held wait: what DeleteSession removes.
 	SessionRows(ctx context.Context, session string) ([]SessionRow, error)
 
+	// Environment is the id of the environment this store belongs to (the
+	// database), made once: the first call of any node stores proposed (with
+	// at) and every call, of every node, answers the id stored, so two nodes
+	// that start together read the same one. It is what hosts are labelled
+	// with and the orphan sweep compares (remote_sweep.go).
+	Environment(ctx context.Context, proposed string, at time.Time) (string, error)
+
 	ApprovalStore
+	CallStore
+	OwedStore
 	host.Store
 }
 
 // WorkspaceNotFound is the error for an actor with no row.
 func WorkspaceNotFound(actor string) error {
 	return domain.New(CodeWorkspaceNotFound, "no workspace for actor "+actor)
+}
+
+// HostInvalid is the error for a host change that names no host state.
+func HostInvalid(actor string, state HostState) error {
+	return domain.Invalid("workspace " + actor + ": " + string(state) + " is not a host state")
+}
+
+// HostGeneration is the error for a change that would take a host's
+// generation down.
+func HostGeneration(actor string, to, have int) error {
+	return domain.Invalid(fmt.Sprintf("workspace %s: host generation %d is below the row's %d", actor, to, have))
+}
+
+// CheckLease is the error for a lease no node can hold: no node, or an
+// end not after now. Every store asks it of Attend.
+func CheckLease(actor, node string, now, until time.Time) error {
+	if node == "" {
+		return domain.Invalid("workspace " + actor + ": a lease needs a node")
+	}
+	if !until.After(now) {
+		return domain.Invalid("workspace " + actor + ": a lease must end after now")
+	}
+	return nil
 }
 
 // WrongState is the error for a transition the row's state refuses.

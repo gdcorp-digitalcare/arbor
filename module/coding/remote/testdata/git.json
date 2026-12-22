@@ -1,0 +1,271 @@
+{
+ "commit_nothing": {
+  "source": "contract/git.go GitCommit() (committed false is a result)",
+  "structured": {
+   "branch": "arbor/s1/work",
+   "commit": "abcdef0123456789abcdef0123456789abcdef01",
+   "committed": false,
+   "files": [],
+   "total": 0
+  },
+  "tool": "git_commit"
+ },
+ "commit_ok": {
+  "source": "contract/git.go GitCommit()",
+  "structured": {
+   "branch": "arbor/s1/work",
+   "commit": "abcdef0123456789abcdef0123456789abcdef01",
+   "committed": true,
+   "files": [
+    {
+     "path": "src/app.go",
+     "state": "modified"
+    }
+   ],
+   "total": 1
+  },
+  "tool": "git_commit"
+ },
+ "commit_protected": {
+  "is_error": true,
+  "source": "workspace-1 6.5 (auth.forbidden.write, details.protected_paths)",
+  "structured": {
+   "code": "auth.forbidden.write",
+   "details": {
+    "protected_paths": [
+     {
+      "change": "added",
+      "path": ".github/workflows/ci.yml"
+     }
+    ],
+    "protected_total": 1
+   },
+   "next": "commit the other files by naming them in paths",
+   "now": "nothing was committed",
+   "reason": "the commit would carry a protected path: .github/workflows/ci.yml (added)",
+   "retry": "no"
+  },
+  "tool": "git_commit"
+ },
+ "diff_bad_ref": {
+  "is_error": true,
+  "source": "contract/contract.go CodeNoRef",
+  "structured": {
+   "code": "not_found.ref",
+   "next": "call git_log to see the commits",
+   "now": "the branch is main",
+   "reason": "there is no ref nosuch",
+   "retry": "no"
+  },
+  "tool": "git_diff"
+ },
+ "diff_cut": {
+  "source": "contract/git.go GitDiff() (cut, next_offset)",
+  "text": "from: 0123456789ab\nto: working tree\nfiles: 40\ninsertions: 9000\ndeletions: 3000\ntotal_lines: 12000\ncut: true\nnext_offset: 2001\n---\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "tool": "git_diff"
+ },
+ "diff_cut_2": {
+  "source": "contract/git.go GitDiff()",
+  "text": "from: 0123456789ab\nto: working tree\nfiles: 40\ninsertions: 9000\ndeletions: 3000\ntotal_lines: 12000\ncut: false\n---\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n",
+  "tool": "git_diff"
+ },
+ "diff_empty": {
+  "source": "contract/git.go GitDiff()",
+  "text": "from: 0123456789ab\nto: working tree\nfiles: 0\ninsertions: 0\ndeletions: 0\ntotal_lines: 0\ncut: false\n---\n",
+  "tool": "git_diff"
+ },
+ "diff_ok": {
+  "source": "contract/git.go GitDiff(), contract/contract.go textForms[git_diff]",
+  "text": "from: 0123456789ab\nto: working tree\nfiles: 1\ninsertions: 2\ndeletions: 1\ntotal_lines: 8\ncut: false\n---\ndiff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +1,2 @@\n-old\n+new\n+more\n",
+  "tool": "git_diff"
+ },
+ "log_ok": {
+  "source": "contract/git.go GitLog()",
+  "structured": {
+   "commits": [
+    {
+     "author": "Ada Lovelace <ada@example.org>",
+     "commit": "0123456789abcdef0123456789abcdef01234567",
+     "date": "2026-12-15T09:30:00Z",
+     "subject": "add the engine"
+    },
+    {
+     "author": "bot",
+     "commit": "1111111111111111111111111111111111111111",
+     "date": "2026-12-14T08:00:00Z",
+     "subject": "start"
+    }
+   ],
+   "cut": false
+  },
+  "tool": "git_log"
+ },
+ "push_already": {
+  "source": "contract/git.go GitPush() (pushed false is a result)",
+  "structured": {
+   "branch": "arbor/s1/work",
+   "head": "abcdef0123456789abcdef0123456789abcdef01",
+   "pushed": false,
+   "remote": "origin"
+  },
+  "tool": "git_push"
+ },
+ "push_diverged": {
+  "is_error": true,
+  "source": "workspace-1 6.5 (conflict.git)",
+  "structured": {
+   "code": "conflict.git",
+   "next": "fetch and merge in the shell, then push again",
+   "now": "the remote branch is where it was",
+   "reason": "the remote has commits this branch lacks",
+   "retry": "no"
+  },
+  "tool": "git_push"
+ },
+ "push_needs_credential": {
+  "is_error": true,
+  "source": "workspace-1 3.7 (needs.credential)",
+  "structured": {
+   "code": "needs.credential",
+   "next": "tell your user that a credential is needed: the host that runs you supplies one with the call",
+   "now": "nothing was pushed",
+   "reason": "the remote asked for a credential and the call carried none",
+   "retry": "no"
+  },
+  "tool": "git_push"
+ },
+ "push_ok": {
+  "source": "contract/git.go GitPush()",
+  "structured": {
+   "branch": "arbor/s1/work",
+   "head": "abcdef0123456789abcdef0123456789abcdef01",
+   "pushed": true,
+   "remote": "origin"
+  },
+  "tool": "git_push"
+ },
+ "push_remote_down": {
+  "is_error": true,
+  "source": "workspace-1 6.5 (unavailable.remote, retry yes)",
+  "structured": {
+   "code": "unavailable.remote",
+   "next": "call git_push again shortly",
+   "now": "nothing was pushed",
+   "reason": "the remote could not be reached",
+   "retry": "yes"
+  },
+  "tool": "git_push"
+ },
+ "reset_checkpointed": {
+  "source": "contract/git.go GitReset(); toolset/git.go gitResetTool",
+  "structured": {
+   "branch": "arbor/s1/work",
+   "checkpoint": "cccccccccccc0123456789abcdef0123456789ab",
+   "dirty": true,
+   "head": "111111111111aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "previous": "abcdef0123456789abcdef0123456789abcdef01",
+   "repo": "."
+  },
+  "tool": "git_reset"
+ },
+ "reset_ok": {
+  "source": "contract/git.go GitReset(); toolset/git.go gitResetTool",
+  "structured": {
+   "branch": "arbor/s1/work",
+   "dirty": false,
+   "head": "111111111111aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "previous": "abcdef0123456789abcdef0123456789abcdef01",
+   "repo": ".",
+   "saved": "refs/workspace/saved/arbor/s1/work/abcdef012345"
+  },
+  "tool": "git_reset"
+ },
+ "status_after_commit": {
+  "source": "contract/git.go GitStatus()",
+  "structured": {
+   "branch": "arbor/s1/work",
+   "cut": false,
+   "files": [],
+   "head": "abcdef0123456789abcdef0123456789abcdef01",
+   "repo": ".",
+   "total": 0
+  },
+  "tool": "git_status"
+ },
+ "status_clean": {
+  "source": "contract/git.go GitStatus()",
+  "structured": {
+   "branch": "main",
+   "cut": false,
+   "files": [],
+   "head": "fedcba9876543210fedcba9876543210fedcba98",
+   "repo": ".",
+   "total": 0
+  },
+  "tool": "git_status"
+ },
+ "status_dirty": {
+  "source": "contract/git.go GitStatus()",
+  "structured": {
+   "ahead": 2,
+   "behind": 0,
+   "branch": "arbor/s1/work",
+   "cut": false,
+   "files": [
+    {
+     "path": "src/app.go",
+     "state": "modified"
+    },
+    {
+     "path": "new.txt",
+     "state": "untracked"
+    },
+    {
+     "from": "a.txt",
+     "path": "b.txt",
+     "state": "renamed"
+    }
+   ],
+   "head": "0123456789abcdef0123456789abcdef01234567",
+   "repo": ".",
+   "total": 3,
+   "upstream": "origin/main"
+  },
+  "tool": "git_status"
+ },
+ "status_page_1": {
+  "source": "contract/git.go GitStatus()",
+  "structured": {
+   "branch": "main",
+   "cut": true,
+   "files": [
+    {
+     "path": "a",
+     "state": "added"
+    }
+   ],
+   "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "next_cursor": "s1",
+   "repo": ".",
+   "total": 2
+  },
+  "tool": "git_status"
+ },
+ "status_page_2": {
+  "source": "contract/git.go GitStatus()",
+  "structured": {
+   "branch": "main",
+   "cut": false,
+   "files": [
+    {
+     "path": "b",
+     "state": "deleted"
+    }
+   ],
+   "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "repo": ".",
+   "total": 2
+  },
+  "tool": "git_status"
+ }
+}

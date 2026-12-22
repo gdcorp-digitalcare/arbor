@@ -34,7 +34,7 @@ func TestRenderHostModules(t *testing.T) {
 	assert.Contains(t, src, `declare module "arbor:node" {`)
 	assert.Contains(t, src, "export const node: NodeApi;")
 	assert.Contains(t, src, "export function isNodeError(e: unknown): e is NodeError;")
-	assert.Equal(t, []string{"arbor:crypto", "arbor:prompt", "arbor:http", "arbor:node"}, tsgen.HostModuleNames())
+	assert.Equal(t, []string{"arbor:crypto", "arbor:prompt", "arbor:http", "arbor:node", "arbor:relay"}, tsgen.HostModuleNames())
 
 	// Deterministic, and braces balance.
 	assert.Equal(t, src, tsgen.RenderHostModules(tsgen.HostModules()))

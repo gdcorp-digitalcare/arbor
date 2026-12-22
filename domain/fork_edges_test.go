@@ -275,3 +275,20 @@ func TestAPlaceClimbsAtMostSixtyFourParents(t *testing.T) {
 	}
 	assert.Equal(t, want.String(), got["a69"])
 }
+
+func TestAPlaceDoesNotDependOnTheOrderTheActorsAreListedIn(t *testing.T) {
+	agents := agentsOfAChain(70)
+	rev := make([]domain.Agent, len(agents))
+	for i, a := range agents {
+		rev[len(agents)-1-i] = a
+	}
+	rootFirst := domain.ForestPlaces(agents)
+	leafFirst := domain.ForestPlaces(rev)
+	assert.Equal(t, rootFirst, leafFirst)
+	// at most sixty-four parents deep keeps the full place
+	var want strings.Builder
+	for i := 0; i <= 64; i++ {
+		want.WriteString("/d:n" + strconv.Itoa(i) + ":k")
+	}
+	assert.Equal(t, want.String(), rootFirst["a64"])
+}

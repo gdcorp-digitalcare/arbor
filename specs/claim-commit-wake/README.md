@@ -135,6 +135,148 @@ ahead by T/12 or more breaks it" does not mean every such claimer breaks it: wit
 claimer just over T/12 ahead holds (`+1, +3` at TTL 24; `+2, +5` at TTL 48), and it breaks only at
 c ≥ T/12 + 2h (`+1, +4`). Run 3's "expected to break" is therefore met for h = −cap and not for h = +cap.
 
+### Guesses 1 to 3
+
+Guesses 1, 2 and 18 of the list below, made constants of the spec that default to what it did before (every
+existing config sets them to 0 or `FALSE`, and `MC_timer.cfg` and the TTL 24 pair `+1, +3` give the same counts
+as before: 551,284 and 8,446,431 distinct):
+
+| Constant | Guess | What it does |
+|---|---|---|
+| `MeasureErr` (E) | 1 | each compareClock reading of a node's offset is off by up to E ticks either way, chosen at each reading; `skewLocked` is the reading's size, capped as now (`msk`) |
+| `MeasureWorst` | 1 | `TRUE`: each reading takes the smallest skew the error allows. A smaller widening only ever gives a resident up later, so for `NoTwoInTurn` the smallest is the worst case; checked against the free choice at TTL 24 (`−1, +1`, E = 1: both violated; `+1, 0`, E = 2: both hold, 11.2M against 46.5M distinct), then used for every E run at TTL 48 |
+| `StepMax` (J) | 2 | once a run, a node's wall clock steps by +J or −J, right after one of its readings (the worst time for a holder, whose widening then stays stale until the next tick; any time before its claim is as bad for a claimer); lease ends, `proven` and `now` are wall values, the renewal timer is monotonic, so its real fire time is kept |
+| `LateMax` (Lt) | 3 | a renewal tick fires up to Lt late (it was in the spec already, and covered only the tick: the verdict reads the late tick's own `now`, so a late tick is a later verdict) |
+| `CancelLate` (Lc) | 3 | new: the rest of the tick (the renewal's reply, the verdict's cancel) may land up to Lc past the call's deadline, T/12 |
+
+**The rule TLC agrees with in every run below**, in ticks, the holder at store + h, the claimer at store + c, either
+node in either role: two nodes are in a turn at once exactly when
+
+    c − h ≥ T/12 + min(max(|h| − E, 0), cap) − Lt − Lc
+
+(a step moves h or c by J after the holder's last reading; `=` is the discrete boundary). Each slack takes from the
+same margin: the measurement error removes up to all of the holder's widening, and the two latenesses come straight
+off T/12.
+
+**The budget, as a sufficient condition** (the coordinator's form, 2026-12-14). Every node's true clock within P
+of the store's at every moment, a step counted in full (a step that carries a clock past P has left the condition,
+not spent budget), with P ≤ cap (T/24); and on the holder, J the change in its offset since its last reading:
+
+    P + E + J + Lt + Lc < T/12
+
+The holder's reading r then differs from its true offset h by at most E + J. The worst case is h = −P, c = +P,
+|r| = P − E − J: c − h = 2P against T/12 + (P − E − J) − Lt − Lc, safe exactly when the line above holds. At
+P = T/24, E + J + Lt + Lc stays under T/24.
+
+An example of the exact rule beyond the sufficient budget, not a further promise: with E = T/24 and a tick late by T/24 the budget
+promises nothing (P + E + Lt already reaches T/12 at P = T/24), yet the rule above still holds for P under T/48 (0.625 s at the
+default 30 s lease), since 2P < T/12 − Lt there.
+
+**The same bound written with 2J.** Taking P at each node's last reading instead of at every moment, both clocks
+may step past it afterwards (the spec's step action: each node steps once, right after a reading), the claimer's
+ahead and the holder's behind, so c − h grows by 2J: P' + E + 2J + Lt + Lc < T/12. With P = P' + J the two are
+one bound; the docs state the every-moment form.
+
+**Guess 2 (J): what the runs settle, and what they do not.** Two runs at TTL 24 (one tick T/24, so T/12 is 2):
+
+- `−1, +1`, J = 1 breaks (`trace-g2-t24-j1-m1-1.txt`), as every reading of the budget says.
+- `0, 0`, J = 1 breaks at the boundary (`trace-g2-t24-j1-0-0.txt`, depth 36, 43,353,507 distinct states): the holder
+  reads 0 and steps to −1 right after the reading, the claimer steps to +1 and claims while the holder is in its turn,
+  c − h = 2 = T/12 against a widening of 0. This run tells two readings apart. It **refutes "P at the last reading
+  plus one J"** as a sufficient budget (0 + 1 < 2 says it holds). It **confirms that the boundary J = T/24 breaks**,
+  as the documented form says it may: on the holder, J alone is 1, which is not under T/24 = 1.
+
+**What is not checked.** With whole-tick clock steps, no J above 0 is under T/24 at TTL 24, so the promise's positive
+claim for a holder whose offset moved since its reading (0 < J < T/24, no overlap) has been model-checked at no TTL.
+TTL 48 is the smallest where it can be. Its breadth-first run (J = 2 on `−1, +1`) reached depth 30 in 45 minutes
+(451,868,350 states generated, 68,868,022 distinct, 9,227,524 left on the queue, no violation), against violations seen
+at depths 34 to 60 elsewhere, so it proved nothing; it was stopped, and no longer guard is run (the coordinator's
+ruling, 2026-12-14). No run contradicts the every-moment form; its J part rests on the rule's arithmetic. The gap is a
+P3 row in `docs/bugs.md`.
+
+**Simulation mode was tried and rejected.** TLC's `-simulate` (random behaviours to depth 90, 12 workers) was checked
+first on a configuration breadth-first search finds violated, `−2, +5` at TTL 48 with J = 0: in 5 minutes and
+1,158,607 traces (100,367,822 states) it found no violation. A run that misses a known violation proves nothing either
+way, so it was not used for J.
+
+All runs: `MC_skew.cfg` (one actor with work, renewals free to fail, `PostBy = 0`, `ReadAtStart = {TRUE}`), cap
+T/24. Offsets are given as h, c with the pair run both ways round. "Boundary" means `=` in the rule.
+
+**TTL 48** (a tick is T/48, 0.625 s at the default 30 s lease; cap 2 ticks, T/12 4 ticks), `MaxTime` 56, the
+45-minute guard:
+
+| Guess | Offsets | E | J | Lt | Lc | The rule says | Result | Distinct states | Depth | Time | Trace |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | −2, +3 | 0 | 0 | 0 | 0 | holds (5 < 6) | no error (the cure's run 2) | 96,932,078 | 81 | 24m29s | |
+| 1 | −2, +3 | 1 | 0 | 0 | 0 | breaks, boundary (5 = 4 + 1) | **violated** | 42,639,951 | 56 | 13m27s | `trace-g1-t48-e1-m2-3.txt` |
+| 1 | −2, +2 | 2 | 0 | 0 | 0 | breaks, boundary (4 = 4 + 0) | **violated** | 48,668,276 | 57 | 15m18s | `trace-g1-t48-e2-m2-2.txt` |
+| 1 | −1, +1 | 2 | 0 | 0 | 0 | holds (2 < 4) | no error | 113,103,393 | 81 | 35m53s | |
+| 3 | −2, +3 | 0 | 0 | 1 | 0 | breaks, boundary (5 = 6 − 1) | **violated** | 57,263,274 | 56 | 18m05s | `trace-g3-t48-lt1-m2-3.txt` |
+| 3 | +2, 0 | 0 | 0 | 1 | 0 | holds (holder 0: 2 < 3) | not run (cancelled by the coordinator) | | | | |
+| 3 | +2, 0 | 0 | 0 | 2 | 0 | breaks, boundary (holder 0, claimer +2: 2 = 4 − 2) | **violated** | 88,838,803 | 59 | 28m22s | `trace-g3-t48-lt2-2-0.txt` |
+| 3 | −2, 0 | 0 | 0 | 4 | 0 | breaks, boundary (2 = 6 − 4) | **violated** | 111,162,401 | 57 | 35m28s | `trace-g3-t48-lt4-m2-0.txt` |
+| 3 | +2, +3 | 0 | 0 | 5 | 0 | breaks, boundary (1 = 6 − 5) | **violated** | 138,251,190 | 60 | 44m49s | `trace-g3-t48-lt5-2-3.txt` |
+| 3 | 0, +1 | 0 | 0 | 2 | 0 | holds (1 < 2) | no violation found; **stopped unfinished** at the guard | 114,937,408 explored, 4,899,321 queued | 64 reached | 45m | |
+| 1+3 | −1, +1 | 2 | 0 | 2 | 0 | breaks, boundary (2 = 4 + 0 − 2) | **violated** | 88,310,228 | 59 | 28m23s | `trace-g13-t48-all-m1-1.txt` |
+| 1+3 | 0, +1 | 2 | 0 | 2 | 0 | holds (1 < 2) | no violation found; **stopped unfinished** by the coordinator's order | 68,870,638 explored, 3,471,211 queued | 54 reached | 41m | |
+
+| 2 | −1, +1 | 0 | 2 | 0 | 0 | breaks (both step 2: 6 > 5) | no violation found; **stopped unfinished** by the guard; not run again (the coordinator's ruling) | 68,868,022 explored, 9,227,524 queued | 30 reached | 45m | |
+| 2 | −1, +1 | 0 | 3 | 0 | 0 | breaks | not run (cancelled by the coordinator) | | | | |
+
+Guess 2 is costly here: each reading offers the step's three choices, so at TTL 24 its one violating run took 15
+minutes and 49M states, and at TTL 48 J = 2 did not reach the violation's depth inside the guard.
+
+**TTL 24** (a tick is T/24; cap 1 tick, T/12 2 ticks), `MaxTime` 30, the probes:
+
+| Guess | Offsets | E | J | Lt | Lc | `MeasureWorst` | The rule says | Result | Distinct states | Depth | Time |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | −1, +1 | 1 | 0 | 0 | 0 | TRUE | breaks, boundary | **violated** | 3,736,988 | 35 | 1m08s |
+| 1 | −1, +1 | 1 | 0 | 0 | 0 | FALSE | breaks, boundary | **violated** (`trace-g1-t24-e1-m1-1.txt`) | 15,264,452 | 35 | 5m03s |
+| 1 | +1, 0 | 2 | 0 | 0 | 0 | TRUE | holds | no error | 11,212,578 | 55 | 3m30s |
+| 1 | +1, 0 | 2 | 0 | 0 | 0 | FALSE | holds | no error | 46,496,136 | 55 | 16m00s |
+| 1 | −1, 0 | 2 | 0 | 0 | 0 | TRUE | holds | no error | 11,158,994 | 55 | 3m27s |
+| 1 | +1, +1 | 2 | 0 | 0 | 0 | TRUE | holds | no error | 5,742,449 | 55 | 1m48s |
+| 2 | −1, +1 | 0 | 1 | 0 | 0 | | breaks (both step: −2, +2; 4 > 3) | **violated** (`trace-g2-t24-j1-m1-1.txt`) | 49,336,609 | 34 | 15m23s |
+| 2 | 0, 0 | 0 | 1 | 0 | 0 | | breaks, boundary (both step: −1, +1; 2 = 2 + 0); "P at the last reading plus one J" says it holds | **violated** (`trace-g2-t24-j1-0-0.txt`) | 43,353,507 | 36 | 6m |
+| 3 | −1, +1 | 0 | 0 | 1 | 0 | | breaks, boundary | **violated** | 4,987,527 | 35 | 1m32s |
+| 3 | −1, 0 | 0 | 0 | 1 | 0 | | holds | no error | 14,651,763 | 55 | 4m41s |
+| 3 | −1, 0 | 0 | 0 | 2 | 0 | | breaks | **violated** | 6,680,342 | 34 | 2m06s |
+| 3 | +1, 0 | 0 | 0 | 3 | 0 | | breaks (holder 0: from Lt = 1) | **violated** | 7,683,544 | 34 | 2m24s |
+| 3 | +1, 0 | 0 | 0 | 4 | 0 | | breaks | **violated** | 7,592,831 | 32 | 2m20s |
+| 3 | +1, +1 | 0 | 0 | 2 | 0 | | holds | no error | 9,358,408 | 55 | 3m01s |
+| 3 | +1, +1 | 0 | 0 | 3 | 0 | | breaks, boundary | **violated** | 5,034,659 | 37 | 1m35s |
+| 3 | −1, +1 | 0 | 0 | 0 | 1 | | breaks, boundary | **violated** | 4,407,250 | 35 | 1m26s |
+| 3 | −1, 0 | 0 | 0 | 0 | 1 | | holds | no error | 13,425,912 | 55 | 4m29s |
+| 3 | −1, 0 | 0 | 0 | 0 | 2 | | breaks | **violated** | 5,756,114 | 36 | 1m58s |
+
+The tick's and the cancel's lateness (Lt, Lc) gave the same verdicts at the same sizes, as the rule says they must.
+
+**The smallest slack that still holds**, at TTL 48 (one tick T/48), for the offsets asked:
+
+| Holder, claimer | E (alone) | J (alone) | Lt or Lc (alone) | All three |
+|---|---|---|---|---|
+| −2, +3 | 0: E = 1 breaks | 0 by the rule: one claimer step of 1 breaks it (TTL 24's `−1, +1` broke at J = 1) | 0: L = 1 breaks | 0 |
+| +2, 0 | any: E alone never breaks it (c − h ≤ 2 < 4) | 0 by the rule: holder 0 a tick back, claimer +2 a tick ahead (4 = 4), not run | 1 by the rule (that run was cancelled); L = 2 breaks | E any, J 0, L ≤ 1 |
+| −2, 0 | any | 1 by the rule (both step 2: 6 = 6), not run | 3 by the rule; L = 4 breaks | — |
+| +2, +3 | any | 2 by the rule (both step 3: 7 > 6), not run | 4 by the rule; L = 5 breaks | — |
+
+A step moves the claimer ahead and the holder behind while the holder's widening stays as last read, so in the rule
+it adds 2J to c − h; one node stepping adds J.
+
+**The converse**, at the code's realistic sizes: E = T/24 (the midpoint of a call of up to T/12), Lt = T/24 (what
+`skewCap`'s comment reserves for a late tick), Lc = 0 and J = 0 (an NTP step under its 128 ms threshold is under a
+tick here; a VM resume has no bound). The largest X with every clock within X of the store's still holding:
+
+- E = T/24 alone: X = T/48 (`−1, +1` holds; `−2, +2` breaks at the boundary).
+- Lt = T/24 alone: X = T/48 by the rule (`0, +1` unfinished at 115M states with no violation; `+2, 0`, that is
+  holder 0 and claimer +2, breaks).
+- E and Lt together: X < T/48 (`−1, +1` breaks at the boundary; `0, +1` stopped unfinished with no violation by depth 54).
+
+With the widening lost to measurement error and the tick late by the reserve, what is left is the margin T/12 less
+the lateness: **the promise holds while every two nodes' clocks differ by less than T/12 − (tick lateness + cancel
+lateness), whatever compareClock measured**; at the realistic sizes that is under T/24 between two nodes (each
+within T/48 of the store's, 0.625 s at the default 30 s lease), not the T/24 per node the cure's wording states.
+
 ### The skew runs at the head read's cap, T/8 (`MC_skew.cfg` then, TTL 24, a tick T/24: 1.25 s at the default 30 s)
 
 Run before the cure with `PostBy = 2` and the cap written as T/8.

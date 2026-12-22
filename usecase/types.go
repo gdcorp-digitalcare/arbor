@@ -178,6 +178,10 @@ type PostMessageCmd struct {
 	// differs from the one stored. Ignored when MessageID is set and for
 	// an answer to a held call (its id is the call's already).
 	Key string
+	// AsParent is the actor answering a call its child holds as that
+	// child's parent (domain.AnswerInput.ByParent). Set by AnswerChildHold
+	// alone, never by an edge: a route builds its command without it.
+	AsParent string
 }
 
 // PostMessageResult identifies the accepted message.

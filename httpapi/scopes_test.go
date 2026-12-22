@@ -195,6 +195,7 @@ func TestRouteAccess(t *testing.T) {
 		"identities.list":             "operators " + adminRead,
 		"partitions.erase":            "operators " + adminWrite,
 		"check.run":                   "operators " + adminRead,
+		"hosts.bootstrap":             "operators " + adminRead, // the hash alone, never the secret
 		"check.residue":               "operators " + adminRead, // a POST that only reads: its ids do not fit a query string
 		"identities.invite":           "operators " + domain.ScopeIdentitiesWrite,
 		"identities.revoke":           "operators " + domain.ScopeIdentitiesWrite,

@@ -17,9 +17,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/loaapp/workspace/engine/gitws"
+
 	"github.com/loaapp/arbor/domain"
 	"github.com/loaapp/arbor/module"
 	"github.com/loaapp/arbor/module/coding"
+	"github.com/loaapp/arbor/module/coding/provision"
+	codingmem "github.com/loaapp/arbor/module/coding/store/memory"
+	"github.com/loaapp/arbor/store/memory"
 )
 
 // refsOf lists every ref of repo, "<name>" a line.
@@ -529,4 +534,37 @@ func TestAPurgeDoesNotWaitBehindASweep(t *testing.T) {
 	assert.NoError(t, err, "the record is still owed")
 	close(release)
 	require.NoError(t, <-swept)
+}
+
+// A node that has a provisioner purges two things: its workspaces' hosts and
+// their branches in the mirror. They are independent: when the host half
+// fails, the mirror half still runs, and the call returns the host half's
+// failure, so the purge stays owed and is told again.
+func TestAFailingHostPurgeStillErasesTheMirrorsBranch(t *testing.T) {
+	ctx := context.Background()
+	f := newLoggedPushFixture(t, nil, slog.New(slog.NewJSONHandler(&logLines{}, nil)))
+	f.write(t, "only-here.txt", "reached by the workspace's branch alone\n")
+	require.Nil(t, call(t, f.gitFixture, "checkpoint", nil).Error)
+	w, err := f.store.Get(ctx, "p.w1")
+	require.NoError(t, err)
+	mirror := w.Mirror
+	require.NotEmpty(t, sessionRefs(t, mirror, "0b5c9e2a"))
+	require.NoError(t, f.m.SessionDeleted(ctx, f.ref)) // the purge record, the rows gone
+
+	// the same node with a provisioner: its host half reads the session's rows first
+	g, err := gitws.New(gitws.Options{Runner: gitws.Exec{Path: gitBin(t)}, Home: f.home, Clock: f.clock, CheckpointPrefix: coding.CheckpointPrefix, SavedRefs: coding.SavedRefs})
+	require.NoError(t, err)
+	m2, err := coding.New(coding.Deps{Runtime: shortTemp(t), Store: f.store, Clock: f.clock, IDs: memory.NewIDGen("id2"), Config: f.set, Git: g,
+		Roots: []string{f.roots}, Actors: f.acts, Post: f.posts, Logger: slog.New(slog.NewJSONHandler(&logLines{}, nil)),
+		Provisioners: map[string]provision.Provisioner{provision.MemoryBackend: provision.NewMemory(f.clock)}})
+	require.NoError(t, err)
+
+	f.store.FailNext(codingmem.OpList, 1)
+	err = m2.SessionPurged(ctx, f.ref)
+	require.Error(t, err, "the host half's failure is the call's")
+	assert.True(t, domain.IsRetryable(err), "an unavailable store is told again: %v", err)
+	assert.Empty(t, sessionRefs(t, mirror, "0b5c9e2a"), "the mirror half ran although the host half failed")
+
+	// told again with the store healthy, both halves finish
+	require.NoError(t, m2.SessionPurged(ctx, f.ref))
 }

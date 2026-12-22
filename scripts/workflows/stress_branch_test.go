@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -49,9 +50,17 @@ type fakeRun struct {
 }
 
 // runStressBranch runs the script in node against a fake GitHub whose
-// store-fixes has the given stress.yml runs (newest first) and is ahead of
-// main, and says whether it dispatched.
+// store-fixes exists and has the given stress.yml runs (newest first), and
+// says whether it dispatched.
 func runStressBranch(t *testing.T, runs []fakeRun) bool {
+	t.Helper()
+	return runStressBranchOn(t, true, runs)
+}
+
+// runStressBranchOn is runStressBranch with store-fixes present or gone. The
+// fake's comparison with main throws: the script must not ask it (a release
+// branch level with main after a forward merge still has its night).
+func runStressBranchOn(t *testing.T, exists bool, runs []fakeRun) bool {
 	t.Helper()
 	node := tooltest.Path(t, tooltest.Node)
 	rj, err := json.Marshal(runs)
@@ -59,7 +68,10 @@ func runStressBranch(t *testing.T, runs []fakeRun) bool {
 	src := `const runs = ` + string(rj) + `;
 let dispatched = false;
 const github = { rest: {
-  repos: { compareCommitsWithBasehead: async () => ({ data: { ahead_by: 3 } }) },
+  repos: {
+    getBranch: async () => { if (!` + strconv.FormatBool(exists) + `) { const e = new Error('Branch not found'); e.status = 404; throw e; } return { data: { commit: { sha: '780745ac0000000000000000000000000000000' } } }; },
+    compareCommitsWithBasehead: async () => { throw new Error('the night must not compare the branch with main'); },
+  },
   actions: {
     listWorkflowRuns: async () => ({ data: { workflow_runs: runs } }),
     createWorkflowDispatch: async () => { dispatched = true; },
@@ -106,4 +118,13 @@ func TestOnlyANightsRunSilencesTheBranchsNight(t *testing.T) {
 			assert.Equal(t, c.want, runStressBranch(t, c.runs))
 		})
 	}
+}
+
+// TestTheReleaseBranchsNightIgnoresMain: store-fixes is the release branch
+// (the owner, 2026-12-15), merged forward into main, so after a forward merge
+// it has no commit main lacks; its night is dispatched all the same, and only a
+// missing branch stops it.
+func TestTheReleaseBranchsNightIgnoresMain(t *testing.T) {
+	assert.True(t, runStressBranchOn(t, true, nil), "the branch exists, level with main or not: the night is dispatched")
+	assert.False(t, runStressBranchOn(t, false, nil), "no branch: nothing dispatched")
 }

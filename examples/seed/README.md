@@ -1,6 +1,6 @@
 # Seed apps
 
-Twenty-three small apps built by incremental feature enhancement: each one is the
+Twenty-five small apps built by incremental feature enhancement: each one is the
 previous app plus exactly one capability, so read them in order as a
 tutorial. They are `01-echo` (one plain actor: a function over its state and
 a batch of messages, echoing what it is sent), `02-hooks` (the actor's state,
@@ -66,9 +66,15 @@ docs/live/connections-atlassian-2026-11-10.md is the live run; it builds on
 the customer has paused for ten seconds, each message withdrawing the wake the
 last one set and setting a fresh one with `ctx.withdraw`, and a ticker whose
 recurring tick stops when its pending tick is withdrawn; no model; it builds
-on `01-echo`). Each directory has `app.ts`, `settings.yaml` (app
+on `01-echo`) and `25-a2a-coder` (an A2A coding agent: the task root is a foreman, a
+state machine in code, that spawns a worker on a small model with a workspace and a
+reviewer on another model with no tools, runs the review loop for a limited number of
+rounds, keeps the diff as an artifact, and has the worker push the branch only after the
+reviewer approves, the push waiting for a person's approval; settings map the two model
+roles and cap what one task may spend; `scripts/a2a-task.sh` sends it a task; it builds on
+`21-a2a`, `22-coding` and `19-typed-reply`). Each directory has `app.ts`, `settings.yaml` (app
 `seed-<name>`, no model block and no role mapping, so the node's `--model`
-applies) and a
+applies, but 25's, which maps its two model roles) and a
 `README.md` saying what to type and where to look. `arbor seed` publishes them
 all to a node (store prompts — for 10, the override demo — build from
 sources as `latest`, settings);

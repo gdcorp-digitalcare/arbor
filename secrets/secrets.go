@@ -175,3 +175,13 @@ func ResolveTemplate(ctx context.Context, resolver domain.SecretResolver, in dom
 		return ResolveRef(ctx, resolver, in, ref)
 	})
 }
+
+// ResolveTemplateParts is ResolveTemplate's pieces (domain.ResolveTemplateParts):
+// the references resolved and the placeholders substituted, a
+// "${credential:<name>}" left as a credential part for the request path and
+// never handed to the resolver.
+func ResolveTemplateParts(ctx context.Context, resolver domain.SecretResolver, in domain.SecretContext, value string) ([]domain.TemplatePart, error) {
+	return domain.ResolveTemplateParts(value, in, func(ref string) (string, error) {
+		return ResolveRef(ctx, resolver, in, ref)
+	})
+}

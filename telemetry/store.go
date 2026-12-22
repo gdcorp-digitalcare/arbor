@@ -76,6 +76,18 @@ type Store struct {
 // (MemorySessionSpans and the rest, storebuckets.go).
 func NewStore(max int) *Store { return &Store{mem: newMemory(max)} }
 
+// SetMaxBytes sets the byte ceiling of the spans of sessions (the default is
+// MemoryNodeBytes; 0 keeps it) and returns the store; call it before the
+// store is written to.
+func (s *Store) SetMaxBytes(n int) *Store {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if n > 0 {
+		s.mem.bounds.nodeBytes = n
+	}
+	return s
+}
+
 // Held is how many spans and records the store holds now, of sessions and
 // of none.
 func (s *Store) Held() (spans, logs int) {

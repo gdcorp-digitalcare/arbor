@@ -59,9 +59,28 @@ type SettingsChecker interface {
 // components' sections composed beside them (ComposeSettings). A nil walk is
 // the kernel's.
 type SettingsWalk struct {
-	fields   []SettingsField
-	sections []SettingsSection
-	envRefs  EnvRefPolicy // the process variables a "${NAME}" in a value may name (WithEnvRefs)
+	fields    []SettingsField
+	sections  []SettingsSection
+	envRefs   EnvRefPolicy    // the process variables a "${NAME}" in a value may name (WithEnvRefs)
+	credRules CredentialRules // the node's credential sources (WithCredentialRules), nil: none
+}
+
+// WithCredentialRules is the walk for a node with credential sources
+// (docs/2026-12-20-design-credential-sources.md): a model header that names a
+// source the rules do not know, or one whose apps leave out the app, is
+// refused where written (CredentialRefDetails). The rules are the node's own
+// and may change under the walk (a reload of its file); a walk without them
+// knows none.
+func (w *SettingsWalk) WithCredentialRules(r CredentialRules) *SettingsWalk {
+	c := *w.or()
+	c.credRules = r
+	return &c
+}
+
+// CredentialRefDetails refuses, in s, a model header that names a credential
+// source the node does not define or that does not list s.App.
+func (w *SettingsWalk) CredentialRefDetails(s AppSettings) []Detail {
+	return credentialRefDetails(s, w.or().credRules)
 }
 
 // WithEnvRefs is the walk with the node's list of process variables a

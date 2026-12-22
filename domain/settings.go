@@ -327,6 +327,7 @@ func settingsShapeDetails(s AppSettings, apis []string) []Detail {
 	details = append(details, ServerToolDetails(Manifest{}, s)...)
 	details = append(details, httpSettingsDetails(s.HTTP)...)
 	details = append(details, scheduleSettingsDetails(s.Schedules)...)
+	details = append(details, settingsCredentialPlaceDetails(s)...)
 	details = append(details, appWideDetails(s.AppWideSettings, apis)...)
 	details = append(details, promptSettingsDetails(s.Prompts)...)
 	details = append(details, toolSettingsDetails(s.Tools)...)
@@ -453,7 +454,8 @@ func modelConfigDetails(field string, c ModelConfig, apis []string) []Detail {
 // PutAppSettings can verify before the app has a bundle. apis are the
 // model APIs the node serves (ModelConfig.Validate); none: the built-ins.
 func ValidateSettingsShape(s AppSettings, apis ...string) error {
-	if details := settingsShapeDetails(s, apis); len(details) > 0 {
+	details := settingsShapeDetails(s, apis)
+	if len(details) > 0 {
 		return Invalid("invalid app settings", details...)
 	}
 	return nil

@@ -140,6 +140,195 @@ symbol). The detail of each is in the document its row cited (`docs/read-write.m
 
 ## The kernel
 
+- (closed 2026-12-16 by the forward merge of `store-fixes` into `main`: pull request 893, the import records its origin, the erase finds sessions by it, quality deletes its partition, a purge tells every module through `session_purged`, and retention reports `KeysError`) **F-6, P1 bug (2026-12-15, the copy and erase sweep; `backend`; the cure is in progress on `store-fixes`, branches
+  `erase-by-origin` and `erase-quality`, and the row closes when it flows forward to `main`).** **A partition's erase
+  misses the sessions imported from its archives, and the quality module keeps rows and files of the partition.**
+  `PlanImport` clears the session's partition twice (`domain/import.go:497` on the source, `:509` on the plan), and
+  `ErasePartition` finds sessions only by `SessionFilter{App, Partition}` (`usecase/erase_partition.go:238`), so an
+  import of a partition's archive, whole or a prefix (every quality replay is one), is never found by that
+  partition's erase and its ledger outlives it. A fork keeps its origin's partition (`domain/fork.go:696`), so forks
+  are erased with it; imports are the hole. The quality module implements no `DeletePartition` (only artifacts,
+  memory and connections do): a kept case still holds the partition's prefix file under `quality.Home(app)` (a full
+  archive file cut at a point, named by its SHA-256) and `Case.Transcript` (up to 64 KiB of the original's text), and
+  its grades and matches name the session. All stores, and the quality module on every store. The smallest red: open a
+  session in partition p, close and archive it, import the archive, capture a quality case from it, `ErasePartition`;
+  the import and the case are still there. The cure under way (the coordinator's ruling): the import records its
+  origin partition and the erase also finds sessions by it, and the quality module gets `DeletePartition` with the
+  case's origin recorded. It carries G-13's residue: retention's purge drops `KeysError` (`usecase/purge_session.go:412`),
+  so the sweep never reports keys that stayed. Priority P1 until it is cured.
+- (closed 2026-12-16 by the forward merge of `store-fixes` into `main`: pull request 893, a partition's erase pauses the schedules that fire into it, `schedules_paused`, until an operator resumes them) **P3 gap (2026-12-15, the erase inventory; `backend`).** **A schedule fires into a partition after its erase.** A
+  schedule's partition lives in the app's settings (`schedule.<name>`, `domain/settings.go`), and the schedules
+  module has no `DeletePartition`, so the erase neither removes nor pauses it. While the erase runs
+  `MarkPartitionErasing` (`usecase/erase_partition.go:225`) refuses `CreateSession` into the partition in the write
+  that would store the row, `conflict.partition_erasing`, retryable (`domain/coordination.go:511`); the mark lasts
+  `ErasingMarkFor` (5 minutes, `:121`), renewed before every listing, purge, module and secret step, and cleared on
+  every path when the erase ends (`:145-152`), and a crashed erase's lapses at its until. The fire is a failure the
+  module retries with backoff within its tick (`module/schedules/module.go:23`), so a tick that falls inside the erase
+  is refused and one after it succeeds: the schedule's next firing opens a session in the erased partition and
+  recreates it. The schedule's `last_session`, each firing's `session` id and its error text stay (opaque ids, a
+  bounded few per schedule). Decide whether an erase pauses the schedules that name the partition.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 871, the activity note carries its open state) **P2 gap (the coordinator, 2026-11-22; for the first store branch after `store-fixes` merges; `backend`).** **A claim
+  of an actor whose activity has been open since far back rebuilds it from the actor's rows.** Every step carries its
+  activity note (`domain.NoteActivity`, `{epoch, n, open}`, written at the commit, Activity stamping S2), which holds
+  nothing a fork changes: a fork copies notes as they are and re-keys only entries and outbox payloads. So a claim
+  whose actor's newest note says its activity is open rebuilds the open facts (the calls held, the children owed a
+  report) from the actor's own ledger since the activity's first step (`domain.ReadActivity`), linear, about 8 µs a
+  row: about 0.8 s at 100,000 rows of one open activity on SQLite and Postgres (0.9 s on memory), once a residency, at
+  the claim, under the turn's watchdog (each page stamps the turn's progress). An idle actor's claim reads one page
+  (0.6 ms). The cure: the fork re-keys a copied step's notes as it re-keys its entries (`domain.PlanFork` for the memory
+  and SQLite stores; `fork_session`'s copy of `t.notes` in Postgres, a procedure change, hence the store branch), then
+  the note carries the open state itself (the held calls' and the owed children's ids), and the claim of a long-open
+  activity reads one page. Its cost: about 40 bytes a step for each id open (a supervisor waiting on 40 children,
+  about 1.6 KB a step). Measured before and after on every store, with the fork's and the import's notes in the
+  equal-acts hook.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull requests 860 and 875) **K-88 P2 defect (ST-9's soak, 2026-12-14; `backend`; built on `store-fixes`, pull request 860, closes at its
+  merge).** **Step commits deadlock on Postgres, and a burst outlasts the five retries.** The 24-hour soak on `main`
+  at ea2bd5e5 (run st9-20261213T1556Z, the care app on Postgres and Valkey) logged `deadlock detected (SQLSTATE
+  40P01)` all day at 12 to 44 an hour: commit retries 289 at attempt 1, 23 at 2, 4 at 3 and 4 at 4; `archive_session`
+  212 at attempt 1 and 3 at 2; `renew_leases` 1. In one burst (2026-12-14 03:41:22 to 29Z) four commits gave up after
+  five attempts (`conflict.store_retry`), each a `care:observer` agent's step 1 in a different session; all four were
+  run again and finished (each next turn started at 03:41:29.43 and was final by 29.585), and nothing parked: a
+  give-up commits a crash marker that consumes nothing, so the batch is delivered again on the next claim.
+  **The cause, each cycle reproduced red before its cure** (`store/postgres/blobdeadlock_test.go`): A, a commit's
+  `_blob_put` (FOR KEY SHARE, held, in the step's order) against an archive's `_remove_rows` (`ORDER BY sha FOR
+  UPDATE`), one-blob commits joining through the tuple lock's queue (`TestBlobOrder_CommitAndArchiveNeverDeadlock`);
+  B and C, `renew_leases` holding each agent row it renewed while it waited for the next, against a commit's
+  ancestors and against the subtree walks and a commit's recipient and grant writes
+  (`TestAgentOrder_CommitAndRenewNeverDeadlock`, `TestAgentOrder_TerminateAndRenewNeverDeadlock`); D, a closing
+  commit's outcome blob put after its other blobs (`TestBlobOrder_ClosingCommitAndArchiveNeverDeadlock`); E,
+  `import_session` putting in row order (`TestBlobOrder_ImportAndArchiveNeverDeadlock`). **The cure** (pull request
+  860): one lock order for every locker of the kernel's rows, written at the head of
+  `store/postgres/sql/002_procs.sql` ("THE LOCK ORDER (K-88)": the session row, then agent rows, then blobs last by
+  sha), with the locker table in pull request 860's description. `commit_step` names its blobs by `_blob_sha` and
+  puts them all at its end, once each, in sha order, the closing session's outcome included; `renew_leases` is a
+  procedure that commits each row; `import_session` puts its blobs last in sha order. No row may name a blob the
+  store does not hold (no foreign key says so): checked after every commit of the contract suite and the stress
+  harness, `TestBlobInvariant_EdgeBodiesAreNamedAndPut`, and `TestForkAndArchiveLeaveNoDanglingBlob`. Measured: 0
+  deadlocks in `TestBlobStress_*` (about 15,000 calls); the load test's commit p50 flat and p99 38.0 to 24.9 ms
+  (pull request 860's figures). The cure restarts the store branch's count of nights. The next soak keeps Postgres's
+  log (the soak kit's notes).
+  **Corrected (2026-12-15, `backend`): pull request 860 said the schema check refuses a database with an old
+  routine; it did not, except in one case.** `TestSchemaCheckPostgres_AnOldRoutineIsRefused` covers only an older
+  routine with a different argument list, which sits beside the new one and which the check reports as an extra
+  routine; the test never goes through a migrate, since its pool migrates before the old function is added. Not
+  detected before pull request 875: a routine with the same name and arguments and another return type (the migrate
+  stopped on SQLSTATE 42P13 with a raw internal error, some procedures already replaced), a routine whose kind
+  changed (42809), and a routine whose body is older under the same signature. A node's open never applies
+  `002_procs.sql`: `serve`, `node`, `run` and `dev watch` never migrate, and `arbor admin migrate` is the one command
+  that does. So a node at that head would have run a database's older `commit_step`, `import_session` and `_blob_put`
+  without a word, and K-88's deadlock would have come back. **Pull request 875 (open, into `store-fixes`) cures it:**
+  a node's open refuses older bodies as `conflict.procedures_outdated`, naming `arbor admin migrate`, and a
+  signature, table, column or index difference as `conflict.schema_outdated`, before any `CREATE OR REPLACE`. **A
+  database migrated before K-88 must be migrated again with `arbor admin migrate`, or deleted, before a node at this
+  head opens it.**
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 500) **K-78, P2 bug (2026-11-20, found by K-42's ruling 4; `backend`; the cure on the store branch).** **Built on `store-fixes`, PR 500 (`session_app_partition_created_idx`); closes when the branch merges to `main`, still open on `main`.** **On SQLite with no
+  statistics, a partition's page of running sessions reads the app's sessions, not the partition's.**
+  `FindSessions{App, Partition, Status: running}` plans `SEARCH s USING INDEX session_app_created_idx (app=?)`, the
+  app's rows in creation order with the partition a filter, on a table never analyzed. With statistics, it seeks
+  `session_app_partition_idx (app=? AND partition=?)`. The SQLite store never runs `ANALYZE`, so the first state is every
+  SQLite node's. Measured (this machine, best of 20, one app of 200 partitions): 0.31 ms at 1,000 sessions, 2.6 ms at
+  10,000 and 13.3 ms at 40,000 never analyzed, against 0.06 to 0.13 ms analyzed, linear in the app's sessions. The same
+  statement is `partitionRefusal`'s (`usecase/create_session.go`), on every exclusive partition open and partition
+  post, and `GetPartition`'s running session. Postgres seeks the partition's index in every state
+  (`TestAPartitionsStateReadsThePartitionByItsIndex`). The cure is the statement's shape on SQLite (`INDEXED BY`, or
+  an order the planner cannot take from `session_app_created_idx`), not statistics: whether the SQLite store runs
+  `PRAGMA optimize` is K-24's question, the owner's (the coordinator, 2026-11-20). Its test is
+  `TestAPartitionsStateSeeksThePartition`'s page in the state "young, never analyzed", which it skips until then.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 583) (triaged 2026-11-16 (tsar): down to P3) **K-7.** **P3 gap in the stress harness (2026-11-13).** **Built on `store-fixes`, pull request 583 (held calls modelled, a kill during one generated, two invariants; generator 8); it closes when the branch merges to `main`, still open on `main`.** **A kill during a held call is not generated: the harness does not
+  model held calls** (a step that holds a call, its answer, a kill between them). It is the second half of
+  `docs/2026-11-12-plan-quality.md` Q2 and is built with it.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 586) **P3 gap.** **Built on `store-fixes`, pull request 586 (the erase's erasing mark, `Sessions.MarkPartitionErasing`, the 45th method); it closes when the branch merges to `main`, still open on `main`.** **A session opened in a partition while it is erased is not erased** (F5): the erase
+  lists, refuses while one runs, then purges; one opened mid-erase survives.
+  **Narrowed 2026-11-21 (`cli`), not closed.** The erase lists, refuses a running session, purges, and repeats until a listing is empty (at most five rounds; past them `conflict.partition_opening`), so a session opened and ended during the erase is purged too. It cannot be proven closed: an open in a non-exclusive partition passes its checks (`partitionRefusal` does nothing there) and writes its row later (`Coord.CreateSession`), so one admitted before the last empty listing and written after it survives (`TestErasePartitionKeepsASessionWrittenAfterTheLastListing` pins that, to flip with the cure). The cure is an `erasing` mark on the partition that the open checks in the transaction that writes its row: a store change, for the store branch's next batch (the coordinator, 2026-11-21).
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 578, and pull request 667 for the figure that says when a bound left it short) **P3 gap (found closing W8, 2026-11-13; older than it).** **Activity's figures keep a session's first 10,000
+  steps of the two-day window, where its own comment says the newest** (`usecase/activity.go`, `ActivitySteps`; the
+  store's read cuts from the low end, by commit time before 2026-11-13 and by position since, which is the same end).
+  A session with more than 10,000 steps in two days has its latest steps left out of the day's spend and turns, the
+  ones a reader of today's figures wants. Wanted: the cut keeps the highest positions, with a test past the limit.
+  **Built 2026-11-21 (`backend`, branch `store-activity-newest-steps`, into `store-fixes`).** `SnapshotQuery.StepLimit` keeps the highest positions, still read in position order, on every store and in `StepsOfRows` (the contract case `StepsAreReadByPosition`, past the limit, with and without a window, and on a ledger page); `session_steps` chooses the newest keys first and joins the blobs of those alone. The limit is a field (`EnvViews.ActivitySteps`, `ReadView.MaxSteps`; 0 = 10,000) so the use cases' tests use 5. `view/sessions` (`ReadView.sessions`, the same limit) had the same defect and is fixed too. **After that merge (the coordinator, 2026-11-23):** a figure the bound may leave short says so, a `truncated` mark read off a session's snapshot coming back full (its steps at the limit), with a console-handoff line. A cure in `usecase` that read the actors' ledgers back from their heads was built on pull request 667 and taken out of it, since the store's cure makes it a second read.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull requests 497 and 499) (triaged 2026-11-16 (tsar): accepted, to build) **K-32.** **Built on `store-fixes`, PRs 497 (d: SQLite's age-bounded read takes the `prev` shortcut, about 27 to 2.6 ms) and 499 (a: `StreamQuery.Skip`, a sweep reads past a dead stream); closes when the branch merges to `main`, still open on `main`.** **P2 gap (found measuring the outage shape, 2026-11-13; `docs/read-write.md` §4.6).** **A backlog read that returns
+  500 rows costs tens of milliseconds on both stores, and a recovery is paced by the sweep's tick.** On Postgres a read
+  of 500 rows costs 17 to 41 ms whatever the index; the outbox's scan is under 1 ms of it, and most of the rest is
+  matching each row to its stream binding (one lookup a row, the lateral over `binding`) and the `prev` chain. On SQLite
+  the statement finds the same 500 in 1.4 to 6 ms, but the store's read that returns them costs 36 to 56 ms, main's and
+  the sweeper's index's alike (each row's binding match, its `prev` and its decoding; about 8 ms of CPU a read, most in
+  the `prev` search's page reads, the rest off the CPU and not broken down). The recovery of a 50,000-row backlog, at
+  today's cost: 100 reads of 500; measured, a read of 500 (SQLite 47 to 54 ms, Postgres 26 to 41 ms, as built), a
+  mark per row (`MarkDelivered`: SQLite 110 to 129 µs, Postgres 109 to 152 µs) and an append per row on the in-memory
+  ephemeral store (about 1.1 µs, `TestMeasureMemoryStreamAppend`; Redis not measured); multiplied out, about 105 to
+  120 ms a batch on SQLite and 80 to 120 ms on Postgres, so about 11 to 12 s and 8 to 12 s of work for the 100
+  batches. The sweeper takes one batch of 500 a tick (`runtime/pump.go`, `Sweep`), and the tick is `SweepInterval`,
+  whose default is ten poll intervals, 10 s (`runtime/node.go`: `PollInterval` 1 s, `SweepInterval = PollInterval *
+  10`), so the recovery takes about 100 ticks, some 17 minutes of wall time, after the rows pass the repump age (60 s),
+  for some 11 s of work; a session's own pump, after a commit of that session, drains that session's rows sooner. The
+  store's contract promises the cross-session read in global position order (`domain.StreamQuery`: "in position
+  order; a caller pages by asking again after the last position"), while its only caller, the sweeper, needs each
+  stream's own order (`deliver` stops a stream at its first failure; `domain.BacklogOf` only counts); a per-stream
+  order is what would let a recovery be read in parallel. Not changed here. Known with it: on Postgres a
+  connection's first call of the sweeper's read after an `ANALYZE`, planned for its arguments on a small outbox,
+  reads its page by an index of undelivered rows but scans the outbox sequentially in its `prev` step; the plan the
+  connection keeps does not (`TestTheSweepersReadSeeksOnlyTheUndeliveredRows` asserts the page's part alone for that
+  first call). `prev` is where the per-row cost is on both stores. When this row is taken, the read's time off the
+  CPU on SQLite is broken down before a cure is proposed. Known since K-33's cure (pull request 297, 2026-11-15):
+  the sweeper's pass now reads past a stream whose delivery fails, but ends after four batches in a row that
+  delivered nothing (`sweepStallBatches`, `runtime/sweepdrain.go`), so a dead stream with more than 2,000 undelivered
+  rows ahead of the other streams' rows, by position, still holds theirs until it recovers (500 before that change).
+  The bound is kept because without it a stream store that is wholly down would have every node read its whole
+  backlog each tick up to the pass's budget. The cure is the store's, not the runtime's: a read that skips a stream,
+  or the per-stream order above.
+
+  Left open at P2 as measured (the coordinator 2026-11-17): the remaining cost is each row's binding match and decoding;
+  the cure would be a design change, a stream's binding resolved once per stream rather than per row, not built.
+
+  Measured 2026-11-17 (`cli`, `TestMeasureK32PumpStates`, `TestMeasureK32SweeperStates` (`tests/load/measure_k32_states_test.go`),
+  and, as they were, `TestMeasureSweeperBacklogShapeOnPostgres`, `TestMeasureSweeperBacklogShape`, `TestMeasureSweepDrain`),
+  after pull requests 270 and 272: Postgres, a read returning 500 rows through `StreamBacklog` as built, autovacuum off on
+  every table, "kept" a held connection that made 12 reads on the quiet database before the outage (no statistics), "none"
+  planned afresh with no statistics, "analyzed" planned afresh after `ANALYZE`; median of runs of calls.
+
+  | Read | Rows behind | Kept | None | Analyzed | Plan (all three) |
+  |---|---|---|---|---|---|
+  | pump's (one session, 1,000 positions, 600 own undelivered rows) | 9,000 delivered rows of others | 20.6 ms | 21.2 ms | 10.7 ms | `outbox_unpumped_agent_pos_idx` 500 rows, `ledger_blob_pkey` 500 |
+  | pump's | 90,000 | 21.1 ms | 17.8 ms | 7.1 ms | same |
+  | sweeper's (120 quiet sessions, outage of 50,000 delivered then N undelivered) | 5,000 | 12.5 ms | 12.3 ms | 12.4 ms | `outbox_unpumped_pos_idx` 500 rows, `ledger_blob_pkey` 500, one `outbox_pos_idx` read of 1 row per row for `prev` |
+  | sweeper's | 50,000 | 12.6 ms | 12.2 ms | 12.2 ms | same |
+
+  The plan is the same index in every state, at every size (the kept plan is no worse than a fresh one; statistics
+  change the pump's time by a factor of two through its per-row statements, 1,512 statements a read without them and
+  1,014 with, not through a scan). The cost is per row returned (about 25 to 40 µs a row: the binding match, the blob
+  and the `prev` lookup, about 1,000 nested statements a read), not per row behind: 12.6 ms at 50,000 undelivered rows as
+  at 5,000. The earlier cell table, re-run as is (`TestMeasureSweeperBacklogShapeOnPostgres`, 500 rows, as built):
+  9.1 to 9.2 ms at 50,000 deliverable and 12.6 to 14.5 ms at 5,000 (+5,000 unbound), so 9 to 15 ms, below the 17 to 41 ms of
+  2026-11-13. SQLite (`TestMeasureSweeperBacklogShape`, the store's read): 25.4 to 29.2 ms (was 36 to 56 ms), the
+  statement alone 0.8 to 3.0 ms. The recovery (`TestMeasureSweepDrain`, 50,000 rows, 50 sessions): SQLite 2 passes, 5.9 s
+  of work (longest pass 5.1 s); Postgres on miniredis 2 passes, 7.4 s (longest pass 5.0 s); the drain now takes a pass of
+  about 5 s per Sweep call where the 2026-11-13 estimate was 100 ticks of 500 rows (why two passes carry 50,000 rows was not read). Who pays: the sweeper's read is the sweep's, background (every
+  `SweepInterval`, 10 s), so a read of 12 ms of a 10 s tick is 0.1 percent of one connection; the pump's read is per commit
+  that wrote for the outside, after the commit (`runtime/pump.go`; not read here whether a caller waits on it), 7 to 21 ms
+  on Postgres and about 25 ms on SQLite when a session has 500 rows to deliver (the one-row case was not re-measured). Matters? No customer-visible cost at a reachable size: a burst of 500 rows to
+  the outside costs the session's pump one 7 to 25 ms read.
+  Broken down 2026-11-20 (`docs/2026-11-20-report-k32-backlog.md`): on SQLite the age bound alone forces the 500 `prev` statements (92 percent of a 23 to 27 ms read, no time off the CPU); the same read without the bound returns the identical entries in 2.2 to 3.2 ms.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 587) **K-79, P2 gap (2026-11-20, found by K-34's plan tests; `backend`; a store fix for the store branch's next batch).** **Built on `store-fixes`, pull request 587 (SQLite's read past a head visits only what it returns); it closes when the branch merges to `main`, still open on `main`.** **The
+  books' read past a head reads more than the rows past it on SQLite.** `LedgerSince` (a followed Ledger page polls it on
+  every frame) seeks, never scans (`TestTheLedgerReadPastAHeadScansNoTable`, never analyzed and analyzed), but two of its
+  reads visit rows they do not return. Read from the plans and counted on the test's seed (one session of 200 turns at a
+  head 30 positions from its end, 100 sessions of 3 turns written after it), not timed: the message read
+  (`session_id = ? AND (seq > ? OR processed_pos > ?)`, `store/sqlite/coordination.go`, `ledgerSince`) plans `SEARCH
+  message USING INDEX message_session_idx (session_id=?)`, the `OR` keeping `seq` out of the index's range, so it visits
+  all 402 of the session's messages to return 8, on every poll, however near the head; the outbox read (`pos > ? AND
+  agent_id IN (SELECT id FROM agent WHERE session_id = ?)`) plans `SEARCH o USING INTEGER PRIMARY KEY (rowid>?)`, the
+  positions past the head in every session with the session's agents filtered after (a bloom filter), 303 rows visited
+  for the session's 3, in proportion to what the whole database wrote since the head. The event read seeks
+  `ledger_event_session_idx (session_id=? AND pos>?)` here, but in a first probe (analyzed, the session written last) it
+  planned the same database-wide `rowid>?` range. A cure, not designed: the message read as two seeks (`seq > ?` on
+  `message_session_idx`, `processed_pos > ?` on an index by session), and the outbox's by the session's agents and
+  position (`outbox_agent_pos_idx` is partial, `for_whom <> '@none'`, so it cannot serve every row). Postgres has its plan
+  test (`store/postgres/plans/blob_readers_plan_test.go`).
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 582) **P3 gap (held calls, 2026-11-14; `docs/held-calls.md` H5, its "Left").** **Built on `store-fixes`, pull request 582 (`Message.IfLedgerHead`, refused `conflict.actor_moved`); it closes when the branch merges to `main`, still open on `main`.** **An answer posted while the call's
+  timeout decides it can land and be dropped.** The door reads the steps since the hold, then inserts; a decision
+  by the timeout wake committed between the two lands the answer (202) and the loop drops it as stale. Closing it
+  needs the door's read and the insert in one store transaction, or the insert refusing a message to a call whose
+  record a later step cleared: a store change: the second, built on the branch.
 - (closed 2026-12-14 by pull request 851, the coordinator's merge word: the default id is `<host>-<pid>-<8 random hex>`; a configured id shared by two processes stays open as K-87) **K-86 P2 defect (ST-19's guess 4, 2026-12-14; `backend`).** **Two live processes under one node id each take
   the other's live leases.** A node's id is `--node-id` or `ARBOR_NODE_ID` (`cli/commands.go`), dev's
   `dev-<project>` (`cli/dev.go`), and by default was `<host>-<pid>` (`app.go`); nothing at boot checks whether an id
@@ -1500,6 +1689,57 @@ the source is the test named.
 
 ## Loa Edge Services (2026-11-11)
 
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 589) **P2 gap (the lease lapse, 2026-11-12).** **Built on `store-fixes`, pull request 589 (`domain.StoreClock`, read at each renewal: the gauge `arbor.runtime.clock_offset_seconds`, the reflection's `clock_offset_ms`, one warning a run past LeaseTTL/24; nothing refused); it closes when the branch merges to `main`, still open on `main`.** **The clocks of a fleet's nodes are not compared.** The
+  stores take `now` from the caller, so a lease's end is written by its holder's clock and judged by a
+  claimant's, and a node gives a resident up at least LeaseTTL/12 before its lease's end by its own
+  clock (`docs/wake-path.md` §2, W20): the promise that two nodes never run a turn of one actor at once
+  holds only while their clocks differ by less than LeaseTTL/12 (2.5 s at the defaults), and nothing
+  checks that. Wanted: a node reports its clock against the store's at each renewal, and the fleet warns
+  at a fraction of the margin.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull requests 826 and 848) **P2 gap (the coordinator, 2026-11-22; `backend`).** **Built on `store-fixes`, pull requests 826 and 848 (row 401: the lapse margin widens with the measured skew, up to a cap of LeaseTTL/24 (848, after ST-19; T/8 before it), and one warning a run past the cap, saying which way the clock is off; a SQLite node compares no store clock); it closes when the branch merges to `main`, still open on `main`.** **A node's lease margin does not widen with the skew it
+  measures.** The promise that two nodes never run a turn of one actor at once held only while their clocks differ
+  by less than the give-up margin, LeaseTTL/12 (`docs/wake-path.md` §2, W20); pull request 589 measures each node's
+  offset from the store at every renewal and warns, and refuses nothing (the coordinator's ruling: warn, never
+  refuse, so one bad clock never stops a fleet). The cure as built: a node gives a resident up at LeaseTTL/12 +
+  min(|offset|, LeaseTTL/24) before its lease's end by its own clock, the offset its last measured one. ST-19's
+  specification (`specs/claim-commit-wake/`) found the first statement of the promise wrong: the widening covers
+  only the holder's own skew, while a claimer judges the lease's end by its own clock (`claim_agent`:
+  `lease_expires_at > p_now`), so a claimer ahead of the store by T/12 broke it inside the old T/8 cap. TLC's rule,
+  in every run at T/8 and T/24: two nodes are in a turn of one actor at once exactly when the claimer's clock leads
+  the holder's by T/12 + min(|holder's offset|, cap) or more. **The promise as it stands:** no two nodes are inside
+  a turn of one actor at once while every node's clock stays within LeaseTTL/24 of the store's at every moment (a clock
+  step counts in full), and on the node holding the lease, the error of its offset reading, any change in its offset
+  since that reading, and the lateness of its renewal tick and of its cancel together stay under LeaseTTL/24 (as
+  `docs/model.md` words it). ST-19's guesses 1 to 3 made those four parameters of the spec (E, J, Lt, Lc): T/12 is one
+  budget shared by clock disagreement and lateness, no overlap while P + E + J + Lt + Lc < T/12 with P ≤ cap (J the
+  holder's offset change since its last reading), and TLC's exact rule is c − h ≥ T/12 + min(max(|h| − E, 0), cap) −
+  Lt − Lc (the spec's README, every run's counts; J checked at one TTL, 24). That is the sufficient
+  condition promised, not the exact bound: by TLC's rule a holder behind the store breaks it too (h = −T/8, c = 0
+  gives T/8 ≥ T/12 + T/24), and some pairs past T/24 still hold. Past it the epoch fence still keeps a stale commit out, so the cost is a turn's work done twice, never a
+  ledger written twice. Its tests: `runtime/clock_offset_test.go` (one missed renewal
+  survived at every skew up to the cap, the margin widening each way, stopping at the cap with the warning, a failed
+  clock read keeping the widened margin, the warning's direction) and `runtime/lease_lapse_test.go`'s harness.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull requests 622 and 654) **K-81, P2 (2026-11-21, found measuring `view/ledger`; `backend`; not traced).** **Built on `store-fixes`, pull requests 622 (a page costs its limit on SQLite and memory, to a measured width) and 654 (K-82: the session columns, a page of any width); it closes when the branch merges to `main`, still open on `main`.** **SQLite reads a long session's
+  ledger at about 150 µs a row.** A cold `view/ledger` read of one session of 100,002 ledger rows took 18.0 to 18.3 s on
+  SQLite against 3.8 s on Postgres and 2.7 s on memory (the table in the row below), the same rows read; the assembly
+  being memory's figure, SQLite's reading is inferred at about 15 s, some 150 µs a row against Postgres's about 10. Read
+  as a defect, not a design cost (a statement per row, a decode, or a scan without its index): the cause is the first
+  thing to find, and which reads share its path (the ledger follow, the archive's write, the step read). The probe,
+  measure-tagged, is in `backend`'s scratchpad, the before and after of its cure.
+
+  | rows | budget | memory | SQLite | Postgres |
+  |---|---|---|---|---|
+  | 10,002 | default 256 MB | 70 ms | 218 ms | 162 ms |
+  | 100,002 | default 256 MB (served oversized) | 2.73 s | 18.0 s | 3.78 s |
+  | 100,002 | 1 GB (kept) | 2.70 s | 18.2 s | 3.81 s |
+  | 100,002 | over (1 MB) | 2.66 s | 18.3 s | 3.73 s |
+  | 100,002 | warm (book kept) | 3 ms | 44 ms | 9 ms |
+
+  A 100,000-row book is about 340 MB and passes the default budget, so it is served oversized and never kept; the
+  over-budget path costs a kept book's first build. Inferred: the assembly is about 2.7 s at 100,000 rows (memory's),
+  Postgres adds about 1 s of reading, SQLite about 15 s (K-81). Its cure is the owner's to open: the long-sessions
+  entry of `docs/roadmap.md` (the authoring surface), where write-time stamping is a candidate. Stamping built as S2
+  (pull request 661); the bounded read is the S3b row above, which this row waits on.
 (closed 2026-12-14 as built, but for the node's client, which stays its own row) - **P1 feature (owner, 2026-11-11).** **The Uplink protocol** (`docs/uplink-protocol.md`, to write): a
   reverse HTTP tunnel over a WebSocket the node dials, so a node with no inbound port has a public
   origin. Arbor owns the contract, as with the workspace protocol: the document, a reference edge in
@@ -1778,6 +2018,99 @@ The runs and what was read from them are in `docs/load/2026-11-16.md` (the first
 `docs/load/2026-11-16b.md` (the second, which counted the work notices), `-16c.md` (the third, clean on K-54's
 cure) and `-16d.md` (the fourth, on a real Valkey server, with the profile that found K-55).
 
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 588; K-80 stays open) **K-69, P2 (2026-11-17, found measuring K-27; `cli`; open).** **After `ANALYZE`, a heal far behind on a long actor walks `outbox_event_pkey` and removes the actor's whole history by filter.** `_stream_backlog_stream`'s page, 100 behind: 99,900 rows removed and 32.8 ms at 100,000 rows (140,000 buffers), 9,900 and 8.7 ms at 10,000, 900 and 7.0 ms at 1,000; one row behind is the same (99,999 removed, 25 ms at 100,000). The plan node is `Index Scan using outbox_event_pkey on outbox_event o`, `Filter: (for_whom <> '@none' AND agent_id = (x.*).id AND ROW(agent_id, pos) > ROW((x.*).id, p_after))`. The kept young plan and the no-statistics plan read `outbox_pos_idx` and the page alone. Two rewrites of the page's lateral were tried on 2026-11-17 and measured with `TestMeasurePostgresK26K27`; neither changed the plan, so neither is kept: (1) `ORDER BY o.agent_id, o.pos` beside the row comparison; (2) the actor as a plain column of the driving subquery (`x.id AS aid`, `o.agent_id = w.aid AND (o.agent_id, o.pos) > (w.aid, p_after)`) with that ordering. The same 99,900 removed at 100,000 rows after both. A third rewrite was tried 2026-11-17 and reverted: the actor's rows in a lateral of their own (`FROM (SELECT ... FROM outbox_read x WHERE x.agent_id = actor AND x.pos > p_after AND ... ORDER BY x.pos OFFSET 0) o`, the binding lateral and the stream test after it, the page's LIMIT outside). It did move the probe's figure (100,000 rows, 100 behind, after `ANALYZE`: 32.8 ms to 4.7 ms; first call from 0 5.0 ms), but not to `outbox_pos_idx`: the plan was `Index Scan using outbox_event_pkey on outbox_event o`, `Index Cond: (pos > $3)`, `Filter: (for_whom <> '@none' AND agent_id = (x.*).id)`, the cursor now a plain index condition on the key with the actor a filter, cheap in the probe only because one session wrote the outbox. `TestTheHealsReadSeeksOnlyTheStreamsActorsRows` (a session holding most of the outbox, analyzed, one row behind) failed on it: 400 rows removed by filter, the key walked from the cursor, the very plan the row comparison exists to prevent. The lateral's own ORDER BY/LIMIT could not be used as the general statement's `others` does, since the stream's test of the matched binding follows the rows and a limit inside it would change the page. The remaining cure: a per-actor plpgsql loop the way `_stream_prev_search` searches, not built (heals are rare; the coordinator 2026-11-17). The loop is the cure's brief's. It is a cost of about 30 ms at 100,000 rows and grows with the actor's history, on a node whose outbox was analyzed and whose tail is far behind; the cure is the loop or a cheaper rewrite, and it needs the plan survey's grid after it. **Two more tries on 2026-11-20 (`backend`, the store branch; neither kept; the branch `k69-actor-loop` holds both, measured, not for merge).** The coordinator's bar: flat to 100,000 rows, and a short actor's page and commit inside their bands in every state. Both pass the heal's equivalence and plan tests and the stream suites. Measured with `TestMeasurePostgresK26K27`, the heal's whole call, against `store-fixes`: (1) The per-actor plpgsql loop above (`_stream_page_of`): each actor's rows 64 at a time by the row comparison, each row matched to its binding and returned one by one. 100,000 rows after `ANALYZE`: one row behind 26.48 to 2.89 ms, 100 behind 28.05 to 14.05 ms, the actor's reads on `outbox_pos_idx` with nothing removed. But every 100-row page cost about 7 ms more, in every state (1,000 rows, first call from 0: 1.9 to 2.7 ms became 9.5 to 9.7 ms), at about 70 µs a row matched one by one against about 20 µs set-based: it fails the short actor's band. (2) A per-actor chunk read set-based: the chunk's last position by the keys alone, then the chunk's rows matched to their bindings in one statement per actor (its actor and cursor parameters), returned by `RETURN QUERY`. Two alternated rounds a side, within 0.3 ms of each other. 1,000 rows: inside the band in every state, better than the base with no statistics and with the kept plan (100 behind 2.0 to 2.7 ms became 1.8 to 2.1 ms); one row behind 0.15 to 0.2 ms slower. 100,000 rows after `ANALYZE`: one row behind 27 to 5.2 ms, 100 behind 28 to 6.5 ms. But not flat: 5 to 6.7 ms in every state at 100,000 rows against 1 to 2.3 ms at 1,000, and slower than the base there with no statistics and with the kept plan (one row behind 2.9 to 5.1 ms, first call from 0 1.9 to 5.8 ms). Its plans read the same 100 rows by `outbox_pos_idx` with nothing removed at both sizes; what grows is their cost (the page's statement 4.9 to 9.2 ms under explain, 2,020 to 2,406 buffers), inferred to be the chunk read twice (by its keys, then through `outbox_read`), not measured further. A cure still open: the second variant without the key-only read (the chunk's own last row as the next cursor). **Cured on the store branch 2026-11-21 (`backend`, pull request 588; it closes when the branch merges):** that variant, the chunk read once through `outbox_read` and the next cursor its own last row. After `ANALYZE` at 100,000 rows one behind 29.4 to 3.5 ms and 100 behind 30.7 to 5.0 ms (the page 100 rows read, 0 removed, 2,631 buffers against 140,502); every state equal or faster at 1,000 rows; results equal. The bar, honestly: a short actor inside its bands in every state, met; flat to 100,000, met for the page and not for the heal as a whole (3.5 to 5 ms at 100,000 against 0.8 to 2 ms at 1,000), the growth the base's too (with no statistics the two are equal) and inferred to be the heal's `other` statement: K-80.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 654) **K-82, P2 (2026-11-22, found measuring K-81's cure; `backend`; built on the store branch, PR 654, 2026-11-22: the session columns, one seek a session, the switch deleted; a page of 1000 of 1,000 actors at 100,000 rows 113.8 → 6.2 ms, the write side flat).** **A wide session's ledger page still costs its rows on SQLite.** K-81 reads a page's outbox rows and steps by a seek per actor (`outbox_event` and `turn_step` have no session column), which costs more than the read of every row past the head once a session has more than a few actors, so a session wider than `ledgerPerActorMax` (8, `store/sqlite/coordination.go`) reads them as before K-81, O(rows past the head). Measured on a quiet machine (`TestMeasureLedgerWidthCrossover`, medians of 5, a page of 1000): 1,000 actors and 15,000 rows, 130 ms per actor against 19 ms whole; 100,000 rows, 217 against 114 ms. With the switch a wide page reads as before K-81: 1,000 actors and 15,000 rows, a page of 1000 from row 50, 24 ms before K-81, 121-153 ms with K-81 and no switch, 19 ms by the read the switch takes (two quiet runs, not one). The switch gives up per actor's win on narrow-but-not-tiny sessions read in small pages (32 actors, 100,000 rows, a page of 100: 18 ms per actor, 112 ms whole). The cure: a `session_id` column on `outbox_event` and `turn_step` with `(session_id, pos)` indexes, one seek a session; it deletes `ledgerPerActorMax`, its switch and the width scenario's straddle check (`TestTheLedgerWidthScenarioStraddlesTheSwitch`). The memory store keeps each session's rows apart and has no switch (1,000 actors: 1.3 ms a page, against 3.3 ms before K-81).
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull request 657) **K-83, P2 (2026-11-22, found measuring K-81's cure; `backend`; built on the store branch, its pull request beside K-82's PR 654, 2026-11-22: each source's first rows by the session's index, the session columns held by a composite foreign key; a page of 1000 at 100,000 rows and 1,000 actors 565 → 4.9 ms, a page's buffers flat in length and width in custom and generic plans).** **A ledger page on Postgres costs the session's rows, more for a wide one.** `ledger_since_rows` and `ledger_since_steps` (`store/postgres/sql/002_procs.sql`) are one `ORDER BY pos LIMIT` over the session's union view (`v_conversation_flow`) and its steps joined by actor; the page's time grows with the session (`TestMeasurePostgresLedgerWidth`, medians of 5): two actors, a page of 100, 2.5-13 ms at 15,000 rows and 22-72 ms at 100,000; a page of 1000 at 100,000 rows, 360-440 ms at 64 actors and 430-573 ms at 1,000. Not traced: the procedures' plans (`EXPLAIN (ANALYZE, BUFFERS)` of their statements at 100,000 rows, two and 1,000 actors) are the first thing to read; any cure by the store rule, every store measured.
+- (closed 2026-12-15 by the forward merge of `store-fixes` into `main`: pull requests 488 and 489) **K-60, P2, measure first; reading only until K-57 and K-56 are up (2026-11-16, with K-56,
+  `docs/load/2026-11-16f.md` and `-16i.md`).** **What a turn costs.** **Items 6 and 7 built on `store-fixes`, PRs 488 and 489; they close when the branch merges to `main`, still open on `main`.** A turn of one message and one reply on
+  Postgres is 26.7 round trips, 185 statements inside them and 21 ms of the server's execution time, and about
+  12 ms of the node's and the driver's CPU; the server took about half the machine. To read first, none a
+  finding yet: three `actor_ledger_page` calls a turn (1.2 ms and 415 blocks each; the agent loop's history
+  load is the first suspect, not traced); `commit_step` at 5.2 ms and 170 blocks a call, a third of it the
+  per-commit meter, caps and labels writes; five inbox selects a turn; and on the node the bundle's
+  activation (`loadBundle`, `Modules.link`, 9 to 11% of the process's CPU: whether it is per turn is the first
+  thing to say). Any cure is a plan to the coordinator; the two in a store procedure go by the store rule.
+  Noted 2026-11-18 (K-72's measurement): every turn makes three backward `actor_ledger_page` reads from the head
+  (page 200); whether the turn needs three is a cheaper question than how each is planned.
+  **Read 2026-11-19 (code only), and the coordinator's rulings the same day.** Two of the three reads were
+  the unfinished turn the claim already held (`Claim.Resume`): `script/actor.go`'s `newActorTurn` and the loop's
+  `prepareUnfinished` each called `domain.UnfinishedTurn`; the third is the history walk (`loop/history.go`),
+  needed once. The other costs read: `commit_step`'s cap evaluation runs on every commit and its labels write
+  runs with nothing to write (the node sends `'{}'`, not NULL); of a notice-claimed turn's five inbox reads,
+  `idleFor` repeats `nextTurn`'s and `claimOne` repeats the linger's when the delay is 0; the bundle is
+  activated in a fresh VM every turn (the design), and the allow-list check is compiled every turn. The order
+  ruled: (1) the claim's Resume handed to the behavior, (3) the allow-list check compiled once, (2) the two
+  repeated inbox reads dropped only where the lost-notice fault tests prove each a pure repeat; later, a
+  smaller first page for the history read and a profile of the bundle's activation; after the store freeze,
+  NULL for empty labels and no cap evaluation where no scope holds a cap (store changes). A design, not a
+  patch: the context cache written through the turn's own epoch at its end, so the history walk lags no turn.
+  **(1) built 2026-11-19 (pull request: `k60-resume`).** `domain.Activation` carries the claim's `Resume` and
+  `ResumeGiven` (only the runtime sets it, so its nil is "no unfinished turn" and is never read again);
+  `Activation.Unfinished` is the one read, the ledger's only for a caller other than the runtime. Held by
+  `coordtest`'s resume cases (the claim's `Resume` equals `UnfinishedTurn` after a first claim, a cut turn, two
+  crashes across epochs, a crash marker, a claim at the K-40 backoff, an unpark, a final step and a batch of
+  `ClaimDue`, on every store) and `script/actor_resume_test.go` (recorded calls replayed exactly once across
+  two crashes). 100 one-message, one-reply turns on Postgres, three alternated runs a side: `actor_ledger_page`
+  3.00 to 1.00 calls a turn, 1.65 to 1.76 ms to 0.91 to 0.97 ms of ledger time a turn; `commit_step` unchanged
+  within the runs' spread.
+  **Items 6 and 7, measured and built on the store branch, 2026-11-20 (`backend`; `store-fixes`, pull requests 488
+  and 489).** A correction first. The plan (`docs/2026-11-20-plan-store-branch.md`) proposed skipping item 7's
+  evaluation when a commit adds nothing to the meter. No commit adds nothing: `commit_step`'s `v_added` always
+  carries `steps: 1`, a cappable counter, so the meter's updates of the agent, every ancestor's subtree and the
+  session run on every commit by design. What item 7 skips is "no scope holds a cap" alone. Item 6, Postgres only:
+  the store sent `'{}'` for no labels, so `commit_step` updated the session's row a second time on every commit
+  (SQLite and memory already skip it). Now the store sends NULL and the procedure's guard adds `p_labels <> '{}'`.
+  Measured: 1,930 to 1,846 bytes of WAL a commit (−4.5%), 1.131 to 1.121 ms a commit. On the K-60 probe (100 turns,
+  three alternated runs a side), `commit_step`'s median was 1,599 to 1,726 µs before and 1,597 to 1,654 µs after,
+  inside the spread. Item 7: building the scopes and evaluating `_cap_crossings` with no cap anywhere cost 89 µs a
+  commit. The guard (the actor's and the session's caps in hand, an `EXISTS` over the ancestors' caps that probes
+  `agent_pkey`) costs 4.4 µs, and a child's claim and commit went from 1.19–1.27 ms to 1.08–1.17 ms, about 0.10 ms
+  (8%), in two rounds of three runs a side. The coordinator ruled it built though a turn's spread would hide it:
+  the band rule exists so noise cannot hide a regression, not to refuse a saving a deterministic measure shows.
+  Held by `CapOnOneScopeAloneStillActs` (every store: the actor's, an ancestor's three levels up and the
+  session's cap each notify and stop as before) and `TestTheCapGuardProbesTheAncestorsByTheirKeys`.
+  **The smaller first page, built 2026-11-20 (`backend`; pull request 526).** Counted first: on 100 one-message,
+  one-reply turns with the context cache on, the history walk made one `ActorLedger` read a turn, `limit=200` back from the head,
+  and used 6 of the entries (the epoch it skips and the one before; derived from the walk's rule, not wrapped), the page full
+  from about turn 50. A walk back from the head now reads `domain.LedgerFirstPage` (16) first and doubles to the reader's page;
+  forward reads and reads back from an index keep the page. Measured on the K-60 node probe (4 workers, 200 turns each, two
+  alternated runs a side, allocations counted, the machine not quiet so no time is claimed): SQLite 93,879 and 92,552 to 88,474
+  and 88,842 allocations a turn (−4.9%), 9.91 and 9.77 to 9.45 and 9.48 MB a turn (−3.8%); the memory store −1.5% allocations,
+  −3% bytes. Postgres not measured: the coordinator's rule was either side visibly lower. Held by
+  `TestABackwardWalkFromTheHeadStartsWithASmallPage` (domain) and `TestALongConversationsTurnReadsItsHistoryInOneSmallRead` (a turn
+  past a whole page reads one page of 16; red on main, 200).
+  **The bundle's activation, profiled 2026-11-21 (`backend`); nothing built, by the coordinator's ruling.** Read: the bundle
+  is activated once a turn, at `Receive` (`runtime/turn.go`, before the step loop), not once a step, each time in a fresh
+  VM; its compiled program is cached by digest (`script/loader.go`), so what a turn pays is the bundle's evaluation.
+  Measured, the support-desk app (173 KB bundle), 3,000 activations, two runs with the machine held quiet: 580 and 573 µs
+  an activation at the median (p99 1.43 and 1.36 ms), of which `RunProgram` (the SDK's and the app's top level) 481 and
+  472 µs (82 to 83%), `checkAllowList` 44 and 45 µs (8%), the SDK's `activate` in JS 36 and 37 µs (6%), the rest under 3%;
+  17,743 allocations and 1.24 MB an activation (22,396 and 1.59 MB on the same probe 2026-11-18, cause not traced). On a
+  node (4 workers × 500 turns on SQLite, the CPU profile focused on the node's turn stacks), activation was 0.34 of
+  2.91 s and 0.29 of 2.72 s, 11 to 12%, as the row first said. Two cautions on that run: Go's CPU profile undercounts on
+  macOS (the focused profile gives about 170 µs a turn against the probe's 580), so its shares are read and its absolute
+  times are not; and the probe's own `WaitQuiet` rereads the whole ledger at each poll and took 63% of the profile, so
+  the run gives no turn's wall time or allocations. Ruled (the coordinator): the allow-list check stays per turn (about
+  1% of a turn, not worth touching a check in the stability push); the fresh VM a turn stays (isolation); a smaller SDK
+  evaluation is a roadmap P3 line (the standard library), profiled by JS function first. The probe is the measure-tagged
+  branch `k60-bundle-measure` (`script/measure_k60_test.go`, `tests/load/measure_k60_node_test.go`). What is left of the
+  row is items 6 and 7, which close when `store-fixes` merges.
+  Noted 2026-11-18 (K-67's step 0b): the node's Postgres pool holds pgx's default `MaxConns`, the larger of 4 and
+  the node's CPUs (`postgres.NewPool` sets no size), so on a fleet sharing one Postgres the connections multiply by
+  the node count. A deployment sets it in the store's URL with `pool_max_conns` (pgx v5.11.0
+  `pgxpool/pool.go:346`, `:373-385`), now written beside `--store` in `docs/model.md`.
+  **The stale pass (2026-11-20).** Items 1 and 3 are built (pull requests 451, 452) and item 2 has its proof (453); left: a smaller first page of the history read, a profile of the bundle's activation, and no labels or cap work where nothing holds one. The first page and the profile are done since (pull request 526; the profile above).
+  **The history read removed, 2026-11-23 (`backend`; branch `k60-history-page`; the coordinator's word: build it
+  only at 10% of a turn on some store).** Measured first (cli's quiet slots, 100 messages after 60 turns, a message's
+  `arbor.turn` spans, `turn_history_measure_test.go`): the read of 16 back from the head was 28 µs of 5.8 ms on memory
+  (0.5%), 0.9 to 1.5 ms of 13 to 15 ms on SQLite (6 to 10%), 1.4 to 1.5 ms of 11.5 to 12.3 ms on Postgres (12%). Built:
+  the runtime hands a turn the steps its resident committed at the epoch before (`domain.Activation.Prior`), only when
+  every commit there succeeded and the claim's epoch is the next one; the loop reads them in place of the ledger when
+  the context cache leaves exactly that epoch (pull request 665, merged 2026-11-23; a resident's record capped at 256 KiB).
+  After, on every store: no history read a turn (was 1). A message's turns at the median, three alternated pairs of 300
+  messages: Postgres 16.46 to 14.23, 15.56 to 13.98 and 17.31 to 13.10 ms (the read was 1.7 ms); SQLite 25.35 to 23.93,
+  27.81 to 24.18 and 28.65 to 22.71 ms (the read 4.4 to 4.9 ms); memory unchanged. What is left of the row: no labels or
+  cap work where nothing holds one (store changes, the next store branch).
 - (closed 2026-11-21 with pull request 562: each drop counted on `arbor.runtime.node_events.dropped` by `node_events.window`, the first of a run warning once, the run ended at the next drain; `TestADroppedNodeEventIsCountedAndARunOfThemWarnsOnce`) **P3 (found 2026-11-16, reading the root's `activity.go` for the load run's count; not fixed).** **The node's
   event window drops its oldest waiting events silently.** Node events reach their window through a queue of
   1,024 per window (`nodeEventPending`); past it the oldest is dropped, with no count and no line, and an
@@ -2605,3 +2938,70 @@ this machine.
   loop, and the node stops when asked; for whoever next touches the poll: a backoff on an
   `unavailable` ClaimDue, or one line per outage instead of one a tick.
   **Closed 2026-12-14 with pull request 846 (`backend`): one line per outage; no backoff, the poll's timing unchanged.** The poll's ClaimDue, the renewal, the sweep and the sweeper's backlog read each log once when the store becomes unavailable to them and once when it answers again, with the failed count and the outage's length (`runtime/outage_log.go`); an error that is not `unavailable` is still logged every time.
+
+## Closed by the forward merge of 2026-12-22 (the copy and erase sweep, groups g1 and g3, F-2, F-5, F-12)
+
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 1007 (g1), carried to `main` by the forward 1022: a fork and an import re-key every note that names a renamed id (`domain.RekeyNotes`, Postgres `_fork_rekey_note`)) **F-1, P2 bug (2026-12-15, the copy and erase sweep; `backend`; cure group g1).** **A fork or an import re-keys the
+  activity note only, so a loop decision note keeps the origin's call id.** `domain/fork.go:829` calls
+  `RekeyActivityNote` for `arbor.activity` alone; every other note is copied as stored (`n := st`, `:825`):
+  `loop.approval_*` and the `call_requested`, `call_answered` and `call_timed_out` notes, whose `call_id` is
+  `<agent>:<epoch>:<calls>:<idx>` (`loop/generate.go:336`). Postgres's `fork_session` calls only
+  `_fork_rekey_activity_note` (`002_procs.sql:4453`). The readers are `DecidedCalls` (`domain/held.go:151`) and
+  `StepsSinceHeld` (`:186`). Consequence: a held call, a decision note committed in a non-final step, a fork or
+  import at that point: the state's held record is re-keyed and the note's call id is not, so a second answer to the
+  call is accepted or `StepsSinceHeld` reads to the start of the ledger. All stores. Same root as F-9 and F-4.
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 1007 (g1), carried by the forward 1022: the `arbor.bound` note is re-keyed with the agent and binding ids) **F-4, P3 bug (2026-12-15, the copy and erase sweep; `backend`; cure group g1).** **The `arbor.bound` note names
+  the origin's ids in a fork.** `domain/bound.go:30` holds `{Binding, Address, Actor}`, the note is copied as is
+  (`domain/fork.go:825`) and binding ids never go through a note re-key. Display only (the session ledger view reads
+  it). Red: fork a session with a spawn and read the step's note in the fork. All stores. Same fix as F-1.
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 1007 (g1), carried by the forward 1022: the replay notes are re-keyed, so a fork of a replay fork keeps them) **F-9, P3 bug (2026-12-15, the copy and erase sweep; `backend`; cure group g1; the effect on replayed results not
+  run).** **A fork of a replay fork loses the replay notes.** `loop/fork.go:255` skips a note whose `AgentID` is not
+  this agent's, and the notes copied into the second fork name the first fork's agent (F-1's copy), so F2's loop
+  ignores F1's `fork_replayed` notes; `usecase/replay_session.go` takes the note's `AgentID` too. Fixed by F-1's fix.
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 1007 (g1), carried by the forward 1022: Go keeps the activity note's unknown fields as Postgres does, and every stored note kind is decoded with `DisallowUnknownFields`) **G-5, P3 latent divergence (2026-12-15, the copy and erase sweep; `backend`; cure group g1).** **The Go and the SQL
+  re-key of the activity note differ on a field the struct lacks.** `RekeyActivityNote`
+  (`domain/activitynote.go:88`) unmarshals into `ActivityNote` and marshals again, dropping unknown fields and
+  omitting empties; Postgres's `_fork_rekey_activity_note` (`002_procs.sql:231`) writes `body || rekeyed lists`, which
+  keeps them. No field exists outside the struct today and no test pins either side. A case that unmarshals every
+  stored note with `DisallowUnknownFields` is owed (test-only, not in 871).
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 1017 (g3), carried by the forward 1022: an instanced root opened after the fork point is not copied (its `instance_opened` event past At)) **F-7, P3 bug (2026-12-15, the copy and erase sweep; `backend`; cure group g3).** **A fork at an earlier point
+  copies an instanced root opened after it.** `ForkCopies` (`domain/fork.go:326`) takes an agent with no parent
+  (`:329`) whatever its spawn position, and Postgres's twin tests `parent_id IS NULL`; `Agent.InstanceKey`
+  (`domain/agent.go:76`) marks the instanced roots. Red: open an instanced root after At, fork at the earlier At: the
+  fork holds it, status initializing, and it is never born closed. All stores.
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 1017 (g3), carried by the forward 1022: `TurnStep.Projection` and `Agent.InitialProjection`, and a fork or an import shows an actor's projection as of its point) **F-8, P3 bug (2026-12-15, the copy and erase sweep; `backend`; cure group g3).** **A fork copies an actor's
+  projection and module exports as they are now, not as of At.** The agent is copied whole (`n := a`,
+  `domain/fork.go:724`): `Projection` is not re-keyed and is the end value, `Granted` is kept for non-actors, and
+  `Modules` are re-keyed but are end values. `Prefix` documents that its module exports are as they are. Red: an
+  agent whose projection or export changes after At, forked at At, shows the later value. All stores.
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 1017 (g3), carried by the forward 1022: `Binding.Created`, the write's own last position, and a fork keeps a binding only if it was made at or before its point) **F-11, P3 bug (2026-12-15, the copy and erase sweep; `backend`; cure group g3).** **A fork at an earlier point
+  copies a binding made after it.** `ForkBindingCopied` (`domain/fork.go:1000`) tests the target alone and a `Binding`
+  has no creation position (`domain/binding.go`), while `:909` clamps its position with `mapCursor`. Red: a copied
+  actor subscribes (`Step.Subscribe`) after At; the fork at the earlier At delivers from the fork point. A binding to
+  a child spawned after At is excluded already (its target is not copied). All stores.
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 991 (fork_session batch), carried to `main` by the forward 992: the `arbor.state` note's hash follows the re-keyed document) **F-2, P2 bug (2026-12-15, the copy and erase sweep; `backend`; cure group g2).** **A fork re-keys the state
+  document but copies the `arbor.state` note's hash of the origin's document.** The state is re-keyed at
+  `domain/fork.go:749` and the note copied at `:825`; `StateAt.Check` (`domain/stateat.go:35`) compares the hash of
+  the current state with the noted one when no later note exists, and an archive's `Prefix` calls the same check
+  (`domain/import.go:597`). Consequence: fork F1 of O where an agent's state names a copied agent id (its children)
+  and that agent never changes state, then fork F1 at a head, or take a prefix of an archive of F1: `internal`
+  "written outside a step". Where a later note exists the check is skipped and the state read returns the origin-id
+  document. All stores (domain-level).
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 991 (fork_session batch), carried by the forward 992: a message id a behavior chose is re-keyed in a fork) **F-12, P3 bug (2026-12-15, the copy and erase sweep; `backend`; cure group g5; narrow).** **A message id a behavior
+  chose, holding an agent id, is not re-keyed in a fork.** `domain/fork.go` keeps `m.ID` (only `Via` messages are
+  re-minted, `:924`) and `SendID` (`domain/step.go`) embeds the agent id; the state is re-keyed (the token rule), the
+  message id is not, so `Step.Withdraw(id)` in the fork finds nothing (an unknown id is no error) and the timer
+  fires. Callers of `MessageByID` take client ids and are unaffected. All stores.
+- (closed 2026-12-22 by the forward merge of `store-fixes` into `main`: pull request 981 (F-5 (A)), carried by the forward 992: a fork copies its state documents and placeholders before its rows, so its origin's purge no longer takes them) **F-5, P3 gap (2026-12-15, the copy and erase sweep; `backend`; the cure is a decision, after F-6).** **A fork
+  reads its origin's blob home through `ForkedFrom`, and the origin's purge deletes that home.** A fork copies no
+  state document or tool-result placeholder: it reads them through its origin (`usecase/state_docs.go:32-57`, up to 16
+  hops; `loop/fork.go:357-381`), and `PurgeSession` deletes the origin's whole home (`usecase/purge_session.go:280`)
+  and looks for no forks. After it the fork's reads are `not_found`, its archive leaves the states out silently
+  (`usecase/archive_session.go:199-208`), a prefix of that archive is refused (`ErrStateNotKept`) and a fork of the
+  fork has no state. The loop's comment states the behavior as intended. An integrity bug, not an erasure one: the
+  origin's data is gone, as an erase wants, and ledger blobs are reference counted and safe. All stores (the
+  artifact store is shared). The smallest red: fork O as F, purge O, archive F and cut a prefix at a step whose state
+  F never rewrote. Two options, to be costed: a fork copies the state documents and placeholders its copied steps
+  name, at the fork (bytes, the cost the read-through avoided); or a purge refuses or warns while live forks read
+  through the origin. The coding mirror row below depends on the choice, since a fork's workspace branch is the
+  same question for git.

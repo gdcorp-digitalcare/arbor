@@ -29,7 +29,7 @@ extender · task 1 · 23:40:22 · 18m05s · 68 steps in 33 turns · $0.4388 · r
           … 3 more lines
     said “I see there's a pre-existing test failure in the slug package. Let me check if my Title function tests pass independently, and th…”
     ext ▸ shell `go test ./slug -run TestTitle` → exit 0 · 588ms
-          ok github.com/rclayton-the-terrible/arbor-scratch/slug 0.067s
+          ok example.test/scratch/slug 0.067s
     said “I see the issue - the existing tests are failing. Let me check what the actual implementation of Make does vs what the tests expe…”
     ext ▸ shell `go test ./slug -v` → exit 1 · 583ms
           === RUN TestMake
@@ -48,7 +48,7 @@ extender · task 1 · 23:40:22 · 18m05s · 68 steps in 33 turns · $0.4388 · r
     ext ▸ patch · 337ms
     said “Let me run the tests again to see if they pass now:”
     ext ▸ shell `go test ./...` → exit 0 · 679ms
-          ok github.com/rclayton-the-terrible/arbor-scratch/slug 0.130s
+          ok example.test/scratch/slug 0.130s
     said “Perfect! All tests pass now. Let me commit the changes:”
     ext ▸ status · 353ms
     said “I see, let me commit the changes now:”

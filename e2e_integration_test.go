@@ -252,7 +252,7 @@ func (s *e2e) seed() map[string]string {
 		require.Equal(s.t, 2, again.Published.Revision, "%s: r1 snapshotted no settings; r2 has them", e.Name())
 		apps[e.Name()] = settings.App
 	}
-	require.Len(s.t, apps, 24, "the twenty-four seed apps")
+	require.Len(s.t, apps, 25, "the twenty-five seed apps")
 	return apps
 }
 

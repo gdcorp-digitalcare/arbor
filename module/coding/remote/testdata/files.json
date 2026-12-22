@@ -1,0 +1,478 @@
+{
+ "edit_multi_partial": {
+  "source": "contract/change.go Edit() (edit outcomes)",
+  "structured": {
+   "edits": [
+    {
+     "line": 1,
+     "status": "applied"
+    },
+    {
+     "reason": "old does not occur in src/app.go",
+     "status": "no_match"
+    }
+   ],
+   "files": [
+    {
+     "after": "dddddddddddd",
+     "before": "9f2c41d07a3b",
+     "path": "src/app.go"
+    }
+   ],
+   "path": "src/app.go",
+   "version": "dddddddddddd"
+  },
+  "tool": "edit"
+ },
+ "edit_no_match": {
+  "is_error": true,
+  "source": "contract/contract.go CodeNoEditMatch",
+  "structured": {
+   "code": "not_found.edit_match",
+   "next": "read src/app.go and send the old text as it is",
+   "now": "the file is at 9f2c41d07a3b",
+   "reason": "old does not occur in src/app.go",
+   "retry": "no"
+  },
+  "tool": "edit"
+ },
+ "edit_ok": {
+  "source": "contract/change.go Edit()",
+  "structured": {
+   "drifted": false,
+   "edits": [
+    {
+     "line": 3,
+     "status": "applied"
+    }
+   ],
+   "files": [
+    {
+     "after": "cccccccccccc",
+     "before": "9f2c41d07a3b",
+     "path": "src/app.go"
+    }
+   ],
+   "path": "src/app.go",
+   "receipt": "r3",
+   "region": "2: \n3: func Run() int {\n4: }",
+   "version": "cccccccccccc"
+  },
+  "tool": "edit"
+ },
+ "glob_cut": {
+  "source": "contract/tools.go Glob()",
+  "structured": {
+   "cut": true,
+   "next_cursor": "g1",
+   "paths": [
+    "a.go",
+    "b.go"
+   ],
+   "total": 350
+  },
+  "tool": "glob"
+ },
+ "glob_none": {
+  "source": "contract/tools.go Glob()",
+  "structured": {
+   "cut": false,
+   "paths": [],
+   "total": 0
+  },
+  "tool": "glob"
+ },
+ "glob_ok": {
+  "source": "contract/tools.go Glob()",
+  "structured": {
+   "cut": false,
+   "paths": [
+    "src/b.go",
+    "src/a.go"
+   ],
+   "total": 2
+  },
+  "tool": "glob"
+ },
+ "grep_bad_pattern": {
+  "is_error": true,
+  "source": "workspace-1 6.2 (a pattern the engine rejects)",
+  "structured": {
+   "code": "req.invalid.params",
+   "details": {
+    "field": "pattern"
+   },
+   "next": "call grep with a pattern in RE2 syntax",
+   "now": "nothing was searched",
+   "reason": "the pattern does not compile (RE2 syntax): missing closing )",
+   "retry": "no"
+  },
+  "tool": "grep"
+ },
+ "grep_content": {
+  "source": "contract/tools.go Grep(), contract/contract.go textForms[grep] (when mode is content)",
+  "text": "mode: content\ntotal_matches: 2\ntotal_files: 1\nskipped_files: 0\ncut: false\n---\nsrc/app.go:3: func Run() int {\nsrc/app.go:9: func (a *App) Stop() {\n",
+  "tool": "grep"
+ },
+ "grep_count": {
+  "source": "contract/tools.go Grep()",
+  "structured": {
+   "cut": false,
+   "files": [
+    {
+     "count": 3,
+     "path": "a.go"
+    }
+   ],
+   "mode": "count",
+   "skipped_files": 0,
+   "total_files": 1,
+   "total_matches": 3
+  },
+  "tool": "grep"
+ },
+ "grep_files_1": {
+  "source": "contract/tools.go Grep() (files mode is structured)",
+  "structured": {
+   "cut": true,
+   "files": [
+    {
+     "count": 100,
+     "path": "a.go"
+    },
+    {
+     "count": 40,
+     "path": "b.go"
+    }
+   ],
+   "mode": "files",
+   "next_cursor": "q1",
+   "skipped_files": 1,
+   "total_files": 3,
+   "total_matches": 150
+  },
+  "tool": "grep"
+ },
+ "grep_files_2": {
+  "source": "contract/tools.go Grep()",
+  "structured": {
+   "cut": false,
+   "files": [
+    {
+     "count": 10,
+     "path": "c.go"
+    }
+   ],
+   "mode": "files",
+   "skipped_files": 1,
+   "total_files": 3,
+   "total_matches": 150
+  },
+  "tool": "grep"
+ },
+ "grep_too_many": {
+  "source": "contract/tools.go Grep() (too_many)",
+  "structured": {
+   "cut": false,
+   "files": [
+    {
+     "count": 3000,
+     "path": "a.go"
+    },
+    {
+     "count": 2000,
+     "path": "b.go"
+    }
+   ],
+   "mode": "files",
+   "skipped_files": 0,
+   "too_many": true,
+   "total_files": 2,
+   "total_matches": 5000
+  },
+  "tool": "grep"
+ },
+ "list_cut": {
+  "source": "contract/tools.go List()",
+  "structured": {
+   "cut": true,
+   "entries": [
+    {
+     "kind": "file",
+     "path": "a",
+     "size": 1
+    }
+   ],
+   "ignored": 0,
+   "next_cursor": "c1",
+   "path": ".",
+   "total": 900
+  },
+  "tool": "list"
+ },
+ "list_dir": {
+  "source": "contract/tools.go List()",
+  "structured": {
+   "cut": false,
+   "entries": [
+    {
+     "kind": "file",
+     "path": "src/app.go",
+     "size": 40
+    },
+    {
+     "kind": "dir",
+     "path": "src/lib"
+    }
+   ],
+   "ignored": 0,
+   "path": "src",
+   "total": 2
+  },
+  "tool": "list"
+ },
+ "list_ok": {
+  "source": "contract/tools.go List()",
+  "structured": {
+   "cut": false,
+   "entries": [
+    {
+     "kind": "dir",
+     "path": "src"
+    },
+    {
+     "kind": "file",
+     "path": "src/app.go",
+     "size": 40
+    },
+    {
+     "executable": true,
+     "kind": "file",
+     "path": "README.md",
+     "size": 1200
+    }
+   ],
+   "ignored": 2,
+   "path": ".",
+   "total": 3
+  },
+  "tool": "list"
+ },
+ "outline_ok": {
+  "source": "contract/tools.go Outline()",
+  "structured": {
+   "cut": false,
+   "entries": [
+    {
+     "kind": "func",
+     "line": 3,
+     "name": "Run",
+     "path": "src/app.go",
+     "signature": "func Run() int {"
+    },
+    {
+     "kind": "method",
+     "line": 9,
+     "name": "Stop",
+     "path": "src/app.go",
+     "receiver": "App",
+     "signature": "func (a *App) Stop() {"
+    }
+   ],
+   "files": [
+    {
+     "path": "src/app.go",
+     "read": "parsed"
+    },
+    {
+     "path": "src/util.go",
+     "read": "parsed"
+    }
+   ],
+   "files_read": 3,
+   "total": 2
+  },
+  "tool": "outline"
+ },
+ "patch_bad": {
+  "is_error": true,
+  "source": "contract/contract.go CodePatch",
+  "structured": {
+   "code": "req.invalid.patch",
+   "next": "send the whole patch from *** Begin Patch to *** End Patch",
+   "now": "nothing was changed",
+   "reason": "the patch has no *** End Patch line",
+   "retry": "no"
+  },
+  "tool": "patch"
+ },
+ "patch_ok": {
+  "source": "contract/change.go Patch() / filesByKind()",
+  "structured": {
+   "files": [
+    {
+     "after": "111111111111",
+     "before": "absent",
+     "op": "A",
+     "path": "docs/a.md"
+    },
+    {
+     "after": "222222222222",
+     "before": "9f2c41d07a3b",
+     "op": "M",
+     "path": "src/app.go"
+    },
+    {
+     "after": "absent",
+     "before": "333333333333",
+     "moved_to": "new.txt",
+     "op": "R",
+     "path": "old.txt"
+    },
+    {
+     "after": "333333333333",
+     "before": "absent",
+     "op": "R",
+     "path": "new.txt"
+    },
+    {
+     "after": "absent",
+     "before": "444444444444",
+     "op": "D",
+     "path": "gone.txt"
+    }
+   ],
+   "receipt": "r4"
+  },
+  "tool": "patch"
+ },
+ "read_cut": {
+  "source": "contract/tools.go Read(), contract/contract.go textForms[read]",
+  "text": "path: big.txt\nversion: 0123456789ab\nlines: 1-2\ntotal_lines: 5400\ncut: true\nnext_offset: 3\n---\n1: a\n2: b\n",
+  "tool": "read"
+ },
+ "read_directory": {
+  "is_error": true,
+  "source": "toolset/toolset.go read handler (r.Dir)",
+  "structured": {
+   "code": "req.invalid.params",
+   "details": {
+    "field": "path"
+   },
+   "next": "call list, glob or stat with this path to see what is in it",
+   "now": "nothing was read",
+   "reason": "src is a directory, and read takes a file",
+   "retry": "no"
+  },
+  "tool": "read"
+ },
+ "read_empty": {
+  "source": "toolset/toolset.go read handler (an empty file: lines 0-0, no content)",
+  "text": "path: empty.txt\nversion: e3b0c44298fc\nlines: 0-0\ntotal_lines: 0\ncut: false\n---\n",
+  "tool": "read"
+ },
+ "read_ok": {
+  "source": "contract/tools.go Read(), contract/contract.go textForms[read], toolset/toolset.go read handler",
+  "text": "path: src/app.go\nversion: 9f2c41d07a3b\nlines: 1-3\ntotal_lines: 3\ncut: false\n---\n1: package app\n2: \n3: func Run() {}\n",
+  "tool": "read"
+ },
+ "read_past_end": {
+  "is_error": true,
+  "source": "toolset/toolset.go read handler (offset past the end)",
+  "structured": {
+   "code": "req.invalid.params",
+   "details": {
+    "field": "offset"
+   },
+   "next": "call read with an offset from 1 to 3",
+   "now": "the file has 3 lines",
+   "reason": "offset 9 is past the end of the file",
+   "retry": "no"
+  },
+  "tool": "read"
+ },
+ "write_created": {
+  "source": "contract/change.go Write(), contract/change.go changed()",
+  "structured": {
+   "bytes": 18,
+   "executable": false,
+   "files": [
+    {
+     "after": "aaaaaaaaaaaa",
+     "before": "absent",
+     "path": "src/new.go"
+    }
+   ],
+   "lines": 2,
+   "path": "src/new.go",
+   "receipt": "r1",
+   "version": "aaaaaaaaaaaa"
+  },
+  "tool": "write"
+ },
+ "write_overwrote": {
+  "source": "contract/change.go Write()",
+  "structured": {
+   "bytes": 40,
+   "executable": false,
+   "files": [
+    {
+     "after": "bbbbbbbbbbbb",
+     "before": "9f2c41d07a3b",
+     "path": "src/app.go"
+    }
+   ],
+   "lines": 3,
+   "path": "src/app.go",
+   "receipt": "r2",
+   "version": "bbbbbbbbbbbb"
+  },
+  "tool": "write"
+ },
+ "write_repeated": {
+  "meta": {
+   "run.loa.workspace/repeated": true
+  },
+  "source": "contract/change.go Write(); workspace-1 3.7 (result _meta run.loa.workspace/repeated)",
+  "structured": {
+   "bytes": 18,
+   "executable": false,
+   "files": [
+    {
+     "after": "aaaaaaaaaaaa",
+     "before": "absent",
+     "path": "src/new.go"
+    }
+   ],
+   "lines": 2,
+   "path": "src/new.go",
+   "receipt": "r1",
+   "version": "aaaaaaaaaaaa"
+  },
+  "tool": "write"
+ },
+ "write_version_conflict": {
+  "is_error": true,
+  "source": "contract/contract.go CodeVersion",
+  "structured": {
+   "code": "conflict.version",
+   "next": "read src/app.go, then write with that version",
+   "now": "version 9f2c41d07a3b, changed by shell command p14",
+   "reason": "src/app.go changed since you read it",
+   "retry": "no"
+  },
+  "tool": "write"
+ },
+ "write_version_required": {
+  "is_error": true,
+  "source": "toolset/change.go (CodeVersionRequired)",
+  "structured": {
+   "code": "conflict.version_required",
+   "next": "read src/app.go, then write with that version",
+   "now": "src/app.go is at version 9f2c41d07a3b",
+   "reason": "src/app.go exists and write was given no version",
+   "retry": "no"
+  },
+  "tool": "write"
+ }
+}

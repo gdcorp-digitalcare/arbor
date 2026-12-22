@@ -354,7 +354,7 @@ type SweepResult struct {
 // deterministically. Postgres implements them with stored procedures; the
 // in-memory implementation is the unit-test substrate.
 
-// CoordinationStore is the union of the eight (43 methods; the newest,
+// CoordinationStore is the union of the eight (44 methods; the newest,
 // Sessions.TallySessions, is the listing's aggregate): what a
 // store implements and what the composition root holds. Nothing else names it (internal/boundaries
 // fails a struct field or a parameter of this type outside the root, the

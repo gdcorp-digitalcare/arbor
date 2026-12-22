@@ -28,7 +28,11 @@ CONSTANTS
     Offsets,          \* the set of clock offsets [Nodes -> Int] a run starts from
     ReadAtStart,      \* subset of BOOLEAN: whether a node has measured its offset at the start
     SkewCapDiv,       \* skewCap = TTL / SkewCapDiv (8 as read; 24 the coordinator's cure, 2026-12-13)
-    LateMax,          \* how late a renewal tick may fire past its timer
+    LateMax,          \* how late a renewal tick may fire past its timer (guess 3)
+    CancelLate,       \* how late the rest of a tick (the verdict's cancel) may land past the call's deadline (guess 3)
+    MeasureErr,       \* E: each reading of a node's offset is off by up to E ticks either way (guess 1)
+    StepMax,          \* J: a node's clock may step once by up to J ticks either way (guess 2)
+    MeasureWorst,     \* TRUE: each reading takes the smallest skew the error allows (README: a sound reduction for NoTwoInTurn)
     MaxEpoch,         \* bound on any actor's epoch
     Posts,            \* subset of {"p1","p2"}: the outside posts made
     TimerOn,          \* whether A1 may set (and withdraw) its timer "t"
@@ -74,6 +78,8 @@ VARIABLES
     res,         \* [Nodes -> [Actors -> resident]]
     tick,        \* [Nodes -> [ph, next, now]]: the leases loop's renewal tick
     clockRead,   \* [Nodes -> BOOLEAN]: compareClock has measured the offset
+    msk,         \* [Nodes -> 0..SkewCap]: skewLocked as of compareClock's last reading (guess 1)
+    stepped,     \* [Nodes -> BOOLEAN]: the node's clock has stepped (guess 2)
     notices,     \* set of <<node, actor>>: work notices in a node's watch
     evicts,      \* [Nodes -> [Actors -> epoch]]: the newest evict notice in a node's watch (0: none)
     \* --- fault budgets ---
@@ -93,12 +99,25 @@ store == <<epoch, holder, exp, stepRows, msg>>
 node == <<res, tick, clockRead, notices, evicts>>
 budget == <<crashes, lostReplies, failedCommits, dropped, postRetries>>
 ghost == <<consumeCount, inserts, committer, twoNodes, dupStep, badCommit, retryApplied, oddRefusal, wdEp>>
-vars == <<rt, off, store, node, budget, ghost>>
+clockv == <<msk, stepped>>
+vars == <<rt, off, store, node, budget, ghost, clockv>>
 
 Clk(n) == rt + off[n]
 
 \* skewLocked: the measured offset's size, capped, zero before any read.
-Skew(n) == IF clockRead[n] THEN Min(Abs(off[n]), SkewCap) ELSE 0
+Skew(n) == IF clockRead[n] THEN msk[n] ELSE 0
+
+\* what a reading of n's offset may make skewLocked: the true offset, off by up
+\* to MeasureErr either way, its size capped; with MeasureWorst only the
+\* smallest (a smaller widening only ever gives a resident up later)
+Readings(n) ==
+    IF MeasureWorst THEN {Min(Max({Abs(off[n]) - MeasureErr, 0}), SkewCap)}
+    ELSE {Min(Abs(v), SkewCap) : v \in (off[n] - MeasureErr)..(off[n] + MeasureErr)}
+
+StepChoices(n) == IF StepMax > 0 /\ ~stepped[n] THEN {0, -StepMax, StepMax} ELSE {0}
+
+\* whether a reading can change anything (every clock agreeing, no error, no step: no)
+ClockMatters == ~(\A k \in Nodes : off[k] = 0) \/ MeasureErr > 0 \/ StepMax > 0
 
 \* domain.Agent.LeaseLive
 LeaseLive(a, now) == holder[a] # NoNode /\ exp[a] > now
@@ -134,7 +153,11 @@ Init ==
     \* each node's renewal tick is at any phase of its interval
     /\ tick \in [Nodes -> [ph : {"wait"}, next : 1..Interval, now : {0}]]
     \* with every clock agreeing the reading changes nothing: kept FALSE
-    /\ clockRead \in [Nodes -> IF \A k \in Nodes : off[k] = 0 THEN {FALSE} ELSE ReadAtStart]
+    /\ clockRead \in [Nodes -> IF ClockMatters THEN ReadAtStart ELSE {FALSE}]
+    /\ \E f \in [Nodes -> 0..SkewCap] :
+          /\ \A k \in Nodes : f[k] \in IF clockRead[k] THEN Readings(k) ELSE {0}
+          /\ msk = f
+    /\ stepped = [n \in Nodes |-> FALSE]
     /\ notices = {}
     /\ evicts = [n \in Nodes |-> [a \in Actors |-> 0]]
     /\ crashes = [n \in Nodes |-> 0]
@@ -390,10 +413,27 @@ RenewEnd(n, S, outcome) ==
                       LET r == afterRenew[a] IN
                       IF Live(r) /\ r.proven + TTL < now + Interval + Margin + Skew(n)
                       THEN NoRes ELSE r]]
-    /\ tick' = [tick EXCEPT ![n].ph = "wait", ![n].now = 0]
-    /\ clockRead' \in IF off[n] = 0 THEN {clockRead}              \* compareClock may fail
-                      ELSE {[clockRead EXCEPT ![n] = TRUE], clockRead}
-    /\ UNCHANGED <<rt, off, epoch, holder, stepRows, msg, notices, evicts, budget, ghost>>
+    \* Guess 2: right after this reading the node's wall clock may step, once
+    \* a run, by StepMax either way (NTP, a VM resumed). Lease ends, `proven`
+    \* and a claimer's `now` are wall-clock values (LeaseEnd truncates the
+    \* monotonic reading away, so the lapse compares walls); the renewal timer
+    \* is monotonic, so its real fire time is kept (next moves with the clock);
+    \* the stale reading stands until the next compareClock. Stepping here,
+    \* right after a reading, is the worst time for a holder (its widening is
+    \* stale the longest) and as bad as any for a claimer (any time before its
+    \* claim); only +-StepMax, since a smaller step the same way does less.
+    /\ \E d \in StepChoices(n) :
+          /\ off' = [off EXCEPT ![n] = @ + d]
+          /\ stepped' = [stepped EXCEPT ![n] = (@ \/ d # 0)]
+          /\ tick' = [tick EXCEPT ![n].ph = "wait", ![n].now = 0, ![n].next = @ + d]
+    \* compareClock, last: it may fail (the last reading stands) or read the
+    \* offset, off by up to MeasureErr (the midpoint of a call of up to T/12)
+    /\ IF ClockMatters
+       THEN \/ UNCHANGED <<clockRead, msk>>
+            \/ /\ clockRead' = [clockRead EXCEPT ![n] = TRUE]
+               /\ \E v \in Readings(n) : msk' = [msk EXCEPT ![n] = v]
+       ELSE UNCHANGED <<clockRead, msk>>
+    /\ UNCHANGED <<rt, epoch, holder, stepRows, msg, notices, evicts, budget, ghost>>
 
 (* onEvict (leases.go): an evict for a newer epoch loses the resident.     *)
 (* The evict watch is best effort (notifyEvict drops on a full channel),  *)
@@ -417,6 +457,7 @@ Crash(n) ==
     /\ res' = [res EXCEPT ![n] = [a \in Actors |-> NoRes]]
     /\ tick' = [tick EXCEPT ![n] = [ph |-> "wait", next |-> Clk(n) + Interval, now |-> 0]]
     /\ clockRead' = [clockRead EXCEPT ![n] = FALSE]
+    /\ UNCHANGED clockv
     /\ notices' = {x \in notices : x[1] # n}
     /\ evicts' = [evicts EXCEPT ![n] = [a \in Actors |-> 0]]
     /\ UNCHANGED <<rt, off, store, lostReplies, failedCommits, dropped, postRetries, ghost>>
@@ -427,17 +468,17 @@ Crash(n) ==
 Advance ==
     /\ rt < MaxTime
     /\ \A n \in Nodes :
-          /\ tick[n].ph = "call" => Clk(n) + 1 <= tick[n].now + CallDeadline
+          /\ tick[n].ph = "call" => Clk(n) + 1 <= tick[n].now + CallDeadline + CancelLate
           /\ tick[n].ph = "wait" => Clk(n) + 1 <= tick[n].next + LateMax
     /\ rt' = rt + 1
     /\ UNCHANGED <<off, store, node, budget, ghost>>
 
 -----------------------------------------------------------------------------
 Next ==
-    \/ Advance
-    \/ \E m \in MsgIds, n \in Nodes : Post(m, n)
-    \/ \E m \in MsgIds : PostRetry(m)
-    \/ \E n \in Nodes, a \in Actors :
+    \/ Advance /\ UNCHANGED clockv
+    \/ (\E m \in MsgIds, n \in Nodes : Post(m, n)) /\ UNCHANGED clockv
+    \/ (\E m \in MsgIds : PostRetry(m)) /\ UNCHANGED clockv
+    \/ UNCHANGED clockv /\ \E n \in Nodes, a \in Actors :
           \/ \E via \in {"notice", "reclaim", "poll"} : Claim(n, a, via)
           \/ NoticeTaken(n, a)
           \/ \E ch \in Choices(a, res[n][a].step), o \in {"ok", "lost", "fail"} : Commit(n, a, ch, o)
@@ -446,7 +487,7 @@ Next ==
           \/ Hibernate(n, a)
           \/ Evict(n, a)
     \/ \E n \in Nodes :
-          \/ TickStart(n)
+          \/ TickStart(n) /\ UNCHANGED clockv
           \/ \E S \in SUBSET Actors, o \in {"ok", "fail", "lost"} : RenewEnd(n, S, o)
           \/ Crash(n)
 

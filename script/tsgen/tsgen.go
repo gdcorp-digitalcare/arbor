@@ -137,6 +137,20 @@ func HostModules() []HostModule {
 				{Decl: "function isNodeError(e: unknown): e is NodeError", Doc: "Whether e is a call's failure (a NodeError)."},
 			},
 		},
+		{
+			Name: "arbor:relay",
+			Doc:  "A parent's answer to a call its child holds for it (docs/2026-12-19-design-child-holds.md): an approval addressed `to: { parent: true }`. The answerer is the actor whose code makes the call and the session its own, never an option; only the child's parent answers, only a hold addressed to it. Each call is a recorded host call. The import is the grant (capability.arbor:relay: false refuses it).",
+			Exports: []Export{
+				{Decl: "type Json = null | boolean | number | string | Json[] | { [key: string]: Json }", Doc: "A JSON value."},
+				{Decl: "type RelayAnswer = { child: string; callId: string; approved: boolean; note?: string; decision?: string }",
+					Doc: "child: the actor that holds the call; callId: its id; approved: true runs the call, false refuses it; note: the reason, kept on the answer; decision: the id of the message that carried the decision, whose speaker the answer is attributed to (read from the message, never named by the code; refused unless the message was posted to this actor by a participant of the session)."},
+				{Decl: "type RelayHold = { call_id: string; tool: string; prompt?: string; arguments?: Json; expires_at: string }",
+					Doc: "The call a child holds for its parent: what the parent is asked about. The child's `held` event carries none of it (it travels a stream); this recorded read does."},
+				{Decl: "type RelayError = Error & { code: string; reason: string; retryable: boolean }",
+					Doc: "A call that failed: auth.forbidden (not the child's parent, or the hold is addressed to someone else), conflict.no_pending_approval (it is not waiting, or already answered), not_found (no such actor)."},
+				{Decl: "const relay: { answer(opts: RelayAnswer): Promise<{ answered: boolean }>; hold(opts: { child: string; callId: string }): Promise<RelayHold> }", Doc: "The relay."},
+			},
+		},
 	}
 }
 

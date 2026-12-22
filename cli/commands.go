@@ -18,6 +18,7 @@ import (
 	"github.com/loaapp/arbor/auth"
 	"github.com/loaapp/arbor/domain"
 	"github.com/loaapp/arbor/httpapi"
+	codingmod "github.com/loaapp/arbor/module/coding"
 	"github.com/loaapp/arbor/ui"
 	"github.com/loaapp/workspace/engine/sandbox"
 )
@@ -212,6 +213,8 @@ func addModelFlags(c *cobra.Command, cfg *cliConfig) {
 	c.Flags().DurationVar(&cfg.HTTPMaxTimeout, "http-max-timeout", 0, "the longest one arbor:http call may take (0 = 60s)")
 	c.Flags().StringVar(&cfg.MasterKeyRef, "master-key-ref", envOr("ARBOR_MASTER_KEY_REF", ""), "the environment's root key, the one secret from outside the secret plane: a reference (secret:<ref>, ${NAME}) to 32 bytes of base64 (env ARBOR_MASTER_KEY_REF; empty: secret:env/root, and with none the node stores secrets in clear and warns)")
 	c.Flags().StringVar(&cfg.EnvRefs, "env-refs", envOr("ARBOR_ENV_REFS", ""), "the process variables an app's reference may read, \"${NAME}\" in a setting or a \"secret:NAME\" no secret record answers: exact names and PREFIX_* patterns, comma-separated (env ARBOR_ENV_REFS); empty lists none, and under --dev the variables the .env files define; ARBOR_*, the --master-key-ref variable and AWS_*, GOOGLE_*, GCP_*, AZURE_* are the node's own and refused here, at boot. Prefer the secret plane (arbor admin secret set env/<name>)")
+	c.Flags().StringVar(&cfg.CredentialSources, "credential-sources", envOr("ARBOR_CREDENTIAL_SOURCES", ""), "the credential sources file, YAML or JSON (env ARBOR_CREDENTIAL_SOURCES; docs/configuration-model.md §11): the tokens the node mints for a model gateway, each with its kind, the hosts (host or host:port, https) it may be sent to and the apps that may name it; an app's model header writes ${credential:<name>}. Read at boot (a bad file refuses the boot) and again on SIGHUP (a bad file keeps the previous sources). It is configuration, never a secret store: no token belongs in it; empty: none")
+	c.Flags().StringVar(&cfg.CredentialExecDir, "credential-exec-dir", envOr("ARBOR_CREDENTIAL_EXEC_DIR", ""), "the one directory a credential source of kind exec may run a command from, an absolute path (env ARBOR_CREDENTIAL_EXEC_DIR; docs/configuration-model.md §11): the command's absolute path, symlinks resolved, must be inside it. Empty: the exec kind is refused where it is written and where it is used; a setting alone never runs a program")
 	c.Flags().DurationVar(&cfg.SecretGrace, "secret-grace", envDuration("ARBOR_SECRET_GRACE"), "how long a rotated secret's previous value stays readable (env ARBOR_SECRET_GRACE; 0 = 5m)")
 	c.Flags().Int64Var(&cfg.HTTPMaxResponseBytes, "http-max-response-bytes", 0, "the largest response body an arbor:http call reads (0 = 5 MiB)")
 	c.Flags().Int64Var(&cfg.HTTPMaxRequestBytes, "http-max-request-bytes", 0, "the largest request body an arbor:http call sends (0 = 1 MiB)")
@@ -222,6 +225,24 @@ func addModelFlags(c *cobra.Command, cfg *cliConfig) {
 	c.Flags().DurationVar(&cfg.CodingMaxTimeout, "coding-max-timeout", 0, "the longest a workspace's command may run before its timeout (0 = 10m): the ceiling over coding.shell.max_timeout")
 	c.Flags().IntVar(&cfg.CodingMaxOutput, "coding-max-output", 0, "the most characters of a command's output returned inline (0 = what coding.shell.output_chars says): the ceiling over it")
 	c.Flags().StringVar(&cfg.CodingBrowser, "coding-browser", envOr("ARBOR_CODING_BROWSER", ""), "the workspaces' browser runtime (env ARBOR_CODING_BROWSER): the command that runs playwright-mcp, the Node.js runtime then its cli.js (\"node /opt/pw/node_modules/@playwright/mcp/cli.js\"); its browsers where PLAYWRIGHT_BROWSERS_PATH says; empty: no browser")
+	c.Flags().StringVar(&cfg.CodingDockerImage, "coding-docker-image", envOr("ARBOR_CODING_DOCKER_IMAGE", ""), "the Workspace image the Docker backend runs a workspace's host from (env ARBOR_CODING_DOCKER_IMAGE; scripts/workspace-image.sh builds it from the Workspace version this binary links). Empty: the node has no Docker backend and every workspace is local. An environment's coding.workspace.provisioner: docker then puts its workspaces in containers of the Docker on this machine (DOCKER_HOST; never pulled, never another machine's); a node with no image refuses such an open")
+	c.Flags().StringVar(&cfg.CodingDockerSeccomp, "coding-docker-seccomp", envOr("ARBOR_CODING_DOCKER_SECCOMP", ""), "the Workspace deployment's bwrap-seccomp.json, the profile the image's hosts run under (env ARBOR_CODING_DOCKER_SECCOMP; scripts/workspace-image.sh writes it); required with --coding-docker-image")
+	c.Flags().StringVar(&cfg.CodingDockerScope, "coding-docker-scope", envOr("ARBOR_CODING_DOCKER_SCOPE", ""), "the label this node's hosts carry, so nodes that share a Docker daemon never list or destroy each other's (env ARBOR_CODING_DOCKER_SCOPE; empty: arbor)")
+	c.Flags().StringVar(&cfg.CodingAgentCoreRegion, "coding-agentcore-region", envOr("ARBOR_CODING_AGENTCORE_REGION", ""), "the AWS region of the AgentCore runtimes a workspace's host is a session of (env ARBOR_CODING_AGENTCORE_REGION); required with --coding-agentcore-runtime. The node signs its requests with its own AWS credentials (the SDK's default chain), never a setting's. An environment's coding.workspace.provisioner: agentcore then puts its workspaces on those runtimes")
+	c.Flags().StringArrayVar(&cfg.CodingAgentCoreRuntimes, "coding-agentcore-runtime", nil, "an AgentCore runtime and what a session of it has, \"name=<short name>,arn=<runtime ARN>,cpus=N,memory_mib=N\" (repeatable: one per size; a host is made in the smallest that fits). The runtime is made beforehand in the operator's account from the Workspace image (docs/agentcore-workspaces.md). Empty: the node has no AgentCore backend")
+	c.Flags().StringVar(&cfg.CodingAgentCoreScope, "coding-agentcore-scope", envOr("ARBOR_CODING_AGENTCORE_SCOPE", ""), "the label this node's AgentCore hosts carry in their ids, so nodes that share an account never touch each other's (env ARBOR_CODING_AGENTCORE_SCOPE; empty: arbor)")
+	c.Flags().DurationVar(&cfg.CodingAgentCoreMaxLifetime, "coding-agentcore-max-lifetime", 0, "the runtimes' configured maximum session lifetime, which the node saves and recycles a host before (0 = AgentCore's default, 8h)")
+	c.Flags().DurationVar(&cfg.CodingAgentCoreIdleTimeout, "coding-agentcore-idle-timeout", 0, "the runtimes' configured idle timeout, which the node's idle stop must fire before (0 = AgentCore's default, 15m)")
+	c.Flags().Float64Var(&cfg.CodingHostMaxCPUs, "coding-host-max-cpus", 4, "the most cores a workspace's host may be made with: the ceiling over coding.workspace.host.cpus, and over the backend's default (0 = none)")
+	c.Flags().Int64Var(&cfg.CodingHostMaxMemoryMiB, "coding-host-max-memory-mib", 8192, "the most memory, in MiB, a workspace's host may be made with: the ceiling over coding.workspace.host.memory_mib (0 = none)")
+	c.Flags().Int64Var(&cfg.CodingHostMaxPIDs, "coding-host-max-pids", 1024, "the most processes a workspace's host may hold: the ceiling over coding.workspace.host.pids (0 = none)")
+	c.Flags().DurationVar(&cfg.CodingHostDeadline, "coding-host-deadline", codingmod.DefaultProvisionDeadline, "how long a workspace's host may take to be ready before it is lost")
+	c.Flags().DurationVar(&cfg.CodingHostReconcile, "coding-host-reconcile", codingmod.DefaultReconcileEvery, "how often the node looks at the hosts that need a move (made, set up, ready, lost)")
+	c.Flags().DurationVar(&cfg.CodingHostPoll, "coding-host-poll", codingmod.DefaultProcessPollEvery, "how often the node reads the processes of a host whose workspace holds a wait or runs one")
+	c.Flags().DurationVar(&cfg.CodingHostIdleStop, "coding-host-idle-stop", codingmod.DefaultIdleStop, "how long a workspace's host runs with nobody using it before it is saved and stopped, its disk kept; the next operation starts it again (negative: never)")
+	c.Flags().DurationVar(&cfg.CodingHostOrphanEvery, "coding-host-orphan-every", codingmod.DefaultOrphanEvery, "how often the node looks for hosts no workspace claims")
+	c.Flags().DurationVar(&cfg.CodingHostOrphanGrace, "coding-host-orphan-grace", codingmod.DefaultOrphanGrace, "how long a host must have been there before it is destroyed as one no workspace claims")
+	c.Flags().BoolVar(&cfg.CodingHostAllowDevBuild, "coding-host-allow-dev-build", false, "open a host whose daemon is a build with no release version (dev, dryrun-<commit>): for a development node. Without it a host whose daemon is not the Workspace version this node links is lost")
 	cfg.CodingHelper = sandboxHelper()
 	c.Flags().BoolVar(&cfg.DemoTools, "demo-tools", envOr("ARBOR_DEMO_TOOLS", "") == "1", "offer the demo tools (echo, wait) to every agent; off by default so a real model does not waste calls on them")
 	c.Flags().BoolVar(&cfg.Dev, "dev", envOr("ARBOR_DEV", "") == "1", "development mode: operators may fork sessions and act as a participant; never in production")
@@ -771,7 +792,7 @@ call (stderr says so). The route's body is YAML, not JSON: --json prints
 	priceCmd.AddCommand(pricePut, priceGet)
 
 	c.AddCommand(migrate, sessionCmd, partitionCmd, token, bootstrap, priceCmd, newProviderCmd(cfg), newSecretCmd(cfg), newRecipeCmd(cfg))
-	c.AddCommand(newAdminCloneCmd(cfg), newTunableCmd(cfg), newIdentityCmd(cfg), newFleetKeyCmd(cfg), newAdminCheckCmd(cfg))
+	c.AddCommand(newAdminCloneCmd(cfg), newTunableCmd(cfg), newIdentityCmd(cfg), newFleetKeyCmd(cfg), newAdminCheckCmd(cfg), newAdminHostCmd(cfg))
 	return c
 }
 

@@ -709,3 +709,51 @@ actor's principal's subject; a participant's erase already destroys their scope.
 routes never answer a value, so `GET …/connections` reads `Plane.Get` for `obtained_at`
 and keeps `expires_at` and `scopes` where it can list them without the token (a record
 of its own beside the token, or the module's store).
+
+## 11. Credential sources (2026-12-20)
+
+A model gateway that wants a bearer token minted dynamically (it expires) is reached through a
+**credential source**. Sources are the **node operator's**, in a file the node is started with,
+never a setting: an app's configuration (or a draft a coding agent writes) must not choose where
+the node's own identity is sent or what the node runs. The design is
+`docs/2026-12-20-design-credential-sources.md`.
+
+- **The file**: `--credential-sources <path>` (env `ARBOR_CREDENTIAL_SOURCES`), YAML or JSON,
+  `{sources: {<name>: {...}}}`. Each source: `kind` (`exec`, `client_credentials` or `aws_web_identity`), `hosts`
+  (required: `host` or `host:port`, default port 443; the only places the token is sent),
+  `apps` (required, non-empty: the apps that may name it; `*` is not allowed), `per_app`; for
+  `exec`, `command` (an argv: an absolute path, then its arguments), `env` (names of the node's
+  variables the command receives, each one `--env-refs` lists), `timeout` (default 10s, at most
+  60s) and `max_output` (default 16 KiB, at most 64 KiB); for `client_credentials`, `audience`
+  and `scope`; for `aws_web_identity`, `audiences` (1 to 10), `signing_algorithm` (`ES384`, the default, or `RS256`), `duration` (60s to 1h, default 15m) and `region`. The file is configuration, not a secret store: no token or password belongs in
+  it, and none is kept anywhere: the token lives in the node's memory only, in no setting, log
+  line, span or recorded call. It is read at boot (a bad file refuses the boot) and again on
+  SIGHUP; a bad file on a reload keeps the previous sources and logs which keys were wrong.
+- **The reference**: an app's model header (`model.<role>.headers.<h>`, `app.model`, an actor's
+  model) may hold `${credential:<name>}`, inside any text (`Bearer ${credential:gw}`); it is
+  refused at any other key. A header naming a source the file does not define, or whose `apps`
+  leave out the app, is refused where the settings are written and again at use. A provider
+  record's header and `--model-header` take none. The token is filled in on each request, never
+  when the client is built, so a rotating token does not make a new client.
+- **Where it goes.** The request must be https (http only to a loopback host), to a host and a
+  port the source's `hosts` names; anything else is refused before the token is read
+  (`auth.forbidden.credential_host`). A 401 drops the cached token and the request is sent once
+  more when it can be replayed.
+- **The exec gate.** An `exec` source runs a program, so the file alone does not allow it: the
+  node is started with `--credential-exec-dir <dir>` (env `ARBOR_CREDENTIAL_EXEC_DIR`) and the
+  command's absolute path, its symlinks resolved, must be inside that directory. Without the
+  flag a file naming the kind is refused. The command prints one JSON object,
+  `{"token": "...", "expires_at": "RFC 3339"}` (an expiry is required), has no shell, a closed
+  stdin and an environment of only the listed names.
+- **The AWS kind.** An `aws_web_identity` source asks AWS STS for a JWT for the node's own AWS
+  identity (`sts:GetWebIdentityToken`, signed with the node's default AWS credential chain, to a
+  Regional endpoint; the global one does not issue them), and the gateway receives it as the
+  bearer token. The account needs outbound identity federation enabled
+  (`aws iam enable-outbound-web-identity-federation`, which answers the account's issuer URL),
+  the node's role needs `sts:GetWebIdentityToken` (conditions `sts:IdentityTokenAudience`,
+  `sts:SigningAlgorithm`, `sts:DurationSeconds`), and the gateway must be configured to trust
+  that issuer and audience: its validation is the gateway's own configuration. The AWS
+  configuration is read when the first token is asked for, so a node without AWS credentials
+  boots and the source fails then (`unavailable.credential_source`); a refusal by AWS is
+  `auth.credential_refused`.
+- **Per node.** Each node mints its own token; none is shared through the secret plane.

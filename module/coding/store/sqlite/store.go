@@ -116,7 +116,8 @@ func (s *Store) exec(ctx context.Context, op, query string, args ...any) (int, e
 
 // ---- the workspaces -----------------------------------------------------------------------
 
-const cols = `actor, session, app, partition, name, alias, local, remote, mirror, clone, state_dir, node, branch, base, head, state, origin, policy, left_out, opened_at, closed_at`
+const cols = `actor, session, app, partition, name, alias, local, remote, mirror, clone, state_dir, node, branch, base, head, state, origin, policy, left_out, opened_at, closed_at,
+	host_backend, host_id, host_endpoint, host_state, host_generation, host_version, host_reason, host_deadline, host_next_at, host_created_at, host_active_at, host_state_at, host_token_sha256, host_ready_shown, host_attend_node, host_attend_until, host_saved_at, host_save_failures, host_save_cause, host_ends_by`
 
 type scanner interface{ Scan(dest ...any) error }
 
@@ -125,9 +126,22 @@ func scan(row scanner) (coding.Workspace, error) {
 		w              coding.Workspace
 		policy, left   string
 		opened, closed int64
+		h              = &w.Host
+		hostState      string
+		deadline       int64
+		nextAt         int64
+		createdAt      int64
+		activeAt       int64
+		stateAt        int64
+		shown          bool
+		attendUntil    int64
+		savedAt        int64
+		endsBy         int64
 	)
 	if err := row.Scan(&w.Actor, &w.Session, &w.App, &w.Partition, &w.Name, &w.Alias, &w.Local, &w.Remote, &w.Mirror, &w.Clone, &w.StateDir, &w.Node,
-		&w.Branch, &w.Base, &w.Head, &w.State, &w.Origin, &policy, &left, &opened, &closed); err != nil {
+		&w.Branch, &w.Base, &w.Head, &w.State, &w.Origin, &policy, &left, &opened, &closed,
+		&h.Backend, &h.ID, &h.Endpoint, &hostState, &h.Generation, &h.Version, &h.Reason, &deadline, &nextAt, &createdAt, &activeAt, &stateAt,
+		&h.TokenSHA256, &shown, &h.AttendNode, &attendUntil, &savedAt, &h.SaveFailures, &h.SaveCause, &endsBy); err != nil {
 		return coding.Workspace{}, err
 	}
 	if left != "" {
@@ -139,6 +153,10 @@ func scan(row scanner) (coding.Workspace, error) {
 		w.Policy = json.RawMessage(policy)
 	}
 	w.OpenedAt, w.ClosedAt = fromNanos(opened), fromNanos(closed)
+	h.State, h.ReadyShown = coding.HostState(hostState), shown
+	h.Deadline, h.AttendUntil, h.SavedAt = fromNanos(deadline), fromNanos(attendUntil), fromNanos(savedAt)
+	h.NextAt, h.CreatedAt, h.ActiveAt, h.StateAt = fromNanos(nextAt), fromNanos(createdAt), fromNanos(activeAt), fromNanos(stateAt)
+	h.EndsBy = fromNanos(endsBy)
 	return w, nil
 }
 
@@ -153,11 +171,14 @@ func get(ctx context.Context, q interface {
 }
 
 func put(ctx context.Context, tx *sql.Tx, w coding.Workspace) error {
-	_, err := tx.ExecContext(ctx, `INSERT INTO coding_workspace (`+cols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	_, err := tx.ExecContext(ctx, `INSERT INTO coding_workspace (`+cols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (actor) DO UPDATE SET clone = excluded.clone, state_dir = excluded.state_dir, node = excluded.node, branch = excluded.branch,
 		base = excluded.base, head = excluded.head, state = excluded.state, left_out = excluded.left_out, closed_at = excluded.closed_at`,
 		w.Actor, w.Session, w.App, w.Partition, w.Name, w.Alias, w.Local, w.Remote, w.Mirror, w.Clone, w.StateDir, w.Node, w.Branch, w.Base, w.Head,
-		w.State, w.Origin, string(w.Policy), leftText(w.LeftOut), nanos(w.OpenedAt), nanos(w.ClosedAt))
+		w.State, w.Origin, string(w.Policy), leftText(w.LeftOut), nanos(w.OpenedAt), nanos(w.ClosedAt),
+		w.Host.Backend, w.Host.ID, w.Host.Endpoint, string(w.Host.State), w.Host.Generation, w.Host.Version, w.Host.Reason, nanos(w.Host.Deadline),
+		nanos(w.Host.NextAt), nanos(w.Host.CreatedAt), nanos(w.Host.ActiveAt), nanos(w.Host.StateAt), w.Host.TokenSHA256, w.Host.ReadyShown,
+		w.Host.AttendNode, nanos(w.Host.AttendUntil), nanos(w.Host.SavedAt), w.Host.SaveFailures, w.Host.SaveCause, nanos(w.Host.EndsBy))
 	return err
 }
 
@@ -355,15 +376,152 @@ func (s *Store) Held(ctx context.Context, node string) ([]coding.Workspace, erro
 	return s.query(ctx, "held", `SELECT `+cols+` FROM coding_workspace WHERE node = ? AND state = ? ORDER BY opened_at, actor`, node, coding.StateOpen)
 }
 
+// SetHost implements coding.Store.
+func (s *Store) SetHost(ctx context.Context, actor string, version int, to coding.HostPlacement) (coding.Workspace, bool, error) {
+	if !to.State.Valid() {
+		return coding.Workspace{}, false, coding.HostInvalid(actor, to.State)
+	}
+	var out coding.Workspace
+	var swapped bool
+	err := s.inTx(ctx, "set_host", func(tx *sql.Tx) error {
+		w, ok, err := get(ctx, tx, actor)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return coding.WorkspaceNotFound(actor)
+		}
+		if !w.Host.Remote() {
+			return coding.WrongState(actor, "local", "remote")
+		}
+		out = w
+		if w.Host.Version != version {
+			return nil
+		}
+		if w.Host.State == coding.HostClosed {
+			return coding.WrongState(actor, "closed host", "a host not closed")
+		}
+		if to.Generation < w.Host.Generation {
+			return coding.HostGeneration(actor, to.Generation, w.Host.Generation)
+		}
+		// the compare is also in the statement: nothing between the read
+		// and the write may change the host's version
+		res, err := tx.ExecContext(ctx, `UPDATE coding_workspace SET host_backend = ?, host_id = ?, host_endpoint = ?, host_state = ?, host_generation = ?,
+			host_version = host_version + 1, host_reason = ?, host_deadline = ?, host_next_at = ?, host_created_at = ?, host_active_at = ?, host_state_at = ?,
+			host_token_sha256 = ?, host_ready_shown = ?, host_saved_at = ?, host_save_failures = ?, host_save_cause = ?, host_ends_by = ? WHERE actor = ? AND host_version = ?`,
+			to.Backend, to.ID, to.Endpoint, string(to.State), to.Generation, to.Reason, nanos(to.Deadline), nanos(to.NextAt), nanos(to.CreatedAt),
+			nanos(to.ActiveAt), nanos(to.StateAt), to.TokenSHA256, to.ReadyShown, nanos(to.SavedAt), to.SaveFailures, to.SaveCause, nanos(to.EndsBy), actor, version)
+		if err != nil {
+			return err
+		}
+		n, err := res.RowsAffected()
+		if err != nil {
+			return err
+		}
+		if n == 1 {
+			swapped = true
+			out, _, err = get(ctx, tx, actor)
+		}
+		return err
+	})
+	if err != nil {
+		return coding.Workspace{}, false, err
+	}
+	return out, swapped, nil
+}
+
+// hostsQuery is the sweep's read of n states: the rows of those states due
+// by now and not under another node's live lease, by when they are due
+// (the index coding_workspace_host seeks each state and ranges its times).
+func hostsQuery(n int, limit bool) string {
+	q := `SELECT ` + cols + ` FROM coding_workspace WHERE host_state <> '' AND host_state IN (?` + strings.Repeat(", ?", n-1) +
+		`) AND host_next_at <= ? AND (host_attend_node = '' OR host_attend_node = ? OR host_attend_until <= ?) ORDER BY host_next_at, actor`
+	if limit {
+		q += ` LIMIT ?`
+	}
+	return q
+}
+
+// Hosts implements coding.Store.
+func (s *Store) Hosts(ctx context.Context, states []coding.HostState, node string, now time.Time, limit int) ([]coding.Workspace, error) {
+	if len(states) == 0 {
+		return s.query(ctx, "hosts", `SELECT `+cols+` FROM coding_workspace WHERE 0`)
+	}
+	args := []any{}
+	for _, st := range states {
+		args = append(args, string(st))
+	}
+	args = append(args, nanos(now), node, nanos(now))
+	if limit > 0 {
+		args = append(args, limit)
+	}
+	return s.query(ctx, "hosts", hostsQuery(len(states), limit > 0), args...)
+}
+
+// Attend implements coding.Store.
+func (s *Store) Attend(ctx context.Context, actor, node string, now, until time.Time) (bool, error) {
+	if err := coding.CheckLease(actor, node, now, until); err != nil {
+		return false, err
+	}
+	var held bool
+	err := s.inTx(ctx, "attend", func(tx *sql.Tx) error {
+		w, ok, err := get(ctx, tx, actor)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return coding.WorkspaceNotFound(actor)
+		}
+		if !w.Host.Remote() {
+			return coding.WrongState(actor, "local", "remote")
+		}
+		// the compare is in the statement: a lease taken between the read
+		// and the write is not overwritten
+		res, err := tx.ExecContext(ctx, `UPDATE coding_workspace SET host_attend_node = ?, host_attend_until = ?
+			WHERE actor = ? AND (host_attend_node = '' OR host_attend_node = ? OR host_attend_until <= ?)`,
+			node, nanos(until), actor, node, nanos(now))
+		if err != nil {
+			return err
+		}
+		n, err := res.RowsAffected()
+		held = n == 1
+		return err
+	})
+	return held, err
+}
+
+// Release implements coding.Store.
+func (s *Store) Release(ctx context.Context, actor, node string) error {
+	if node == "" {
+		return done(ctx, "release")
+	}
+	_, err := s.exec(ctx, "release", `UPDATE coding_workspace SET host_attend_node = '', host_attend_until = 0 WHERE actor = ? AND host_attend_node = ?`, actor, node)
+	return err
+}
+
 // Delete implements coding.Store.
-func (s *Store) Delete(ctx context.Context, actor string) error {
-	return s.inTx(ctx, "delete", func(tx *sql.Tx) error {
+func (s *Store) Delete(ctx context.Context, actor string) (coding.Workspace, bool, error) {
+	var out coding.Workspace
+	var found bool
+	err := s.inTx(ctx, "delete", func(tx *sql.Tx) error {
+		w, ok, err := get(ctx, tx, actor)
+		if err != nil {
+			return err
+		}
+		out, found = w, ok
 		if _, err := tx.ExecContext(ctx, `DELETE FROM coding_workspace WHERE actor = ?`, actor); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx, `DELETE FROM coding_wait WHERE actor = ?`, actor)
+		if _, err = tx.ExecContext(ctx, `DELETE FROM coding_call WHERE actor = ?`, actor); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM coding_wait WHERE actor = ?`, actor)
 		return err
 	})
+	if err != nil {
+		return coding.Workspace{}, false, err
+	}
+	return out, found, nil
 }
 
 // DeleteSession implements coding.Store.
@@ -387,7 +545,7 @@ func (s *Store) DeleteSession(ctx context.Context, session string) ([]coding.Wor
 			return err
 		}
 		for _, q := range []string{`DELETE FROM coding_workspace WHERE session = ?`, `DELETE FROM coding_approval WHERE session = ?`,
-			`DELETE FROM coding_wait WHERE session = ?`} {
+			`DELETE FROM coding_wait WHERE session = ?`, `DELETE FROM coding_call WHERE session = ?`} {
 			if _, err := tx.ExecContext(ctx, q, session); err != nil {
 				return err
 			}
@@ -407,6 +565,18 @@ func (s *Store) RememberApproval(ctx context.Context, session, key, by string, a
 	_, err := s.exec(ctx, "remember_approval", `INSERT INTO coding_approval (session, key, by, approved_at) VALUES (?, ?, ?, ?) ON CONFLICT (session, key) DO NOTHING`,
 		session, key, by, nanos(at))
 	return err
+}
+
+// Environment implements coding.Store: one row, the first proposal's.
+func (s *Store) Environment(ctx context.Context, proposed string, at time.Time) (string, error) {
+	if _, err := s.exec(ctx, "environment", `INSERT INTO coding_environment (one, id, created_at) VALUES (1, ?, ?) ON CONFLICT (one) DO NOTHING`, proposed, nanos(at)); err != nil {
+		return "", err
+	}
+	var id string
+	if err := s.db.QueryRowContext(ctx, `SELECT id FROM coding_environment WHERE one = 1`).Scan(&id); err != nil {
+		return "", fail(ctx, "environment", err)
+	}
+	return id, nil
 }
 
 // Approval implements coding.ApprovalStore.
@@ -487,4 +657,112 @@ func (s *Store) DueWaits(ctx context.Context, now time.Time) ([]host.Wait, error
 // DeleteActor implements host.Store.
 func (s *Store) DeleteActor(ctx context.Context, actor string) (int, error) {
 	return s.exec(ctx, "delete_actor", `DELETE FROM coding_wait WHERE actor = ?`, actor)
+}
+
+// RecordCall implements coding.CallStore: the decision is the statement's.
+func (s *Store) RecordCall(ctx context.Context, r coding.CallRecord) (coding.CallRecord, bool, error) {
+	var out coding.CallRecord
+	var mine bool
+	err := s.inTx(ctx, "record_call", func(tx *sql.Tx) error {
+		var gen, attempts int
+		var holder, outcome string
+		var lease, at int64
+		row := tx.QueryRowContext(ctx, `INSERT INTO coding_call (actor, call_id, session, generation, holder, lease_until, at) VALUES (?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT (actor, call_id) DO UPDATE SET holder = excluded.holder, lease_until = excluded.lease_until, attempts = coding_call.attempts + 1, generation = excluded.generation
+			WHERE (coding_call.generation = excluded.generation AND (coding_call.holder = excluded.holder OR coding_call.lease_until <= excluded.at))
+			   OR (coding_call.outcome = 'refused' AND coding_call.lease_until <= excluded.at)
+			RETURNING generation, holder, lease_until, at, attempts, outcome`,
+			r.Actor, r.CallID, r.Session, r.Generation, r.Holder, nanos(r.Until), nanos(r.At))
+		switch err := row.Scan(&gen, &holder, &lease, &at, &attempts, &outcome); {
+		case err == nil:
+			mine = true
+		case errors.Is(err, sql.ErrNoRows):
+			if err := tx.QueryRowContext(ctx, `SELECT generation, holder, lease_until, at, attempts, outcome FROM coding_call WHERE actor = ? AND call_id = ?`, r.Actor, r.CallID).Scan(&gen, &holder, &lease, &at, &attempts, &outcome); err != nil {
+				return err
+			}
+		default:
+			return err
+		}
+		out = coding.CallRecord{Actor: r.Actor, Session: r.Session, CallID: r.CallID, Generation: gen, Holder: holder, Until: fromNanos(lease), At: fromNanos(at), Attempts: attempts, Outcome: outcome}
+		return nil
+	})
+	return out, mine, err
+}
+
+// EndCall implements coding.CallStore.
+func (s *Store) EndCall(ctx context.Context, actor, callID, holder, outcome string) error {
+	_, err := s.exec(ctx, "end_call", `UPDATE coding_call SET lease_until = 0, outcome = ? WHERE actor = ? AND call_id = ? AND holder = ?`, outcome, actor, callID, holder)
+	return err
+}
+
+// ForgetCalls implements coding.CallStore.
+func (s *Store) ForgetCalls(ctx context.Context, before time.Time) (int, error) {
+	return s.exec(ctx, "forget_calls", `DELETE FROM coding_call WHERE at < ?`, nanos(before))
+}
+
+func cut(s string) string {
+	if len(s) > coding.MaxSaveCause {
+		return s[:coding.MaxSaveCause]
+	}
+	return s
+}
+
+// OweDestroy implements coding.OwedStore.
+func (s *Store) OweDestroy(ctx context.Context, o coding.OwedDestroy) error {
+	_, err := s.exec(ctx, "owe_destroy", `INSERT INTO coding_owed_destroy (backend, handle, actor, session, generation, first_failure, next_attempt, ends_by, attempts, cause)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (backend, handle) DO NOTHING`,
+		o.Backend, o.Handle, o.Actor, o.Session, o.Generation, nanos(o.FirstFailure), nanos(o.NextAttempt), nanos(o.EndsBy), o.Attempts, cut(o.Cause))
+	return err
+}
+
+const owedCols = `backend, handle, actor, session, generation, first_failure, next_attempt, ends_by, attempts, cause`
+
+func (s *Store) owed(ctx context.Context, op, q string, args ...any) ([]coding.OwedDestroy, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, fail(ctx, op, err)
+	}
+	rows, err := s.db.QueryContext(ctx, q, args...)
+	if err != nil {
+		return nil, fail(ctx, op, err)
+	}
+	defer rows.Close()
+	out := []coding.OwedDestroy{}
+	for rows.Next() {
+		var o coding.OwedDestroy
+		var first, next, ends int64
+		if err := rows.Scan(&o.Backend, &o.Handle, &o.Actor, &o.Session, &o.Generation, &first, &next, &ends, &o.Attempts, &o.Cause); err != nil {
+			return nil, fail(ctx, op, err)
+		}
+		o.FirstFailure, o.NextAttempt, o.EndsBy = fromNanos(first), fromNanos(next), fromNanos(ends)
+		out = append(out, o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fail(ctx, op, err)
+	}
+	return out, nil
+}
+
+// DueDestroys implements coding.OwedStore.
+func (s *Store) DueDestroys(ctx context.Context, now time.Time, limit int) ([]coding.OwedDestroy, error) {
+	if limit <= 0 {
+		limit = -1
+	}
+	return s.owed(ctx, "due_destroys", `SELECT `+owedCols+` FROM coding_owed_destroy WHERE next_attempt <= ? ORDER BY first_failure, handle LIMIT ?`, nanos(now), limit)
+}
+
+// DestroyAttempted implements coding.OwedStore.
+func (s *Store) DestroyAttempted(ctx context.Context, backend, handle string, next time.Time, cause string) error {
+	_, err := s.exec(ctx, "destroy_attempted", `UPDATE coding_owed_destroy SET attempts = attempts + 1, next_attempt = ?, cause = ? WHERE backend = ? AND handle = ?`, nanos(next), cut(cause), backend, handle)
+	return err
+}
+
+// DestroyDone implements coding.OwedStore.
+func (s *Store) DestroyDone(ctx context.Context, backend, handle string) error {
+	_, err := s.exec(ctx, "destroy_done", `DELETE FROM coding_owed_destroy WHERE backend = ? AND handle = ?`, backend, handle)
+	return err
+}
+
+// OwedDestroys implements coding.OwedStore.
+func (s *Store) OwedDestroys(ctx context.Context) ([]coding.OwedDestroy, error) {
+	return s.owed(ctx, "owed_destroys", `SELECT `+owedCols+` FROM coding_owed_destroy ORDER BY first_failure, handle`)
 }

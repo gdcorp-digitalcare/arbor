@@ -40,7 +40,8 @@ func validateSettings(w *domain.SettingsWalk, s domain.AppSettings, m domain.Man
 // componentDetails is what the walk says of s's components: their sections
 // (SettingsWalk.SectionDetails), their capabilities' narrowing
 // (SettingsWalk.CapabilityDetails) and the environment variables a value
-// names beyond the node's list (SettingsWalk.EnvRefDetails).
+// names beyond the node's list (SettingsWalk.EnvRefDetails), and a header naming a credential source
+// the node does not define or does not admit the app to (SettingsWalk.CredentialRefDetails).
 func componentDetails(w *domain.SettingsWalk, s domain.AppSettings) []domain.Detail {
-	return append(append(w.SectionDetails(s), w.CapabilityDetails(s)...), w.EnvRefDetails(s)...)
+	return append(append(append(w.SectionDetails(s), w.CapabilityDetails(s)...), w.EnvRefDetails(s)...), w.CredentialRefDetails(s)...)
 }

@@ -12,8 +12,9 @@ export { bundle, type Bundle, type BundleDef, type BundleUses, type ConnectionNa
 export { connectionNamePattern, isConnectionNeeded, type ConnectionDecl, type ConnectionHolder, type ConnectionNeeded, type ConnectionsApi, type ConnectionsDecl, type ConnectionStatus, type DeclaredConnection, type ManifestConnection, type Register, type ShippedRecipe } from './connections';
 export { relay, isRelayDef, relayKindPattern, type RelayAudience, type RelayConfig, type RelayDef, type RelayFrom, type RelayHooks, type RelayKindDecl, type RelayKindMember, type RelayMember, type RelayMessage, type RelaySpec } from './relay';
 export { clientTool } from './clienttool';
-export { workspace, isWorkspaceDef, parseWorkspaceText, WORKSPACE, WORKSPACE_NOTICE, WORKSPACE_RESULT, WORKSPACE_STATE_KEY, workspaceOperations, type WorkspaceInput, type WorkspaceOperation, type WorkspaceRecord } from './workspace';
+export { workspace, isWorkspaceDef, parseWorkspaceText, WORKSPACE, WORKSPACE_NOTICE, WORKSPACE_HOST_NOTICE, WORKSPACE_RESULT, WORKSPACE_STATE_KEY, workspaceOperations, type WorkspaceInput, type WorkspaceOperation, type WorkspaceRecord } from './workspace';
 export { a2a, A2A_ARTIFACT, A2A_CANCEL_REFUSED, A2A_STATUS, isTerminal, MESSAGE_ID_KEY, nextState, TASK_EVENT, TASK_STATE_KEY, taskTransitions, terminalStates, type A2AComposition, type A2ATaskOptions, type A2ATaskSpec, type TaskApi, type TaskArtifact, type TaskArtifactInput, type TaskEvent, type TaskExt, type TaskMessage, type TaskPart, type TaskRecord, type TaskState } from './a2a';
+export { decisionOf, HOLDS_STATE_KEY, relayHolds, type ChildHold, type HeldChild, type HoldAnswer, type HoldDecision, type HoldRelay, type HoldView, type HoldsCtx, type RelayHoldsOptions } from './holds';
 export { annotationKeyPattern, CANCEL_EVENT, isCancel, maxAnnotationsBytes, type CancelEvent, type Describe } from './describe';
 export { ToolError } from './toolerror';
 export { activate, type Activation, type EffectKind, type Host, type HostOp, type ToolInfo } from './runtime';

@@ -1077,20 +1077,26 @@ func ForestPlaces(agents []Agent) map[string]string {
 		byID[a.ID] = a
 	}
 	out := make(map[string]string, len(agents))
-	var place func(a Agent, depth int) string
-	place = func(a Agent, depth int) string {
-		if p, ok := out[a.ID]; ok {
-			return p
-		}
-		p := "/" + a.Template() + ":" + a.Name + ":" + a.InstanceKey
-		if parent, ok := byID[a.ParentID]; ok && depth < 64 {
-			p = place(parent, depth+1) + p
-		}
-		out[a.ID] = p
-		return p
-	}
+	// A place is the actor's own segment under at most sixty-four of its
+	// parents, climbed afresh for each actor and never taken from another's
+	// climb, so it depends on the forest alone, never on the order the actors
+	// are listed in (a memo seeded from a cut climb made it so). The cut also
+	// ends a cycle.
 	for _, a := range agents {
-		place(a, 0)
+		segs := make([]string, 0, 8)
+		for cur, depth := a, 0; ; depth++ {
+			segs = append(segs, "/"+cur.Template()+":"+cur.Name+":"+cur.InstanceKey)
+			parent, ok := byID[cur.ParentID]
+			if !ok || depth >= 64 {
+				break
+			}
+			cur = parent
+		}
+		var sb strings.Builder
+		for i := len(segs) - 1; i >= 0; i-- {
+			sb.WriteString(segs[i])
+		}
+		out[a.ID] = sb.String()
 	}
 	return out
 }

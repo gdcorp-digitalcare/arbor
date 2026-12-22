@@ -32,7 +32,7 @@ fixer · task 1 · 23:30:59 · 12m49s · 48 steps in 23 turns · $0.2408 · repl
     repo ▸ edit slug/slug.go · 342ms
     said “Good! Now let me run the tests again to verify all cases pass.”
     repo ▸ shell `go test ./...` → exit 0 · 1.7s
-          ok github.com/rclayton-the-terrible/arbor-scratch/slug 0.456s
+          ok example.test/scratch/slug 0.456s
     said “Perfect! All tests are now passing. Let me commit the fix and push the branch.”
     repo ▸ status · 673ms
     repo ▸ commit “Fix slug.Make to properly handle punctuation The Make funct…” · 576ms

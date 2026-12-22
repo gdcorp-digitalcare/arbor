@@ -313,6 +313,8 @@ func addresseeWords(to *usecase.NeedAddressee) string {
 		return ""
 	case to.Operators:
 		return "an operator"
+	case to.Parent:
+		return "its parent"
 	case to.Participant != "":
 		return "participant " + to.Participant
 	case to.Role != "":

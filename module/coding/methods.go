@@ -19,6 +19,14 @@ const (
 	MethodClose      = "close"
 	MethodCheckpoint = "checkpoint"
 	MethodAnswer     = "answer"
+	// MethodHost answers the notice that a workspace's host is open or lost
+	// (HostNoticeKind); it is idempotent.
+	MethodHost = "host"
+	// MethodAsked says whether the agent's held call is still waiting on
+	// this workspace ({agent, call_id}: result {asked}). The workspace actor
+	// asks it before it performs an operation it queued, so a call that was
+	// answered or timed out meanwhile is dropped, not performed.
+	MethodAsked = "asked"
 )
 
 func mustJSON(v any) json.RawMessage {
@@ -33,6 +41,8 @@ func (m *Module) methods() map[string]module.Method {
 		MethodClose:      m.closeMethod,
 		MethodCheckpoint: m.checkpointMethod,
 		MethodAnswer:     m.answerMethod,
+		MethodHost:       m.hostMethod,
+		MethodAsked:      m.askedMethod,
 	}
 	for _, op := range Operations() {
 		op := op
@@ -45,11 +55,11 @@ func (m *Module) methods() map[string]module.Method {
 					return engine.Encode(engine.Refusal(domain.Invalid("the operation's args are an object: " + err.Error())))
 				}
 			}
-			w, e, err := m.readyEngine(ctx, call.Actor, a.At)
+			w, err := m.Ready(ctx, call.Actor, a.At)
 			if err != nil {
 				return engine.Encode(engine.Refusal(err))
 			}
-			raw, err := m.local(ctx, call, w, e, op, args)
+			raw, err := m.operate(ctx, call, w, op, args)
 			raw = pathNote(op, args, hideHiddenNames(raw))
 			if err != nil {
 				return nil, err
@@ -58,20 +68,6 @@ func (m *Module) methods() map[string]module.Method {
 		}
 	}
 	return out
-}
-
-// readyEngine is the actor's workspace ready for an operation (Ready) and
-// its engine, constructed when none is live.
-func (m *Module) readyEngine(ctx context.Context, actor, at string) (Workspace, *engine.Engine, error) {
-	w, err := m.Ready(ctx, actor, at)
-	if err != nil {
-		return Workspace{}, nil, err
-	}
-	e, err := m.engineFor(ctx, w)
-	if err != nil {
-		return Workspace{}, nil, err
-	}
-	return w, e, nil
 }
 
 // followHead records the head a reply's state carries as the row's, when
@@ -104,21 +100,55 @@ func (m *Module) followLeftOut(ctx context.Context, w Workspace, raw json.RawMes
 	return m.recordLeftOut(ctx, w, leftOutOf(raw))
 }
 
-// local performs op of a workspace on this node with its engine e: a
-// process wait or notice through the module's waits, a shell command under
-// the approval its asker carries (host.ShellAsk), anything else the
-// engine's as it is; the call that reads what the engine kept named in its
-// text (host.Guide).
-func (m *Module) local(ctx context.Context, call module.CallInfo, w Workspace, e *engine.Engine, op string, args json.RawMessage) (json.RawMessage, error) {
+// operate performs op of w through its place, with what is the node's
+// around it: a process wait or notice through the module's waits, a shell
+// command under the approval its asker carries (host.ShellAsk), a push
+// refused for a credential beside commands under no sandbox, the call that
+// reads what the engine kept named in its text (host.Guide), the row's
+// left-out fact on the status. The place only runs the operation.
+func (m *Module) operate(ctx context.Context, call module.CallInfo, w Workspace, op string, args json.RawMessage) (json.RawMessage, error) {
+	p := m.placeOf(w)
+	if w.Host.Remote() {
+		// an operation on a host that is stopped or lost starts it or builds it
+		// again, and waits; on an open one it is the host's sign of use
+		var err error
+		if w, err = m.revive(ctx, w); err != nil {
+			return engine.Encode(engine.Refusal(err))
+		}
+		p = m.placeOf(w)
+		if rp, ok := p.(remotePlace); ok {
+			p = rp.forAgent() // an agent's call: its changing operations are recorded as sent
+		}
+	}
+	if err := p.Reach(ctx, w); err != nil {
+		return engine.Encode(engine.Refusal(err))
+	}
+	done, berr := m.callBegan(ctx, w)
+	if berr != nil {
+		return engine.Encode(engine.Refusal(berr))
+	}
+	defer done()
 	c := callOf(call)
 	switch op {
 	case engine.OpProcess:
-		r, handled, err := m.w.Process(ctx, c, e, w.Actor, hostRef(w), args)
+		var runner host.Runner = placeRunner{p: p, w: w}
+		if w.Host.Remote() {
+			var err error
+			if args, err = m.byWatchName(w, args); err != nil {
+				return host.GuidedRefusal(op, err)
+			}
+			runner = m.hostedRunner(p, w)
+		}
+		r, handled, err := m.w.Process(ctx, c, runner, w.Actor, hostRef(w), args)
 		if !handled {
 			break
 		}
 		if err != nil {
 			return host.GuidedRefusal(op, err)
+		}
+		m.noteReply(w, op, args, r.Reply)
+		if r.Held && w.Host.Remote() {
+			m.watch(w.Actor, true) // a wait is held: it is read soon
 		}
 		return host.Encode(r, nil)
 	case engine.OpShell:
@@ -131,32 +161,69 @@ func (m *Module) local(ctx context.Context, call module.CallInfo, w Workspace, e
 			return engine.Encode(engine.Refusal(err))
 		}
 		c.Approved = key
-		r, err := e.Do(ctx, c, op, plain)
+		r, err := p.Operate(ctx, w, c, op, plain, nil)
 		if err != nil {
 			if r, err = engine.Refusal(err); err != nil {
 				return nil, err
 			}
 		}
+		m.noteReply(w, op, plain, r)
 		return engine.Encode(ask.Confirmation(host.Guide(op, r)), nil)
 	case engine.OpPush:
 		// the open refused this policy; a push never carries a token past
-		// commands under no sandbox whatever the row says
-		if err := unconfined(PolicyOf(w)); err != nil {
-			return host.GuidedRefusal(op, err)
+		// commands under no sandbox whatever the row says. A host's
+		// commands run under its daemon's confinement, not this node's.
+		if !w.Host.Remote() {
+			if err := unconfined(PolicyOf(w)); err != nil {
+				return host.GuidedRefusal(op, err)
+			}
+			if err := nodeUnconfined(m.d.Sandbox, PolicyOf(w)); err != nil {
+				return host.GuidedRefusal(op, err)
+			}
 		}
-		if err := nodeUnconfined(m.d.Sandbox, PolicyOf(w)); err != nil {
+	}
+	var cred *GitCredential
+	if op == engine.OpPush && w.Host.Remote() {
+		// a host has no engine of this node's to resolve the repository's
+		// credential: the module does, here, and the call carries it
+		var err error
+		if cred, err = m.pushCredential(ctx, w); err != nil {
 			return host.GuidedRefusal(op, err)
 		}
 	}
-	r, err := e.Do(ctx, c, op, args)
+	r, err := p.Operate(ctx, w, c, op, args, cred)
 	if err != nil {
 		return host.GuidedRefusal(op, err)
+	}
+	if op == engine.OpProcess {
+		m.noteReply(w, op, args, r)
 	}
 	r = host.Guide(op, r)
 	if op == engine.OpStatus {
 		r = w.LeftOut.onStatus(r)
+		r = m.unsavedOnStatus(w, r)
 	}
 	return engine.Encode(r, nil)
+}
+
+// placeRunner is a workspace as the waits see it: its place's operations.
+type placeRunner struct {
+	p place
+	w Workspace
+}
+
+func (r placeRunner) Do(ctx context.Context, call engine.Call, op string, args json.RawMessage) (engine.Reply, error) {
+	return r.p.Operate(ctx, r.w, call, op, args, nil)
+}
+
+func (r placeRunner) Policy() engine.Policy { return PolicyOf(r.w).Engine() }
+
+func (r placeRunner) Processes(ctx context.Context) ([]engine.ProcessView, error) {
+	return r.p.ProcessTable(ctx, r.w)
+}
+
+func (r placeRunner) EventsAfter(ctx context.Context, from engine.Cursor, limit int) (engine.EventRead, error) {
+	return r.p.Events(ctx, r.w, from, limit)
 }
 
 // ---- the lifecycle ----------------------------------------------------------------------------
@@ -178,13 +245,12 @@ func (m *Module) openMethod(ctx context.Context, call module.CallInfo, args json
 }
 
 // opened is the reply of an open (or a re-open): where the workspace
-// stands, its engine's word (engine.Standing) beside its row's.
+// stands, its place's word (engine.Standing) beside its row's.
 func (m *Module) opened(ctx context.Context, w Workspace) (engine.Reply, error) {
-	e, err := m.engineFor(ctx, w)
-	if err != nil {
-		return engine.Reply{}, err
+	if w.Host.Remote() && w.Host.State != HostOpen {
+		return m.hostPending(w), nil
 	}
-	st, err := e.Standing(ctx)
+	st, err := m.placeOf(w).Standing(ctx, w)
 	if err != nil {
 		return engine.Reply{}, err
 	}
@@ -256,20 +322,77 @@ func closedReply(reason, checkpoint string, left LeftOut) engine.Reply {
 	return engine.Reply{Result: mustJSON(body), Fact: &engine.Fact{Kind: engine.FactClose, Body: mustJSON(body)}, State: st}
 }
 
+// savedClose says in a close's reply and fact what became of the work on the
+// workspace's host: saved (the branch on the remote at the head the daemon
+// names), saved but for what a save never carries, or not saved, with why
+// and what became of the host (remote_save.go). A close that is not whole
+// says unsaved, which the actor logs; it repeats the sentence, never
+// rewords it. The paths a save left out are the row's left_out, as a
+// checkpoint's are.
+func (m *Module) savedClose(w Workspace, r engine.Reply, s *hostSave) engine.Reply {
+	var body map[string]any
+	if json.Unmarshal(r.Result, &body) != nil || body == nil {
+		return r
+	}
+	text := m.savedText(w, s)
+	if s.Asked && s.Err == nil {
+		body["branch"], body["head"] = s.Result.Branch, s.Result.Head
+		body["saved"] = s.Clean()
+		if s.Result.ChangedDuring > 0 {
+			body["changed_during"] = s.Result.ChangedDuring
+		}
+	}
+	if !s.Clean() {
+		body["unsaved"] = true
+	}
+	body["text"] = text
+	r.Result = mustJSON(body)
+	if r.Fact != nil {
+		fb := map[string]any{}
+		_ = json.Unmarshal(r.Fact.Body, &fb)
+		for _, k := range []string{"unsaved", "saved", "branch", "head", "changed_during"} {
+			if v, ok := body[k]; ok {
+				fb[k] = v
+			}
+		}
+		fb["text"] = body["text"]
+		r.Fact = &engine.Fact{Kind: r.Fact.Kind, Body: mustJSON(fb)}
+	}
+	return r
+}
+
 func (m *Module) closeMethod(ctx context.Context, call module.CallInfo, args json.RawMessage) (json.RawMessage, error) {
 	reason := closeArgs(args)
 	if _, err := m.rowOf(ctx, call.Actor); domain.HasCode(err, CodeWorkspaceNotFound) {
 		return engine.Encode(neverOpenedReply(), nil)
 	}
-	h, err := m.Close(ctx, call.Actor, reason)
+	c, err := m.closeAs(ctx, call.Actor, reason)
 	if err != nil {
 		return engine.Encode(engine.Refusal(err))
 	}
 	var left LeftOut
-	if row, err := m.rowOf(ctx, call.Actor); err == nil {
-		left = row.LeftOut
+	var row Workspace
+	remote := false
+	if w, err := m.rowOf(ctx, call.Actor); err == nil {
+		left, remote, row = w.LeftOut, w.Host.Remote(), w
 	}
-	return engine.Encode(closedReply(reason, h, left), nil)
+	h := c.Head
+	if remote {
+		// the head a host's save pushed is not a checkpoint of the node's
+		h = ""
+	}
+	r := closedReply(reason, h, left)
+	if remote {
+		s := c.Save
+		if s == nil {
+			// a workspace closed already: what its close did is what its row remembers
+			if s = wholeSave(row); s == nil {
+				s = &hostSave{Why: "the workspace was closed before, with its host's work not saved whole"}
+			}
+		}
+		r = m.savedClose(row, r, s)
+	}
+	return engine.Encode(r, nil)
 }
 
 // checkpointArgs reads a checkpoint's reason ("": the end of a turn) and
@@ -288,11 +411,15 @@ func checkpointArgs(args json.RawMessage) (reason, at string) {
 
 func (m *Module) checkpointMethod(ctx context.Context, call module.CallInfo, args json.RawMessage) (json.RawMessage, error) {
 	reason, at := checkpointArgs(args)
-	w, e, err := m.readyEngine(ctx, call.Actor, at)
+	w, err := m.Ready(ctx, call.Actor, at)
 	if err != nil {
 		return engine.Encode(engine.Refusal(err))
 	}
-	raw, err := e.Checkpoint(ctx, reason)
+	p := m.placeOf(w)
+	if err := p.Reach(ctx, w); err != nil {
+		return engine.Encode(engine.Refusal(err))
+	}
+	raw, err := p.Checkpoint(ctx, w, reason)
 	if err != nil {
 		return nil, err
 	}
@@ -335,6 +462,21 @@ func (m *Module) asked(ctx context.Context, session, agent, callID, ws string) (
 		return ok && c.Reason == domain.HoldExternal && c.Correlation == ws, nil
 	}
 	return false, nil
+}
+
+func (m *Module) askedMethod(ctx context.Context, call module.CallInfo, args json.RawMessage) (json.RawMessage, error) {
+	var in struct {
+		Agent  string `json:"agent"`
+		CallID string `json:"call_id"`
+	}
+	if err := engine.DecodeArgs(args, &in); err != nil {
+		return engine.Encode(engine.Refusal(err))
+	}
+	ok, err := m.asked(ctx, call.Session.ID, in.Agent, in.CallID, call.Actor)
+	if err != nil {
+		return nil, err
+	}
+	return engine.Encode(engine.Reply{Result: mustJSON(map[string]any{"asked": ok})}, nil)
 }
 
 func (m *Module) answerMethod(ctx context.Context, call module.CallInfo, args json.RawMessage) (json.RawMessage, error) {
@@ -390,6 +532,65 @@ func Operations() []string {
 		}
 	}
 	return out
+}
+
+// hostMethod answers a host notice ({host, generation, notice} from
+// HostNoticeKind's message): what the actor learns of its host. It reads the
+// row and says what is true of it now, so it is idempotent: a notice for a
+// generation or a state the row has left (a duplicate that arrives late, a
+// ready after the host was lost, a notice of an older host) is answered stale
+// with no fact and no state, and the same notice answered twice is the same
+// reply, which carries the notice's id for the actor to tell a repeat by.
+func (m *Module) hostMethod(ctx context.Context, call module.CallInfo, args json.RawMessage) (json.RawMessage, error) {
+	var in struct {
+		Host       string `json:"host"`
+		Generation int    `json:"generation"`
+		Notice     string `json:"notice"`
+	}
+	if err := engine.DecodeArgs(args, &in); err != nil {
+		return engine.Encode(engine.Refusal(err))
+	}
+	w, err := m.rowOf(ctx, call.Actor)
+	if err != nil {
+		return engine.Encode(engine.Refusal(err))
+	}
+	stale := func(why string) (json.RawMessage, error) {
+		return engine.Encode(engine.Reply{Result: mustJSON(map[string]any{"stale": true, "notice": in.Notice, "host": string(w.Host.State), "text": why})}, nil)
+	}
+	switch {
+	case !w.Host.Remote():
+		return stale("this workspace has no host")
+	case in.Generation != w.Host.Generation:
+		return stale("the notice is of another host of this workspace")
+	case in.Host != noticeState(w.Host.State):
+		return stale("the host is " + string(w.Host.State) + " now, not " + in.Host)
+	}
+	var r engine.Reply
+	switch w.Host.State {
+	case HostOpen:
+		if r, err = m.opened(ctx, w); err != nil {
+			return engine.Encode(engine.Refusal(err))
+		}
+		if w.Host.Reason == hostRebuiltReason || w.Host.Reason == hostUnkeptRebuiltReason || w.Host.Reason == hostUnkeptRebuiltForcedReason {
+			r = m.rebuilt(ctx, w, r)
+		}
+	case HostLost:
+		r = m.hostPending(w)
+	case HostStopped:
+		// a start that did not come up, told as lost
+		if in.Host != string(HostLost) {
+			return stale("the host is stopped now, not " + in.Host)
+		}
+		r = m.hostPending(w)
+	default:
+		return stale("the host is " + string(w.Host.State))
+	}
+	var res map[string]any
+	if json.Unmarshal(r.Result, &res) == nil && res != nil {
+		res["notice"] = in.Notice
+		r.Result = mustJSON(res)
+	}
+	return engine.Encode(r, nil)
 }
 
 // globHint is what a reply says when a path the agent gave has glob

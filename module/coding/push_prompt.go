@@ -53,24 +53,18 @@ func (m *Module) pushPrompt(ctx context.Context, ws domain.Agent) (string, strin
 		at = " at " + short(plan.Head)
 	}
 	lines := []string{fmt.Sprintf("push branch %s%s of workspace %s to %s", orNone(w.Branch, "(none)"), at, ws.Name, repositoryOf(w))}
-	return strings.Join(append(append(lines, planLines(plan)...), pushReach), "\n"), plan.Head, nil
+	planned := planLines(plan)
+	if w.Host.Remote() {
+		planned = hostedPlanLines(plan)
+	}
+	return strings.Join(append(append(lines, planned...), pushReach), "\n"), plan.Head, nil
 }
 
 // pushPlan is the engine's plan of w's push: the remote read now with the
 // push's credential, the commits and paths between what the remote has and
 // the branch, judged as the push judges them.
 func (m *Module) pushPlan(ctx context.Context, w Workspace) (engine.PushPlan, error) {
-	if w.Branch == "" {
-		return engine.PushPlan{}, domain.Invalid("the workspace has no branch of its own")
-	}
-	if w.Node != "" && m.d.Node != "" && w.Node != m.d.Node {
-		return engine.PushPlan{}, domain.Unavailable("the workspace's tree is on node "+w.Node+", not this one", nil)
-	}
-	e, err := m.engineFor(ctx, w)
-	if err != nil {
-		return engine.PushPlan{}, err
-	}
-	plan, err := e.PushPlan(ctx)
+	plan, err := m.placeOf(w).PushPlan(ctx, w)
 	if plan.Refused != nil {
 		plan.Refused = hideRefusalErr(plan.Refused)
 	}

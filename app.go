@@ -19,6 +19,7 @@ import (
 	"github.com/loaapp/arbor/archive"
 	"github.com/loaapp/arbor/auth"
 	"github.com/loaapp/arbor/catalog"
+	"github.com/loaapp/arbor/credentials/awsfed"
 	"github.com/loaapp/arbor/directory"
 	"github.com/loaapp/arbor/domain"
 	"github.com/loaapp/arbor/httpapi"
@@ -34,6 +35,7 @@ import (
 	qualitymod "github.com/loaapp/arbor/module/quality"
 	schedmod "github.com/loaapp/arbor/module/schedules"
 	"github.com/loaapp/arbor/nodemod"
+	"github.com/loaapp/arbor/relaymod"
 	"github.com/loaapp/arbor/runtime"
 	"github.com/loaapp/arbor/script/build"
 	"github.com/loaapp/arbor/script/httpmod"
@@ -107,8 +109,15 @@ type App struct {
 	// nothing consumes it yet.
 	TokenSource domain.TokenSource
 	tokenSrc    *tokens.Source
-	timers      runtime.TimerSource // the root's own waits (WithTimers): pause, the shutdown's grace
-	Engine      *Engine             // nil under the echo behavior
+	// CredentialSources are the credential sources the apps' environment
+	// documents declare (docs/2026-12-20-design-credential-sources.md), the
+	// model registry's.
+	CredentialSources *credentialSources
+	// hostsClose lets go of what the coding module's remote path holds (the Docker
+	// client) at the node's stop; nil where the module is a composer's.
+	hostsClose func() error
+	timers     runtime.TimerSource // the root's own waits (WithTimers): pause, the shutdown's grace
+	Engine     *Engine             // nil under the echo behavior
 	// Cipher is what the node seals values at rest with, by scope
 	// (WithCipher; domain.IdentityCipher when nothing is wired).
 	Cipher domain.Cipher
@@ -138,6 +147,7 @@ type App struct {
 	ListCalls           usecase.ListCalls
 	GetMessage          usecase.GetMessage
 	TerminateSession    usecase.TerminateSession
+	AnswerChildHold     usecase.AnswerChildHold
 	PurgeSession        usecase.PurgeSession
 	ArchiveSession      usecase.ArchiveSession
 	ArchiveFile         usecase.ArchiveFile
@@ -172,6 +182,8 @@ type App struct {
 	// CheckConsistency is the in-node consistency checker
 	// (docs/2026-12-16-design-consistency-checker.md): read only, one call at a time.
 	CheckConsistency *usecase.ConsistencyCheck
+	// HostBootstrap is the operator's read of an AgentCore runtime's bootstrap hash (nil without the backend)
+	HostBootstrap httpapi.HostBootstrap
 	// PostToPartition and GetPartition are the partition address (model.md
 	// §2.1): a post reaches the partition's running session or opens one.
 	PostToPartition usecase.PostToPartition
@@ -367,12 +379,16 @@ type Deps struct {
 	// Only the node's own reads and secrets.Env, under the list
 	// (Config.EnvRefs), call it.
 	EnvLookup func(name string) (string, bool)
+	// AWSConfig and STSEndpoint are what the aws_web_identity credential kind
+	// signs with and calls (WithAWSFederation, the tests' seam); nil and "":
+	// the node's default AWS credential chain and the Regional STS endpoint.
+	AWSConfig   awsfed.Loader
+	STSEndpoint string
 	// DevEnvRefs are the variables the dev node lists when --env-refs is
 	// empty (WithDevEnvRefs: what the .env files filled); reserved names are
 	// dropped.
 	DevEnvRefs       []string
 	ModuleAfter      func(time.Duration) <-chan time.Time // the waits of the schedules, quality, connections and outbound modules' loops (WithModuleAfter, the tests' seam); nil = the wall's
-	CodingAfter      func(time.Duration) <-chan time.Time // the coding module's own wait (WithCodingAfter, the tests' seam); nil = the wall's
 	Cipher           domain.Cipher                        // seals values at rest by scope (WithCipher); nil = domain.IdentityCipher
 	Pricer           price.Pricer                         // asked before the live sheet and the built-in rates
 	ToolPricer       price.ToolPricer                     // asked before the live sheet and the built-in rates
@@ -398,6 +414,8 @@ type Deps struct {
 	QualityStore     qualitymod.Store                     // the quality module's store; nil = beside the kernel's tables (WithQualityStore)
 	CodingStore      codingmod.Store                      // the coding module's store; nil = beside the kernel's tables (WithCodingStore)
 	CodingBrowser    codingmod.Browser                    // the workspaces' browser runtime; nil = --coding-browser's (WithCodingBrowser)
+	CodingAfter      func(time.Duration) <-chan time.Time // the coding module's own wait (WithCodingAfter, the tests' seam); nil = the wall's
+	CodingHosts      *CodingHosts                         // the hosts a test places workspaces on (WithCodingHosts); nil: none
 	ConnectionsStore connmod.Store                        // the connections module's store; nil = beside the kernel's tables (WithConnectionsStore)
 	// ConnectionsTransport carries the connections module's token and
 	// revocation calls; nil = http.DefaultTransport (WithConnectionsTransport).
@@ -413,8 +431,12 @@ type Deps struct {
 	// credentials is the connections module's credential seam, set by
 	// BuildWith (nil when a composer replaced the module)
 	credentials domain.Credentials
-	node        nodemod.Node  // arbor:node's use cases (NodeAPI applied); set by BuildWith
-	circuits    *circuitBoard // the model circuits not closed, for the reflection; set by BuildWith
+	// credentialSources is the node's credential sources (credential_sources.go),
+	// handed to the model registry; set by BuildWith
+	credentialSources *credentialSources
+	node              nodemod.Node      // arbor:node's use cases (NodeAPI applied); set by BuildWith
+	relay             relaymod.Answerer // arbor:relay's use case, read when a call runs; set by BuildWith
+	circuits          *circuitBoard     // the model circuits not closed, for the reflection; set by BuildWith
 	// untimedEphemeral leaves the ephemeral store's calls untimed
 	// (export_test.go: the cost benchmark's baseline); a real node times them.
 	untimedEphemeral bool
@@ -455,6 +477,14 @@ func BuildWith(ctx context.Context, cfg Config, deps Deps) (*App, error) {
 	// partition, nothing else (domain.HeaderPlaceholderDetails)
 	if ds := domain.HeaderPlaceholderDetails("model", cfg.ModelHeaders); len(ds) > 0 {
 		return nil, domain.Invalid("--model-header: "+ds[0].Field+": "+ds[0].Message, ds...)
+	}
+	// a credential source is an app's (credential.<name> of its environment
+	// document): the node's own model headers have no app to ask for one
+	for k, v := range cfg.ModelHeaders {
+		if domain.HasCredentialRef(v) {
+			return nil, domain.Invalid("--model-header: "+k+": a ${credential:<name>} reference is an app's, written in its model header",
+				domain.CredentialPlaceDetail("model.headers."+k))
+		}
 	}
 	if deps.EnvLookup == nil {
 		deps.EnvLookup = os.LookupEnv
@@ -707,10 +737,16 @@ func BuildWith(ctx context.Context, cfg Config, deps Deps) (*App, error) {
 	if connMod != nil {
 		deps.credentials = connMod.Credentials()
 	}
-	mods, codingMod, codingHost, err := withCodingModule(ctx, mods, cfg, deps, stores, clock, ids, logger)
+	mods, codingMod, codingHost, err := withCodingModule(ctx, mods, cfg, deps, stores, secretPlane, clock, ids, logger)
 	if err != nil {
 		return nil, err
 	}
+	// what the remote path holds (the Docker client) is let go of if the build fails past here
+	defer func() {
+		if !built && codingHost != nil && codingHost.closeHosts != nil {
+			_ = codingHost.closeHosts()
+		}
+	}()
 	mods, consoleWiring := withConsoleModule(mods, deps.Docs)
 	// A --dev node runs on its stores through the chaos decorator
 	// (chaos.go): the kernel:<fault> rows of a replay fault that replay's own
@@ -739,7 +775,16 @@ func BuildWith(ctx context.Context, cfg Config, deps Deps) (*App, error) {
 		return nil, err
 	}
 	// the writers refuse a value naming a process variable the node does not list
-	settingsWalk = settingsWalk.WithEnvRefs(envRefs)
+	// the node's credential sources (its file; docs/2026-12-20-design-credential-sources.md):
+	// read now, a bad file refuses the boot; the writers refuse a header naming
+	// a source the file does not define or does not admit the app to
+	deps.credentialSources = newCredentialSources(&credentialSources{path: cfg.CredentialSources, clock: clock, random: deps.Random, log: logger,
+		execDir: cfg.CredentialExecDir, envPolicy: envRefs, envLookup: deps.EnvLookup,
+		awsLoad: deps.AWSConfig, stsEndpoint: deps.STSEndpoint})
+	if err := deps.credentialSources.Load(); err != nil {
+		return nil, err
+	}
+	settingsWalk = settingsWalk.WithEnvRefs(envRefs).WithCredentialRules(deps.credentialSources)
 	modules := newModuleHost(registry, stores.Coord, clock, logger, tel.Tracer("arbor.module"))
 	deps.resources = modules
 	lifecycle := newSpendRecorder(modules, stores.Coord, usecase.Archives{Artifacts: stores.Artifacts, Codec: archive.Codec{}}, stores.Catalog, logger)
@@ -748,6 +793,13 @@ func BuildWith(ctx context.Context, cfg Config, deps Deps) (*App, error) {
 	// The token source (docs/2026-11-11-design-identity.md §9): with an outside issuer
 	// and the principal the fleet signs as; it fetches nothing until a
 	// caller asks, and nothing asks yet.
+	deps.credentialSources.tokens = func() domain.TokenSource {
+		if a.TokenSource == nil {
+			return nil
+		}
+		return a.TokenSource
+	}
+	a.CredentialSources = deps.credentialSources
 	src, fleetKeyState := newTokenSource(ctx, cfg, outsideIssuer, secretPlane, clock, timers, ids, deps.Random, tel, logger)
 	if src != nil {
 		a.TokenSource, a.tokenSrc = src, src
@@ -919,6 +971,7 @@ func BuildWith(ctx context.Context, cfg Config, deps Deps) (*App, error) {
 	a.GetAppSettingsDoc = usecase.GetAppSettingsDoc{Coord: stores.Catalog}
 	a.ListApps = usecase.ListApps{Coord: stores.Coord, Catalog: stores.Catalog, Modules: registry, A2ARoots: a2aRoots}
 	a.Callers = usecase.Callers{Coord: stores.Coord, Apps: stores.Catalog, Catalog: registry}
+	a.AnswerChildHold = usecase.AnswerChildHold{Agents: stores.Coord, Messages: stores.Coord, Callers: a.Callers, Post: a.PostMessage, Identity: domain.ServiceIdentity(usecase.RelaySubject)}
 	a.ListBuilds = usecase.ListBuilds{Coord: stores.Catalog}
 	a.ListReleases = usecase.ListReleases{Coord: stores.Catalog, Capabilities: capabilities, Settings: settingsWalk, Efforts: efforts}
 	a.GetRelease = usecase.GetRelease{Coord: stores.Catalog, Capabilities: capabilities, Settings: settingsWalk, Efforts: efforts}
@@ -972,6 +1025,7 @@ func BuildWith(ctx context.Context, cfg Config, deps Deps) (*App, error) {
 	// arbor:node calls the App's use cases, read when a call runs
 	// (node_module.go): the last of them are wired below, before any turn
 	deps.node = appNode{a}
+	deps.relay = relayAnswerer{a}
 	if deps.NodeAPI != nil {
 		deps.node = deps.NodeAPI(deps.node)
 	}
@@ -1160,7 +1214,11 @@ func BuildWith(ctx context.Context, cfg Config, deps Deps) (*App, error) {
 	}
 	// a run drives the node through its use cases (docs/2026-10-21-design-eval.md §6)
 	if codingHost != nil {
+		a.hostsClose = codingHost.closeHosts
 		codingHost.bind(a)
+		if codingHost.bootstrap != nil {
+			a.HostBootstrap = codingHost.bootstrap
+		}
 	}
 	if connHost != nil {
 		connHost.bind(a)
@@ -1235,7 +1293,7 @@ func BuildWith(ctx context.Context, cfg Config, deps Deps) (*App, error) {
 		PutLabel: a.PutLabel, DeleteLabel: a.DeleteLabel, ListLabels: a.ListLabels,
 		ReadIngresses:   a.ReadIngresses,
 		GetBundleSource: a.GetBundleSource, GetBundleManifest: a.GetBundleManifest,
-		ForkSession: a.ForkSession, ImportSession: a.ImportSession, FeedReplay: a.FeedReplay, AdvanceSessionClock: a.AdvanceSessionClock, CompareSessions: a.CompareSessions, ListPartitions: a.ListPartitions, ErasePartition: a.ErasePartition, EraseParticipant: a.EraseParticipant, ConsistencyCheck: a.CheckConsistency, PostToPartition: a.PostToPartition, GetPartition: a.GetPartition, ReadSchedules: a.ReadSchedules, PauseSchedule: a.PauseSchedule,
+		ForkSession: a.ForkSession, ImportSession: a.ImportSession, FeedReplay: a.FeedReplay, AdvanceSessionClock: a.AdvanceSessionClock, CompareSessions: a.CompareSessions, ListPartitions: a.ListPartitions, ErasePartition: a.ErasePartition, EraseParticipant: a.EraseParticipant, ConsistencyCheck: a.CheckConsistency, HostBootstrap: a.HostBootstrap, PostToPartition: a.PostToPartition, GetPartition: a.GetPartition, ReadSchedules: a.ReadSchedules, PauseSchedule: a.PauseSchedule,
 		ListPrompts: a.ListPrompts, GetPrompt: a.GetPrompt, PutPrompt: a.PutPrompt, TagPrompt: a.TagPrompt, PromptUsage: a.PromptUsage,
 		PutPriceSheet: a.PutPriceSheet, GetPriceSheet: a.GetPriceSheet,
 		Providers: &httpapi.Providers{List: a.ListProviders, Get: a.GetProvider, Models: a.ListProviderModels,
@@ -1499,6 +1557,9 @@ func (c Config) dataDir() string {
 
 // Run serves HTTP on cfg.Listen and runs the node until ctx is done.
 func (a *App) Run(ctx context.Context) error {
+	if a.CredentialSources != nil {
+		a.CredentialSources.watchHangup(ctx) // SIGHUP re-reads the credential sources file
+	}
 	// the node owns its coding home: one another running node holds
 	// refuses the start, before anything is built or served
 	release, err := a.HoldCodingHome(ctx)
@@ -1576,11 +1637,18 @@ func (a *App) Run(ctx context.Context) error {
 	if a.tokenSrc != nil {
 		a.tokenSrc.Close() // a token fetch in flight stops
 	}
+	if a.CredentialSources != nil {
+		a.CredentialSources.Close() // so does a credential source's
+	}
 	var toolsErr error
 	if a.Engine != nil && a.Engine.Close != nil {
 		toolsErr = a.Engine.Close()
 	}
-	return errors.Join(runErr, toolsErr, a.Stores.Close(closing), a.Telemetry.Shutdown(closing))
+	var hostsErr error
+	if a.hostsClose != nil {
+		hostsErr = a.hostsClose()
+	}
+	return errors.Join(runErr, toolsErr, hostsErr, a.Stores.Close(closing), a.Telemetry.Shutdown(closing))
 }
 
 // releaseBudget is the node's Unparked hook: the engine's gateway releases

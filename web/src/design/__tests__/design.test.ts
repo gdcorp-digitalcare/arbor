@@ -1,4 +1,4 @@
-// The design system's teeth (loa-docs/UI-Mental-Model.md §3.3): cheap checks
+// The design system's teeth (the UI Mental Model §3.3): cheap checks
 // over src/design's sources, read as text at test time. A failure names the
 // file, the line and the reason. A component that needs a value the scale
 // lacks changes the scale (tokens.css or theme.css), never itself.

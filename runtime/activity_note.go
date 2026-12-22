@@ -72,7 +72,7 @@ func (t *turnRun) activityOf(ctx context.Context) (*domain.ActivityState, error)
 // tookReport records m when it is a child's report or child event handed to
 // a step: the child it is from (ApplyCommit's reports).
 func (t *turnRun) tookReport(m domain.Message) {
-	if (m.Kind == domain.KindChildReport || m.Kind == domain.KindChildEvent) && m.FromAgent != "" {
+	if (m.Kind == domain.KindChildReport || m.Kind == domain.KindChildEvent) && m.FromAgent != "" && !domain.IsChildHeld(m) {
 		t.reports[m.Seq] = m.FromAgent
 	}
 }

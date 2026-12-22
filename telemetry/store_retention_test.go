@@ -107,6 +107,20 @@ func checkIndexes(t testing.TB, s *Store) {
 	require.Equal(t, len(m.sessions), m.lru.Len())
 	require.Equal(t, nodeSpans, m.nodeSpans)
 	require.Equal(t, nodeLogs, m.nodeLogs)
+	nodeBytes := 0
+	for _, b := range m.all() {
+		bb := 0
+		for e := b.traces.Front(); e != nil; e = e.Next() {
+			for _, sp := range e.Value.(*traceEntry).spans {
+				bb += spanBytes(sp)
+			}
+		}
+		require.Equal(t, bb, b.bytes, "bucket %q bytes", b.id)
+		if !b.sessionless() {
+			nodeBytes += bb
+		}
+	}
+	require.Equal(t, nodeBytes, m.nodeBytes)
 	require.Equal(t, agents, m.agents, "the agent index is the held spans and records by agent and bucket")
 	_ = spans
 	_ = logs

@@ -33,6 +33,12 @@ var headerPlaceholderRE = regexp.MustCompile(`\{([a-z][a-z_]*)\}`)
 // written, and one if a substitution were scanned again.
 var nestedReferenceRE = regexp.MustCompile(`\$\{[A-Za-z0-9_]*(\{[a-z][a-z_]*\}[A-Za-z0-9_]*)+\}`)
 
+// badCredentialRef reports a "${credential:" that is not a whole, valid
+// ${credential:<name>} reference: its name may hold no placeholder.
+func badCredentialRef(value string) bool {
+	return strings.Count(value, "${credential:") != len(credentialRef.FindAllString(value, -1))
+}
+
 // headerPlaceholders are value's placeholders' names, in order; one
 // preceded by "$" is an environment reference's, not a placeholder.
 func headerPlaceholders(value string) []string {
@@ -65,6 +71,10 @@ func HeaderPlaceholderDetails(field string, headers map[string]string) []Detail 
 		v := headers[k]
 		if !strings.HasPrefix(v, SecretRefPrefix) && nestedReferenceRE.MatchString(v) {
 			ds = append(ds, FieldDetail(prefix+k, "placeholder", "a reference's name may not contain a placeholder: no app or partition chooses what a reference names"))
+			continue
+		}
+		if badCredentialRef(v) {
+			ds = append(ds, FieldDetail(prefix+k, "placeholder", "a credential reference is ${credential:<name>}, the name a lower-case letter then up to 31 of a-z, 0-9, '_' or '-': it takes no placeholder"))
 			continue
 		}
 		found := headerPlaceholders(v)
@@ -101,19 +111,41 @@ func HeaderPlaceholderDetails(field string, headers map[string]string) []Detail 
 // value is written (HeaderPlaceholderDetails). An app or a partition that
 // is not a valid one is substituted as "".
 func ResolveTemplate(value string, in SecretContext, resolve func(ref string) (string, error)) (string, error) {
+	parts, err := ResolveTemplateParts(value, in, resolve)
+	if err != nil {
+		return "", err
+	}
 	var b strings.Builder
-	for _, p := range SplitReferences(value) {
-		if !p.Ref {
-			b.WriteString(substitutePlaceholders(p.Text, in))
-			continue
-		}
-		v, err := resolve(p.Text)
-		if err != nil {
-			return "", err
-		}
-		b.WriteString(v)
+	for _, p := range parts {
+		b.WriteString(p.Text)
 	}
 	return b.String(), nil
+}
+
+// ResolveTemplateParts is ResolveTemplate's pieces: the literal text (its
+// placeholders substituted) and each resolved reference as literal text, in
+// order, and each "${credential:<name>}" left as a credential part: it is never
+// handed to resolve (the environment's resolver), and its token is filled
+// per request by the transport that sends the header
+// (docs/2026-12-20-design-credential-sources.md). A caller that has no source joins
+// the texts and sends the reference as written.
+func ResolveTemplateParts(value string, in SecretContext, resolve func(ref string) (string, error)) ([]TemplatePart, error) {
+	var out []TemplatePart
+	for _, p := range SplitReferences(value) {
+		switch {
+		case p.Credential != "":
+			out = append(out, p)
+		case !p.Ref:
+			out = append(out, TemplatePart{Text: substitutePlaceholders(p.Text, in)})
+		default:
+			v, err := resolve(p.Text)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, TemplatePart{Text: v})
+		}
+	}
+	return out, nil
 }
 
 func substitutePlaceholders(value string, in SecretContext) string {

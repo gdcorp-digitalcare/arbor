@@ -233,6 +233,16 @@ func (m *Module) patchOn(a module.ActorScope) bool {
 	return (cfg.API == "responses" || cfg.API == "chat") && gptFamily.MatchString(cfg.Model)
 }
 
+// hostedNote is what a tool's description adds on a node that may place a
+// workspace on a host (docs/2026-12-15-design-remote-workspaces.md §3): what
+// the host's daemon bounds or refuses that this node's own engines do not.
+var hostedNote = map[string]string{
+	engine.OpRead: " On a workspace on a host a binary file and an image are refused, not shown (look at one with a command through ws_shell: file, xxd, head -c).",
+	engine.OpWrite: " On a workspace on a host one call carries at most 64 KiB of text (a larger file is refused): make a large file in parts with ws_edit, " +
+		"or build it with a command through ws_shell.",
+	engine.OpPatch: " On a workspace on a host one patch carries at most 64 KiB of text.",
+}
+
 // tools are the agent's ws_ tools.
 func (m *Module) tools(a module.ActorScope) []module.Tool {
 	var out []module.Tool
@@ -252,6 +262,10 @@ func (m *Module) tools(a module.ActorScope) []module.Tool {
 	}
 	for _, s := range specs {
 		s := s
+		if len(m.d.Provisioners) > 0 {
+			// this node may place a workspace on a host: what differs there is said where the agent reads the tool
+			s.description += hostedNote[s.op]
+		}
 		props := map[string]any{"workspace": workspaceParam}
 		for k, v := range s.params {
 			props[k] = v
@@ -313,6 +327,14 @@ func (m *Module) callTool(ctx context.Context, a module.ActorScope, op string, c
 		return nil, err
 	}
 	if err := m.approval(ctx, call, ws, op, body); err != nil {
+		if _, held := domain.AsHold(err); held {
+			// a call held for a person's approval is in flight until it times out
+			if len(m.d.Provisioners) > 0 { // a node with none has no workspace on a host: nothing is read
+				if row, rerr := m.rowOf(ctx, ws.ID); rerr == nil {
+					m.busyFor(ctx, row, OpTimeout)
+				}
+			}
+		}
 		return nil, err
 	}
 	body[CallKey] = mustJSON(host.AskingCall{ID: call.CallID, Agent: call.Actor})

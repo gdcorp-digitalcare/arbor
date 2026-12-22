@@ -65,7 +65,7 @@ func TestAPushIsRefusedUnderNoSandboxWithACredential(t *testing.T) {
 	raw, err := json.Marshal(p)
 	require.NoError(t, err)
 	w.Policy = raw
-	require.NoError(t, f.store.Delete(ctx, "p.u3"))
+	dropRow(t, ctx, f.store, "p.u3")
 	_, _, err = f.store.Create(ctx, w)
 	require.NoError(t, err)
 
@@ -142,7 +142,7 @@ func TestAPushIsRefusedOnANodeThatAllowsNoSandboxWithACredential(t *testing.T) {
 	raw, err := json.Marshal(p)
 	require.NoError(t, err)
 	w.Policy = raw
-	require.NoError(t, f.store.Delete(ctx, "p.n4"))
+	dropRow(t, ctx, f.store, "p.n4")
 	_, _, err = f.store.Create(ctx, w)
 	require.NoError(t, err)
 
@@ -206,7 +206,7 @@ func TestACredentialedOpenAndPushAreRefusedOnANodeWithUnknownSandboxes(t *testin
 	raw, err := json.Marshal(p)
 	require.NoError(t, err)
 	w.Policy = raw
-	require.NoError(t, f2.store.Delete(ctx, "p.u2"))
+	dropRow(t, ctx, f2.store, "p.u2")
 	_, _, err = f2.store.Create(ctx, w)
 	require.NoError(t, err)
 	push := f2.call(t, "p.u2", "push", nil)

@@ -19,7 +19,8 @@ import (
 // SQLite (2026-11-20). For every path a test opens (fileReaders, written out
 // or held in a variable of the file), outside its own package's directory, one
 // of these holds:
-//   - the tree runs everything (affected's wholePrefixes);
+//   - the tree runs everything (affected's wholePrefixes, less what its
+//     notWhole exempts);
 //   - affected's readers list the test's package for the tree;
 //   - the package is always selected (affected's always);
 //   - the package imports the package of the directory it reads (the import
@@ -28,7 +29,7 @@ import (
 //
 // The lists are read from scripts/affected/main.go, so they cannot drift.
 func TestEveryPathATestReadsIsSelected(t *testing.T) {
-	whole, readers, always := affectedLists(t)
+	whole, notWhole, readers, always := affectedLists(t)
 	_, files := parseModule(t)
 	consts := packageConsts(files)
 	imports := map[string]map[string]bool{} // a package's directory -> the module directories it imports
@@ -101,9 +102,11 @@ func TestEveryPathATestReadsIsSelected(t *testing.T) {
 			if strings.Contains("/"+rel+"/", "/node_modules/") {
 				return true
 			}
-			for _, w := range whole {
-				if strings.HasSuffix(w, "/") && strings.HasPrefix(rel+"/", w) || rel == w {
-					return true
+			if !exempt(rel, notWhole) {
+				for _, w := range whole {
+					if strings.HasSuffix(w, "/") && strings.HasPrefix(rel+"/", w) || rel == w {
+						return true
+					}
 				}
 			}
 			for prefix, rs := range readers {
@@ -135,9 +138,24 @@ func TestEveryPathATestReadsIsSelected(t *testing.T) {
 	}
 }
 
-// affectedLists reads wholePrefixes, readers and always from
+// exempt says whether rel matches one of affected's notWhole patterns, as its
+// matchesAny does: a "*" stands for any run of characters, slashes included.
+func exempt(rel string, patterns []string) bool {
+	for _, p := range patterns {
+		if pre, suf, ok := strings.Cut(p, "*"); ok {
+			if len(rel) >= len(pre)+len(suf) && strings.HasPrefix(rel, pre) && strings.HasSuffix(rel, suf) {
+				return true
+			}
+		} else if rel == p {
+			return true
+		}
+	}
+	return false
+}
+
+// affectedLists reads wholePrefixes, notWhole, readers and always from
 // scripts/affected/main.go.
-func affectedLists(t *testing.T) (whole []string, readers map[string][]string, always map[string]bool) {
+func affectedLists(t *testing.T) (whole, notWhole []string, readers map[string][]string, always map[string]bool) {
 	t.Helper()
 	f, err := parser.ParseFile(token.NewFileSet(), filepath.Join("..", "..", "scripts", "affected", "main.go"), nil, 0)
 	if err != nil {
@@ -170,6 +188,8 @@ func affectedLists(t *testing.T) (whole []string, readers map[string][]string, a
 			switch vs.Names[0].Name {
 			case "wholePrefixes":
 				whole = strs(vs.Values[0])
+			case "notWhole":
+				notWhole = strs(vs.Values[0])
 			case "readers", "always":
 				for _, el := range cl.Elts {
 					kv := el.(*ast.KeyValueExpr)
@@ -186,5 +206,5 @@ func affectedLists(t *testing.T) (whole []string, readers map[string][]string, a
 	if len(whole) == 0 || len(readers) == 0 || len(always) == 0 {
 		t.Fatalf("scripts/affected/main.go: wholePrefixes, readers or always not found (got %d, %d, %d)", len(whole), len(readers), len(always))
 	}
-	return whole, readers, always
+	return whole, notWhole, readers, always
 }

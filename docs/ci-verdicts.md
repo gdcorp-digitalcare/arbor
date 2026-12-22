@@ -62,6 +62,7 @@ app (id 15368), so a commit status of the same name posted by anything else does
 |---|---|---|
 | arbor `.github/workflows/ci.yml`, job `go` | the required check `go` | It always runs and tests `go-suite` or `documents` with `= success`, so a cancelled or skipped suite is red; when `changes` fails its outputs are empty and every suite runs (the jobs use `!cancelled()`, not `success()`). |
 | arbor `ci.yml`, step `has a green run tested this tree` | `go` on a push to main | It needs the exact git tree hash and a pull request run `completed success`. Such a run can skip `go-suite` only on the documents-only path, which is the answer main's own run would give; every error in the step leaves `tested_by` empty and the suite whole. |
+| arbor `ci.yml`, step `no package near its timeout` of job `integration`, `scripts/package-times.sh` | main's full run, a release's gate, a dispatch | Reads the log the test step writes (`tee`, under `pipefail`, so the step's status is `go test`'s) and prints the ten slowest packages on every run, fails when any package took 90% of the per-package timeout or more, and warns (`::warning`, job green) at 70% (conductor, 2026-12-14). The timeout is one number, `INTEGRATION_TIMEOUT_MINUTES` at the workflow's top, which the test step passes to `go test` and the guard reads. A log with no package time fails the guard, and it runs after a failed test step too (it names the slow packages beside the failed one) but then never fails for want of a time; the steps after it run only when both passed. Owner `devops`. |
 | arbor `ci.yml`, step `plan survey, whole grid` of job `integration` | main's full run, a release's gate, a dispatch | Since 2026-11-19 integration never runs on a pull request (`docs/scheduled-work.md`), so neither does this step: it runs in main's full run and in a dispatched one (by hand, or by `release.yml` for a tag), when `store/postgres/` or `store/plantest/` (the helpers the survey shares with the plan tests) changed since main's last green full run or that is unknown (`changes`, output `survey`), only after the step before it passed. It runs the survey's whole grid and the probe of a commit's reads of the messages it names at its full size: 262 s and 1,042 s on an m8g.2xlarge (pull request 227's run), 1,305 s for the step. `scripts/plan-survey.sh` exits with `go test`'s code and fails when the test's own PASS line is absent, since `go test -run` of a renamed or skipped test exits 0. A failure is a changed plan (the test asserts a checked-in list of cells); owner `backend`. |
 | arbor `ci.yml`, job `plan survey, the ledger's page` (`plan-ledger`) | main's full run, a dispatch (not `only=integration`) | `scripts/plan-survey.sh 60m ledger`: `TestAnActorLedgerPageIsReadFirstOnEveryStatisticsState` (K-76) at 10,000 and 30,000 rows on every state of the statistics (its 1,000-row cells run in `integration`'s ordinary step), always on the hyperv host's heavy lane, whatever `CI_HEAVY_RUNNERS` says (an AWS instance lives under the hour, and the test ran past 50 minutes on one); 700 s on the M5 Pro, 1,934 s on hyperv-i9-3. The script fails when the test's own PASS line is absent. Part of the scheduled verdict. A failure is an actor ledger's page that reads the ledger; owner `backend`. |
 | arbor `stress.yml`, job `plan survey` | the nightly | `scripts/plan-survey.sh 100m all`: the same two tests, the survey's whole grid and the probe's full size, and the ledger's page above, after `stress` whatever its verdict, on one runner, through the same script, and only when its inputs have no green run recorded (`docs/scheduled-work.md`). A failure is a changed plan; owner `backend`. |
@@ -176,6 +177,27 @@ selection (`scripts/affected`, `docs/scheduled-work.md`) already skips the packa
 test time. Declined (tsar, 2026-11-17): 3% is not worth a cache, the pruning of its twice-daily keys, and an argument
 about staleness. Measure again only if a leg's compile becomes a large share of it, or the scheduled run's cache
 grows much fresher than twelve hours.
+
+## A package's time against its timeout (2026-11-14, thresholds 2026-12-14)
+
+The integration job's timeout is per package, 1,200 s (`INTEGRATION_TIMEOUT_MINUTES`), so a package that creeps is
+seen only when a slow runner kills it: `store/postgres` ran 853 to 877 s and crossed 1,200 s on a c6g (pull request
+202). The step `no package near its timeout` prints the ten slowest packages on every run, warns at 840 s (70%) and
+fails the job at 1,080 s (90%) (conductor, 2026-12-14; 50% and 60% when it was first written); the cure is a
+cheaper or a split package, never a longer timeout. It reads the test step's output only, so the plan survey's own
+`store/postgres` time later in the same job (1,507 s under its 60 m limit in run 49226568423) is not counted.
+
+The thresholds read against main's last three green integration runs, the test step alone (the pool's types since
+the Graviton2 types left it; the c7g and the m7g are the slowest of them on this suite):
+
+| Run | Type | `store/postgres` | `store/postgres/plans` | root | Guard |
+|---|---|---|---|---|---|
+| 49226568423 (2026-12-14 06:23Z) | m7g.2xlarge | 883 s, 73% | 591 s, 49% | 490 s, 40% | warns |
+| 49146463064 (2026-12-13 18:23Z) | c7g.2xlarge | 881 s, 73% | 588 s, 48% | 487 s, 40% | warns |
+| 49076353224 (2026-12-13 06:23Z) | m8g.2xlarge | 683 s, 56% | 472 s, 39% | 406 s, 33% | passes |
+
+So on the slowest types `store/postgres` already sits in the warning band, 200 s under the failure: the warning is
+the signal to make it cheaper or split it before it reaches 1,080 s.
 
 ## A test that skipped on every run: the SDK's declarations (found 2026-11-14)
 

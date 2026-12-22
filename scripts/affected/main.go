@@ -37,12 +37,38 @@ import (
 	"strings"
 )
 
-// wholePrefixes: a change to any of these runs everything.
+// wholePrefixes: a change to any of these runs everything, except what
+// notWhole names.
 var wholePrefixes = []string{
-	"go.mod", "go.sum", "Makefile", ".github/", "scripts/",
+	"go.mod", "go.sum", "Makefile", "scripts/",
+	// of .github/, only what a job that runs Go tests uses: ci.yml and the
+	// actions it calls (TestTheWholeActionsAreTheOnesCIUses pins the list to
+	// ci.yml's own uses); any other workflow or action selects nothing but the
+	// packages always selected, for no Go test of a pull request runs under it
+	".github/workflows/ci.yml",
+	".github/actions/heavy-lane/", ".github/actions/loa-modules/", ".github/actions/must-sandbox/",
+	".github/actions/must-tools/", ".github/actions/pool/",
 	"arbortest/", "script/build/buildtest/", "store/integtest/", // the test helpers nearly every suite imports
-	"sdk/",      // embedded by the root package, copied by buildtest, read by tests
-	"examples/", // the fixture apps arbortest and the suites build
+	"sdk/", // embedded by the root package, copied by buildtest, read by tests
+	// the fixture apps arbortest and the suites build; a README.md and the
+	// prompts/*.md beside an app travel with its bundle (usecase's
+	// collect_bundle_sources), which the root package and tests/scenarios
+	// publish, so a document there is not exempt either
+	"examples/",
+}
+
+// notWhole: paths under a whole prefix that select through the import graph
+// and the readers instead (devops, conductor's word, 2026-12-18: 37 of 2026-12-17's
+// 64 whole runs were these). A "*" stands for any run of characters, slashes
+// included. Each says what reads it.
+var notWhole = []string{
+	// a test file of a shared helper is compiled into that helper's own test
+	// alone, never into an importer's build (a non-test file there still runs
+	// everything)
+	"arbortest/*_test.go", "script/build/buildtest/*_test.go", "store/integtest/*_test.go",
+	// builds the Workspace host image; no Go test reads or runs it, and
+	// module/coding's Docker test runs the image it makes (readers below)
+	"scripts/workspace-image.sh",
 }
 
 // readers: tests that read these trees by path (directories relative to the
@@ -58,6 +84,14 @@ var readers = map[string][]string{
 	"web/":      {"ui", "tests/shipped", "script/tsgen"},
 	"client/":   {"."}, // client_e2e_test.go builds and runs the package
 	"testdata/": {"."}, // the root package's served bodies (web_fixtures_test.go)
+	// the host image's build script (notWhole): the Docker test runs what it makes
+	"scripts/workspace-image.sh": {"module/coding"},
+	// a workflow or action no Go job uses (the rest of .github/ is whole):
+	// scripts/workflows' tests read the workflows (stress.yml's plan, the
+	// release and branch-stress workflows, every file's permissions), and
+	// internal/boundaries, always selected, reads every file
+	".github/workflows/": {"scripts/workflows"},
+	".github/":           {"internal/boundaries"},
 }
 
 // always: the packages selected for any change, each reading files of any
@@ -208,9 +242,11 @@ type selection struct {
 
 // place records what one changed file reaches, or says why it runs everything.
 func (s *selection) place(f string) string {
-	for _, w := range wholePrefixes {
-		if f == w || strings.HasPrefix(f, w) {
-			return f
+	if !matchesAny(f, notWhole) {
+		for _, w := range wholePrefixes {
+			if f == w || strings.HasPrefix(f, w) {
+				return f
+			}
 		}
 	}
 	if !strings.Contains(f, "/") && strings.HasSuffix(f, ".md") { // README.md, CLAUDE.md, LICENSE.md
@@ -280,6 +316,21 @@ func (s *selection) place(f string) string {
 		}
 		dir = path.Dir(dir)
 	}
+}
+
+// matchesAny says whether f matches one of the patterns: a "*" in a pattern
+// stands for any run of characters, slashes included.
+func matchesAny(f string, patterns []string) bool {
+	for _, p := range patterns {
+		if pre, suf, ok := strings.Cut(p, "*"); ok {
+			if len(f) >= len(pre)+len(suf) && strings.HasPrefix(f, pre) && strings.HasSuffix(f, suf) {
+				return true
+			}
+		} else if f == p {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *selection) reader(dir, f string) {

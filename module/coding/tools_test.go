@@ -211,7 +211,7 @@ func TestPushNeedsApproval(t *testing.T) {
 
 func TestContextNamesTheRepositories(t *testing.T) {
 	f := newGitFixture(t)
-	f.set.s.Workspace = &coding.LocalWorkspace{Local: "/x"}
+	f.set.s.Workspace = &coding.WorkspaceSection{Local: "/x"}
 	text, err := f.m.For(agentScope(), nil).Context(context.Background())
 	require.NoError(t, err)
 	assert.Contains(t, text, "Repositories: app.")
