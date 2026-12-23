@@ -16,6 +16,7 @@ import (
 // from it before any refusal.
 var messageByIDScenarios = map[string]func(*testing.T, InboxStore){
 	"MessageByIDTwoRowsUnderOneIDIsTheFirst": testMessageByIDTwoRowsUnderOneIDIsTheFirst,
+	"AMessageWithNoIDIsRefused":              testAMessageWithNoIDIsRefused,
 	"MessageByIDFound":                       testMessageByIDFound,
 	"MessageByIDNotFound":                    testMessageByIDNotFound,
 	"MessageByIDAfterConsumed":               testMessageByIDAfterConsumed,
@@ -23,6 +24,36 @@ var messageByIDScenarios = map[string]func(*testing.T, InboxStore){
 	"MessageByIDInAFork":                     testMessageByIDInAFork,
 	"MessageByIDRefusesADoneCtx":             testMessageByIDDoneContext,
 	"MessageByIDKeepsItsFields":              testMessageByIDFields,
+}
+
+// testAMessageWithNoIDIsRefused: the id is the idempotence key, so an
+// insert with none is req.invalid (field id) on every store and writes
+// nothing (731b: memory stored two rows, SQLite and Postgres one).
+func testAMessageWithNoIDIsRefused(t *testing.T, s InboxStore) {
+	ctx := context.Background()
+	f := createForest(t, s, s1ID)
+	one := bootAgent(t, s, f.one, T0())
+	before, err := s.PeekDue(ctx, one.ID, T0())
+	require.NoError(t, err)
+	for i := 0; i < 2; i++ {
+		m := userMsg(f, one, "no id", T0())
+		m.ID = ""
+		seq, stored, err := s.InsertMessage(ctx, m, T0())
+		require.Error(t, err)
+		assert.True(t, domain.HasCode(err, domain.CodeInvalidParams), "%v", err)
+		de := domain.As(err)
+		require.NotNil(t, de)
+		require.NotEmpty(t, de.Details)
+		assert.Equal(t, "id", de.Details[0].Field)
+		assert.Zero(t, seq)
+		assert.False(t, stored)
+	}
+	after, err := s.PeekDue(ctx, one.ID, T0())
+	require.NoError(t, err)
+	assert.Len(t, after, len(before), "nothing was written")
+	_, found, err := s.MessageByID(ctx, s1ID, "")
+	require.NoError(t, err)
+	assert.False(t, found)
 }
 
 func testMessageByIDFound(t *testing.T, s InboxStore) {

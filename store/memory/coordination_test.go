@@ -53,6 +53,13 @@ func TestLedgerBlobs(t *testing.T) {
 	coordtest.LedgerBlobs(t, s, s.BlobCount)
 }
 
+// An outbox row sent with no body keeps no ledger blob (coordtest
+// OutboxNoBodyBlobs).
+func TestAnOutboxRowWithNoBodyKeepsNoBlob(t *testing.T) {
+	s := memory.NewCoordinationStore()
+	coordtest.OutboxNoBodyBlobs(t, s, s.BlobCount)
+}
+
 // A store that is down answers every call unavailable, as a SQLite store
 // whose database is closed and a Postgres store whose pool is closed do.
 func TestCoordinationStore_Down(t *testing.T) {

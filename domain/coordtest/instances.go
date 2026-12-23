@@ -43,6 +43,33 @@ func instanceEvents(t *testing.T, s domain.Ledger, sessionID string) []domain.In
 	return out
 }
 
+// testAnInstanceIsARootWhateverParentItNames: the row an ensure creates is a
+// root (no parent, path "/<id>") on every store, whatever parent id and path
+// the caller's row carries (731a: Postgres stored the parent it was passed).
+func testAnInstanceIsARootWhateverParentItNames(t *testing.T, s ActorsStore) {
+	ctx := context.Background()
+	f := createForest(t, s, id("ses"))
+	inst := instance(f, "assist", "p2")
+	inst.Agent.ParentID = f.one.ID
+	inst.Agent.Path = "/" + f.one.ID + "/" + inst.Agent.ID
+	a, created, err := s.EnsureRootInstance(ctx, inst, T0().Add(time.Minute))
+	require.NoError(t, err)
+	require.True(t, created)
+	assert.Equal(t, "", a.ParentID, "the answer is a root")
+	assert.Equal(t, "/"+a.ID, a.Path)
+	got, err := s.GetAgent(ctx, a.ID)
+	require.NoError(t, err)
+	assert.Equal(t, "", got.ParentID, "the stored row is a root")
+	assert.Equal(t, "/"+a.ID, got.Path)
+	all, err := s.ListAgents(ctx, f.session.ID)
+	require.NoError(t, err)
+	for _, x := range all {
+		if x.ID == a.ID {
+			assert.Equal(t, "", x.ParentID, "and a listing reads a root")
+		}
+	}
+}
+
 func testInstancesFindOrCreate(t *testing.T, s ActorsStore) {
 	ctx := context.Background()
 	f := createForest(t, s, id("ses"))
