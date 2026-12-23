@@ -98,7 +98,7 @@ func (to *stateCase) activityFrom(after int64, state string) SessionActivityView
 func (to *stateCase) ledgerFrom(t testing.TB, after int64, state string) SessionLedgerView {
 	t.Helper()
 	u := SessionViews{Grades: gradesOf(to.grades)}
-	v, err := u.ledgerForward(context.Background(), to.r, to.rows, to.book, after, state, 1000)
+	v, err := u.ledgerForward(context.Background(), to.r, to.rows, to.book, after, state, 1000, 0)
 	require.NoError(t, err)
 	return v
 }

@@ -137,6 +137,7 @@ func BenchmarkTheViewsHeadMoving(b *testing.B) {
 							}
 						}
 						u := node.views(books)
+						u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 						ctx := context.Background()
 						c := booksOps(in.s)
 						read := func(after *int64) error {

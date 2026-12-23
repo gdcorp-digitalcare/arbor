@@ -974,6 +974,7 @@ func (s *CoordinationStore) outsideSince(sessionID string, afterPos int64, limit
 		out = append(out, domain.OutsideEntry{Pos: ev.Pos, Entry: domain.OutsideFact, Kind: ev.Kind,
 			Payload: append(json.RawMessage(nil), ev.Payload...), At: ev.At})
 	}
+	// by position alone: every kind's position is the one nextPos's, so none ties
 	sort.Slice(out, func(i, j int) bool { return out[i].Pos < out[j].Pos })
 	if limit > 0 && len(out) > limit {
 		out = out[:limit]

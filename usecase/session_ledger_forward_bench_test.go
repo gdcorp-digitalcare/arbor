@@ -48,6 +48,7 @@ func BenchmarkAForwardReadOfTheLedger(b *testing.B) {
 				books := NewActivityBooks(0)
 				books.Floor = BookFloor{} // the assembly's own cost, no floor
 				u := node.views(books)
+				u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 				ctx := context.Background()
 				first, err := u.Ledger(ctx, booksOps(s), LedgerViewQuery{})
 				if err != nil {

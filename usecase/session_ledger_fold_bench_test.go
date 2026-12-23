@@ -40,6 +40,7 @@ func BenchmarkTheLedgerRows(b *testing.B) {
 			books := NewActivityBooks(0)
 			books.Floor = BookFloor{}
 			u := node.views(books)
+			u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 			ctx := context.Background()
 			c := booksOps(in.s)
 			if _, err := u.Ledger(ctx, c, LedgerViewQuery{}); err != nil {
@@ -169,6 +170,7 @@ func TestAKeptBookFoldsOnlyTheNewRows(t *testing.T) {
 	ended()
 	books := NewActivityBooks(0)
 	u := node.views(books)
+	u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 	ctx := context.Background()
 	if _, err := u.Ledger(ctx, booksOps(s), LedgerViewQuery{}); err != nil {
 		t.Fatal(err)
