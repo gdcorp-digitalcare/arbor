@@ -1,5 +1,7 @@
 # Flake log
 
+**Pull request and run numbers before 2026-12-23** (the swap to a fresh-history repository): the documents cite them as the old repository numbered them, and that repository is now `loaapp/arbor-archive`. "Pull request 961" and "run 50434998488" mean `arbor-archive`'s; this repository numbers its own from 1.
+
 Every intermittent failure on a pull request or on `main`, with the sequence that produced it, its cause and its
 fix, so the pattern stays visible. A flake on a loaded runner that passes locally under `-race` is a test that
 depends on an order or on time: the fix is the test (or the product, when the order is one a user can hit), never a
