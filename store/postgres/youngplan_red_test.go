@@ -240,6 +240,12 @@ package postgres_test
 // #b83162, in analyzed young: the same statement, the same plan (the held
 // connection's young plan walks turn_step_pos_idx), the same verdict (red held),
 // integration run 50812429039 against 50805429938. No cell moved either way.
+// On 2026-12-22 (731(c), an outbox row with no body reads as none on every store)
+// ledger_since_rows no longer coalesces an outbox row's payload to '{}', so its text
+// and its key moved, #b5e8fc to #f04da8, in analyzed young: the same statement
+// otherwise, the same plan (the held connection's young plan walks message_pkey:
+// Index Scan, cost 0.14..8.44, rows 3), the same verdict (red held), integration
+// run 51004907513 against 50985744037. No cell moved either way.
 // The two met on the store branch (the merge of 871 into the session step):
 // fork_session's step copy carries both the note re-key and the session
 // step, under a key of its own, green as the session step's seek makes it.
@@ -270,7 +276,7 @@ var youngPlanRed = map[string]string{
 	"analyzed young | _stream_backlog_undelivered | WITH page AS MATERIALIZED ( SELECT u.n, u.bid, u.sid, u.tstream, u.rpos, u.rkind, u.rpaylo #f2959a":                    "red: held; " + redByCost,
 	"analyzed young | commit_step | SELECT coalesce(array_agg(x ORDER BY (x ->> 'o')::bigint), '{}') FROM (SELECT x FROM jsonb #023946":                                    "green; " + redByCost + "; " + perPushMark + ": red: held",
 	"analyzed young | fork_session | SELECT x.id FROM binding x WHERE x.id IN (SELECT value FROM jsonb_each_text(v_bids)) LIMIT #bcf287":                                   "red: fresh, analyzed grown; " + redByCost,
-	"analyzed young | ledger_since_rows | SELECT v.pos, v.entry, v.kind, v.from_agent, v.to_agent, v.seq, CASE WHEN v.entry = 'outbo #b5e8fc":                              "red: held; " + redByCost,
+	"analyzed young | ledger_since_rows | SELECT v.pos, v.entry, v.kind, v.from_agent, v.to_agent, v.seq, CASE WHEN v.entry = 'outbo #f04da8":                              "red: held; " + redByCost,
 	"analyzed young | ledger_since_steps | SELECT t.agent_id, t.epoch, t.step, t.entries, t.processed, t.final, t.committed_at, t.met #b83162":                             "red: held; " + redByCost,
 	"analyzed young | sweep | SELECT 1 FROM session s WHERE s.id IN (SELECT x.session_id FROM agent x WHERE x.status IN  #1d1ff4":                                          "red: held, fresh, analyzed grown; " + redNoIndex + "; " + perPushMark + ": red: held, fresh, analyzed grown",
 	"analyzed young | sweep | SELECT x.id, CASE WHEN x.max_lifetime_at <= p_now THEN 'max_lifetime' ELSE 'idle' END FROM #9904f0":                                          "red: held, fresh, analyzed grown; " + redNoIndex + "; " + perPushMark + ": red: held, fresh, analyzed grown",

@@ -26,6 +26,28 @@ type Outcome struct {
 	Successor *SuccessorSpec `json:"successor,omitempty"`
 }
 
+// Clone is a copy that shares nothing with o: its artifacts and its
+// successor's params and labels are its own. nil for nil.
+func (o *Outcome) Clone() *Outcome {
+	if o == nil {
+		return nil
+	}
+	c := *o
+	c.Artifacts = append([]string(nil), o.Artifacts...)
+	if o.Successor != nil {
+		sc := *o.Successor
+		sc.Params = append(json.RawMessage(nil), o.Successor.Params...)
+		if o.Successor.Labels != nil {
+			sc.Labels = make(map[string]string, len(o.Successor.Labels))
+			for k, v := range o.Successor.Labels {
+				sc.Labels[k] = v
+			}
+		}
+		c.Successor = &sc
+	}
+	return &c
+}
+
 const (
 	OutcomeSucceeded = "succeeded"
 	OutcomeFailed    = "failed"

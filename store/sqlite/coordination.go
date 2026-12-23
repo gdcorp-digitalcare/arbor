@@ -739,6 +739,9 @@ func (s *Store) SetCaps(ctx context.Context, sessionID, agentID string, caps []d
 // ---- messages -------------------------------------------------------------
 
 func (s *Store) InsertMessage(ctx context.Context, m domain.Message, now time.Time) (int64, bool, error) {
+	if err := domain.CheckMessageID(m); err != nil {
+		return 0, false, err
+	}
 	var stored bool
 	var seq int64
 	err := s.run(ctx, "InsertMessage", func(t *tx) error {
@@ -1159,6 +1162,11 @@ func (s *Store) CommitStep(ctx context.Context, c domain.StepCommit, now time.Ti
 		}
 		if a.Epoch != c.Epoch {
 			return domain.Conflict(domain.CodeStaleEpoch, fmt.Sprintf("epoch %d is stale; current is %d", c.Epoch, a.Epoch))
+		}
+		// no claim behind the commit: epoch 0, or a released claim (the lease
+		// holder is empty); a lapsed lease that names its holder is the runtime's
+		if a.LeaseHolder == "" {
+			return domain.Conflict(domain.CodeStaleEpoch, fmt.Sprintf("epoch %d has no claim behind it", c.Epoch))
 		}
 		prev, err := t.steps(a.ID, c.Epoch)
 		if err != nil {
@@ -1599,10 +1607,18 @@ func (s *Store) CommitStep(ctx context.Context, c domain.StepCommit, now time.Ti
 		if err := t.saveAgent(a); err != nil {
 			return err
 		}
+		var closed []string // the actors this commit closes by a terminate (domain.NoteClosed)
+		seenTarget := map[string]bool{}
 		for _, to := range terminated {
-			if err := t.terminateBy(to, now); err != nil {
+			if seenTarget[to.ID] {
+				continue // a second terminate to the same actor closes nothing more (memory's and Postgres's walk skip it: it is closing already)
+			}
+			seenTarget[to.ID] = true
+			ids, err := t.terminateBy(to, now)
+			if err != nil {
 				return err
 			}
+			closed = append(closed, ids...)
 		}
 		// A closing agent's spawns are born closing: the terminate closing
 		// it reaches them too (a turn the terminate overtook may still spawn).
@@ -1616,6 +1632,7 @@ func (s *Store) CommitStep(ctx context.Context, c domain.StepCommit, now time.Ti
 					if err := t.transition(child, domain.AgentClosing, now, domain.EndReasonTerminated); err != nil {
 						return err
 					}
+					closed = append(closed, child.ID)
 				}
 			}
 		}
@@ -1661,9 +1678,18 @@ func (s *Store) CommitStep(ctx context.Context, c domain.StepCommit, now time.Ti
 				// an actor's own close ends its live descendants in the
 				// same commit, after its own transition, as a terminate
 				// does (the walk reads the children by their parent)
-				if err := t.endSubtree(cur, now); err != nil {
+				ids, err := t.endSubtree(cur, now)
+				if err != nil {
 					return err
 				}
+				closed = append(closed, ids...)
+			}
+		}
+		if len(closed) > 0 {
+			// the step says what it closed, last among its notes
+			if _, err := t.Exec(`UPDATE turn_step SET notes = ? WHERE (agent_id, epoch, step) = (?, ?, ?)`,
+				notesText(domain.WithClosed(c.Out.Notes, closed)), a.ID, c.Epoch, c.Step); err != nil {
+				return err
 			}
 		}
 		// the binder over everything the commit wrote; then the bindings,
@@ -1962,10 +1988,10 @@ func (s *Store) TerminateSubtree(ctx context.Context, rootID string, now time.Ti
 // message is its terminate, so it gets none of its own; its live
 // descendants close as TerminateSubtree closes them, by the kernel, with
 // rows of the store's own.
-func (t *tx) terminateBy(to *domain.Agent, now time.Time) error {
+func (t *tx) terminateBy(to *domain.Agent, now time.Time) (closed []string, err error) {
 	agents, err := t.subtree(to)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, x := range agents {
 		switch {
@@ -1973,36 +1999,39 @@ func (t *tx) terminateBy(to *domain.Agent, now time.Time) error {
 		case x.ID == to.ID:
 			x.Status = domain.AgentClosing
 			if err := t.saveAgent(x); err != nil {
-				return err
+				return closed, err
 			}
 			t.notifyWork(domain.WorkNotice{AgentID: x.ID, SessionID: x.SessionID, NodeHint: x.LeaseHolder})
+			closed = append(closed, x.ID)
 		default:
 			if err := t.transition(x, domain.AgentClosing, now, domain.EndReasonTerminated); err != nil {
-				return err
+				return closed, err
 			}
+			closed = append(closed, x.ID)
 		}
 	}
-	return nil
+	return closed, nil
 }
 
 // endSubtree ends the live descendants of a, which this commit moved to
 // closing: each moves to closing with the kernel's terminate, parents
 // first, level by level, oldest first, as terminateBy closes the
 // descendants of a child a commit terminated. An actor with no child reads
-// one index probe and writes nothing.
-func (t *tx) endSubtree(a *domain.Agent, now time.Time) error {
+// one index probe and writes nothing. It returns the ids it closed.
+func (t *tx) endSubtree(a *domain.Agent, now time.Time) (closed []string, err error) {
 	agents, err := t.subtree(a)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, x := range agents {
 		if x.ID != a.ID && x.Status.Live() {
 			if err := t.transition(x, domain.AgentClosing, now, domain.EndReasonTerminated); err != nil {
-				return err
+				return closed, err
 			}
+			closed = append(closed, x.ID)
 		}
 	}
-	return nil
+	return closed, nil
 }
 
 func (t *tx) terminateSubtree(root *domain.Agent, now time.Time, reason string) (int, error) {

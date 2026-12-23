@@ -7,7 +7,7 @@ import (
 )
 
 // pinnedVersion is the generator the table below was made by.
-const pinnedVersion = 14
+const pinnedVersion = 15
 
 // pinned is what a few seeds produce under generator pinnedVersion. To
 // regenerate it (after bumping GeneratorVersion, and setting pinnedVersion
@@ -16,8 +16,8 @@ const pinnedVersion = 14
 //	ARBOR_STRESS_PIN=print go test -run TestTheGeneratorIsPinned -v ./domain/coordtest/stress/
 var pinned = []Fingerprint{
 	{Seed: 1, Ops: 150, Sequential: "227d5bd387a8fcbf", Concurrent: map[string]string{"archiver": "b691fa08ce9f3494", "client0": "a1eae5308bb2a28f", "client1": "8ac4c712d8fe9d2a", "client2": "f6775bf57eb64730", "module-host": "46670b772baaf13a", "node-a": "2c5b765f83803161", "node-b": "8ffed3c62e301e4f", "racer": "8ae5558be42b19a9"}},
-	{Seed: 2, Ops: 150, Sequential: "330c07e377ca89f5", Concurrent: map[string]string{"archiver": "92b28ae09dcd035d", "client0": "901369f7efdbc396", "client1": "364dc9a561ba979b", "client2": "7e2fa38996f0f253", "module-host": "d949b352c62ff501", "node-a": "9d96d8303f0830ec", "node-b": "ec2cc5a08667438c", "racer": "4f2fc6ed478989d6"}},
-	{Seed: 7, Ops: 60, Sequential: "14435efadfbd332e", Concurrent: map[string]string{"archiver": "9a7bc55c4617d01c", "client0": "8dec7c1e469826f1", "client1": "91bb5f825320c596", "client2": "114f7453f3edb184", "module-host": "c7bde9e1c27c4239", "node-a": "78bb56943730db67", "node-b": "962ea79ffd1cb108", "racer": "54a85805bda50f50"}},
+	{Seed: 2, Ops: 150, Sequential: "330c07e377ca89f5", Concurrent: map[string]string{"archiver": "990b1d4c7a8307e2", "client0": "96751b8c8fe68f9c", "client1": "9e1ba9fe8a3385fa", "client2": "9dd53132bebae076", "module-host": "52910998d27c88bc", "node-a": "455b51afa199fe48", "node-b": "6da220b786f13b7d", "racer": "706053e25b94884d"}},
+	{Seed: 7, Ops: 60, Sequential: "14435efadfbd332e", Concurrent: map[string]string{"archiver": "6b50017670e68bcd", "client0": "aff2ba4e046cd27c", "client1": "fdff56cb76c7a751", "client2": "7617872598ed7e45", "module-host": "d4dbb456d5126ab2", "node-a": "5c8d66245e36e35c", "node-b": "71a8cbf545a590aa", "racer": "6be049e001a795b0"}},
 }
 
 // pinnedSeeds are the seeds and operations the table holds.
