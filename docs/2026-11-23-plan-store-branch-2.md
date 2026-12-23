@@ -153,3 +153,5 @@ since pull request 650) carries over whole, with three changes.
 **What does not carry over:** `store-fixes`' own item gates (the keyed post's re-measure, K-69's flat probe, K-32's
 probe) and its merge note's specifics (`MessageByID`, CLAUDE.md's method count). This branch's merge note says instead
 which databases its one schema change deletes.
+
+**Changed 2026-12-23 (the owner: "lets go with your recommendation").** The count is seven green nightlies, not fourteen, counted from the merge of the final store batch (target 2026-12-27; the milestone about 2027-01-03). `docs/roadmap.md`, criterion 3, holds the ruling and the list of what waits until after the milestone; the checklist above is as it was written.

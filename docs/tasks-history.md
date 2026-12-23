@@ -3005,3 +3005,109 @@ this machine.
   name, at the fork (bytes, the cost the read-through avoided); or a purge refuses or warns while live forks read
   through the origin. The coding mirror row below depends on the choice, since a fork's workspace branch is the
   same question for git.
+
+## Closed by the forward merge of 2026-12-23 (the stores' differences, K-11, the keyed retries, the A2A hold)
+
+- (closed 2026-12-23 by the forward merge of `store-fixes` into `main`: arbor-archive#1023, carried by the forward 1032: the terminating step writes the `arbor.closed` note, the actors it closed, on the three stores (`docs/console-handoff/2026-12-22-arbor-closed-note.md`); the note's unbounded id list is the P3 row "Cap the `arbor.closed` note's id list") (triaged 2026-11-16 (tsar): down to P3) **K-11.** **P3 gap (found fixing the terminate to a closing child, 2026-11-13; its reader is the Activity view).** **The step
+  that terminates does not say what it closed.** A commit whose terminate closes a subtree writes, in one write, what
+  it consumed, its step, then one `message terminate` row per actor closed, each from that actor to itself with
+  reason `terminated`, in subtree order. The step's own row and its notes name none of them, the sender's own ledger
+  does not, and no terminate row points back at the step: a person reading the ledger can tell why seven actors
+  closed only from where the rows sit and that they share a write. What a step did is computed when it is written
+  and read off the row, so this belongs on the step as a note (as `arbor.labels` and `arbor.bound` are): the actors
+  this step's terminate closed. When built: the three stores, a contract case, and an entry
+  under `docs/console-handoff/`.
+- (closed 2026-12-23 by the forward merge of `store-fixes` into `main`: arbor-archive#1006: the task's held call below its own actor is answered through the relay, `to: parent`) **P2 gap (2026-12-13, found reading for criterion 9, ST-17; `backend`; outside criterion 1's count, it rides with
+  criterion 9, the coordinator 2026-12-13; the choice is made when criterion 9 starts, with the owner if it changes
+  what a role or an approver is).** **An
+  A2A task cannot answer a held call below its own actor.**
+  - What the code does (READ, `main` d7a51de1):
+    - A task goes input-required for a call held on its own actor and not addressed to the operators
+      (`sdk/src/a2a.ts`, `heldForCaller`).
+    - The ingress answers only such a call, and only for a caller `MayAnswer` admits (`httpapi/a2a_rpc.go`,
+      `heldFor`).
+    - An approval a module asks for (`ws_push`) is addressed by `approvalDefault` (`script/turn.go`): the operators
+      when the app declares roles, anyone who may post when it declares none.
+  - So the owner's first use case works only when the agent that pushes is the task's own actor, in an app with no
+    roles.
+  - A push by another agent under the task ("one or more Arbor agents"), or in an app with roles, waits for an
+    operator, and the A2A caller never sees it.
+  - Choices, not chosen:
+    - (a) The task surfaces a held call of its subtree as its own input-required, addressed to its caller, and the
+      ingress answers it there.
+    - (b) An approval a task's descendants ask is addressed to the task's caller (a role, or the participant), so
+      `MayAnswer` admits it, and the task relays it.
+    - (c) The scenario keeps the pushing agent the task's own actor, and the subtree case waits.
+  - The shape that works today (the task's own agent pushes, in an app with no roles) may be all the owner's first use
+    needs: he described the outside agent directing one or more agents, which can be one task each.
+- (closed 2026-12-23 by the forward merge of `store-fixes` into `main`: arbor-archive#1023, carried by the forward 1032: a commit with no live claim behind it is refused on every store, the contract cases `ACommitAtEpochZeroIsRefused`, `ACommitAfterTheClaimIsReleasedIsRefused` and `ACommitUnderALapsedLeaseIsNotTheStoresToRefuse`) **P3 (found 2026-11-15 by the triage of `domain/agentstate.go`; the coordinator's class). A step committed with
+  no live claim behind it is accepted by every store.** Shown at epoch 0: the contract case
+  `Steps/ACommitAtEpochZeroIsRefused` (a commit at epoch 0 on a freshly created actor, expected refused as a
+  conflict with nothing written) is red on memory and SQLite (run 2026-11-15) and was red on Postgres when the
+  triage first wrote it: no error, the state written. The case is kept on the branch `epoch0-red-case`, not merged,
+  for the fix to start from. By reading only, not tested: the same holds at any epoch for an actor whose claim was
+  released or has lapsed, since all three stores' `CommitStep` compares the commit's epoch with the actor's and
+  none looks at the lease (memory `if a.Epoch != c.Epoch`; SQLite the same comparison; Postgres `commit_step`,
+  `IF ag.epoch <> p_epoch`); the lapsed-lease rule is the runtime's. Also by reading: no path of the runtime
+  commits without a claim, so nothing reaches it today. The two mutants of `store/memory/coordination.go` lines
+  1535 and 3011 are left alive for it. The cure is `CommitStep` on every store: S on each. In the store window, step 1
+  (the owner's yes, 2026-11-16; its item 10).
+- (closed 2026-12-23 by the forward merge of `store-fixes` into `main`: (a) Postgres `ensure_root_instance` stores a root, (b) an empty message id is refused (`domain.CheckMessageID`), (d) memory's `cloneSession` copies through `domain.Outcome.Clone` and the dead `contains` and `containsStr` are deleted: arbor-archive#1031; (c) the outbox row with no body: arbor-archive#1023; all four carried by the forward 1032) **P3, found 2026-11-15 by the triage of `store/memory/coordination.go`: four places where the stores differ.**
+  Each was a contract assertion red on one store, so it is not committed. Each is S and a store change (the
+  memory store included: the nightly count of criterion 3 restarts on any store change). All four, and the dead
+  code named at the end, are in the store window, step 1, with its item 10 (the owner's yes, 2026-11-16). The report (`docs/2026-11-15-report-mutation-triage-kernel-c.md`, "Findings") has the
+  case, what was expected and what was seen.
+  (a) Postgres's `EnsureRootInstance` stores the parent id the caller passes; memory and SQLite store a root.
+  The cure is the Postgres procedure. By reading: the one caller (`usecase/root_instance.go`) builds the
+  instance with `rootRow`, which sets no parent, so no caller passes one today.
+  (b) Two messages with an empty id are two rows on memory and one on SQLite and Postgres (idempotent on `""`).
+  Neither is the contract: an empty id is to be refused (`req.invalid`) on all three stores, since the id is the
+  idempotence key. By reading: every caller of `InsertMessage` outside the tests sets an id (`PostMessage`
+  mints one when its caller gives none) and no domain check refuses an empty one before the store, so the
+  difference is reachable only by a direct caller of the store.
+  (c) An outbox row committed with no body stores a blob on Postgres and none on memory and SQLite. The cure is
+  the Postgres commit procedure.
+  (d) Memory only: a read of an archived session hands back the row's own `Archive.Outcome`, so a reader that
+  writes to it changes the stored row (`cloneSession` copies the record, not what it points to).
+  Not a defect, recorded so it is not found again: a lifetime `Idle` of one nanosecond is kept by memory and
+  SQLite and not by Postgres, which keeps microseconds. And dead code to remove with the window: `contains` and
+  `containsStr` in the memory store.
+- (closed 2026-12-23 by the forward merge of `store-fixes` into `main`: the last remainder, a lease's end on memory and SQLite, is `domain.LeaseEnd` (commit 0ee5fdfb, 2026-11-21) with the contract case `ALeasesEndIsWholeMicroseconds`; every other instant of the row was cut earlier, as the row says) **P3 (2026-11-16, from the list made for the clock's change, arbor-archive#319; by reading, no build).**
+  **An instant a node makes that is not its clock's own can still carry a sub-microsecond part:** a send's `at`
+  from actor code (the host parses nanoseconds; the SDK emits milliseconds), `now + in` for a send or a wake
+  where `in` is a duration string with `ns` or `us`, a retry or a rate wake computed from a provider's
+  Retry-After (float seconds), a held call's or an approval's expiry and an actor's lifetime when a bundle or a
+  setting declares the duration with `ns` or `us`, the rows of an imported archive (memory and SQLite keep
+  nanoseconds), and on memory and SQLite a lease's end (`now + ttl`). Harmless on Postgres since pull request
+  318 (the store cuts every instant to the microsecond); otherwise a difference between the stores in what a
+  time reads back as. The cure, if wanted: such instants cut where they are made (`domain`), S.
+  **In part 2026-11-21 (`cli`).** Cut to the microsecond where they are made: a declared `Duration` at its parse (a send's and a wake's `in`, a held call's timeout, a lifetime's `max`), a send's `at` and `now + in` in the host, a wake's and a child's lifetime end, and an imported archive's rows (`domain.Micro`, `domain.MicroRows`, `PlanImport`). **Cut 2026-12-14 (`backend`, PR 840):** a held call's and an approval's expiry from a Go-side timeout (`loop/held.go`, `requestHolds`: `domain.Micro(now.Add(timeout))`, its timeout wake and the approval's deadline follow it). The Retry-After wake needed no change: `model/errors.go`'s `wholeMicros` already rounds the wait up to the microsecond (2026-11-21), and the gateway's `now + wait` adds it to the clock's own whole-microsecond now. Left, for the store branch: a lease's end on memory and SQLite (a store change).
+- (closed 2026-12-23 by the forward merge of `store-fixes` into `main`: rows 1 to 5 are built and on `main` (arbor-archive#491 (row 4), 492 (row 5, memory), 494 (row 1, the draft publish key `PublishKey`), 504 (rows 2 and 3, `Inbox.MessageByID`) and the artifacts route of 2026-11-19); the one piece left unbuilt is a publish that mints no revision, which keeps no key, so its retry stays `not_found.draft`, accepted by the coordinator 2026-11-19) **K-63, P2, three of its rows built 2026-11-16 (with K-62).** **Rows 1 to 5 built on `store-fixes`: 491 (row 4), 492 (row 5, memory), 494 (row 1), 504 (rows 2 and 3, `Inbox.MessageByID`); on `main` since the forward merge of 2026-12-15. The rest of the row stays open as its text below says (the stale pass's list of what waits, `InsertMessage` returning `(seq, stored)` and memory's half of the keyed-route rule among it).** **Retries that are refused though the first attempt landed**, and a
+  rule for the keyed routes that differ. K-62 covers the posts and the opens; these are the rest, found while reading
+  the routes for it:
+
+  | retry of | refused as | why | cure | size |
+  |---|---|---|---|---|
+  | an answer to a held call, after its turn settled it | `conflict.no_pending_call` | the door reads the call's hold in the actor's state, which the settling turn removed | find the answer by call id in the actor's ledger, no new field | M; **built 2026-11-16** (`PostMessage.answerSettled`: the ledger read newest first, at most 1,000 entries, only on this refusal; the same answer from the same answerer is a repeat answered by its seq, `message_id` empty since the ledger keeps no message id; another is refused already_answered; none found, the refusal as it was) |
+  | a draft's publish | `not_found.draft` | the first publish consumed the draft; the revision records no key | record the key on the revision and answer it | M |
+  | a participant's join | `conflict.participant_present` | the first join made the row | answer the row the subject holds, with the same role | S; **built 2026-11-16** (`JoinParticipant.Join`: the same role, audience and name answers the row, `"repeated": true` on the body, status 201 as before; another role or name stays conflict.participant_present) |
+  | an open with a key after the first session was archived | `conflict.duplicate` | `existing` does not find an archived session by its external id | find it in the archive's index | S; **built 2026-11-16** (`CreateSession.existing` looks once more with status archived; answered under the same opener checks, `existing`, no roots, the token minted as for a live one) |
+  | a keyed post after the first one's session closed | the closed refusal | the closed checks come before the insert: wanted for a new post, a repeat could be answered with the stored message | read the stored message first (a ledger read by id) | M |
+  | a keyed post the first attempt's checks admitted and the retry's refuse | `conflict.budget_exhausted`, `conflict.inbox_refused`, `conflict.parked` | the checks are made again on the retry | the same read first | M |
+
+  | the store's `InsertMessage` answering whether it stored (`backend`) | the race below, and the extra read | the keyed post reads the ledger head before the insert (`SessionSnapshot`: a repeatable-read transaction on Postgres) to tell a repeat from a first insert, and reads the stored message back; a client's retry racing the first attempt can look like a first insert | the insert returns (seq, stored): one round trip, no head read, no race | M (a store change, every store) |
+
+  Measured (`tests/load/measure_keyed_post_test.go`, tag `measure`, 30 posts a mean, median of 3 runs, store calls only: `GetAgent` and `InsertMessage`, plus `SessionSnapshot` for a keyed one; the session's rows are ledger events): SQLite 200 rows 139 us unkeyed and 294 us keyed, 20,000 rows 129 us and 248 us; Postgres 200 rows 245 us and 549 us, 20,000 rows 248 us and 551 us. Two calls unkeyed, three keyed; the snapshot costs about 0.12 to 0.30 ms and did not grow with 20,000 ledger events. It does grow with pending messages, which `session_head` reads: `SessionSnapshot` alone on Postgres (`tests/load/measure_snapshot_head_test.go`, median of 30 calls) took 0.47 ms on a session of about 200 ledger rows and 1.50 ms on one of 20 actors with 1,000 pending messages each (20,000), a ratio of 3.2, still well under 10 ms. It is the cost (a) would remove.
+
+  **The race is the ordinary case, not a rare one.** A client's retry after a timeout races the first attempt, which may still be in flight. One stored message is exact (the store's insert is idempotent on the id). The `repeated` mark and the different-body refusal are not exact in that race until (a): the head read can be taken after the first attempt's insert landed but the first attempt's own head was read before, or the reverse, so the loser of the race may answer as a first insert (unmarked) and a different body may be answered as the first's instead of refused.
+
+  **The plain external id** (a caller's own id answering any caller, its serving, the reserved `a2a:` prefix) is K-65's, closed 2026-11-16.
+
+  And one rule for every keyed route: the artifacts and memory routes replay a key regardless of content (a repeat
+  with another body stores nothing and answers the first's result), where a post is refused with
+  `conflict.idempotency_key`. **Built 2026-11-19 for artifacts** (the route only; module code, no store change): a
+  retried call id with other content is refused `conflict.idempotency_key`. Memory's half and rows 1 to 4 wait for the
+  store freeze; `docs/2026-11-19-plan-k63-remaining.md` is their plan, with the coordinator's rulings (rows 2 and 3:
+  `InsertMessage`'s `(seq, stored)` first, a 44th method only with the owner's yes). **Rows 1, 4 and 5 built on the store branch, 2026-11-20** (`store-fixes`: 491 row 4; 492 row 5's memory half, the routes only, the tools and a behavior's methods keeping first-wins, since a recorded call reruns on resume and may write new text under the same id; 494 row 1). Row 1's lookup reads `ListRevisions` in Go on every keyed publish: fine while an app's revisions are hundreds and publishes rare; the unique `(app, publish_key)` index is there to answer it by key, and a catalog store method for that is the cure if an app ever carries thousands (the coordinator, 2026-11-20). **A decision, not a gap:** a redeemed operator invite stays refused: its
+  token is never handed out a second time, and the recovery is a new invite.
+  **The stale pass (2026-11-20).** Built: the answer settled, the join's repeat, the archived session's open and the artifacts route's `conflict.idempotency_key`; left, waiting on the store freeze: the draft publish key, the keyed post's repeats after a close or a refusal, the memory module's half and `InsertMessage` returning `(seq, stored)` (`docs/2026-11-19-plan-k63-remaining.md`).

@@ -325,3 +325,5 @@ Each was measured and approved on its own. The merge PR needs a whole integratio
 - Postgres: also `ALTER TABLE session ADD COLUMN fork_rekey_one_pass boolean NOT NULL DEFAULT false` before the boot (577; a fork made before it reads by the fast pass, as one with placed ids would).
 
 The play node's catalog is why the coordinator asks the owner rather than deleting it. Nothing in the code does either.
+
+**Changed 2026-12-23 (the owner: "lets go with your recommendation").** The count is seven green nightlies, not fourteen, counted from the merge of the final store batch (target 2026-12-27; the milestone about 2027-01-03). `docs/roadmap.md`, criterion 3, holds the ruling and the list of what waits until after the milestone; the checklist above is as it was written.
