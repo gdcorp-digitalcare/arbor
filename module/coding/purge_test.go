@@ -568,3 +568,28 @@ func TestAFailingHostPurgeStillErasesTheMirrorsBranch(t *testing.T) {
 	// told again with the store healthy, both halves finish
 	require.NoError(t, m2.SessionPurged(ctx, f.ref))
 }
+
+// A purge leaves the remote's branch (the remote is not the node's to erase
+// from) and removes the mirror's remote-tracking reference to it, so the
+// mirror holds nothing of the session.
+func TestAPurgeRemovesTheMirrorsRemoteTrackingRefAndLeavesTheRemotesBranch(t *testing.T) {
+	ctx := context.Background()
+	f := newPushFixture(t)
+	f.write(t, "pushed.txt", "pushed\n")
+	require.Nil(t, call(t, f.gitFixture, "checkpoint", nil).Error)
+	w, err := f.store.Get(ctx, "p.w1")
+	require.NoError(t, err)
+	// the branch is on the remote, and a fetch left its tracking ref in the mirror
+	git(t, w.Mirror, "push", f.remote, "refs/heads/"+w.Branch+":refs/heads/"+w.Branch)
+	git(t, w.Mirror, "fetch", f.remote, "+refs/heads/"+w.Branch+":refs/remotes/origin/"+w.Branch)
+	require.Contains(t, refsOf(t, w.Mirror), "refs/remotes/origin/"+w.Branch)
+	remoteTip := strings.TrimSpace(git(t, f.remote, "rev-parse", "refs/heads/"+w.Branch))
+
+	require.NoError(t, f.purge(t, f.ref))
+	assert.Empty(t, sessionRefs(t, w.Mirror, "0b5c9e2a"), "the mirror holds no ref of the session, the remote-tracking one included")
+	assert.Equal(t, remoteTip, strings.TrimSpace(git(t, f.remote, "rev-parse", "refs/heads/"+w.Branch)), "the remote's branch is untouched")
+	assert.Contains(t, refsOf(t, w.Mirror), "refs/remotes/origin/main", "the repository's own refs stay")
+
+	// a repeat finds nothing to do
+	require.NoError(t, f.m.SessionPurged(ctx, f.ref))
+}

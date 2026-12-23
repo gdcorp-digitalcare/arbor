@@ -231,8 +231,10 @@ func (m *Module) notePurge(session string, ws []Workspace) error {
 
 // SessionPurged erases what the session's workspaces left in their
 // repositories: the branch, what a checkout saved of it and its snapshot
-// refs, and, in a mirror, the objects older than the grace that only they
-// reached (gitws RemoveWorkspaceRefs; in a person's clone the refs alone).
+// refs, and, in a mirror, the remote-tracking ref a fetch of the pushed branch
+// left (the remote's own branch is not the node's to erase) and the objects
+// older than the grace that only they reached (gitws RemoveWorkspaceRefs; in
+// a person's clone the refs alone, its remote-tracking refs being theirs).
 // It is owed and retried until it succeeds, and a repeat finds nothing to do.
 // The record stays, owed, until the prune after the grace (SweepPurges). A
 // purge told of a session whose rows still exist and whose record was never
