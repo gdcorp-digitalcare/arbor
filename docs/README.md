@@ -2,6 +2,8 @@
 
 The index of this directory. A **reference** says how the thing is now and keeps a plain name; a **record** was true when written, is named `<YYYY-MM-DD>-<type>-<slug>.md` and carries a type and status line under its title (convention: `loa-docs/Tracking.md`, "Documents in a repository's docs/"). A pull request that adds a document adds its line here.
 
+**Pull request and run numbers before 2026-12-23** (the swap to a fresh-history repository): the documents cite them as the old repository numbered them, and that repository is now `loaapp/arbor-archive`. "Pull request 961" and "run 50434998488" mean `arbor-archive`'s; this repository numbers its own from 1.
+
 ## Records, newest first
 
 - [`2026-11-23-plan-store-branch-2.md`](2026-11-23-plan-store-branch-2.md): The second store branch: the rows that wait for it, an order with one schema change a store, four questions for the owner, what it inherits from `store-fixes`' checklist. Plan, proposed.
