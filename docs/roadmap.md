@@ -60,19 +60,22 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   moved to P3 on 2026-12-13 by the coordinator (its row in `docs/bugs.md`, with the figures of criterion 7's three
   runs) and is out of the count.
 
-  **Open kernel P1 and P2 rows (criterion 1 counts these), one count from `docs/bugs.md` as of 2026-12-22: 0 open P1
-  and 4 open P2 (K-63, K-84, S3b and the outward read).** The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
+  **Open kernel P1 and P2 rows (criterion 1 counts these), one count from `docs/bugs.md` as of 2026-12-23: 0 open P1
+  and 3 open P2 (K-84, S3b and the outward read).** K-63 closed 2026-12-23 and left the table (its rows 1 to 5 are on
+  `main`; the one piece left unbuilt, a publish that mints no revision and so keeps no key, was accepted by the
+  coordinator on 2026-11-19; the row is in `docs/tasks-history.md`). `docs/bugs.md` holds four open P2 rows in all: these
+  three and the coding mirror's (not kernel code, below). The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
   defects and nothing else, so this table cannot drift into counting features. K-84 joins by the coordinator's ruling of
-  2026-12-13: it is not kernel code, but it shares the kernel's Valkey. The states are the rows' own words. The fifth
-  open P2 of `docs/bugs.md`, an A2A task that cannot answer a held call below its own actor, rides with criterion 9 and
-  is outside this count, and so is the coding mirror's P2 (not kernel code). The copy and erase sweep's rows (F-1 to F-14, G-1 to G-9) are in `docs/bugs.md`, "Found by the copy and erase sweep"; its P1 (F-6) closed on 2026-12-16 and its two P2s (F-1, F-2) on 2026-12-22 (pull requests 1007 and 991, carried by the forwards 1022 and 992; the rows are in `docs/tasks-history.md`), and the rest of the sweep's rows, all P3, stay outside it. The forward merge of 2026-12-16 closed F-6 and the schedules row after an erase (moved to `docs/tasks-history.md`). The forward merge of 2026-12-15 closed K-78, K-32, K-79, K-81, K-82, K-83, K-69, K-60, the
+  2026-12-13: it is not kernel code, but it shares the kernel's Valkey. The states are the rows' own words. The coding mirror's P2 (a
+  purge leaves a workspace's branch and objects in the bare mirror; not kernel code) is outside this count. The A2A
+  task's held call below its own actor closed 2026-12-23 (pull request 1006, `to: parent`, the relay; its row is in
+  `docs/tasks-history.md`). The copy and erase sweep's rows (F-1 to F-14, G-1 to G-9) are in `docs/bugs.md`, "Found by the copy and erase sweep"; its P1 (F-6) closed on 2026-12-16 and its two P2s (F-1, F-2) on 2026-12-22 (pull requests 1007 and 991, carried by the forwards 1022 and 992; the rows are in `docs/tasks-history.md`), and the rest of the sweep's rows, all P3, stay outside it. The forward merge of 2026-12-16 closed F-6 and the schedules row after an erase (moved to `docs/tasks-history.md`). The forward merge of 2026-12-15 closed K-78, K-32, K-79, K-81, K-82, K-83, K-69, K-60, the
   clocks row, row 401, K-88 and the claim rebuild row (moved to `docs/tasks-history.md`). `store-fixes` is the release
   branch now: a fix lands there first and reaches `main` by the next forward merge, and a row built there closes when
   it has. `docs/2026-11-20-plan-store-branch.md` holds the branch's checklist and the count's nights.
 
   | Row | State (from its row in `docs/bugs.md`) |
   |---|---|
-  | K-63, retries still refused though the first attempt landed | Rows 1 to 5 (pull requests 491, 492, 494 and 504) on `main` since the forward merge of 2026-12-15; the rest of the row stays open. |
   | K-84, the fleet's trace store has no bound but time | Cured on `main` (pull requests 816 and 817), measured 2026-12-13; closes on the second soak (criterion 8's rerun at the shipped defaults). |
   | S3b: `view/ledger`'s cold read reads the session's whole ledger | Accepted past the milestone by the coordinator, 2026-12-13 (the paragraph above), still P2; its cure is batch 1's C and E on `store-fixes`. |
   | The outward read: `outside_since` reads every row past `p_after` before it cuts its page | Filed 2026-12-15; a store change for batch 2 on `store-fixes`. |
@@ -84,8 +87,7 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   and the hour's measure are on `main` and on `store-fixes`. Criterion 9's sentinel day will confirm it under a
   schedule.
 
-  **Outside the count.** The A2A held-call gap ("An A2A task cannot answer a held call raised below its own actor",
-  `docs/bugs.md`, the standard library): its row says the choice is made when criterion 9 starts. K-17, K-59 and K-67 are
+  **Outside the count.** K-17, K-59 and K-67 are
   P3 in `docs/bugs.md` (K-17 and K-59 since 2026-12-12, K-67 since 2026-12-13) and are not counted.
 
   **Held by this file as P2, not defects, and not holding the milestone** (the coordinator, 2026-12-14):
@@ -220,7 +222,7 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   two-node stress test's five (four a product defect since fixed, one the test's driver):
   `docs/2026-11-15-report-stress-seeds-and-races.md`, which says where a cause rests on inference. A seed that
   fails from here on is criterion 3's.
-- [ ] 3. Two weeks of nightly stress green on every store, with no unexplained failure. Counted from the merge of
+- [ ] 3. (Seven nights since 2026-12-23, as the last paragraph of this item says.) Two weeks of nightly stress green on every store, with no unexplained failure. Counted from the merge of
   the last store change: the first nightly that counts is the one that runs after it, and the fourteenth green
   one ends the count. A later store change starts it again. **The count is not running (2026-11-16):** it had
   started at pull request 282's merge (2026-11-15, 15:42 UTC) and was started again by pull request 318 (K-54,
@@ -239,6 +241,20 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   2026-12-14), which this file does not date further.** The count now runs on `store-fixes`'s nightlies. It starts at
   the first green night on a head carrying K-85 and row 401 (`store-fixes` 6ae71424, 2026-12-14, the coordinator's ruling),
   and the nights table in `docs/2026-11-20-plan-store-branch.md` is the record.
+  **The milestone shrinks (the owner, 2026-12-23, to the coordinator's recommendation: "lets go with your recommendation").**
+  The count is **7 green nights, not 14**, counted from the merge of the last store change, as the criterion always
+  counted. That last store change is now named: **the final store batch** (the outward read, `outside_since`; the purge's
+  mirror residue; the ledger view's cold-read cap, S3b), target merged by 2026-12-27, so the first nightly that counts is
+  the one after it and the seventh green one, about **2027-01-03**, ends the count and the milestone. The fourteen above and
+  the two Sunday nights of the store-branch checklists are as they were written; the 2026-12-23 ruling replaces their length.
+  **After the milestone (owner, 2026-12-23), listed and not deleted**, each row staying in `docs/bugs.md` where it is:
+  the outbox rows no stream carries ("Outbox rows no stream carries stay in the backlog for good"); Postgres batch 3 (three
+  Postgres statement costs: K-22, `v_session_forest` and the ledger's step rows in proportion to the database, inside
+  K-17's row; the fork's whole-table reads and the delete's scan of `message(to_agent)`; and the general, the pump's and the
+  sweeper's statements, which join the chain back to the page); SQLite's part of "Three costs" (815: its outcome reads by
+  the row's `session_id`); K-28, the memory store's outbox sort; g6, the copy and erase sweep's test-only rows (G-1, G-9,
+  G-14); and the cost of a fork's walk back for an actor's state ("A fork reads each actor's state at its point by walking
+  that actor's ledger back from its head"). K-84's closing rerun (criterion 8 at the shipped defaults) is `devops`' and stays.
 - [x] 4. The data-race series of 16 October to 5 November is explained: 1,322 reports in 41 job logs, every one
   the contract suite's own id counter, fixed by `0dd0a8ca` (the same report).
 - [x] 5. No test fails only on a slow machine. Met when (the coordinator's ruling, 2026-12-12, on `backend`'s proposal):
@@ -355,8 +371,8 @@ On deck is ranked below; ST-16 closed 2026-12-14 (its row).
         `heldFor`, reading the task actor's projection alone).
       - So a task whose agent pushes itself, in an app with no roles, works today. A push by another agent under the
         task (the owner's "one or more Arbor agents") is never offered to the A2A caller and waits for a person.
-        That is a gap row in bugs.md ("An A2A task cannot answer a held call below its own actor"), the first thing
-        to decide.
+        That was a gap row in bugs.md ("An A2A task cannot answer a held call below its own actor"), closed
+        2026-12-23 by pull request 1006 (`to: parent`, the relay).
     - **Does any test combine an A2A task with the `ws_` tools, or a schedule with an agent that has a workspace?**
       None. Every test file naming A2A, or a schedule, was read for `ws_` calls; the two that matched were false
       matches.
