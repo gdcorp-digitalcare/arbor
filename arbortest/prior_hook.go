@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"slices"
 	"sync"
 	"testing"
 
@@ -51,6 +52,14 @@ func samePrior(given, stored []domain.TurnStep) error {
 	}
 	for i := range given {
 		g, s := given[i], stored[i]
+		// the store appends arbor.closed (domain.NoteClosed) to the step of a
+		// commit that closed actors: a note the runtime cannot know when it
+		// keeps its record, and the history walk never reads. The runtime's
+		// record must never hold one; it is dropped from the stored side alone
+		if slices.ContainsFunc(g.Notes, func(n domain.Note) bool { return n.Type == domain.NoteClosed }) {
+			return fmt.Errorf("step %d.%d: the resident record holds an %s note, which only a store writes", g.Epoch, g.Step, domain.NoteClosed)
+		}
+		s.Notes = withoutClosed(s.Notes)
 		switch {
 		case g.AgentID != s.AgentID || g.Epoch != s.Epoch || g.Step != s.Step:
 			return fmt.Errorf("step %d: %s/%d/%d given, %s/%d/%d stored", i, g.AgentID, g.Epoch, g.Step, s.AgentID, s.Epoch, s.Step)
@@ -72,6 +81,15 @@ func samePrior(given, stored []domain.TurnStep) error {
 		}
 	}
 	return nil
+}
+
+// withoutClosed is notes without the note the store writes of the actors a
+// commit closed.
+func withoutClosed(notes []domain.Note) []domain.Note {
+	if !slices.ContainsFunc(notes, func(n domain.Note) bool { return n.Type == domain.NoteClosed }) {
+		return notes
+	}
+	return slices.DeleteFunc(slices.Clone(notes), func(n domain.Note) bool { return n.Type == domain.NoteClosed })
 }
 
 func nilIfEmpty(xs []int64) []int64 {

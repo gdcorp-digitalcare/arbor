@@ -1469,6 +1469,9 @@ func (m *Model) IdentifyParticipant(ctx context.Context, session, pid, subject s
 
 func (m *Model) InsertMessage(ctx context.Context, msg domain.Message, now time.Time) (int64, bool, error) {
 	defer m.endWrites(m.pos)
+	if err := domain.CheckMessageID(msg); err != nil {
+		return 0, false, err
+	}
 	if err := dead(ctx); err != nil {
 		return 0, false, err
 	}
@@ -1825,6 +1828,9 @@ func (m *Model) CommitStep(ctx context.Context, c domain.StepCommit, now time.Ti
 	case a.Epoch != c.Epoch:
 		m.cover.saw(SitFencedCommit)
 		return domain.Conflict(domain.CodeStaleEpoch, "stale epoch")
+	case a.LeaseHolder == "":
+		// no claim behind the commit: never claimed (epoch 0) or released
+		return domain.Conflict(domain.CodeStaleEpoch, "no claim")
 	}
 	k := skey(a.ID, c.Epoch)
 	prev := m.steps[k]
@@ -2077,6 +2083,7 @@ func (m *Model) CommitStep(ctx context.Context, c domain.StepCommit, now time.Ti
 			}
 		}
 	}
+	var closed []string // the actors this commit closes by a terminate (domain.NoteClosed)
 	for _, x := range sends {
 		to := m.agents[string(x.To)]
 		if x.Spawn != nil || to == nil || !domain.Terminates(*a, *to, x) {
@@ -2096,8 +2103,10 @@ func (m *Model) CommitStep(ctx context.Context, c domain.StepCommit, now time.Ti
 			case !d.Status.Live():
 			case d == to:
 				d.Status = domain.AgentClosing
+				closed = append(closed, d.ID)
 			default:
 				m.closing(d, now, domain.EndReasonTerminated)
+				closed = append(closed, d.ID)
 			}
 		}
 	}
@@ -2107,6 +2116,7 @@ func (m *Model) CommitStep(ctx context.Context, c domain.StepCommit, now time.Ti
 			if child := m.agents[string(x.To)]; x.Spawn != nil && child != nil && child.Status == domain.AgentInitializing {
 				m.cover.saw(SitClosingSpawns)
 				m.closing(child, now, domain.EndReasonTerminated)
+				closed = append(closed, child.ID)
 			}
 		}
 	}
@@ -2155,7 +2165,13 @@ func (m *Model) CommitStep(ctx context.Context, c domain.StepCommit, now time.Ti
 				m.cover.saw(SitOwnCloseSpawn)
 			}
 			m.closing(d, now, domain.EndReasonTerminated)
+			closed = append(closed, d.ID)
 		}
+	}
+	if len(closed) > 0 {
+		// the step says what it closed, last among its notes
+		st := &m.steps[k][len(m.steps[k])-1]
+		st.Notes = domain.WithClosed(st.Notes, closed)
 	}
 	m.deliver(a.SessionID, after, "")
 	for _, b := range binds {

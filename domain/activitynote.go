@@ -196,7 +196,8 @@ var unescapedHTML = map[string]string{"003c": "<", "003e": ">", "0026": "&", "20
 // the binding ids (old to new). The notes that name ids are the loop's
 // ("loop.*": a call's id holds its actor's, a replayed call names its agent;
 // approval, call and replay notes), arbor.bound (a binding's id, the address
-// it watches, the actor it delivers to) and arbor.activity (its lists:
+// it watches, the actor it delivers to), arbor.closed (the actors a
+// terminate closed) and arbor.activity (its lists:
 // RekeyActivityNote); arbor.state names a hash (RekeyStateNote's), and
 // arbor.summary, arbor.labels, arbor.no_progress, arbor.retry and a
 // behavior's own notes name no id the kernel renames. A body is read with
@@ -222,7 +223,7 @@ func RekeyNotes(notes []Note, ids, bindingIDs map[string]string) []Note {
 				}
 			}
 			m = withBindings
-		case strings.HasPrefix(n.Type, LoopNotePrefix):
+		case n.Type == NoteClosed, strings.HasPrefix(n.Type, LoopNotePrefix):
 			m = ids
 		default:
 			continue

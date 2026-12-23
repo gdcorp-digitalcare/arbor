@@ -289,7 +289,8 @@ RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
 $$;
 
 -- _fork_rekey_note is a step's note with the ids it names re-keyed as a fork
--- re-keys the entries (domain.RekeyNotes): a loop note ("loop.*") whole by
+-- re-keys the entries (domain.RekeyNotes): a loop note ("loop.*") and an
+-- arbor.closed note (the actors a terminate closed) whole by
 -- p_ids, an arbor.bound note whole by p_ids and p_bids (the binding ids; a
 -- binding id wins over an agent id of the same key, wherever the text is in
 -- the body), an arbor.activity note's lists (_fork_rekey_activity_note).
@@ -304,7 +305,7 @@ RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
         WHEN p_note ->> 'type' = 'arbor.activity' THEN _fork_rekey_activity_note(p_note, p_ids, p_pat)
         WHEN p_note ->> 'type' = 'arbor.bound' AND p_note -> 'body' IS NOT NULL
             THEN jsonb_set(p_note, '{body}', _fork_rekey_pre((p_note -> 'body')::text, coalesce(p_ids, '{}'::jsonb) || coalesce(p_bids, '{}'::jsonb), p_bpat)::jsonb)
-        WHEN left(p_note ->> 'type', 5) = 'loop.' AND p_note -> 'body' IS NOT NULL
+        WHEN (left(p_note ->> 'type', 5) = 'loop.' OR p_note ->> 'type' = 'arbor.closed') AND p_note -> 'body' IS NOT NULL
             THEN jsonb_set(p_note, '{body}', _fork_rekey_pre((p_note -> 'body')::text, p_ids, p_pat)::jsonb)
         ELSE p_note END;
 $$;
@@ -971,24 +972,25 @@ RETURNS SETOF text LANGUAGE sql STABLE AS $$
 $$;
 
 -- _terminate_subtree marks every live agent under p_root closing; the caller
--- has verified p_root exists.
+-- has verified p_root exists. It returns the ids it closed, in the order it
+-- closed them (parents before children, level by level, oldest first).
 CREATE OR REPLACE FUNCTION _terminate_subtree(p_root text, p_now timestamptz, p_reason text)
-RETURNS integer LANGUAGE plpgsql
+RETURNS text[] LANGUAGE plpgsql
 SET enable_seqscan = off
 AS $$
 DECLARE
     v_id     text;
     v_status text;
-    v_n      integer := 0;
+    v_ids    text[] := '{}';
 BEGIN
     FOR v_id IN SELECT * FROM _subtree(p_root) LOOP
         SELECT x.status INTO v_status FROM agent x WHERE x.id = v_id FOR NO KEY UPDATE;
         IF v_status IN ('initializing', 'running', 'parked') THEN
             PERFORM _transition(v_id, 'closing', p_now, p_reason);
-            v_n := v_n + 1;
+            v_ids := v_ids || v_id;
         END IF;
     END LOOP;
-    RETURN v_n;
+    RETURN v_ids;
 END;
 $$;
 
@@ -2277,6 +2279,7 @@ DECLARE
     v_after bigint := _ledger_pos();
 BEGIN
     v_a := jsonb_populate_record(NULL::agent, p_agent);
+    v_a.parent_id := NULL; -- an instance is a root whatever parent the caller's row names
     SELECT * INTO v_s FROM session WHERE id = v_a.session_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'not_found.session: session "%" not found', v_a.session_id;
@@ -2959,15 +2962,16 @@ $$;
 -- _terminate_by closes the actor a commit just sent a terminate (§7.6):
 -- that message (at p_seq) is its terminate, so it gets none of its own; its
 -- live descendants close as _terminate_subtree closes them, with rows of
--- the store's own.
+-- the store's own. It returns the ids it closed, the target first (domain.NoteClosed).
 CREATE OR REPLACE FUNCTION _terminate_by(p_target text, p_seq bigint, p_now timestamptz)
-RETURNS void LANGUAGE plpgsql
+RETURNS text[] LANGUAGE plpgsql
 SET enable_seqscan = off
 AS $$
 DECLARE
     v_id     text;
     v_status text;
     v_a      agent;
+    v_ids    text[] := '{}';
 BEGIN
     FOR v_id IN SELECT * FROM _subtree(p_target) LOOP
         SELECT x.status INTO v_status FROM agent x WHERE x.id = v_id FOR NO KEY UPDATE;
@@ -2978,8 +2982,10 @@ BEGIN
             ELSE
                 PERFORM _transition(v_id, 'closing', p_now, 'terminated');
             END IF;
+            v_ids := v_ids || v_id;
         END IF;
     END LOOP;
+    RETURN v_ids;
 END;
 $$;
 
@@ -3075,6 +3081,7 @@ DECLARE
     v_n          integer;
     v_body       text;
     v_closed     text;             -- _transition's: NULL, or the session closed (the outcome blob's body, or '')
+    v_ended      text[] := '{}';   -- the actors this commit closes by a terminate (domain.NoteClosed)
 BEGIN
     -- the session row first, then the agent's: commits of one session
     -- serialize on the session's sums
@@ -3088,6 +3095,11 @@ BEGIN
     END IF;
     IF ag.epoch <> p_epoch THEN
         RAISE EXCEPTION 'conflict.stale_epoch: epoch % is stale; current is %', p_epoch, ag.epoch;
+    END IF;
+    -- no claim behind the commit: epoch 0, or a released claim (no lease holder);
+    -- a lapsed lease that names its holder is the runtime's to judge
+    IF ag.lease_holder IS NULL THEN
+        RAISE EXCEPTION 'conflict.stale_epoch: epoch % has no claim behind it', p_epoch;
     END IF;
     SELECT t.step, t.final INTO v_last_step, v_last_final
       FROM turn_step t WHERE t.agent_id = p_agent AND t.epoch = p_epoch
@@ -3552,7 +3564,7 @@ BEGIN
     -- (_terminate_by leaves an actor that is not live as it is, so a
     -- target not stored for keeps its status and gets no notice)
     FOREACH v_e IN ARRAY v_term LOOP
-        PERFORM _terminate_by(v_e -> 'e' ->> 'to', (v_e ->> 'pos')::bigint, p_now);
+        v_ended := v_ended || _terminate_by(v_e -> 'e' ->> 'to', (v_e ->> 'pos')::bigint, p_now);
     END LOOP;
     -- a closing agent's spawns are born closing: the terminate closing it
     -- reaches them too (a turn the terminate overtook may still spawn)
@@ -3561,6 +3573,7 @@ BEGIN
                      JOIN agent c ON c.id = u.id
                     WHERE c.status = 'initializing' ORDER BY u.o LOOP
             PERFORM _transition(v_e #>> '{}', 'closing', p_now, 'terminated');
+            v_ended := v_ended || (v_e #>> '{}');
         END LOOP;
     END IF;
     IF p_labels IS NOT NULL AND jsonb_typeof(p_labels) = 'object' AND p_labels <> '{}'::jsonb THEN
@@ -3590,9 +3603,14 @@ BEGIN
             -- the children by agent_parent_idx, each locked under the
             -- session's row this commit holds)
             IF p_status = 'closing' THEN
-                PERFORM _terminate_subtree(p_agent, p_now, 'terminated');
+                v_ended := v_ended || _terminate_subtree(p_agent, p_now, 'terminated');
             END IF;
         END IF;
+    END IF;
+    -- the step says what it closed, last among its notes (domain.NoteClosed)
+    IF cardinality(v_ended) > 0 THEN
+        UPDATE turn_step SET notes = notes || jsonb_build_array(jsonb_build_object('type', 'arbor.closed', 'body', to_jsonb(v_ended)))
+         WHERE (agent_id, epoch, step) = (p_agent, p_epoch, p_step);
     END IF;
     -- Every blob the commit names, put now, once each, in sha order (K-88):
     -- the step's recorded entries, each outbox body, and the outcome of the
@@ -3673,7 +3691,7 @@ BEGIN
     -- the session row first: its positions commit in order
     PERFORM 1 FROM session x WHERE x.id = (SELECT a.session_id FROM agent a WHERE a.id = p_root) FOR NO KEY UPDATE;
     v_after := _ledger_pos();
-    v_n := _terminate_subtree(p_root, p_now, 'terminated');
+    v_n := cardinality(_terminate_subtree(p_root, p_now, 'terminated'));
     PERFORM _deliver((SELECT x.session_id FROM agent x WHERE x.id = p_root), v_after, NULL);
     IF v_n > 0 THEN
         PERFORM _end_write((SELECT x.session_id FROM agent x WHERE x.id = p_root));
@@ -3710,7 +3728,7 @@ BEGIN
         SELECT x.id FROM agent x WHERE x.session_id = p_session AND x.parent_id IS NULL
          ORDER BY x.created_at, x.id
     LOOP
-        v_n := v_n + _terminate_subtree(v_id, p_now, 'closed_by_client');
+        v_n := v_n + cardinality(_terminate_subtree(v_id, p_now, 'closed_by_client'));
     END LOOP;
     PERFORM _maybe_close_session(p_session, p_now);
     PERFORM _deliver(p_session, v_after, NULL);
@@ -3928,7 +3946,7 @@ BEGIN
         IF (SELECT x.status FROM agent x WHERE x.id = v_id) IN ('initializing', 'running', 'parked') THEN
             -- held already, unless it became due after the rows were taken
             PERFORM 1 FROM session s WHERE s.id = (SELECT x.session_id FROM agent x WHERE x.id = v_id) FOR NO KEY UPDATE;
-            v_n := v_n + _terminate_subtree(v_id, p_now, v_reason);
+            v_n := v_n + cardinality(_terminate_subtree(v_id, p_now, v_reason));
             v_ses := v_ses || (SELECT x.session_id FROM agent x WHERE x.id = v_id);
         END IF;
     END LOOP;
@@ -4049,7 +4067,7 @@ BEGIN
     -- Positions are one sequence, so no two rows tie.
     RETURN QUERY
 		SELECT v.pos, v.entry, v.kind, v.from_agent, v.to_agent, v.seq,
-		       CASE WHEN v.entry = 'outbox' THEN coalesce(ob.payload, '{}'::jsonb) ELSE v.payload END, v.at, v.epoch, v.trace_context,
+		       CASE WHEN v.entry = 'outbox' THEN ob.payload ELSE v.payload END, v.at, v.epoch, v.trace_context,
 		       coalesce((SELECT lo.origin_pos FROM ledger_origin lo WHERE lo.pos = v.pos), 0),
 		       coalesce((SELECT true FROM write_end we WHERE we.session_id = p_session AND we.pos = v.pos), false),
 		       v.speaker, v.deliver_at, v.created_at, v.for_whom, v.uncarried
@@ -4763,12 +4781,13 @@ BEGIN
     INSERT INTO message (seq, message_id, session_id, to_agent, from_agent, kind, payload, deliver_at, trace_context,
                          created_at, processed_at, processed_epoch, processed_pos, via, speaker, withdrawn)
     SELECT r.seq, r.message_id, r.session_id, r.to_agent, r.from_agent, r.kind,
-           CASE WHEN jsonb_typeof(r.payload) = 'null' THEN NULL ELSE r.payload END, r.deliver_at, coalesce(r.trace_context, ''),
+           x.e -> 'payload', r.deliver_at, coalesce(r.trace_context, ''),
            r.created_at, r.processed_at, coalesce(r.processed_epoch, 0), coalesce(r.processed_pos, 0),
            CASE WHEN jsonb_typeof(r.via) = 'null' THEN NULL ELSE r.via END,
            CASE WHEN jsonb_typeof(r.speaker) = 'null' THEN NULL ELSE r.speaker END,
            coalesce(r.withdrawn, false)
-      FROM jsonb_populate_recordset(NULL::message, _jsonb_array(p_messages)) r
+      FROM jsonb_array_elements(_jsonb_array(p_messages)) x(e)
+     CROSS JOIN LATERAL jsonb_populate_record(NULL::message, x.e) r
      ORDER BY r.seq;
 
     FOR v_e IN SELECT value FROM jsonb_array_elements(_jsonb_array(p_steps)) LOOP
@@ -4793,7 +4812,7 @@ BEGIN
                         OVER (PARTITION BY x.agent_id ORDER BY x.pos ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0)
       FROM (SELECT (v ->> 'pos')::bigint AS pos, v ->> 'agent_id' AS agent_id, (v ->> 'epoch')::bigint AS epoch,
                    coalesce((v ->> 'idx')::int, 0) AS idx, v ->> 'kind' AS kind,
-                   CASE WHEN jsonb_typeof(v -> 'payload') = 'null' THEN NULL ELSE v -> 'payload' END AS payload,
+                   v -> 'payload' AS payload,
                    coalesce(v ->> 'trace_context', '') AS trace_context, (v ->> 'created_at')::timestamptz AS created_at,
                    (v ->> 'pumped_at')::timestamptz AS pumped_at, coalesce(v ->> 'for_whom', '') AS for_whom, coalesce((v ->> 'uncarried')::boolean, false) AS uncarried,
                    CASE WHEN jsonb_typeof(v -> 'speaker') = 'null' THEN NULL ELSE v -> 'speaker' END AS speaker
@@ -4839,7 +4858,7 @@ BEGIN
         SELECT d.body FROM (
             SELECT e ->> 'entries' AS body FROM jsonb_array_elements(_jsonb_array(p_steps)) e
             UNION
-            SELECT CASE WHEN jsonb_typeof(v -> 'payload') = 'null' THEN NULL ELSE (v -> 'payload')::text END
+            SELECT (v -> 'payload')::text
               FROM jsonb_array_elements(_jsonb_array(p_outbox)) v) d
          WHERE d.body IS NOT NULL
          ORDER BY _blob_sha(d.body)

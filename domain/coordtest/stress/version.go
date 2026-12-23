@@ -97,7 +97,15 @@ import (
 // run and every worker of every seed.
 // What the generator draws is unchanged: a seed of generator 13 replays on
 // the commit before the one that made this version.
-const GeneratorVersion = 14
+//
+// Version 15: a step that closes actors by a terminate carries the note
+// arbor.closed (domain.NoteClosed, K-11), and a store refuses a commit with
+// no claim behind it (the model mirrors both), which the fingerprints hash
+// through the step rows, so every entry of the pinned table moved (every seed,
+// the sequential run and every worker; of the two changes the no-claim refusal moves only
+// seed 7's archiver). The generator's own draws are unchanged: a seed of
+// generator 14 replays on the commit before the one that made this version.
+const GeneratorVersion = 15
 
 // Fingerprint is what a seed produces, hashed: Sequential, the operations
 // the sequential mode's generator makes against the model (the model as
