@@ -210,3 +210,17 @@ func TestEveryRowNamingASessionCarriesItsPlacement(t *testing.T) {
 		assert.Equal(t, domain.PlacementOf(id), got, "id %q", id)
 	}
 }
+
+// An outbox row sent with no body keeps no ledger blob (coordtest
+// OutboxNoBodyBlobs).
+func TestAnOutboxRowWithNoBodyKeepsNoBlob(t *testing.T) {
+	ctx := context.Background()
+	pool := newPool(t)
+	s, err := postgres.NewCoordinationStore(ctx, pool)
+	require.NoError(t, err)
+	coordtest.OutboxNoBodyBlobs(t, s, func() int {
+		var n int
+		require.NoError(t, pool.QueryRow(ctx, `SELECT count(*) FROM ledger_blob`).Scan(&n))
+		return n
+	})
+}

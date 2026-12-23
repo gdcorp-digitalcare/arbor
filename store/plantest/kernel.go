@@ -197,7 +197,7 @@ func RequireSessionHeadsAfter(t *testing.T, pool *pgxpool.Pool) {
 const (
 	LedgerSinceRowsReference = `
 		SELECT v.pos, v.entry, v.kind, coalesce(v.from_agent, ''), coalesce(v.to_agent, ''), coalesce(v.seq, 0),
-		       coalesce(p.payload, '{}'::jsonb), v.at, coalesce(v.epoch, 0), coalesce(v.trace_context, ''), coalesce(lo.origin_pos, 0),
+		       CASE WHEN v.entry = 'outbox' THEN p.payload ELSE coalesce(p.payload, '{}'::jsonb) END, v.at, coalesce(v.epoch, 0), coalesce(v.trace_context, ''), coalesce(lo.origin_pos, 0),
 		       we.pos IS NOT NULL, p.speaker, p.deliver_at, p.created_at, coalesce(p.for_whom, ''), coalesce(p.uncarried, false)
 		  FROM v_conversation_flow v
 		  LEFT JOIN ledger_origin lo ON lo.pos = v.pos

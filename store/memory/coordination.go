@@ -981,24 +981,6 @@ func (s *CoordinationStore) outsideSince(sessionID string, afterPos int64, limit
 	return out
 }
 
-func contains(ks []domain.MessageKind, k domain.MessageKind) bool {
-	for _, x := range ks {
-		if x == k {
-			return true
-		}
-	}
-	return false
-}
-
-func containsStr(ks []string, k string) bool {
-	for _, x := range ks {
-		if x == k {
-			return true
-		}
-	}
-	return false
-}
-
 func (s *CoordinationStore) GetSession(ctx context.Context, id string) (domain.Session, error) {
 	if err := s.live(ctx); err != nil {
 		return domain.Session{}, err
@@ -1523,6 +1505,9 @@ func (s *CoordinationStore) GetAgent(ctx context.Context, id string) (domain.Age
 // ---- messages -------------------------------------------------------------
 
 func (s *CoordinationStore) InsertMessage(ctx context.Context, m domain.Message, now time.Time) (int64, bool, error) {
+	if err := domain.CheckMessageID(m); err != nil {
+		return 0, false, err
+	}
 	if err := s.live(ctx); err != nil {
 		return 0, false, err
 	}
@@ -1538,7 +1523,7 @@ func (s *CoordinationStore) InsertMessage(ctx context.Context, m domain.Message,
 	// idempotent on the message's id within its session: a post made
 	// again under the same id answers the stored one
 	for i := len(s.messages) - 1; i >= 0; i-- {
-		if cur := s.messages[i]; cur.ID == m.ID && cur.SessionID == m.SessionID && m.ID != "" {
+		if cur := s.messages[i]; cur.ID == m.ID && cur.SessionID == m.SessionID {
 			return cur.Seq, false, nil
 		}
 	}
@@ -1905,6 +1890,11 @@ func (s *CoordinationStore) CommitStep(ctx context.Context, c domain.StepCommit,
 	if a.Epoch != c.Epoch {
 		return domain.Conflict(domain.CodeStaleEpoch, fmt.Sprintf("epoch %d is stale; current is %d", c.Epoch, a.Epoch))
 	}
+	// no claim behind the commit: epoch 0, or a released claim (the lease
+	// holder is empty); a lapsed lease that names its holder is the runtime's
+	if a.LeaseHolder == "" {
+		return domain.Conflict(domain.CodeStaleEpoch, fmt.Sprintf("epoch %d has no claim behind it", c.Epoch))
+	}
 	key := stepKey(a.ID, c.Epoch)
 	prev := s.steps[key]
 	if len(prev) > 0 && prev[len(prev)-1].Final {
@@ -2171,9 +2161,10 @@ func (s *CoordinationStore) CommitStep(ctx context.Context, c domain.StepCommit,
 			}
 		}
 	}
+	var closed []string // the actors this commit closes by a terminate (domain.NoteClosed)
 	for _, x := range sends {
 		if to := s.agents[string(x.To)]; x.Spawn == nil && x.To.IsActor() && to != nil && domain.Terminates(*a, *to, x) {
-			s.terminateBy(to, now)
+			closed = append(closed, s.terminateBy(to, now)...)
 		} else if x.IsTerminate(a.ID) && to != nil && to.Status != domain.AgentClosed {
 			s.notifyWork(domain.WorkNotice{AgentID: to.ID, SessionID: to.SessionID, NodeHint: c.Node})
 		}
@@ -2184,6 +2175,7 @@ func (s *CoordinationStore) CommitStep(ctx context.Context, c domain.StepCommit,
 		for _, x := range spawns {
 			if child := s.agents[string(x.To)]; child != nil && child.Status == domain.AgentInitializing {
 				s.transitionWithReason(child, domain.AgentClosing, now, domain.EndReasonTerminated)
+				closed = append(closed, child.ID)
 			}
 		}
 	}
@@ -2219,8 +2211,13 @@ func (s *CoordinationStore) CommitStep(ctx context.Context, c domain.StepCommit,
 		if a.Status == domain.AgentClosing {
 			// an actor's own close ends its live descendants in the same
 			// commit, after its own transition, as a terminate does
-			s.endSubtree(a, now)
+			closed = append(closed, s.endSubtree(a, now)...)
 		}
+	}
+	if len(closed) > 0 {
+		// the step says what it closed, last among its notes
+		rows := s.steps[key]
+		rows[len(rows)-1].Notes = domain.WithClosed(rows[len(rows)-1].Notes, closed)
 	}
 	// bindings after every spawn row, so a sibling reference resolves; then
 	// the binder over everything the commit wrote
@@ -2658,11 +2655,7 @@ func (s *CoordinationStore) ArchiveSession(ctx context.Context, sessionID string
 	ses.Status = domain.SessionArchived
 	r := rec
 	r.At = r.At.UTC()
-	if rec.Outcome != nil {
-		o := *rec.Outcome
-		o.Artifacts = append([]string(nil), o.Artifacts...)
-		r.Outcome = &o
-	}
+	r.Outcome = rec.Outcome.Clone()
 	ses.Archive = &r
 	s.owe(*ses, domain.ModuleSessionDeleted, nil)
 	return nil
@@ -3477,17 +3470,20 @@ func (s *CoordinationStore) due(agentID string, now time.Time) []domain.Message 
 // message is its terminate, so it gets none of its own; its live
 // descendants close as TerminateSubtree closes them, by the kernel, with
 // rows of the store's own. Caller holds the lock.
-func (s *CoordinationStore) terminateBy(to *domain.Agent, now time.Time) {
+func (s *CoordinationStore) terminateBy(to *domain.Agent, now time.Time) (closed []string) {
 	for _, x := range s.subtree(to) {
 		switch {
 		case !x.Status.Live():
 		case x == to:
 			x.Status = domain.AgentClosing
 			s.notifyWork(domain.WorkNotice{AgentID: x.ID, SessionID: x.SessionID, NodeHint: x.LeaseHolder})
+			closed = append(closed, x.ID)
 		default:
 			s.transitionWithReason(x, domain.AgentClosing, now, domain.EndReasonTerminated)
+			closed = append(closed, x.ID)
 		}
 	}
+	return closed
 }
 
 // endSubtree ends the live descendants of a, which this commit moved to
@@ -3496,15 +3492,17 @@ func (s *CoordinationStore) terminateBy(to *domain.Agent, now time.Time) {
 // oldest first, as terminateBy closes the descendants of a child a commit
 // terminated. An actor with no child writes nothing and reads no more
 // than whether it has one. Caller holds the lock.
-func (s *CoordinationStore) endSubtree(a *domain.Agent, now time.Time) {
+func (s *CoordinationStore) endSubtree(a *domain.Agent, now time.Time) (closed []string) {
 	if len(s.kids[a.ID]) == 0 {
-		return
+		return nil
 	}
 	for _, x := range s.subtree(a) {
 		if x != a && x.Status.Live() {
 			s.transitionWithReason(x, domain.AgentClosing, now, domain.EndReasonTerminated)
+			closed = append(closed, x.ID)
 		}
 	}
+	return closed
 }
 
 // orNoAddresses is the addresses, [] for none (a payload's list).
@@ -3587,13 +3585,10 @@ func cloneSession(s domain.Session) domain.Session {
 	}
 	if s.Archive != nil {
 		a := *s.Archive
+		a.Outcome = s.Archive.Outcome.Clone()
 		c.Archive = &a
 	}
-	if s.Outcome != nil {
-		o := *s.Outcome
-		o.Artifacts = append([]string(nil), o.Artifacts...)
-		c.Outcome = &o
-	}
+	c.Outcome = s.Outcome.Clone()
 	return c
 }
 

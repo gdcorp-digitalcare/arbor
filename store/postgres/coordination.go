@@ -290,6 +290,9 @@ func (s *CoordinationStore) GetAgent(ctx context.Context, id string) (domain.Age
 // ---- messages -------------------------------------------------------------
 
 func (s *CoordinationStore) InsertMessage(ctx context.Context, m domain.Message, now time.Time) (int64, bool, error) {
+	if err := domain.CheckMessageID(m); err != nil {
+		return 0, false, err
+	}
 	var seq int64
 	var stored bool
 	err := s.retry(ctx, "insert message", func() error {
@@ -622,6 +625,9 @@ func commitCall(c domain.StepCommit, now time.Time) (string, []any, error) {
 			// closed at the commit (domain.Bounces)
 			j.Bounce = x.Spawn == nil && domain.Bounces(m)
 		}
+		if len(j.Body) == 0 && !x.To.IsOutside() {
+			j.Body = json.RawMessage("null")
+		}
 		if x.Spawn != nil {
 			j.Spawn = &spawnJSON{Agent: toAgentJSON(x.Spawn.Agent)}
 			// the spawn's binding to the parent, then the child's own
@@ -676,9 +682,12 @@ func commitCall(c domain.StepCommit, now time.Time) (string, []any, error) {
 // sendJSON is one send as commit_step reads it (domain.Send); an actor
 // send's id, body and due time are filled as every store fills them.
 type sendJSON struct {
-	To    string           `json:"to"`
-	Type  string           `json:"type"`
-	Body  json.RawMessage  `json:"body"`
+	To   string `json:"to"`
+	Type string `json:"type"`
+	// Body is absent, not null, for an outbox row with no body: commit_step
+	// stores no blob for it, as memory and SQLite store none for a send with
+	// no bytes; every other send keeps a JSON null (commitCall)
+	Body  json.RawMessage  `json:"body,omitempty"`
 	At    *time.Time       `json:"at,omitempty"`
 	ID    string           `json:"id,omitempty"`
 	Trace string           `json:"trace"`

@@ -21,6 +21,47 @@ var archiveScenarios = map[string]func(*testing.T, SessionsStore){
 	"ArchiveSession":              testArchiveSession,
 	"ArchiveSessionRefusals":      testArchiveSessionRefusals,
 	"ArchivedSessionTakesNoWrite": testArchivedTakesNoWrite,
+	"ASessionReadIsItsOwn":        testASessionReadIsItsOwn,
+}
+
+// testASessionReadIsItsOwn: what a read of a session hands back is the
+// reader's: a write to the record's pointed-to data (the archive's outcome,
+// its artifacts and successor) changes no stored row (731d: memory's
+// cloneSession copied the record, not what it points to).
+func testASessionReadIsItsOwn(t *testing.T, s SessionsStore) {
+	ctx := context.Background()
+	richSession(t, s, s1ID, "ashfall")
+	at := T0().Add(time.Hour)
+	closeSession(t, s, s1ID, at)
+	rec := archiveOf(t, s, s1ID, "art_own", at.Add(time.Minute))
+	rec.Outcome.Artifacts = []string{"a1"}
+	rec.Outcome.Successor = &domain.SuccessorSpec{Params: raw(`{"k":1}`), Labels: map[string]string{"l": "v"}}
+	require.NoError(t, s.ArchiveSession(ctx, s1ID, rec))
+
+	// the caller's own record is not the stored one either
+	rec.Outcome.Summary = "changed after"
+	rec.Outcome.Artifacts[0] = "changed"
+
+	got, err := s.GetSession(ctx, s1ID)
+	require.NoError(t, err)
+	require.NotNil(t, got.Archive)
+	require.NotNil(t, got.Archive.Outcome)
+	assert.Equal(t, "renewed", got.Archive.Outcome.Summary)
+	assert.Equal(t, []string{"a1"}, got.Archive.Outcome.Artifacts)
+	got.Archive.Outcome.Summary = "scribbled"
+	got.Archive.Outcome.Artifacts[0] = "scribbled"
+	got.Archive.Outcome.Successor.Labels["l"] = "scribbled"
+	got.Archive.Outcome.Successor.Params[0] = 'X'
+	got.Archive.Ref = "scribbled"
+
+	again, err := s.GetSession(ctx, s1ID)
+	require.NoError(t, err)
+	require.NotNil(t, again.Archive)
+	assert.Equal(t, "art_own", again.Archive.Ref)
+	assert.Equal(t, "renewed", again.Archive.Outcome.Summary, "a reader's write to the archive's outcome changes no row")
+	assert.Equal(t, []string{"a1"}, again.Archive.Outcome.Artifacts)
+	assert.Equal(t, map[string]string{"l": "v"}, again.Archive.Outcome.Successor.Labels)
+	assert.JSONEq(t, `{"k":1}`, string(again.Archive.Outcome.Successor.Params))
 }
 
 // archiveOf is an archive record for session s read at its head now.

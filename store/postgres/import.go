@@ -92,12 +92,14 @@ func importRows(plan domain.ForkPlan, calls []domain.LifecycleCall) (importArgs,
 		if m.Via != nil {
 			via = m.Via
 		}
-		msgs = append(msgs, map[string]any{
+		row := map[string]any{
 			"seq": m.Seq, "message_id": m.ID, "session_id": m.SessionID, "to_agent": m.ToAgent, "from_agent": nullable(m.FromAgent),
-			"kind": string(m.Kind), "payload": rawOrNull(m.Payload), "deliver_at": usec(m.DeliverAt.UTC()), "trace_context": m.TraceContext,
+			"kind": string(m.Kind), "deliver_at": usec(m.DeliverAt.UTC()), "trace_context": m.TraceContext,
 			"created_at": usec(m.CreatedAt.UTC()), "processed_at": utcp(m.ProcessedAt), "processed_epoch": m.ProcessedEpoch,
 			"processed_pos": m.ProcessedPos, "via": via, "speaker": m.Speaker, "withdrawn": m.Withdrawn,
-		})
+		}
+		withPayload(row, m.Payload)
+		msgs = append(msgs, row)
 	}
 	a.messages = mustJSON(msgs)
 	steps := make([]map[string]any, 0, len(plan.Steps))
@@ -124,11 +126,13 @@ func importRows(plan domain.ForkPlan, calls []domain.LifecycleCall) (importArgs,
 		}
 	}
 	for _, e := range plan.Outbox {
-		outbox = append(outbox, map[string]any{
-			"pos": e.Pos, "agent_id": e.AgentID, "epoch": e.Epoch, "idx": idx[e.Pos], "kind": e.Kind, "payload": rawOrNull(e.Payload),
+		row := map[string]any{
+			"pos": e.Pos, "agent_id": e.AgentID, "epoch": e.Epoch, "idx": idx[e.Pos], "kind": e.Kind,
 			"trace_context": e.TraceContext, "created_at": usec(e.CreatedAt.UTC()), "pumped_at": utcp(e.PumpedAt), "for_whom": string(e.For), "uncarried": e.Uncarried,
 			"speaker": e.Speaker,
-		})
+		}
+		withPayload(row, e.Payload)
+		outbox = append(outbox, row)
 	}
 	a.outbox = mustJSON(outbox)
 	events := make([]map[string]any, 0, len(plan.Events))
@@ -211,4 +215,13 @@ func orNoModules(m map[string]json.RawMessage) map[string]json.RawMessage {
 		return map[string]json.RawMessage{}
 	}
 	return m
+}
+
+// withPayload sets row's payload to raw, and leaves the key out for a row
+// with no bytes: import_session keeps a payload of JSON null as the null body
+// it is (memory and SQLite keep one) and stores none for an absent key.
+func withPayload(row map[string]any, raw json.RawMessage) {
+	if len(raw) > 0 {
+		row["payload"] = raw
+	}
 }

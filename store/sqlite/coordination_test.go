@@ -250,3 +250,17 @@ func TestEveryRowNamingASessionCarriesItsPlacement(t *testing.T) {
 	}
 	assert.Equal(t, 12, placed, "session, session_subject, agent, message, turn_step, agent_open_turn, outbox_event, ledger_event, binding, write_end, actor_ledger, lifecycle_call")
 }
+
+// An outbox row sent with no body keeps no ledger blob (coordtest
+// OutboxNoBodyBlobs).
+func TestAnOutboxRowWithNoBodyKeepsNoBlob(t *testing.T) {
+	ctx := context.Background()
+	s, err := sqlite.Open(filepath.Join(t.TempDir(), "arbor.db"))
+	require.NoError(t, err)
+	defer s.Close()
+	coordtest.OutboxNoBodyBlobs(t, s, func() int {
+		var n int
+		require.NoError(t, s.DB().QueryRowContext(ctx, `SELECT count(*) FROM ledger_blob`).Scan(&n))
+		return n
+	})
+}
