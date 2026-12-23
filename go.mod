@@ -25,7 +25,7 @@ require (
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/jackc/puddle/v2 v2.2.2
 	github.com/johannesboyne/gofakes3 v1.2.0
-	github.com/loaapp/workspace v0.13.4
+	github.com/loaapp/workspace v0.14.3
 	github.com/mattn/go-isatty v0.0.24
 	github.com/moby/moby/api v1.57.1
 	github.com/moby/moby/client v0.6.4
