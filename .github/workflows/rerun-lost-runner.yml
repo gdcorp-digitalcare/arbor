@@ -1,6 +1,6 @@
 name: Rerun lost runner
 
-# When a CI run fails only because a runner was lost (AWS took a spot instance
+# When a CI run, or a night's Stress run (the release branch's and main's), fails only because a runner was lost (AWS took a spot instance
 # back, or a runner process died: a job with no failed step and
 # no log), or because a job had no turn on a heavy lane in its
 # wait (nothing of its suite ran), rerun its failed jobs once. ci.yml's
@@ -8,9 +8,12 @@ name: Rerun lost runner
 # lost runner or a lane timeout, and why a real failure is never rerun, is in
 # scripts/rerun-lost-runner.sh. A workflow_run workflow is read from the
 # default branch, so a pull request cannot change what this does to its own run.
+# A night's leg that lost its spot instance (2026-12-24, store-fixes' memory leg, a reclaim 5 minutes in)
+# is rerun once, alone, without an operator; the night's report still names the loss. Only this
+# repository's own runs count (head_repository), as for CI.
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Stress]
     types: [completed]
 
 permissions: {}
