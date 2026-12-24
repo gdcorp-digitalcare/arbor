@@ -1,0 +1,37 @@
+# Settings for seed 25 (an A2A coding agent). Two model roles, a repository alias and a spend cap.
+name: seed-a2a-coder
+role:
+  customer: [customer, employee]
+app:
+  # the conversation's pool, a backstop over the per-task cap below
+  budget: { session_micros: 20000000 }    # $20 per session (an A2A conversation)
+# The two model roles (fast for the worker, review for the reviewer) are in models.yaml beside this file: they name
+# endpoints a node may not have (a local Ollama, the Anthropic API), so a node that seeds this app adds them to its
+# environment settings itself (see README.md, "Settings").
+actor:
+  foreman:
+    # What one task may spend, the worker's and the reviewer's calls together: the foreman's subtree.
+    # A notice at $1.60, a stop at $2 (the cap a message cannot raise).
+    caps:
+      - counter: cost_micros
+        scope: subtree
+        thresholds:
+          - { at: 1600000, action: notify }
+          - { at: 2000000, action: stop }
+  worker:
+    # The boot hook opens the worker's one workspace, repo; a second one (the live run saw repo2) would take the
+    # push approval with it. The spawn tool is refused to the worker, whatever the model tries.
+    guardrails:
+      rules:
+        - { match: spawn, action: block, reason: "the workspace named repo is already open; use it, never open another" }
+        # ws_push asks for approval itself (its prompt says what the push carries); the foreman, the worker's parent,
+        # is told and asks the A2A client, whose reply it passes on
+        - { match: ws_push, action: allow, to: { parent: true } }
+# The repositories a task may name, by alias (the data part's repo). A bare repository on the node here
+# (the README makes it); a real one is an https or ssh URL with auth: secret:<ref> to a token.
+coding:
+  repo:
+    app:
+      url: /tmp/arbor-seed-25/app.git
+      push: branch
+  sandbox: auto

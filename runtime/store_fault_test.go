@@ -14,7 +14,7 @@ import (
 )
 
 // Every kernel store operation, failing (docs/model.md §2.4, §8). Each of
-// the coordination store's 43 methods (domain.CoordinationStore) is failed
+// the coordination store's 44 methods (domain.CoordinationStore) is failed
 // where a node or a use case calls it, twice: returning the store's
 // unavailable error without reaching the store, and reaching the store
 // under a context that is already done (which every store refuses as

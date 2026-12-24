@@ -627,6 +627,12 @@ func (c ModelConfig) Validate(field string, apis ...string) error {
 		details = append(details, c.Price.details(field+".price")...)
 	}
 	details = append(details, HeaderPlaceholderDetails(field, c.Headers)...)
+	if HasCredentialRef(c.APIKey) {
+		details = append(details, CredentialPlaceDetail(field+".api_key"))
+	}
+	if HasCredentialRef(c.BaseURL) {
+		details = append(details, CredentialPlaceDetail(field+".base_url"))
+	}
 	details = append(details, c.optionsDetails(field, apis)...)
 	details = append(details, c.serverToolsDetails(field, apis)...)
 	details = append(details, c.policyDetails(field, apis)...)

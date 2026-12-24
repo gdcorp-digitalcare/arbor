@@ -1633,6 +1633,38 @@ handler: async (_args, ctx) => {
   `declare module '@arbor/sdk' { interface Register { connections: typeof connections } }`
   over a `const connections = {...} as const satisfies ConnectionsDecl` the bundle uses.
 
+### The relay: a parent answers its child's hold
+
+`arbor:relay` is how a parent's code answers an approval its child holds for it
+(docs/2026-12-19-design-child-holds.md). The child's approval is addressed to its parent
+(`to: { parent: true }` on a guardrail rule: `approve`, or `allow` for the approval the
+tool asks for itself), the parent is told in the step that holds it (a `child_event` with
+`event: 'held'`, the call's id, tool and expiry, never its arguments or prompt: the event travels a stream),
+reads the call, asks whoever decides, and answers:
+
+```ts
+import { relay } from 'arbor:relay';
+await relay.hold({ child, callId })                                  // { call_id, tool, prompt?, arguments?, expires_at }
+await relay.answer({ child, callId, approved, note?, decision? })    // decision: the id of the message that carried it
+```
+
+The answerer and the session are the activation's own, never options (an option naming
+one is refused). Only the child's parent answers, and only a hold addressed to it
+(`auth.forbidden` otherwise; `conflict.no_pending_approval` when it is no longer waiting). The
+person a decision is attributed to is never named by the code either: `decision` is the id of the
+message that carried it (`m.id` of a message in the batch), and the answer is attributed to that
+message's speaker, read from the message, which must have been posted to this actor by a participant of
+the session (`auth.forbidden` otherwise); the answer row then says who decided (`by`) and who passed it
+on (`posted_by`). With no `decision` the relay answers as itself. An operator still answers any hold. Both
+calls are recorded, like the node's. The SDK's `relayHolds({ answer: (a) => relay.answer(a), hold: (a) => relay.hold(a) })`
+does the asking for an A2A task (`ctx.task.needInput`) and reads the caller's reply. The import is the
+grant; `capability.arbor:relay: false` refuses it.
+
+**The app's code is the authority.** What bundle code passes to `relay.answer` decides the child's call.
+Code that builds `approved` from a model's output (a reply, a tool result a model shaped) lets the parent's
+model approve what its child asked a person about. Seed 25 passes the A2A client's own message and nothing
+else; an app that wants a policy writes it in the open, in its code.
+
 ### The node's API
 
 `arbor:node` is Arbor's own API from actor code: a health monitor reading

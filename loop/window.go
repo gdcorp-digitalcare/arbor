@@ -199,7 +199,12 @@ func userItem(m domain.Message) domain.Item {
 		}
 	}
 	it := domain.UserText(text)
-	it.Arbor = &domain.ItemMeta{Kind: string(m.Kind), From: m.FromAgent, Seq: m.Seq, Speaker: postedSpeaker(m)}
+	kind := string(m.Kind)
+	if domain.IsChildHeld(m) {
+		// not a report and not an end: the history's reported set never counts it (historyReported)
+		kind = "child_held"
+	}
+	it.Arbor = &domain.ItemMeta{Kind: kind, From: m.FromAgent, Seq: m.Seq, Speaker: postedSpeaker(m)}
 	return it
 }
 

@@ -80,7 +80,7 @@ Every command below runs from `$N4`, a directory outside any project (so no `arb
 no `.env` is picked up by accident), in one shell with these set:
 
 ```sh
-export REPO=/Users/rclayton/Development/loaapp/arbor
+export REPO=~/Development/loaapp/arbor
 export N4="$TMPDIR/arbor-n4-2026-11-10"         # fresh: delete it first if it exists
 export N4_URL=http://127.0.0.1:8791
 export ARBOR_DATA_DIR="$N4/data"                # every command's data dir: never ~/.arbor

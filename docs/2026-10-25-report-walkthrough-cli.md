@@ -139,7 +139,7 @@ $ arbor env set --name play --host http://127.0.0.1:8787
 play: http://127.0.0.1:8787 (added). Log in: arbor env login --env play --code <invite> (or --token-stdin)
 
 $ cat ~/.arbor/play/token.txt | arbor env login --env play --token-stdin
-play: logged in as dev, audience employee; token stored in /Users/rclayton/.arbor/envs/helpdesk/play/token
+play: logged in as dev, audience employee; token stored in ~/.arbor/envs/helpdesk/play/token
 
 $ arbor env list
 local        http://127.0.0.1:8787

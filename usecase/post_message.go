@@ -60,7 +60,7 @@ func (u PostMessage) Do(ctx context.Context, c domain.Caller, cmd PostMessageCmd
 	// operator answers a held call as itself (Caller.MayAnswer, judged
 	// below by CheckCallAnswer), which is no post to the actor
 	answer := false
-	if c.Kind == domain.CallerOperator && cmd.Kind == domain.KindClientEvent {
+	if (c.Kind == domain.CallerOperator || cmd.AsParent != "") && cmd.Kind == domain.KindClientEvent {
 		_, answer, _ = callAnswerInput(cmd.Payload)
 	}
 	allowed := c.Reaches(domain.ActionPost, domain.AgentByID(cmd.AgentID)) || (u.Dev && c.Kind == domain.CallerOperator) || answer
@@ -213,6 +213,7 @@ func (u PostMessage) Do(ctx context.Context, c domain.Caller, cmd PostMessageCmd
 		if in, ok, err := callAnswerInput(payload); err != nil {
 			return PostMessageResult{}, err
 		} else if ok {
+			in.ByParent = cmd.AsParent
 			res, done, ans, err := u.judgeAnswer(ctx, c, session.ID, agent, in)
 			if err != nil || done {
 				return res, err

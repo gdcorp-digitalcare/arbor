@@ -1,6 +1,6 @@
 /*
  * Arbor's design tokens: the shared scales. The concrete form of
- * loa-docs/UI-Mental-Model.md §3.2 for the console. A component reads these and
+ * the UI Mental Model §3.2 for the console. A component reads these and
  * the roles the theme defines (theme.css); it never writes a length or a colour
  * of its own (src/design/__tests__/design.test.ts fails one that does).
  *

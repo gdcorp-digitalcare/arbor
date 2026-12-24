@@ -2,6 +2,8 @@
 
 The index of this directory. A **reference** says how the thing is now and keeps a plain name; a **record** was true when written, is named `<YYYY-MM-DD>-<type>-<slug>.md` and carries a type and status line under its title (convention: `loa-docs/Tracking.md`, "Documents in a repository's docs/"). A pull request that adds a document adds its line here.
 
+**Pull request and run numbers before 2026-12-23** (the swap to a fresh-history repository): the documents cite them as the old repository numbered them, and that repository is now `loaapp/arbor-archive`. "Pull request 961" and "run 50434998488" mean `arbor-archive`'s; this repository numbers its own from 1.
+
 ## Records, newest first
 
 - [`2026-11-23-plan-store-branch-2.md`](2026-11-23-plan-store-branch-2.md): The second store branch: the rows that wait for it, an order with one schema change a store, four questions for the owner, what it inherits from `store-fixes`' checklist. Plan, proposed.
@@ -70,15 +72,20 @@ The index of this directory. A **reference** says how the thing is now and keeps
 - [`2026-10-04-design-access.md`](2026-10-04-design-access.md): Access: step 4 of the refactor. Design, built.
 - [`2026-10-03-plan-arbor.md`](2026-10-03-plan-arbor.md): Arbor plan of action. Plan, stands.
 - [`2026-10-03-note-hermes-comparison.md`](2026-10-03-note-hermes-comparison.md): Hermes Agent vs Arbor. Note, stands.
+- [`2026-12-15-design-remote-workspaces.md`](2026-12-15-design-remote-workspaces.md): Remote workspaces: a pod's workspace on another machine (the Workspace daemon over `workspace/1`, a provisioner with Docker first, GitHub App tokens). Design, proposed; the Workspace daemon's side built, revised 2026-12-16.
+- [`2026-12-19-design-child-holds.md`](2026-12-19-design-child-holds.md): A child's held approval answered by its parent (the `parent` addressee, `child_event` `held`, the relay a parent's code answers through) so an A2A client approves a push as the task's `input-required`. Design, approved, building.
+- [`2026-12-20-design-credential-sources.md`](2026-12-20-design-credential-sources.md): Credential sources: a token the node mints (a command, its own client credentials) for a model gateway's header, `${credential:<name>}`, cached by its expiry and filled on each request. Design, approved; the AWS kind not built.
 
 ## References
 
 - [`agent.md`](agent.md): Working on an Arbor app: the coding agent's page.
+- [`agentcore-workspaces.md`](agentcore-workspaces.md): Workspaces on Amazon Bedrock AgentCore: running the backend (the runtime, the flags, what is and is not kept, the node's role and who must not hold it).
 - [`ci-verdicts.md`](ci-verdicts.md): CI verdicts.
 - [`configuration-model.md`](configuration-model.md): The configuration model: scopes, the tag, components, secrets.
 - [`console-asks.md`](console-asks.md): The console: what it asks of the runtime.
 - [`console-handoff.md`](console-handoff.md): The console: what the runtime changed under it.
 - [`core-model.md`](core-model.md): Arbor: the core model.
+- [`docker-workspaces.md`](docker-workspaces.md): Workspaces in Docker: running the backend (the image, the flags and settings, what is on disk, the confinement).
 - [`flakes.md`](flakes.md): Flake log.
 - [`getting-started.md`](getting-started.md): Getting started: from nothing to an agent answering in your terminal (install, a project, a local node, an agent on a model, roles and participants).
 - [`held-calls.md`](held-calls.md): A call that waits for an answer.

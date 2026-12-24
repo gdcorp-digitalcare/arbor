@@ -100,6 +100,23 @@ type WorkspaceJSON struct {
 	ClosedAt string `json:"closed_at,omitempty"`
 	// Processes are its background processes.
 	Processes []engine.ProcessView `json:"processes,omitempty"`
+	// Host is where a workspace on a host is: absent for a local one.
+	Host *HostJSON `json:"host,omitempty"`
+}
+
+// HostJSON is a workspace's host as the routes show it: the backend and its
+// handle there (a container's name: what an operator finds a kept disk by),
+// the host's state and generation, why it is lost or stopped, and when it
+// was last used and last saved. Never its endpoint, its token or the hash of
+// it.
+type HostJSON struct {
+	Backend    string `json:"backend"`
+	ID         string `json:"id,omitempty"`
+	State      string `json:"state"`
+	Generation int    `json:"generation"`
+	Reason     string `json:"reason,omitempty"`
+	ActiveAt   string `json:"active_at,omitempty"`
+	SavedAt    string `json:"saved_at,omitempty"`
 }
 
 // JSONOf is w as the routes show it.
@@ -111,6 +128,16 @@ func JSONOf(w Workspace) WorkspaceJSON {
 	}
 	if !w.ClosedAt.IsZero() {
 		out.ClosedAt = w.ClosedAt.UTC().Format("2006-01-02T15:04:05.000Z07:00")
+	}
+	if h := w.Host; h.Remote() {
+		hj := &HostJSON{Backend: h.Backend, ID: h.ID, State: string(h.State), Generation: h.Generation, Reason: h.Reason}
+		if !h.ActiveAt.IsZero() {
+			hj.ActiveAt = h.ActiveAt.UTC().Format("2006-01-02T15:04:05.000Z07:00")
+		}
+		if !h.SavedAt.IsZero() {
+			hj.SavedAt = h.SavedAt.UTC().Format("2006-01-02T15:04:05.000Z07:00")
+		}
+		out.Host = hj
 	}
 	return out
 }

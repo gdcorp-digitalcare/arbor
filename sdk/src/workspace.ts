@@ -29,6 +29,24 @@ export const WORKSPACE_STATE_KEY = 'arbor.coding.workspace';
 export const WORKSPACE_RESULT = 'coding.result';
 /** The notice the coding module's watcher posts when the workspace's processes moved. */
 export const WORKSPACE_NOTICE = 'coding.process';
+/** The notice the coding module posts when a remote workspace's host is open or lost. */
+export const WORKSPACE_HOST_NOTICE = 'coding.host';
+/**
+ * The most operations a workspace on a host keeps while its host is being made. A call that finds the queue
+ * full is answered at once with a retryable refusal, so the queue stays small enough to live in the actor's
+ * state: one more than a model needs to look around while the first call waits.
+ */
+export const MAX_QUEUED_OPERATIONS = 8;
+/** The most the queued operations may weigh together (their JSON, in UTF-8 bytes). */
+export const MAX_QUEUED_BYTES = 256 * 1024;
+/** The refusal of an operation past the queue's bounds: the host is not ready and the queue has no room. */
+export const QUEUE_FULL_CODE = 'unavailable.workspace_provisioning';
+/**
+ * The module's answer to an operation whose host it has started again after a stop, or built anew after a loss:
+ * the operation was not run, the host is on its way, and its notice (the same one a host being made sends) says
+ * when. The actor keeps the operation as it keeps any that arrives while its host is made.
+ */
+export const HOST_STARTING_CODE = 'unavailable.workspace_host.starting';
 /** The resource module the workspace calls. */
 const MODULE = 'coding';
 
@@ -58,7 +76,14 @@ export interface WorkspaceRecord {
   /** Set when the workspace could not open: the reason. */
   error?: string;
   closed?: boolean;
+  /** A workspace on a host only: provisioning, open or lost. */
+  host?: HostPhase;
+  /** How many operations wait for the host (shown only while some do). */
+  waiting?: number;
 }
+
+/** Where a workspace's host is, as the actor knows it. */
+export type HostPhase = 'provisioning' | 'open' | 'lost';
 
 /** What the behavior keeps beside the shown record, in the actor's own state. */
 interface WorkspaceBook extends WorkspaceRecord {
@@ -66,6 +91,10 @@ interface WorkspaceBook extends WorkspaceRecord {
   shown: Record<string, string>;
   /** coding.checkpoint: 'turn' commits a dirty tree at the end of every turn. */
   checkpoint?: string;
+  /** The generation of the host the last notice told of (a workspace on a host only). */
+  host_generation?: number;
+  /** Operations that arrived while the host was being made, in arrival order. */
+  queued?: Asked[];
 }
 
 /** The asking call an operation message carries (the agent's tool call): no token, the module answers as its service. */
@@ -204,6 +233,8 @@ function shownOf(b: WorkspaceBook): WorkspaceRecord {
   if (b.head !== undefined) out.head = b.head;
   if (b.error !== undefined) out.error = b.error;
   if (b.closed) out.closed = true;
+  if (b.host !== undefined) out.host = b.host;
+  if (b.queued !== undefined && b.queued.length > 0) out.waiting = b.queued.length;
   return out;
 }
 
@@ -238,6 +269,12 @@ function str(x: Json | undefined): string {
 }
 
 const DIFF_UNAVAILABLE = 'diff unavailable (resumed after a crash)';
+const DIFF_NOT_GIVEN = 'the host cannot give the diff';
+
+/** Whether a fact says the host could not give its diff (a workspace on a host), not that the change was resumed. */
+function fromHost(b: JsonObject): boolean {
+  return b['diff_why'] === 'remote';
+}
 
 /** Whether a fact carries counts that were measured (a change resumed after a crash may carry none). */
 function measured(b: JsonObject): boolean {
@@ -246,8 +283,16 @@ function measured(b: JsonObject): boolean {
 
 /** A change's lines added and removed, or that the diff is unavailable: never counts nobody measured. */
 function lines(b: JsonObject): string {
-  return measured(b) ? `(+${String(b['added'])} −${String(b['removed'])})` : `(${DIFF_UNAVAILABLE})`;
+  if (measured(b)) return `(+${String(b['added'])} −${String(b['removed'])})`;
+  if (!fromHost(b)) return `(${DIFF_UNAVAILABLE})`;
+  // the host gave no diff: say so, with the counts the fact carries (the lines of a file it made whole)
+  return typeof b['added'] === 'number' && typeof b['removed'] === 'number'
+    ? `(+${String(b['added'])} −${String(b['removed'])}; ${DIFF_NOT_GIVEN})`
+    : `(${DIFF_NOT_GIVEN})`;
 }
+
+/** What a close on a host says when the module's fact carries no words of its own: the module owns the sentence. */
+const UNSAVED = 'the host was destroyed with the work on it';
 
 /**
  * What an operation did, in one line, for the step's summary (`ctx.summary`): read off the reply's
@@ -267,17 +312,20 @@ export function workspaceSummary(op: string, r: Pick<Reply, 'error' | 'fact' | '
         let added = 0;
         let removed = 0;
         let unmeasured = 0;
+        let hostless = 0;
         for (const x of facts) {
           const xb = bodyOf(x);
           if (!measured(xb)) {
             unmeasured++;
+            if (fromHost(xb)) hostless++;
             continue;
           }
           added += xb['added'] as number;
           removed += xb['removed'] as number;
         }
-        if (unmeasured === facts.length) return `patched ${facts.length} files (${DIFF_UNAVAILABLE})`;
-        return `patched ${facts.length} files (+${added} −${removed}${unmeasured > 0 ? `; diff unavailable for ${unmeasured}` : ''})`;
+        const why = hostless === unmeasured ? DIFF_NOT_GIVEN : DIFF_UNAVAILABLE;
+        if (unmeasured === facts.length) return `patched ${facts.length} files (${why})`;
+        return `patched ${facts.length} files (+${added} −${removed}${unmeasured > 0 ? `; ${hostless === unmeasured ? `${DIFF_NOT_GIVEN} for` : 'diff unavailable for'} ${unmeasured}` : ''})`;
       }
       return `${op === 'patch' ? 'patched' : 'edited'} ${str(b['path'])} ${lines(b)}`;
     case 'coding.write':
@@ -295,7 +343,7 @@ export function workspaceSummary(op: string, r: Pick<Reply, 'error' | 'fact' | '
     case 'coding.checkpoint':
       return `checkpointed at ${str(b['head']).slice(0, 7)}`;
     case 'coding.close':
-      return 'closed the workspace';
+      return b['unsaved'] === true ? `closed the workspace: ${str(b['text']) || UNSAVED}` : 'closed the workspace';
   }
   return op;
 }
@@ -342,11 +390,61 @@ async function open(ctx: ActorCtx, input: Json): Promise<void> {
   }
   const next = apply({ ...b, error: undefined } as WorkspaceBook, r);
   delete next.error;
+  // a workspace on a host opens before its host does: its operations wait for the notice
+  if (isObject(r.result) && r.result['host'] === 'provisioning') next.host = 'provisioning';
   save(ctx, next);
   if (r.fact) ctx.emit(r.fact.kind, r.fact.body);
 }
 
+/** A string's length in UTF-8 bytes (the runtime may have no TextEncoder). */
+function utf8Length(s: string): number {
+  let n = 0;
+  for (const ch of s) {
+    const c = ch.codePointAt(0)!;
+    n += c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+  }
+  return n;
+}
+
+/** An operation while the host is being made: kept in the actor's state, answered at the host's notice. */
+async function queue(ctx: ActorCtx, b: WorkspaceBook, a: Asked): Promise<void> {
+  const q = b.queued ?? [];
+  const own = utf8Length(JSON.stringify(a));
+  if (own > MAX_QUEUED_BYTES) {
+    const error = {
+      code: 'conflict.workspace_operation_too_large',
+      reason: 'this operation is too large to wait for the workspace\'s host, which is still being made: send it after the workspace is open',
+    };
+    ctx.summary(`${a.op} refused: ${error.code}`);
+    await answer(ctx, a, { error, state: {} });
+    return;
+  }
+  const weight = q.reduce((n, x) => n + utf8Length(JSON.stringify(x)), own);
+  if (q.length >= MAX_QUEUED_OPERATIONS || weight > MAX_QUEUED_BYTES) {
+    const error = {
+      code: QUEUE_FULL_CODE,
+      reason: `the workspace's host is still being made and ${q.length} operations already wait for it: send this one again when the host is ready`,
+    };
+    ctx.summary(`${a.op} refused: ${error.code}`);
+    await answer(ctx, a, { error, state: {} });
+    return;
+  }
+  ctx.summary(`${a.op} waits for the workspace's host`);
+  save(ctx, { ...b, queued: [...q, a] });
+}
+
 async function perform(ctx: ActorCtx, a: Asked): Promise<void> {
+  const b = book(ctx);
+  // a closed workspace is the module's to refuse, as it always was: nothing waits for a host that ended
+  if (b.host === 'provisioning' && !b.closed) {
+    await queue(ctx, b, a);
+    return;
+  }
+  await run(ctx, a);
+}
+
+/** One operation through the module, answered. */
+async function run(ctx: ActorCtx, a: Asked): Promise<void> {
   const b = book(ctx);
   const args: JsonObject = { ...a.args };
   if (b.head) args['at'] = b.head;
@@ -362,6 +460,11 @@ async function perform(ctx: ActorCtx, a: Asked): Promise<void> {
     r = { error: { code: 'conflict.workspace_unopened', reason: `the workspace did not open: ${b.error}` }, state: {} };
   } else {
     r = await method(ctx, a.op, args);
+  }
+  if (r.error?.code === HOST_STARTING_CODE) {
+    // the module began starting or building the host for this operation: it waits with the others for the notice
+    await queue(ctx, { ...book(ctx), host: 'provisioning' }, a);
+    return;
   }
   ctx.summary(workspaceSummary(a.op, r));
   if (!r.error) {
@@ -388,6 +491,81 @@ async function answerHeld(ctx: ActorCtx, r: Reply): Promise<void> {
 /** The coding module's own notice (the coding service posts it): its processes moved. */
 function isNotice(m: ActorMessage): boolean {
   return m.type === 'user_msg' && m.sender.principal === 'outside' && isObject(m.body) && m.body['kind'] === WORKSPACE_NOTICE;
+}
+
+/** The module's notice of a host: open or lost. */
+function isHostNotice(m: ActorMessage): boolean {
+  return m.type === 'user_msg' && m.sender.principal === 'outside' && isObject(m.body) && m.body['kind'] === WORKSPACE_HOST_NOTICE;
+}
+
+/** A notice of a kind this workspace does not know: the coding module's namespace, nothing it posts today. */
+function isUnknownNotice(m: ActorMessage): boolean {
+  if (m.type !== 'user_msg' || m.sender.principal !== 'outside' || !isObject(m.body)) return false;
+  const k = m.body['kind'];
+  return typeof k === 'string' && k.startsWith('coding.') && k !== WORKSPACE_NOTICE && k !== WORKSPACE_HOST_NOTICE && !isOp(k);
+}
+
+const hostRank: Record<string, number> = { provisioning: 0, open: 1, lost: 2 };
+
+/**
+ * The module's notice that the host is open or lost. A notice the book has already seen (the same state of
+ * the same generation, or an older generation) changes nothing; the module's answer is the rest of the
+ * judgement (it reads its row, so a notice the row has left is answered stale).
+ */
+async function hostNotice(ctx: ActorCtx, m: ActorMessage): Promise<void> {
+  const body = isObject(m.body) ? m.body : {};
+  const host = body['host'];
+  const generation = typeof body['generation'] === 'number' ? body['generation'] : 0;
+  const b = book(ctx);
+  if (host !== 'open' && host !== 'lost') {
+    ctx.log('warn', 'a host notice of a state this workspace does not know was ignored', { host: String(host) });
+    return;
+  }
+  if (b.closed || !b.branch) return;
+  if (generation < (b.host_generation ?? 0)) return;
+  if (b.host !== undefined && generation === (b.host_generation ?? 0) && b.host_generation !== undefined && hostRank[host]! <= hostRank[b.host]!) return;
+  const r = await method(ctx, 'host', { host, generation, notice: String(body['notice'] ?? '') });
+  if (r.error) {
+    // the module could not say what its host is: the calls that wait are told why, and the book stops waiting for the host
+    ctx.log('warn', 'the host notice was refused', { code: r.error.code, reason: r.error.reason });
+    const waiting = b.queued ?? [];
+    // the module posts a notice once: the actor stops waiting for one, and its operations go to the module,
+    // which judges them from its own row (refuses them as not ready, or runs them if the host is open)
+    const rest = { ...b };
+    delete rest.queued;
+    delete rest.host;
+    save(ctx, rest);
+    for (const a of waiting) await answer(ctx, a, { error: r.error, state: {} });
+    return;
+  }
+  const res = isObject(r.result) ? r.result : {};
+  if (res['stale'] === true) return;
+  const queued = b.queued ?? [];
+  const next: WorkspaceBook = { ...apply(b, r), host, host_generation: generation };
+  delete next.queued;
+  save(ctx, next);
+  if (host === 'open') {
+    ctx.summary('the workspace\'s host is open');
+    emitFacts(ctx, r);
+    for (const a of queued) {
+      if (a.call) {
+        const k = await method(ctx, 'asked', { agent: a.call.agent, call_id: a.call.id });
+        if (isObject(k.result) && k.result['asked'] === false) {
+          ctx.log('info', 'a queued operation was dropped: its call is no longer waiting', { op: a.op, call: a.call.id });
+          continue;
+        }
+      }
+      await run(ctx, a);
+    }
+    return;
+  }
+  const refusal = isObject(res['refusal']) ? res['refusal'] : {};
+  const error = {
+    code: typeof refusal['code'] === 'string' ? refusal['code'] : 'unavailable.workspace_host',
+    reason: typeof refusal['reason'] === 'string' ? refusal['reason'] : str(res['text']) || "the workspace's host was lost",
+  };
+  ctx.summary(`the workspace's host was lost; ${queued.length} queued operations refused`);
+  for (const a of queued) await answer(ctx, a, { error, state: {} });
 }
 
 /** The watcher's notice: the module says what moved and which waits it answers (it reads its own rows, so a notice is only a nudge). */
@@ -419,11 +597,18 @@ async function answer(ctx: ActorCtx, a: Asked, r: Reply): Promise<void> {
 async function close(ctx: ActorCtx): Promise<void> {
   const b = book(ctx);
   if (b.closed) return;
+  // an operation still waiting for a host that will not come is answered, not left to time out
+  for (const a of b.queued ?? []) {
+    await answer(ctx, a, { error: { code: 'conflict.workspace_closed', reason: 'the workspace was closed before its host was ready' }, state: {} });
+  }
   const r = await method(ctx, 'close', b.head ? { reason: 'the workspace ended', at: b.head } : { reason: 'the workspace ended' });
   ctx.summary(workspaceSummary('close', r));
   const next = apply(b, r);
   next.closed = true;
+  delete next.queued;
+  delete next.host;
   save(ctx, next);
+  if (isObject(r.result) && r.result['unsaved'] === true) ctx.log('warn', 'the workspace closed with its work unsaved', { text: str((r.fact?.body as JsonObject | undefined)?.['text']) || str(r.result['text']) || UNSAVED });
   if (r.fact) ctx.emit(r.fact.kind, r.fact.body);
 }
 
@@ -441,6 +626,15 @@ export async function workspaceReceive(ctx: ActorCtx, batch: ActorMessage[]): Pr
     }
     if (isNotice(m)) {
       await notice(ctx);
+      continue;
+    }
+    if (isHostNotice(m)) {
+      await hostNotice(ctx, m);
+      continue;
+    }
+    if (isUnknownNotice(m) && book(ctx).host !== undefined) {
+      const body = isObject(m.body) ? m.body : {};
+      ctx.log('warn', 'a notice of an unknown kind was ignored', { kind: str(body['kind']) });
       continue;
     }
     const a = askedOf(m);

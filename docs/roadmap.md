@@ -2,7 +2,7 @@
 
 Every open feature, program, design question and decision, and the stability milestone's plan (its criteria and its `ST-n` lines). The defects are in `docs/bugs.md`.
 
-Open, counted from the rows below across the whole file: **3 open P1, 39 open P2 and 38 open P3**, and 27 with no priority in its label (the milestone's criteria and lines, and the owner's notes). A row's priority is the first one its label names (its leading parenthesized notes and bold spans); `TestTheBacklogsCountLinesAreTheirRows` (tests/shipped) holds this line to the rows.
+Open, counted from the rows below across the whole file: **3 open P1, 39 open P2 and 41 open P3**, and 29 with no priority in its label (the milestone's criteria and lines, and the owner's notes). A row's priority is the first one its label names (its leading parenthesized notes and bold spans); `TestTheBacklogsCountLinesAreTheirRows` (tests/shipped) holds this line to the rows.
 
 Split from `docs/tasks.md` on 2026-11-20 (the owner, through the coordinator): defects, gaps and hygiene in `docs/bugs.md`, features, programs and decisions in `docs/roadmap.md`, closed rows word for word in `docs/tasks-history.md`. Each row keeps its id (`K-n`, `ST-n`), its words and the heading it sat under, so a link to a row resolves by its id in one of the three.
 
@@ -17,6 +17,17 @@ priority is not meaningful yet. The P1 program is `docs/2026-11-08-plan-defects.
 
 ## Across the layers (the backlog's opening rows)
 
+- **P3 feature (conductor, 2026-12-19).** **An `arbor admin` command for an AgentCore runtime**, in Go over the AWS SDK the
+  node already links, to replace `scripts/agentcore-runtime.py` (which needs Python and boto3 only because the AWS CLI cannot
+  say a runtime's allowed ports): create (image, role, the idle timeout and maximum lifetime, a size), set the bootstrap hash,
+  delete, each waiting until the runtime is ready, taking the profile's credentials from the SDK's default chain. The guide in
+  `docs/agentcore-workspaces.md` ("Your laptop") says so.
+- **P3 feature (conductor, 2026-12-20).** **`assume_role` on the `aws_web_identity` credential source**: a named role the
+  node assumes (STS `AssumeRole`, its session cached by the source) before it asks for the web identity token, so the
+  token's `sub` is that role's session and not the node's own role. The first version signs with the node's default AWS
+  credential chain and nothing else (`docs/2026-12-20-design-credential-sources.md`, question 3). One more field of the
+  declaration (`role_arn`, an optional `external_id`), its validation, a second call in `credentials/awsfed` and the
+  fake STS's `AssumeRole`; the token still cannot outlive the assumed session.
 - **P2 feature (owner, 2026-11-10).** **Chat attachments**: photos and files on a turn, an upload
   becoming an artifact the turn references and offloads, tools for an agent to receive it, a root
   declaring whether it accepts them. A design discussion first.
@@ -36,39 +47,38 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
 ### Done when (owner-approved, 2026-11-14)
 
 - [ ] 1. No open kernel P1 or P2.
-  **Accepted past the milestone by the coordinator, 2026-12-13** (under the owner's delegation of 2026-12-12), and
-  still P2: the two rows of `docs/bugs.md` that are store branch 2's first work, latency only, at sizes nothing running
-  reaches. (1) A claim of an actor whose activity has been open since far back rebuilds it from the actor's ledger,
-  about 8 µs a row (RAN 2026-11-22): about 80 ms at 10,000 rows and 0.8 s at 100,000, once a residency, under the
-  watchdog; a fork pays nothing (the cure re-keys the fork's notes). (2) S3b: `view/ledger`'s cold read reads the
-  session's whole ledger, at 100,000 rows 2.7 s on memory, 3.8 s on Postgres and 18 s on SQLite (RAN 2026-11-21), the
-  first read of a session only (the books are kept after); K-81 on `store-fixes` takes most of SQLite's reading
-  (INFERRED, about 3 to 5 s after its merge). Holding the milestone for them would add the branch's build and a second
-  two-week count. Criterion 1 is met when `store-fixes` merges to `main` (it carries the skew margin, row 401, pull request 826) and
-  K-84 (the trace store's bound, 2026-12-13) is cured and closed by criterion 8's rerun. K-67 was moved to P3 on 2026-12-13
-  by the coordinator (its row in `docs/bugs.md`, with the figures of criterion 7's three runs) and is out of the count.
+  Criterion 1 reads from `main` directly: the forward merge of 2026-12-15 brought `store-fixes`, the release branch,
+  into `main`, and every row whose fix was built there and is whole closed with it. **Accepted past the milestone by
+  the coordinator, 2026-12-13** (under the owner's delegation of 2026-12-12), and still P2: S3b, `view/ledger`'s cold
+  read of the session's whole ledger, at 100,000 rows 2.7 s on memory, 3.8 s on Postgres and 18 s on SQLite (RAN
+  2026-11-21), the first read of a session only (the books are kept after); K-81, on `main` since the forward merge,
+  takes most of SQLite's reading (INFERRED, about 3 to 5 s). Its cure is batch 1's C and E on `store-fixes` (the
+  session step on the row, built by pull request 881, then the read side). The other row accepted that day, a claim of
+  an actor whose activity had been open since far back rebuilding it from the actor's ledger, closed with the forward
+  merge: pull request 871 makes the activity note carry its open state, so the claim reads one page (528 ms to 381 µs
+  on Postgres). K-84 (the trace store's bound, 2026-12-13) is cured on `main` and closes on the second soak. K-67 was
+  moved to P3 on 2026-12-13 by the coordinator (its row in `docs/bugs.md`, with the figures of criterion 7's three
+  runs) and is out of the count.
 
-  **Open kernel P1 and P2 rows (criterion 1 counts these), one count from `docs/bugs.md` as of 2026-12-14: no open P1
-  and 12 open P2.** The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
+  **Open kernel P1 and P2 rows (criterion 1 counts these), one count from `docs/bugs.md` as of 2026-12-23: 0 open P1
+  and 3 open P2 (K-84, S3b and the outward read).** K-63 closed 2026-12-23 and left the table (its rows 1 to 5 are on
+  `main`; the one piece left unbuilt, a publish that mints no revision and so keeps no key, was accepted by the
+  coordinator on 2026-11-19; the row is in `docs/tasks-history.md`). `docs/bugs.md` holds four open P2 rows in all: these
+  three and the coding mirror's (not kernel code, below). The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
   defects and nothing else, so this table cannot drift into counting features. K-84 joins by the coordinator's ruling of
-  2026-12-13: it is not kernel code, but it shares the kernel's Valkey. The states are the rows' own words. Where a row
-  says "built on `store-fixes`", it is still open on `main` and closes when that branch merges
-  (`docs/2026-11-20-plan-store-branch.md` holds its checklist and the count's nights).
+  2026-12-13: it is not kernel code, but it shares the kernel's Valkey. The states are the rows' own words. The coding mirror's P2 (a
+  purge leaves a workspace's branch and objects in the bare mirror; not kernel code) is outside this count. The A2A
+  task's held call below its own actor closed 2026-12-23 (pull request 1006, `to: parent`, the relay; its row is in
+  `docs/tasks-history.md`). The copy and erase sweep's rows (F-1 to F-14, G-1 to G-9) are in `docs/bugs.md`, "Found by the copy and erase sweep"; its P1 (F-6) closed on 2026-12-16 and its two P2s (F-1, F-2) on 2026-12-22 (pull requests 1007 and 991, carried by the forwards 1022 and 992; the rows are in `docs/tasks-history.md`), and the rest of the sweep's rows, all P3, stay outside it. The forward merge of 2026-12-16 closed F-6 and the schedules row after an erase (moved to `docs/tasks-history.md`). The forward merge of 2026-12-15 closed K-78, K-32, K-79, K-81, K-82, K-83, K-69, K-60, the
+  clocks row, row 401, K-88 and the claim rebuild row (moved to `docs/tasks-history.md`). `store-fixes` is the release
+  branch now: a fix lands there first and reaches `main` by the next forward merge, and a row built there closes when
+  it has. `docs/2026-11-20-plan-store-branch.md` holds the branch's checklist and the count's nights.
 
   | Row | State (from its row in `docs/bugs.md`) |
   |---|---|
-  | K-78, a partition's page of running sessions on SQLite with no statistics | Built on `store-fixes`, pull request 500; closes at its merge. |
-  | K-32, a backlog read of 500 rows costs tens of milliseconds | Built on `store-fixes`, pull requests 497 and 499; closes at its merge. |
-  | K-79, SQLite's ledger read past a head visits more rows than it returns | Built on `store-fixes`, pull request 587; closes at its merge. |
-  | K-81, SQLite reads a long session's ledger at about 150 µs a row | Built on `store-fixes`, pull requests 622 and 654 (K-82); closes at its merge. |
-  | K-69, a heal far behind walks `outbox_event_pkey` | Built on `store-fixes`, pull request 588; closes at its merge. |
-  | K-60, what a turn costs (items 6 and 7) | Built on `store-fixes`, pull requests 488 and 489; closes at its merge (its row also holds the items built on `main`). |
-  | K-63, retries still refused though the first attempt landed (rows 1 to 5) | Built on `store-fixes`, pull requests 491, 492, 494 and 504; closes at its merge. |
-  | The clocks of a fleet's nodes are not compared | Built on `store-fixes`, pull request 589 (`domain.StoreClock`); closes at its merge. |
-  | A node's lease margin does not widen with the skew it measures (row 401) | Built on `store-fixes`, pull request 826; closes at its merge. |
-  | K-84, the fleet's trace store has no bound but time | Cured on `main` (pull requests 816 and 817), measured 2026-12-13; closes when criterion 8's rerun at the shipped defaults is clean. |
-  | A claim of an actor whose activity has been open since far back rebuilds it from the ledger | Accepted past the milestone by the coordinator, 2026-12-13 (the paragraph above), still P2; store branch 2's first work. |
-  | S3b: `view/ledger`'s cold read reads the session's whole ledger | Accepted past the milestone by the coordinator, 2026-12-13 (the paragraph above), still P2; the cure is a decision the owner rules. |
+  | K-84, the fleet's trace store has no bound but time | Cured on `main` (pull requests 816 and 817), measured 2026-12-13; closes on the second soak (criterion 8's rerun at the shipped defaults). |
+  | S3b: `view/ledger`'s cold read reads the session's whole ledger | Accepted past the milestone by the coordinator, 2026-12-13 (the paragraph above), still P2; its cure is batch 1's C and E on `store-fixes`. |
+  | The outward read: `outside_since` reads every row past `p_after` before it cuts its page | Filed 2026-12-15; a store change for batch 2 on `store-fixes`. |
 
   **Closed since the last count.** K-86 (two live processes under one node id each took the other's live leases;
   found by ST-19, 2026-12-14) closed 2026-12-14 by pull request 851: the default id now carries a random suffix;
@@ -77,14 +87,13 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   and the hour's measure are on `main` and on `store-fixes`. Criterion 9's sentinel day will confirm it under a
   schedule.
 
-  **Outside the count.** The A2A held-call gap ("An A2A task cannot answer a held call raised below its own actor",
-  `docs/bugs.md`, the standard library): its row says the choice is made when criterion 9 starts. K-17, K-59 and K-67 are
+  **Outside the count.** K-17, K-59 and K-67 are
   P3 in `docs/bugs.md` (K-17 and K-59 since 2026-12-12, K-67 since 2026-12-13) and are not counted.
 
   **Held by this file as P2, not defects, and not holding the milestone** (the coordinator, 2026-12-14):
   - K-34 is closed: answered 2026-11-20 by pull request 515. SQLite's plan tests of the reads past a head
     (`TestTheLedgerReadPastAHeadScansNoTable`) found no table scan; what those plans read beyond the rows they return
-    is K-79, built on `store-fixes` (`docs/tasks-history.md`). Its line below is updated.
+    is K-79, built on `store-fixes` and closed by the forward merge of 2026-12-15 (`docs/tasks-history.md`). Its line below is updated.
   - K-42, the partition address: what remains is K-78, counted in `docs/bugs.md`.
   - K-43, the successor: the successor's GA item, a feature by the owner's ruling of 2026-11-20.
   - K-46, placement after the build: a feature, waiting for a customer or the load test.
@@ -164,7 +173,6 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   | K-29 | P3 | A survey cell is red per push and green on the whole grid | | | not ranked | still open; triaged 2026-11-16 (tsar): down to P3 |
   | K-30 | P1 | `claim_due_agents` scans every agent of the database | L | `backend` | closed 2026-11-17 (pull requests 404 Postgres, 410 SQLite, 411 memory: the side table `agent_open_turn`; the plan `docs/2026-11-17-plan-k30-open-turns.md`) | closed |
   | K-31 | P2 | `owed_lifecycle_calls` cannot seek a session in its kept plan | | | closed 2026-11-17 (pull request 416: one statement per shape on Postgres and SQLite, so a kept plan seeks the session) | closed |
-  | K-32 | P2 | A backlog read that returns 500 rows costs tens of milliseconds | | | not ranked | still open (measurement predates #270 and #272: to re-measure); triaged 2026-11-16 (tsar): accepted, to build |
   | K-33 | P2 | After an outage of the stream store a node recovers at the pace of its sweep's tick | | `backend` | closed 2026-11-15 (pull request 297) | still open at the second read; cured since: `TestASweepDrainsAnOutageBacklogInOnePass` (`runtime/sweepdrain_test.go`, unit) |
   | K-34 | P2 | A followed Ledger page makes the books' read past a head the hot path (a question) | | `backend` | closed 2026-11-20 (pull request 515: no table scan in the reads past a head; what they read past their rows is K-79) | answered |
   | K-35 | P1 | A session's book is assembled again from scratch on every write (partly finished) |  |  | closed 2026-11-15 | cured (accepted by the coordinator): `TestTheWalkFoldOfANewWriteAllocatesForTheWrite`, `TestAForwardReadAllocatesForWhatIsNew` |
@@ -192,7 +200,6 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   | K-57 | P1 | A work watch dropped the notices that found its 256-notice buffer full: 72 and 251 of 4,200 on a runner (shown) | S to M | `backend` | closed 2026-11-16 (pull request 368, on the three stores: the watch's buffer is a set that is never full) | closed |
   | K-58 | P2 | Nothing measures the time from a message's commit to the start of the turn that takes it | | `cli` | closed 2026-11-16 (pull request 360: `arbor.runtime.wake.duration_seconds` by `turn.via`) | closed |
   | K-59 | P3 | An idle resident could read its inbox each poll, bounding a lost notice by the poll and not the idle hold | | `backend` | P3 since 2026-12-12 (the coordinator accepted (a), as it is; reopened by any `missed_due` on `arbor.runtime.wake.late`); not counted (`docs/bugs.md`) | P3, out of criterion 1's count |
-  | K-60 | P2 | What a turn costs: 26.7 round trips and 21 ms of Postgres's time a turn, three ledger page reads, the bundle's activation; not traced | | `backend` | reading only until K-57 and K-56 are up; any cure a plan first | new 2026-11-16 (with K-56) |
   | K-61 | P1 | On Postgres the binder reads the session's actor-target bindings times its actors on a commit, to deliver nothing (shown for a parent's, a child's and an unrelated actor's commit) | S to M | `backend` | closed 2026-11-16 (pull request 381: `_deliver`'s entries read once) | closed |
   | K-62 | P1 | A client's write whose first attempt applied and whose reply was lost was applied twice when it was retried: a post, a post to a partition, an open, the client's own retry (customer impact) | M | `cli` | closed 2026-11-16 (the keyed-posts change; the store gate and the keyed tests on memory, SQLite and Postgres) | customer impact (the coordinator, 2026-11-16) |
   | K-63 | P2 | Retries that are still refused though the first attempt landed, and the keys the artifacts and memory routes replay without comparing content (a table) | S to M a row | `cli` | three rows built 2026-11-16 (the answer after the settle, the join, the archived open); the artifacts half of the keyed-route rule built 2026-11-19 (module code); the rest wait for the store freeze, planned in `docs/2026-11-19-plan-k63-remaining.md` with the coordinator's rulings | new 2026-11-16 (with K-62) |
@@ -201,7 +208,6 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   | K-66 | P2 | An anonymous caller cannot use an a2a ingress today, and its attempt leaves an orphan session | S now, a design question later | `cli` | closed 2026-11-16 (pull request 372: an anonymous caller is refused at the door, before any session); the design question stays in its section and is not counted | new 2026-11-16 (with K-65) |
   | K-67 | P3 | Once a poll interval no turn starts on a node while the poll holds the claim lock across `ClaimDue` | M | `backend` | P3 since 2026-12-13 (the coordinator: since K-30 the pause no longer grows with the database; criterion 7's three runs had no timeout); not counted (`docs/bugs.md`) | P3, out of criterion 1's count |
   | K-68 | P2 | One node on Postgres at 200 sessions turned over about 33 turns a second (a driver's turn of about 6 s), before and after K-56's change | | `backend` | closed 2026-11-16: the harness's miniredis, not the node (the same node with a real Valkey, 1,086 and 1,093 turns a second); the third run's connection resets did not recur and are not explained | new 2026-11-16 (K-56's measurements) |
-  | K-69 | P2 | A heal far behind walks outbox_event_pkey and filters the actor's history | S | `cli` | open: three rewrites of the page tried 2026-11-17, none kept; the remaining cure is a per-actor loop, not built | new 2026-11-17 (measuring K-27) |
   | K-70 | P2 | `fork_session`'s three cells a plan kept young; the attribute that clears them costs 5.5 to 6.6 ms a fork | | `backend` | closed 2026-11-19 with pull request 443 (the two statements by `EXECUTE` of a constant text, +0.27 to +1.11 ms a fork) | new 2026-11-17 (K-23) |
   | K-71 | P2 | `_maybe_close_session`'s two cells a plan kept young; the attribute that clears them costs 0.50 ms on the commit that closes a session | | `backend` | closed 2026-11-19 with pull request 443 (the two statements by `EXECUTE` of a constant text, +0.19 to +0.25 ms on the closing commit) | new 2026-11-17 (K-23) |
   | K-72 | P2 | `actor_ledger_page`'s two cells a plan kept young; a custom plan on young statistics reads the whole ledger for a page | | `backend` | closed 2026-11-19 by K-76 (the page read first, by the actor's key): both cells green, the forward page's test kept | closed |
@@ -216,7 +222,7 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   two-node stress test's five (four a product defect since fixed, one the test's driver):
   `docs/2026-11-15-report-stress-seeds-and-races.md`, which says where a cause rests on inference. A seed that
   fails from here on is criterion 3's.
-- [ ] 3. Two weeks of nightly stress green on every store, with no unexplained failure. Counted from the merge of
+- [ ] 3. (Seven nights since 2026-12-23, as the last paragraph of this item says.) Two weeks of nightly stress green on every store, with no unexplained failure. Counted from the merge of
   the last store change: the first nightly that counts is the one that runs after it, and the fourteenth green
   one ends the count. A later store change starts it again. **The count is not running (2026-11-16):** it had
   started at pull request 282's merge (2026-11-15, 15:42 UTC) and was started again by pull request 318 (K-54,
@@ -235,6 +241,20 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   2026-12-14), which this file does not date further.** The count now runs on `store-fixes`'s nightlies. It starts at
   the first green night on a head carrying K-85 and row 401 (`store-fixes` 6ae71424, 2026-12-14, the coordinator's ruling),
   and the nights table in `docs/2026-11-20-plan-store-branch.md` is the record.
+  **The milestone shrinks (the owner, 2026-12-23, to the coordinator's recommendation: "lets go with your recommendation").**
+  The count is **7 green nights, not 14**, counted from the merge of the last store change, as the criterion always
+  counted. That last store change is now named: **the final store batch** (the outward read, `outside_since`; the purge's
+  mirror residue; the ledger view's cold-read cap, S3b), target merged by 2026-12-27, so the first nightly that counts is
+  the one after it and the seventh green one, about **2027-01-03**, ends the count and the milestone. The fourteen above and
+  the two Sunday nights of the store-branch checklists are as they were written; the 2026-12-23 ruling replaces their length.
+  **After the milestone (owner, 2026-12-23), listed and not deleted**, each row staying in `docs/bugs.md` where it is:
+  the outbox rows no stream carries ("Outbox rows no stream carries stay in the backlog for good"); Postgres batch 3 (three
+  Postgres statement costs: K-22, `v_session_forest` and the ledger's step rows in proportion to the database, inside
+  K-17's row; the fork's whole-table reads and the delete's scan of `message(to_agent)`; and the general, the pump's and the
+  sweeper's statements, which join the chain back to the page); SQLite's part of "Three costs" (815: its outcome reads by
+  the row's `session_id`); K-28, the memory store's outbox sort; g6, the copy and erase sweep's test-only rows (G-1, G-9,
+  G-14); and the cost of a fork's walk back for an actor's state ("A fork reads each actor's state at its point by walking
+  that actor's ledger back from its head"). K-84's closing rerun (criterion 8 at the shipped defaults) is `devops`' and stays.
 - [x] 4. The data-race series of 16 October to 5 November is explained: 1,322 reports in 41 job logs, every one
   the contract suite's own id counter, fixed by `0dd0a8ca` (the same report).
 - [x] 5. No test fails only on a slow machine. Met when (the coordinator's ruling, 2026-12-12, on `backend`'s proposal):
@@ -304,7 +324,7 @@ Three things run (2026-12-14):
 - **The `store-fixes` two-week count** (criterion 3; `docs/2026-11-20-plan-store-branch.md`, the nights table).
 - **ST-19, the TLA+ specification,** started 2026-12-14 by the coordinator's word; its first version is in
   `specs/claim-commit-wake/` with its first result (its row below).
-- **The `#12ff4e` survey investigation:** one red cell of the young-plan survey (`docs/flakes.md`, 2026-12-14), its cause
+- **The `#12ff4e` survey investigation (the cell is `#21475d` since F-6 changed the statement's select list; the verdict is the same):** one red cell of the young-plan survey (`docs/flakes.md`, 2026-12-14), its cause
   unknown, its statistics being added by `backend`; the coordinator rules on it.
 
 On deck is ranked below; ST-16 closed 2026-12-14 (its row).
@@ -351,8 +371,8 @@ On deck is ranked below; ST-16 closed 2026-12-14 (its row).
         `heldFor`, reading the task actor's projection alone).
       - So a task whose agent pushes itself, in an app with no roles, works today. A push by another agent under the
         task (the owner's "one or more Arbor agents") is never offered to the A2A caller and waits for a person.
-        That is a gap row in bugs.md ("An A2A task cannot answer a held call below its own actor"), the first thing
-        to decide.
+        That was a gap row in bugs.md ("An A2A task cannot answer a held call below its own actor"), closed
+        2026-12-23 by pull request 1006 (`to: parent`, the relay).
     - **Does any test combine an A2A task with the `ws_` tools, or a schedule with an agent that has a workspace?**
       None. Every test file naming A2A, or a schedule, was read for `ws_` calls; the two that matched were false
       matches.
@@ -403,11 +423,18 @@ On deck is ranked below; ST-16 closed 2026-12-14 (its row).
     skew while a claimer judges the lease's end by its own clock; TLC's rule is an overlap exactly when the claimer
     leads the holder by T/12 + min(|holder's offset|, cap) or more. The cure, the cap at T/24, is pull request 848
     on `store-fixes`; the promise is restated in `docs/bugs.md` (row 401) and `docs/model.md`, and the store-side
-    cure is a P3 row there. With clocks agreeing, the faults, timer and send runs finish with no error. Not yet
-    checked: liveness (M: time made relative to now and clamped, epochs and steps normalized, fairness on the
-    poll, the commit, the crash marker and hibernation), and the five modelling guesses the README ranks most
-    likely to hide a second finding (the offset's measurement error, a clock step between readings, late ticks, a
-    node id shared by two live processes, a commit in flight across the cancel).
+    cure is a P3 row there. With clocks agreeing, the faults, timer and send runs finish with no error.
+  - **The five modelling guesses, answered 2026-12-14:** guess 4 (a node id shared by two live processes) was
+    K-86, fixed on `main` (pull request 851: the default id carries 8 random hex); guess 5 (a commit in flight
+    across the cancel) is closed by the code (the commit checks the epoch under the agent row's lock, not the
+    lease's end); guesses 1 to 3 (the offset's measurement error, a clock step between readings, a late tick and
+    a late cancel) are the spec's `MeasureErr`, `StepMax`, `LateMax` and `CancelLate`, and give the budget: T/12
+    is shared by clock disagreement and lateness, no overlap while P + E + J + Lt + Lc < T/12 with P ≤ the cap (P bounding
+    every clock at every moment, J the holder's offset change since its last reading; J checked at one TTL, 24: a
+    TTL 48 run stopped unfinished at 68,868,022 distinct states, depth 30, with no violation).
+    No code changed; the promise is reworded as that budget in `docs/model.md` and `docs/bugs.md` (row 401).
+  - **Remaining:** liveness (M: time made relative to now and clamped, epochs and steps normalized, fairness on
+    the poll, the commit, the crash marker and hibernation); not started until the coordinator says.
   - **What.** One specification, kept to a few hundred lines, of the one protocol everything rests on:
     - claims and leases with epoch fencing;
     - the step commit (messages consumed, the recorded call's result, messages sent, messages withdrawn, new
@@ -448,6 +475,31 @@ On deck is ranked below; ST-16 closed 2026-12-14 (its row).
       idempotent, a withdrawn timer never due);
     - the ordering count pinned again;
     - the reduced set over both SQL stores.
+- **ST-21a.** A consistency checker a live node runs, under the stability milestone. M, `backend`. After F-6 merges;
+  built together with the copy and erase sweep's generic checks (its known-exceptions table stays in the tests).
+  Owner, 2026-12-16 (through the conductor): "Yeah, so I want to add that milestone." and "deployment will often
+  have a database that's inaccessible, so I'll have to have an admin route to pull the ledger and make these
+  assertions."
+  - A use case that reads through the stores and the module interface and reports findings, changing nothing; the
+    tests call it, and so do an operator route and command: `GET /v1/admin/check` (operators) and `arbor admin check`
+    (`--json`, pages with a cursor).
+  - The checks run inside the node, which has the stores; the route returns findings, never the ledger. A finding is
+    `{check, severity, app, partition, session?, actor?, what, detail}`, severity `error` (an invariant broken) or
+    `warn` (stale, past a bound); the route never hides a finding.
+  - Bounded per call: a row budget and a cursor of (session, actor, position). One check at a time per node, a
+    second refused retryably (`conflict.check_running`). Every statement is plan-tested on both SQL stores; the
+    ephemeral store is read by the session's key patterns only.
+  - A module contributes its own checks through a new optional face of the module interface, so the kernel reads no
+    module's tables.
+  - Each session is checked in one snapshot (REPEATABLE READ on Postgres, one read transaction on SQLite). By
+    default closed and archived sessions are checked, and a live one is reported as skipped.
+  - Its checks: orphans (a module row whose session, partition or app is gone; the standing sweep); erase and purge
+    residue, run with the keys the erase or purge answer returned (nothing in any store or blob home carries them,
+    but what a module's PurgeKeeper names; no tombstone is kept); owed lifecycle calls older than a bound.
+- **ST-21b.** The checker's costlier checks, after ST-21a. M, `backend`. Conservation of messages per actor (sent =
+  consumed + pending + withdrawn), and the ledger against state (each step's recorded state hash re-checked), on
+  request per session; `--live` checks a running session's conservation under one snapshot, where a step's commit
+  is atomic.
 - **ST-10.** The switch of the tests' Postgres that does not wait for the disk: finish the trial and measure it on
   a runner. S, `backend`, stopped mid-trial on branch `pg-test-durability` (`synchronous_commit` stays on: with it
   off a plan test read a different heap fetch count).
@@ -702,6 +754,16 @@ On deck is ranked below; ST-16 closed 2026-12-14 (its row).
   product is nearly complete; unpark as part of it (`parked_resume` confirmed by the
   operator: built for the resume rule's park 2026-11-13, the turn after an operator's unpark reads
   the call in flight "outcome unknown", `domain.ParkedOnResume`).
+- **P3 design.** **The first production release's migration path** (`CLAUDE.md` "No backwards compatibility": versioned,
+  approved migrations whose entry point is the node's schema check). The owner, 2026-12-15: "Yes, I agree that we should keep the
+  migration separate from the server deployment. And in the event that it has to happen, I think that is maybe a reasonable kind of staged
+  upgrade where if you have to support live code, you have to migrate version to version, kind of like Kubernetes." So the path is to
+  be designed as staged, version-to-version upgrades: each release's code runs against the previous release's schema and procedures.
+  A node never migrates at its start; `arbor admin migrate` is the one command.
+  An operator sees two answers when a node's open refuses a database: `conflict.procedures_outdated` (the procedures'
+  bodies are older: run `arbor admin migrate`) and `conflict.schema_outdated` (a table, column, index or routine
+  differs from the bootstrap: delete the database, or drop the extra index or routine). K-88's row is closed
+  (`docs/tasks-history.md`), so the line is here only.
 - **P3 decision.** **Whether a definition URN keeps the release number** or moves to the revision.
 - **P2 feature.** **Fleet-level model endpoints** named in `/v1/admin/config` and selected by name per
   app, with per-app keys the exception.

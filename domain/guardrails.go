@@ -241,8 +241,9 @@ type GuardrailRule struct {
 	Action string `json:"action" arbor:"required"`
 	Reason string `json:"reason,omitempty" arbor:""`
 	// To is who answers an approve rule's approval (a role, a participant,
-	// or the operators); nil: the loop's default. Only an approve rule
-	// takes one.
+	// the operators or the parent), or, on an allow rule, the approval the
+	// tool asks for itself (the call is not held before it runs); nil: the
+	// loop's default. No other rule takes one.
 	To *CallAddressee `json:"to,omitempty" arbor:""`
 }
 
@@ -284,8 +285,8 @@ func guardrailsDetails(field string, c GuardrailsConfig) []Detail {
 		default:
 			details = append(details, FieldDetail(f+".action", "enum", fmt.Sprintf("unknown action %q; want allow, warn, block, halt or approve", r.Action)))
 		}
-		if r.To != nil && r.Action != GuardApprove {
-			details = append(details, FieldDetail(f+".to", "not_allowed", "only an approve rule names who answers"))
+		if r.To != nil && r.Action != GuardApprove && r.Action != GuardAllow {
+			details = append(details, FieldDetail(f+".to", "not_allowed", "only an approve or an allow rule names who answers"))
 		} else {
 			details = append(details, addresseeDetails(f+".to", r.To)...)
 		}

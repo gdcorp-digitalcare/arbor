@@ -139,6 +139,7 @@ var floatFields = map[string]map[string]any{
 	"output":                  {"minimum": 0},
 	"cache_read":              {"minimum": 0},
 	"cache_write":             {"minimum": 0},
+	"cpus":                    {"exclusiveMinimum": 0},
 }
 
 // SettingsJSONSchema is a JSON Schema (draft 2020-12) of domain.AppSettings,

@@ -1,36 +1,35 @@
 name: Stress, the store branch
 
-# The nightly stress (stress.yml) on backend's long-lived store branch,
-# store-fixes, so its green nights count before it merges to main
-# (docs/2026-11-20-plan-store-branch.md): since 2026-12-12 (conductor) the
-# branch has the nightly and main runs once a week, until the merge. Its 02:07
-# cron starts it; the end of a Mutation run that main's scheduled Stress started
-# starts it too. It dispatches stress.yml on the branch's head, the weekly legs
-# on Sundays (UTC), which runs
-# the branch's own copy of the file on the Loa CI runners (stress.yml's jobs run
-# nowhere else); the plan survey always runs, as for any run by hand. It
-# dispatches nothing when the branch is gone, has no commit main lacks, or has
-# had a run in the last 20 hours (once a night: the branch's run ends in a
-# Mutation run too, and that end comes back here).
-# Its own cron, 02:07 UTC, starts it too, so the branch gets its night when
-# main's has none or its Mutation run never ends (the chain alone ran the
-# branch once in its first two nights, 2026-11-21: the next waited behind a
-# Sunday sweep); whichever comes first dispatches, the other finds the run.
-# The clock toward the merge counts green runs that happened (tsar, 2026-11-22).
-# A red run there is backend's to read first.
+# The nightly stress (stress.yml) on the release branch, store-fixes
+# (docs/2026-11-20-plan-store-branch.md): since 2026-12-15 (the owner) it is the
+# stability build's own branch, where stability fixes land first and are merged
+# forward into main, while features land on main only; the nightly, the soak and
+# the count stay on it, and the milestone is a tag on it. Main runs stress once a
+# week as its own backstop. This dispatches stress.yml on the branch's head with
+# nightly=true (planned as the schedule would: the weekly legs on Sundays, UTC),
+# which runs the branch's own copy of the file on the Loa CI runners (stress.yml's
+# jobs run nowhere else); the plan survey is skipped when its inputs have a green
+# marker, as on the schedule. It dispatches nothing when the branch is gone or has
+# had a night's run in the last 20 hours (once a night). It no longer asks whether
+# the branch has a commit main lacks: after a forward merge main holds every commit
+# of it, and the night would have declined with no red anywhere until the next fix.
+#
+# Its clock is an EventBridge rule in the Loa CI account (loaapp/loa-ci,
+# runners/nightly.tf), which calls this workflow's dispatch at 03:00 UTC each
+# day (conductor, 2026-12-14; first fired 2026-12-15). GitHub's own cron started
+# it 8 to 17 hours late in December, and the end of a Mutation run used to start
+# it too, which dispatched a stray night on the old head when a pull request's
+# stress run ended (2026-12-14 23:21Z): both triggers are gone. The clock
+# toward the merge counts green runs that happened (tsar, 2026-11-22). A red
+# run there is backend's to read first.
 #
 #   gh workflow run stress-branch.yml -R loaapp/arbor
 on:
-  workflow_run:
-    workflows: [Mutation]
-    types: [completed]
-  schedule:
-    - cron: "7 2 * * *" # before main's nightly starts (its 03:17 cron; GitHub starts it hours later)
   workflow_dispatch:
 
 permissions:
   actions: write # the dispatch of stress.yml
-  contents: read # the branch's comparison with main
+  contents: read # whether the branch exists
 
 jobs:
   # The spend guard (conductor, 2026-12-13): this run does not start once the
@@ -59,10 +58,8 @@ jobs:
 
   dispatch:
     name: dispatch
-    # its own cron, a dispatch by hand, or the end of main's night (a Mutation run started by hand, or by a
-    # Stress run started by hand, starts nothing here)
+    # the 03:00 UTC EventBridge rule's dispatch, or one by hand
     needs: spend
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: [self-hosted, linux, x64, loa-light]
     timeout-minutes: 10
     steps:
@@ -81,21 +78,21 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const BRANCH = 'store-fixes';
-            // No hour rule since 2026-12-12: the legs run on the AWS pool, so a cron GitHub
-            // starts late still dispatches.
-            let ahead;
+            // No hour rule since 2026-12-12: the legs run on the AWS pool, so a dispatch at
+            // any hour still dispatches.
+            // The release branch runs its night whether or not main has its commits
+            // (the owner, 2026-12-15): a forward merge leaves it with none main lacks.
+            let head;
             try {
-              ({ data: { ahead_by: ahead } } = await github.rest.repos.compareCommitsWithBasehead({ owner, repo, basehead: `main...${BRANCH}` }));
+              ({ data: { commit: { sha: head } } } = await github.rest.repos.getBranch({ owner, repo, branch: BRANCH }));
             } catch (e) {
               if (e.status === 404) { core.notice(`no branch ${BRANCH}: nothing dispatched`); return; }
               throw e;
             }
-            if (ahead === 0) { core.notice(`${BRANCH} has no commit main lacks: nothing dispatched`); return; }
-            // once a night: the branch's own Stress run ends in a Mutation run
-            // too, whose end comes back here, and the cron and the chain both
-            // come each night; a night's run on the branch in the last 20 hours is
-            // tonight's. Only a night's run counts (conductor, 2026-12-14): one this
-            // workflow dispatched (github-actions[bot]) or one dispatched by hand with
+            // once a night: the rule fires once a day, but a dispatch by hand may
+            // come the same night; a night's run on the branch in the last 20 hours,
+            // in any state (a cancelled one too), is tonight's. Only a night's run
+            // counts (conductor, 2026-12-14): one this workflow dispatched (github-actions[bot]) or one dispatched by hand with
             // nightly=true (titled "Stress, the nightly"). A timing or diagnostic run by
             // hand on the branch must not silence the night, as the timing run of
             // 2026-12-13 15:44Z silenced 12-14's (docs/flakes.md).
@@ -107,9 +104,10 @@ jobs:
               core.notice(`${BRANCH} has had tonight's run (${mine.html_url}): nothing dispatched`);
               return;
             }
-            // the weekly legs on Sundays (UTC), the branch's nightly being the one toward its
-            // merge (conductor, 2026-12-12: two weeks of nightlies with two Sunday weekly legs);
-            // its 02:07 cron is the night's start, and once a night holds (the 20 hours above)
-            const weekly = new Date().getUTCDay() === 0;
-            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'stress.yml', ref: BRANCH, inputs: { weekly: String(weekly) } });
-            core.notice(`stress.yml dispatched on ${BRANCH} (${ahead} commits ahead of main), weekly legs ${weekly ? 'on (Sunday night)' : 'off'}`);
+            // nightly=true: stress.yml plans the run as its schedule would (scripts/scheduled-inputs.sh
+            // plan-stress), titles it "Stress, the nightly", picks the weekly legs by its own UTC weekday
+            // (Sundays; conductor, 2026-12-12: two weeks of nightlies with two Sunday weekly legs) and skips
+            // the plan survey when its inputs have a green marker. Without it a dispatch planned as one by
+            // hand, which always ran the survey (conductor, 2026-12-14). Once a night holds (the 20 hours above).
+            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'stress.yml', ref: BRANCH, inputs: { nightly: 'true' } });
+            core.notice(`stress.yml dispatched on ${BRANCH} (head ${head.slice(0, 8)}) as the night's run (nightly=true; weekly legs ${new Date().getUTCDay() === 0 ? 'on, a Sunday' : 'off'} by the UTC day)`);

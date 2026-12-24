@@ -1026,7 +1026,7 @@ func (m *assembler) step(e domain.LedgerEntry, lr *LedgerRow) {
 		if c.FromAgent == agent {
 			delete(f.timers, c.Seq)
 		}
-		if (msg.Kind == domain.KindChildReport || msg.Kind == domain.KindChildEvent) && c.FromAgent != "" {
+		if (msg.Kind == domain.KindChildReport || msg.Kind == domain.KindChildEvent) && c.FromAgent != "" && !domain.IsChildHeld(msg) {
 			f.st.Reported(c.FromAgent)
 			for seq, j := range m.joins {
 				if j.act.Ended != "" || !contains(j.children, c.FromAgent) {
@@ -1330,7 +1330,11 @@ func (m *assembler) step(e domain.LedgerEntry, lr *LedgerRow) {
 			// its own lifecycle, told to its parent
 			var ev domain.ChildEvent
 			_ = json.Unmarshal(shownPayload(m.r.c, raw), &ev)
-			minor = append(minor, actExtra{kind: extraTold, to: s.ToAgent, typ: ev.Event, count: int(ev.SpentMicros), lifecycle: true})
+			told := actExtra{kind: extraTold, to: s.ToAgent, typ: ev.Event, count: int(ev.SpentMicros), lifecycle: true}
+			if ev.Event == domain.ChildEventHeld && ev.Hold != nil {
+				told.preview = ev.Hold.Tool
+			}
+			minor = append(minor, told)
 		case s.Kind == string(domain.KindBoot) && m.started[s.ToAgent] != nil:
 			// a spawn's first message: its task
 			st := m.started[s.ToAgent]
@@ -1525,6 +1529,9 @@ func (m *assembler) heard(ab *activityB, lr *LedgerRow, c LedgerConsumed, p doma
 		var ev domain.ChildEvent
 		if json.Unmarshal(shownPayload(m.r.c, p), &ev) == nil {
 			a.Event, a.SpentMicros = ev.Event, ev.SpentMicros
+			if ev.Event == domain.ChildEventHeld && ev.Hold != nil {
+				a.Preview = ev.Hold.Tool // the tool it asked its parent to approve
+			}
 			if shows && ev.Error != "" {
 				a.Error = previewText(ev.Error)
 			}
@@ -1702,7 +1709,7 @@ func (m *assembler) copyOf(kind, from string, payload json.RawMessage) (*ActCopy
 func lifecyclePreview(a *Act) string {
 	switch {
 	case a.Type == string(domain.KindChildEvent) && a.Event != "":
-		return plainParts(eventParts(a.Event, a.SpentMicros, a.Error))
+		return plainParts(eventParts(a.Event, a.SpentMicros, a.Error, a.Preview))
 	case a.Type == string(domain.KindTerminate):
 		return endReasonWords(a.EndReason)
 	case a.Type == string(domain.KindInbox) && a.Inbox != nil:

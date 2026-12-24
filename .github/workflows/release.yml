@@ -16,6 +16,16 @@ name: Release
 #     gate): the job `integration` runs it in this run (ci.yml as a reusable
 #     workflow), and build waits for it.
 #
+# A tag is released only by the workflow at the tag (conductor, 2026-12-17):
+# the run that tests, builds and publishes it is a run of this file as the
+# tagged commit holds it, so its integration is the tag's own ci.yml against
+# the tag's own tree, and build, sign, publish and tap read the tag's own
+# Makefile and scripts. A run after CI (workflow_run) and one dispatched from
+# a branch run main's copy of this file; their `decide` releases nothing
+# itself and dispatches release.yml at the tag instead. A tag pushed after CI
+# passed is already a run at the tag. (v0.2.9, on the release branch, failed
+# when main's ci.yml asked its tree for a tool its tests did not know yet.)
+#
 # The release is three jobs after `decide` and `integration`: build (make
 # release, on the loa-ci runner), sign (the darwin tarballs, on macOS) and
 # publish (GitHub only); then tap writes the release into the Homebrew tap
@@ -32,7 +42,8 @@ name: Release
 #   gh release download v0.2.0 -R loaapp/arbor -p '*darwin-arm64*'
 #
 # By hand, for a tag that exists (the same CI rule; a released tag's files are
-# replaced): gh workflow run release.yml -f tag=v0.2.0
+# replaced): gh workflow run release.yml --ref v0.2.0 -f tag=v0.2.0 (from main
+# without --ref, decide hands it to the workflow at the tag)
 
 on:
   push:
@@ -72,10 +83,12 @@ jobs:
     name: decide
     permissions:
       contents: read
-      actions: read # reads the tagged commit's CI run
+      # reads the tagged commit's CI run, and dispatches release.yml at a tag
+      # this run is not the workflow of (the header)
+      actions: write
     # after a CI run that passed: a merge's (push), or a dispatched one (the
     # integration run the job `integration` started, or main's full run)
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
+    if: ${{ (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))) && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: [self-hosted, linux, x64, loa-light]
     timeout-minutes: 5
     outputs:
@@ -153,6 +166,26 @@ jobs:
                 core.notice(`CI has not finished on ${sha} (${run ? run.status : 'no run yet'}); ${name} is released when it passes`);
               }
             }
+            // A tag is released only by the workflow at the tag (the header). In a
+            // run whose ref is not the tag (main's copy, after CI or by hand), hand
+            // the tag to release.yml at the tag, once: after the merge's push run,
+            // never after a dispatched one, and not while a run at the tag is
+            // queued or running. That run's decide finds itself at the tag.
+            if (tag && context.ref !== `refs/tags/${tag}`) {
+              if (context.eventName === 'workflow_run' && context.payload.workflow_run.event !== 'push') {
+                core.info(`${tag}: handed to the workflow at the tag after its merge's push run, never after a dispatched one`);
+              } else {
+                const busy = (await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: 'release.yml', branch: tag, per_page: 20 })).data
+                  .workflow_runs.filter((r) => r.status !== 'completed');
+                if (busy.length) {
+                  core.notice(`${tag}: a run of the workflow at the tag is already ${busy[0].status}: ${busy[0].html_url}`);
+                } else {
+                  await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'release.yml', ref: `refs/tags/${tag}`, inputs: { tag } });
+                  core.notice(`${tag}: handed to the workflow at the tag (release.yml dispatched at refs/tags/${tag}), which tests, builds and publishes it`);
+                }
+              }
+              tag = '';
+            }
             core.setOutput('tag', tag);
 
   # The release gate (owner, 2026-11-19): the integration suite on the tagged
@@ -176,7 +209,7 @@ jobs:
       pull-requests: read
       issues: write
     needs: decide
-    if: needs.decide.outputs.tag != ''
+    if: ${{ (needs.decide.outputs.tag != '' && github.ref == format('refs/tags/{0}', needs.decide.outputs.tag)) && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     uses: ./.github/workflows/ci.yml
     with:
       only: integration
@@ -190,7 +223,7 @@ jobs:
     permissions:
       contents: read
     needs: [decide, integration]
-    if: needs.decide.outputs.tag != ''
+    if: ${{ (needs.decide.outputs.tag != '' && github.ref == format('refs/tags/{0}', needs.decide.outputs.tag)) && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: [self-hosted, linux, arm64, loa-ci]
     timeout-minutes: 45
     steps:
@@ -261,14 +294,15 @@ jobs:
   # The darwin tarballs, signed and notarized on GitHub's macOS runner: the
   # owner's Mac is not in the path, and the notary password is never on it. The
   # script fails when a secret is empty, and a failure here publishes nothing.
-  # The checkout is of the commit this workflow runs from, which holds the
-  # script; the binaries come from the build job's artifact, not from it.
+  # The checkout is of the commit this workflow runs from, the tag itself (the
+  # header), which holds the script; the binaries come from the build job's
+  # artifact, not from it.
   sign:
     name: sign darwin
     permissions:
       contents: read
     needs: [decide, build]
-    if: needs.decide.outputs.tag != ''
+    if: ${{ (needs.decide.outputs.tag != '' && github.ref == format('refs/tags/{0}', needs.decide.outputs.tag)) && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -303,7 +337,7 @@ jobs:
     permissions:
       contents: write # creates the release
     needs: [decide, integration, build, sign]
-    if: needs.decide.outputs.tag != ''
+    if: ${{ (needs.decide.outputs.tag != '' && github.ref == format('refs/tags/{0}', needs.decide.outputs.tag)) && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: [self-hosted, linux, x64, loa-light]
     timeout-minutes: 15
     steps:
@@ -397,7 +431,7 @@ jobs:
     permissions:
       contents: read # reads the release's checksums.txt
     needs: [decide, publish]
-    if: needs.decide.outputs.tag != ''
+    if: ${{ (needs.decide.outputs.tag != '' && github.ref == format('refs/tags/{0}', needs.decide.outputs.tag)) && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: [self-hosted, linux, x64, loa-light]
     timeout-minutes: 10
     steps:

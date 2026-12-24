@@ -1,0 +1,426 @@
+{
+ "kill_ended": {
+  "source": "contract/commands.go ProcessKill() (killing one that has ended answers its state)",
+  "structured": {
+   "elapsed_seconds": 1,
+   "exit": 0,
+   "output_bytes": 3,
+   "process": "p1",
+   "state": "exited"
+  },
+  "tool": "process_kill"
+ },
+ "kill_ok": {
+  "source": "contract/commands.go ProcessKill()",
+  "structured": {
+   "elapsed_seconds": 40,
+   "exit": -1,
+   "output_bytes": 100,
+   "process": "p2",
+   "reason": "killed by request",
+   "state": "killed"
+  },
+  "tool": "process_kill"
+ },
+ "output_ended": {
+  "source": "contract/commands.go ProcessOutput()",
+  "structured": {
+   "cut": false,
+   "dropped_bytes": 0,
+   "exit": 0,
+   "next_offset": 20,
+   "offset": 12,
+   "output": "booting\n",
+   "process": "p2",
+   "state": "exited",
+   "total_bytes": 20
+  },
+  "tool": "process_output"
+ },
+ "output_partial": {
+  "source": "contract/commands.go ProcessOutput() (a line not yet ended)",
+  "structured": {
+   "cut": false,
+   "dropped_bytes": 0,
+   "next_offset": 24,
+   "offset": 12,
+   "output": "booting\nread",
+   "process": "p2",
+   "state": "running",
+   "total_bytes": 24
+  },
+  "tool": "process_output"
+ },
+ "output_partial_ended": {
+  "source": "contract/commands.go ProcessOutput() (an ended process whose last line has no newline)",
+  "structured": {
+   "cut": false,
+   "dropped_bytes": 0,
+   "exit": 0,
+   "next_offset": 24,
+   "offset": 12,
+   "output": "booting\nread",
+   "process": "p2",
+   "state": "exited",
+   "total_bytes": 24
+  },
+  "tool": "process_output"
+ },
+ "output_ready": {
+  "source": "contract/commands.go ProcessOutput() (read from a byte offset)",
+  "structured": {
+   "cut": false,
+   "dropped_bytes": 0,
+   "next_offset": 35,
+   "offset": 12,
+   "output": "booting\nready in 300ms\n",
+   "process": "p2",
+   "state": "running",
+   "total_bytes": 35
+  },
+  "tool": "process_output"
+ },
+ "process_list_1": {
+  "source": "contract/commands.go ProcessList()",
+  "structured": {
+   "cut": true,
+   "ended": 2,
+   "next_cursor": "pl1",
+   "processes": [
+    {
+     "command": "npm run dev",
+     "elapsed_seconds": 30,
+     "kind": "user",
+     "ports": [
+      5173
+     ],
+     "process": "p2",
+     "started": "2026-12-16T10:00:00Z",
+     "state": "running"
+    },
+    {
+     "command": "echo hi",
+     "elapsed_seconds": 0,
+     "exit": 0,
+     "kind": "user",
+     "ports": [],
+     "process": "p1",
+     "started": "2026-12-16T09:59:00Z",
+     "state": "exited"
+    }
+   ],
+   "total": 3
+  },
+  "tool": "process_list"
+ },
+ "process_list_2": {
+  "source": "contract/commands.go ProcessList()",
+  "structured": {
+   "cut": false,
+   "ended": 2,
+   "processes": [
+    {
+     "command": "sleep 9",
+     "elapsed_seconds": 3,
+     "exit": -1,
+     "kind": "user",
+     "ports": [],
+     "process": "p0",
+     "reason": "killed by request",
+     "started": "2026-12-16T09:00:00Z",
+     "state": "killed"
+    }
+   ],
+   "total": 3
+  },
+  "tool": "process_list"
+ },
+ "process_list_empty": {
+  "source": "contract/commands.go ProcessList()",
+  "structured": {
+   "cut": false,
+   "ended": 0,
+   "processes": [],
+   "total": 0
+  },
+  "tool": "process_list"
+ },
+ "process_list_lost": {
+  "source": "contract/commands.go ProcessList() (lost: found gone when the engine started)",
+  "structured": {
+   "cut": false,
+   "ended": 1,
+   "processes": [
+    {
+     "command": "sleep 99",
+     "elapsed_seconds": 0,
+     "kind": "user",
+     "ports": [],
+     "process": "p1",
+     "reason": "found gone when the workspace's engine started",
+     "started": "2026-12-16T09:00:00Z",
+     "state": "lost"
+    }
+   ],
+   "total": 1
+  },
+  "tool": "process_list"
+ },
+ "process_not_found": {
+  "is_error": true,
+  "source": "contract/contract.go CodeNoProcess",
+  "structured": {
+   "code": "not_found.process",
+   "next": "call process_list",
+   "now": "it has p1, p2",
+   "reason": "this workspace has no process p99",
+   "retry": "no"
+  },
+  "tool": "process_output"
+ },
+ "process_output_dropped": {
+  "source": "contract/commands.go ProcessOutput()",
+  "structured": {
+   "cut": false,
+   "dropped_bytes": 100,
+   "next_offset": 105,
+   "offset": 100,
+   "output": "tail\n",
+   "process": "p9",
+   "state": "running",
+   "total_bytes": 105
+  },
+  "tool": "process_output"
+ },
+ "process_output_empty": {
+  "source": "contract/commands.go ProcessOutput()",
+  "structured": {
+   "cut": false,
+   "dropped_bytes": 0,
+   "next_offset": 0,
+   "offset": 0,
+   "output": "",
+   "process": "p9",
+   "state": "running",
+   "total_bytes": 0
+  },
+  "tool": "process_output"
+ },
+ "process_output_ok": {
+  "source": "contract/commands.go ProcessOutput()",
+  "structured": {
+   "cut": false,
+   "dropped_bytes": 0,
+   "exit": 0,
+   "next_offset": 27,
+   "offset": 0,
+   "output": "line one\nline two\nline three\n",
+   "process": "p3",
+   "state": "exited",
+   "total_bytes": 27
+  },
+  "tool": "process_output"
+ },
+ "process_output_page_1": {
+  "source": "contract/commands.go ProcessOutput()",
+  "structured": {
+   "cut": true,
+   "dropped_bytes": 0,
+   "exit": 0,
+   "next_offset": 8,
+   "offset": 0,
+   "output": "one\ntwo\n",
+   "process": "p3",
+   "state": "exited",
+   "total_bytes": 14
+  },
+  "tool": "process_output"
+ },
+ "process_output_page_2": {
+  "source": "contract/commands.go ProcessOutput()",
+  "structured": {
+   "cut": false,
+   "dropped_bytes": 0,
+   "exit": 0,
+   "next_offset": 14,
+   "offset": 8,
+   "output": "three\n",
+   "process": "p3",
+   "state": "exited",
+   "total_bytes": 14
+  },
+  "tool": "process_output"
+ },
+ "shell_background": {
+  "source": "contract/commands.go Shell(), toolset/commands.go (backgroundNext)",
+  "text": "process: p5\nstate: running\nchanged: 0\noutput_bytes: 16\nelapsed_seconds: 1\ncut: false\nnext: \"process_wait {\\\"process\\\": \\\"p5\\\", \\\"until\\\": \\\"listening\\\"}\"\n---\nlistening soon\n",
+  "tool": "shell"
+ },
+ "shell_cut": {
+  "source": "contract/commands.go Shell() (cut, next_offset)",
+  "text": "process: p3\nstate: exited\nexit: 0\nchanged: 4\noutput_bytes: 123456\nelapsed_seconds: 12\ncut: true\nnext_offset: 15000\n---\nhead...\n[... 100000 bytes left out ...]\n...tail\n",
+  "tool": "shell"
+ },
+ "shell_exited": {
+  "source": "contract/commands.go Shell(), contract/contract.go textForms[shell], toolset/commands.go shell handler",
+  "text": "process: p1\nstate: exited\nexit: 0\nchanged: 0\noutput_bytes: 6\nelapsed_seconds: 0\ncut: false\n---\nhello\n",
+  "tool": "shell"
+ },
+ "shell_failed": {
+  "source": "contract/commands.go Shell()",
+  "text": "process: p2\nstate: exited\nexit: 2\nchanged: 0\noutput_bytes: 9\nelapsed_seconds: 1\ncut: false\n---\nno file\n",
+  "tool": "shell"
+ },
+ "shell_needs_approval": {
+  "is_error": true,
+  "source": "workspace-1 7 (a call that needs a person)",
+  "structured": {
+   "code": "needs.approval",
+   "next": "ask a person to approve this command",
+   "now": "nothing ran",
+   "reason": "rm -rf is held for approval",
+   "retry": "no"
+  },
+  "tool": "shell"
+ },
+ "shell_output_flood": {
+  "is_error": true,
+  "source": "toolset/commands.go flooded()",
+  "structured": {
+   "code": "limit.output",
+   "next": "read the end of it with process_output {\"process\": \"p8\"}, then run the command with its output sent to a file or made quieter",
+   "now": "process p8 is killed; its output up to the ceiling is kept, and its last line was \"x\"",
+   "reason": "the command printed more than 67108864 bytes and was killed",
+   "retry": "no"
+  },
+  "tool": "shell"
+ },
+ "shell_refused_hosts": {
+  "source": "contract/commands.go Shell() (refused_hosts)",
+  "text": "process: p7\nstate: exited\nexit: 1\nchanged: 0\nrefused_hosts: [{\"host\":\"example.com\",\"port\":443,\"why\":\"not a host this workspace reaches\"}]\noutput_bytes: 7\nelapsed_seconds: 1\ncut: false\n---\nfailed\n",
+  "tool": "shell"
+ },
+ "shell_running": {
+  "source": "contract/commands.go Shell(), toolset/commands.go (waitNext: the call bound passed)",
+  "text": "process: p4\nstate: running\nchanged: unknown (stat a file before you edit it)\noutput_bytes: 20\nelapsed_seconds: 90\ncut: false\nnext: \"process_wait {\\\"process\\\": \\\"p4\\\", \\\"until\\\": \\\"exit\\\"}\"\n---\nbuilding...\nstep 1\n",
+  "tool": "shell"
+ },
+ "shell_timeout_killed": {
+  "source": "contract/commands.go Shell(), engine/command.go KilledAtTimeout",
+  "text": "process: p6\nstate: killed\nexit: -1\nreason: it ran for its timeout\nchanged: 0\noutput_bytes: 4\nelapsed_seconds: 5\ncut: false\n---\ntick\n",
+  "tool": "shell"
+ },
+ "shell_too_many": {
+  "is_error": true,
+  "source": "toolset/commands.go tooMany()",
+  "structured": {
+   "code": "limit.processes",
+   "next": "call process_kill with process p1",
+   "now": "p1 sleep 600 (run 3 minutes, silent 3 minutes)",
+   "reason": "8 processes are running already, the most at once here",
+   "retry": "no"
+  },
+  "tool": "shell"
+ },
+ "wait_ended_before": {
+  "source": "contract/commands.go ProcessWait() (the condition can no longer hold)",
+  "structured": {
+   "cut": false,
+   "elapsed_seconds": 1,
+   "exit": 0,
+   "met": false,
+   "next_offset": 0,
+   "output": "",
+   "process": "p1",
+   "state": "exited",
+   "timed_out": false,
+   "total_bytes": 0
+  },
+  "tool": "process_wait"
+ },
+ "wait_exited": {
+  "source": "contract/commands.go ProcessWait()",
+  "structured": {
+   "cut": false,
+   "elapsed_seconds": 1,
+   "exit": 3,
+   "met": true,
+   "next_offset": 4,
+   "output": "bye\n",
+   "process": "p1",
+   "state": "exited",
+   "timed_out": false,
+   "total_bytes": 4
+  },
+  "tool": "process_wait"
+ },
+ "wait_listening": {
+  "source": "contract/commands.go ProcessWait()",
+  "structured": {
+   "cut": false,
+   "elapsed_seconds": 4,
+   "met": true,
+   "next_offset": 0,
+   "output": "",
+   "port": 5173,
+   "ports": [
+    5173,
+    5174
+   ],
+   "process": "p2",
+   "state": "running",
+   "timed_out": false,
+   "total_bytes": 0
+  },
+  "tool": "process_wait"
+ },
+ "wait_lost": {
+  "source": "contract/commands.go ProcessWait()",
+  "structured": {
+   "cut": false,
+   "elapsed_seconds": 0,
+   "met": false,
+   "next_offset": 0,
+   "output": "",
+   "process": "p1",
+   "reason": "found gone when the workspace's engine started",
+   "state": "lost",
+   "timed_out": false,
+   "total_bytes": 0
+  },
+  "tool": "process_wait"
+ },
+ "wait_output_match": {
+  "source": "contract/commands.go ProcessWait()",
+  "structured": {
+   "cut": false,
+   "elapsed_seconds": 4,
+   "line": "ready in 300ms",
+   "line_offset": 12,
+   "met": true,
+   "next_offset": 0,
+   "output": "",
+   "process": "p2",
+   "state": "running",
+   "timed_out": false,
+   "total_bytes": 40
+  },
+  "tool": "process_wait"
+ },
+ "wait_timed_out": {
+  "source": "contract/commands.go ProcessWait() (timed_out is a result, not a refusal)",
+  "structured": {
+   "cut": false,
+   "elapsed_seconds": 90,
+   "met": false,
+   "next": "process_wait {\"process\": \"p2\", \"until\": \"exit\"}",
+   "next_offset": 0,
+   "output": "",
+   "process": "p2",
+   "state": "running",
+   "timed_out": true,
+   "total_bytes": 0
+  },
+  "tool": "process_wait"
+ }
+}

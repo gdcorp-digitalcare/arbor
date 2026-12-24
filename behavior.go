@@ -113,6 +113,9 @@ func newEngine(ctx context.Context, cfg Config, deps Deps, baseModel domain.Mode
 	if deps.Secrets != nil {
 		provs.Secrets = deps.Secrets
 	}
+	if deps.credentialSources != nil {
+		provs.Credentials = deps.credentialSources
+	}
 	// The breaker is fleet-shared through the ephemeral store: one node's
 	// open is every node's advisory (model.md §17.4). In the local profile
 	// the store is this process, and it costs nothing.

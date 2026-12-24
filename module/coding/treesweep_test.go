@@ -142,7 +142,7 @@ func TestTheTreeSweepRemovesATreeNoRowNames(t *testing.T) {
 	f := newTreeFixture(t, nil)
 	require.NoError(t, f.m.Hold(ctx))
 	w := f.open(t, "p.a1", "repo")
-	require.NoError(t, f.store.Delete(ctx, "p.a1"))
+	dropRow(t, ctx, f.store, "p.a1")
 	purged := f.open(t, "p.a2", "gone")
 	require.NoError(t, f.store.Close(ctx, "p.a2", storetest.T0))
 	require.NoError(t, f.store.Prune(ctx, "p.a2"))
@@ -206,7 +206,7 @@ func TestTheTreeSweepsAgeGuard(t *testing.T) {
 	f := newTreeFixture(t, nil)
 	require.NoError(t, f.m.Hold(ctx))
 	w := f.open(t, "p.a1", "repo")
-	require.NoError(t, f.store.Delete(ctx, "p.a1"))
+	dropRow(t, ctx, f.store, "p.a1")
 	// one file deep in the tree is fresh: the walk finds it
 	fresh := filepath.Join(w.Clone, "deep", "new.txt")
 	require.NoError(t, os.MkdirAll(filepath.Dir(fresh), 0o755))
@@ -291,7 +291,7 @@ func TestTheTreeSweepKeepsEverythingWhenTheStoreFails(t *testing.T) {
 	f := newTreeFixture(t, func(s coding.Store) coding.Store { return failingClosed{s} })
 	require.NoError(t, f.m.Hold(ctx))
 	w := f.open(t, "p.a1", "repo")
-	require.NoError(t, f.store.Delete(ctx, "p.a1"))
+	dropRow(t, ctx, f.store, "p.a1")
 	age(t, w.Clone, f.past())
 
 	f.start(t) // its start finishes
@@ -306,7 +306,7 @@ func TestTheTreeSweepNeedsTheLock(t *testing.T) {
 	ctx := context.Background()
 	f := newTreeFixture(t, nil)
 	w := f.open(t, "p.a1", "repo")
-	require.NoError(t, f.store.Delete(ctx, "p.a1"))
+	dropRow(t, ctx, f.store, "p.a1")
 	age(t, w.Clone, f.past())
 
 	f.start(t)

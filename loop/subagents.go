@@ -1280,6 +1280,8 @@ func (r *run) noteConsumed(msgs []domain.Message) {
 	}
 	for _, m := range msgs {
 		switch {
+		case domain.IsChildHeld(m):
+			// a child holding a call for its parent has not reported or failed
 		case (m.Kind == domain.KindChildReport || m.Kind == domain.KindChildEvent) && m.FromAgent != "":
 			// a child's event satisfies a join as a failure (§7.3a)
 			if !r.kids.reported[m.FromAgent] {
@@ -1633,6 +1635,12 @@ func (r *run) silentEvents(msgs []domain.Message) map[int]bool {
 	join, joined := domain.JoinOf(r.b.state)
 	out := map[int]bool{}
 	for i, m := range msgs {
+		if domain.IsChildHeld(m) {
+			// a hold is journaled for the agent's next real turn and starts
+			// no model call by itself: no one in the model's loop answers it
+			out[i] = true
+			continue
+		}
 		if m.Kind != domain.KindChildEvent || m.FromAgent == "" || (joined && contains(join.Children, m.FromAgent)) {
 			continue
 		}

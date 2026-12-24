@@ -682,6 +682,12 @@ func (r *run) requestHolds(ctx context.Context, hs []heldReq) {
 		r.b.mu.Lock()
 		r.hold.held.Calls = append(r.hold.held.Calls, held)
 		r.b.staged.sends = append(r.b.staged.sends, domain.MessageSend(wake))
+		if told := heldChildEvent(self, held); told != nil {
+			// the parent a hold waits on is told in this step; its spawn
+			// binding delivers the fact (a root has no parent: its hold
+			// waits for the operators)
+			r.b.staged.sends = append(r.b.staged.sends, *told)
+		}
 		r.b.mu.Unlock()
 
 		signal := map[string]any{"call_id": c.CallID, "tool": c.Name, "reason": string(h.reason), "agent_id": self.ID, "expires_at": held.ExpiresAt}
@@ -807,7 +813,13 @@ func (r *run) heldOutcome(ctx context.Context, c domain.Item, out *outcome) ([]h
 	default:
 		return fail(c.Name + " returned a hold of unknown reason " + string(h.Reason))
 	}
-	return []heldReq{toolHold(c, h, out.token)}, true
+	hr := toolHold(c, h, out.token)
+	if tool, ok := r.tools.get(c.Name); ok && h.Reason == domain.HoldApproval && hr.to == nil {
+		// an approval the tool asks for itself, naming no one: the rule
+		// that allows it, or the tool's declaration, says whom it waits on
+		hr.to = r.tools.approvalTo(c, tool)
+	}
+	return []heldReq{hr}, true
 }
 
 // sortHolds orders holds as their calls are ordered (an inner call of a
@@ -928,4 +940,16 @@ func callClient(_ context.Context, r *run, p *callPlan) verdict {
 		return holdCall
 	}
 	return goOn
+}
+
+// heldChildEvent is the child_event "held" a hold addressed to the parent
+// publishes, nil for any other hold or for an actor with no parent.
+func heldChildEvent(self domain.Agent, held domain.HeldCall) *domain.Send {
+	if self.ParentID == "" || held.To == nil || !held.To.Parent || held.Reason != domain.HoldApproval {
+		return nil
+	}
+	send := domain.ChildEventSend(self, domain.ChildEvent{Event: domain.ChildEventHeld, Hold: &domain.ChildHold{
+		CallID: held.CallID, Tool: held.Tool, ExpiresAt: held.ExpiresAt,
+	}})
+	return &send
 }

@@ -78,21 +78,31 @@ func (k *fleetKeys) sealed(ctx context.Context) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	if !k.checked {
-		c := k.plane.Cipher
-		if c == nil {
-			c = domain.IdentityCipher{}
-		}
-		env, err := c.Encrypt(ctx, domain.EnvScope(), secrets.RecordID(domain.EnvScope(), secrets.KindNode, fleetKeyPrefix+"probe"), []byte("probe"))
+		clear, err := planeInClear(ctx, k.plane)
 		if err != nil {
 			return err
 		}
-		k.checked, k.inClear = true, domain.IsIdentityEnvelope(env)
+		k.checked, k.inClear = true, clear
 	}
 	if k.inClear {
 		return domain.New(domain.CodeTokenSource, "the node stores secrets in clear (no --master-key-ref): the fleet's key is never kept in clear, so the token source does not start").
 			WithDetails(domain.FieldDetail("master_key_ref", "required", "a root key, so the fleet's key is sealed")).WithRetryable(false)
 	}
 	return nil
+}
+
+// planeInClear says the plane's cipher is the identity's: whatever it keeps
+// is kept in clear. Probed by sealing a value and reading the envelope.
+func planeInClear(ctx context.Context, plane *secrets.Plane) (bool, error) {
+	c := plane.Cipher
+	if c == nil {
+		c = domain.IdentityCipher{}
+	}
+	env, err := c.Encrypt(ctx, domain.EnvScope(), secrets.RecordID(domain.EnvScope(), secrets.KindNode, fleetKeyPrefix+"probe"), []byte("probe"))
+	if err != nil {
+		return false, err
+	}
+	return domain.IsIdentityEnvelope(env), nil
 }
 
 func (k *fleetKeys) value(ctx context.Context, name string) (string, int, error) {

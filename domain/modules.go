@@ -618,6 +618,7 @@ const (
 	ChildEventStalled  = "stalled"   // the watchdog ended the turn
 	ChildEventMaxSteps = "max_steps" // the wake policy's step ceiling
 	ChildEventClosed   = "closed"    // the child closed
+	ChildEventHeld     = "held"      // the child holds a call addressed to its parent (CallAddressee.Parent); not a transition, the child goes on waiting
 )
 
 // ChildEvent is a child_event message's payload.
@@ -629,6 +630,33 @@ type ChildEvent struct {
 	ExitReason  string `json:"exit_reason,omitempty"`
 	SpentMicros int64  `json:"spent_micros,omitempty"`
 	Error       string `json:"error,omitempty"`
+	// Hold is the call a "held" event tells of.
+	Hold *ChildHold `json:"hold,omitempty"`
+}
+
+// ChildHold is what the event tells of a child's held call: which call, and
+// when it expires. The event travels the parent's stream (outbound targets
+// and A2A read it), so it carries neither the call's arguments nor its
+// prompt: the parent reads those through the relay (usecase.AnswerChildHold's
+// Hold, arbor:relay's relay.hold), a recorded read that is never on a stream.
+type ChildHold struct {
+	CallID    string    `json:"call_id"`
+	Tool      string    `json:"tool"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// IsChildHeld reports whether m is a child's "held" event (ChildEventHeld):
+// the child holds a call addressed to its parent. It is no report and no
+// transition: it neither satisfies a pending join nor fails it, marks no
+// child reported, and wakes no join.
+func IsChildHeld(m Message) bool {
+	if m.Kind != KindChildEvent {
+		return false
+	}
+	var ev struct {
+		Event string `json:"event"`
+	}
+	return json.Unmarshal(m.Payload, &ev) == nil && ev.Event == ChildEventHeld
 }
 
 // ChildEventPayload is the payload of a child's child_event: the event,
@@ -804,6 +832,9 @@ func JoinedChildren(inbox []Message) map[string]bool {
 func WakesJoin(m Message, joined map[string]bool) bool {
 	if m.Kind != KindChildReport && m.Kind != KindChildEvent {
 		return false
+	}
+	if IsChildHeld(m) {
+		return false // the child waits on its parent's answer; it has not reported
 	}
 	return m.FromAgent != "" && joined[m.FromAgent]
 }

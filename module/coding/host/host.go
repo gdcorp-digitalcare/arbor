@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"log/slog"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -174,11 +175,54 @@ type processArgs struct {
 	Call    *AskingCall `json:"call"`
 }
 
+// Runner is the workspace a Waits works through: the engine's operations as
+// the node's layers see them, wherever the workspace runs. *engine.Engine is
+// one; the module's place hands the others.
+type Runner interface {
+	Do(ctx context.Context, call engine.Call, op string, args json.RawMessage) (engine.Reply, error)
+	Policy() engine.Policy
+	Processes(ctx context.Context) ([]engine.ProcessView, error)
+	EventsAfter(ctx context.Context, from engine.Cursor, limit int) (engine.EventRead, error)
+}
+
+var _ Runner = (*engine.Engine)(nil)
+
+// Checker is a Runner whose processes carry no watches of their own: a
+// workspace on a host, where the daemon installs a watch only when a command
+// starts and the node reads the output itself. For an output wait it says
+// whether the process has printed a line matching the wait's pattern, once,
+// without waiting; a Runner that is not a Checker (the engine) is read through
+// its processes' watches, as before.
+type Checker interface {
+	CheckOutput(ctx context.Context, wt Wait) (line string, matched bool, err error)
+}
+
+// checked is row as the waits read it for wt: for an output wait on a Checker,
+// with the line it found as a matched watch (a failed check leaves the row as
+// it is: the next pass looks again); any other row, and any other Runner,
+// unchanged.
+func (w *Waits) checked(ctx context.Context, e Runner, row engine.ProcessView, wt Wait) engine.ProcessView {
+	c, ok := e.(Checker)
+	if !ok || wt.Until != engine.UntilOutput || wt.Pattern == "" {
+		return row
+	}
+	line, matched, err := c.CheckOutput(ctx, wt)
+	if err != nil {
+		w.d.Logger.DebugContext(ctx, "coding: a wait's output could not be checked", slog.String("workspace", wt.Actor), slog.String("process", wt.Process), slog.Any("error", err))
+		return row
+	}
+	if !matched {
+		return row
+	}
+	row.Watches = append(append([]engine.Watch(nil), row.Watches...), engine.Watch{Pattern: wt.Pattern, Matched: true, Line: line})
+	return row
+}
+
 // Process performs the process operation's wait and notice on the
 // workspace actor of session s, whose engine is e; handled is false for
 // every other action, which the caller sends to the engine as it is. A
 // refusal is the error, as the engine's handlers answer one.
-func (w *Waits) Process(ctx context.Context, call engine.Call, e *engine.Engine, actor string, s SessionRef, args json.RawMessage) (Reply, bool, error) {
+func (w *Waits) Process(ctx context.Context, call engine.Call, e Runner, actor string, s SessionRef, args json.RawMessage) (Reply, bool, error) {
 	var a processArgs
 	if err := engine.DecodeArgs(args, &a); err != nil {
 		return Reply{}, false, nil // the engine refuses it as it refuses any
@@ -196,7 +240,7 @@ func (w *Waits) Process(ctx context.Context, call engine.Call, e *engine.Engine,
 
 // ask is the engine's wait, and whether it says the condition does not
 // hold yet.
-func (w *Waits) ask(ctx context.Context, call engine.Call, e *engine.Engine, args json.RawMessage) (engine.Reply, bool, error) {
+func (w *Waits) ask(ctx context.Context, call engine.Call, e Runner, args json.RawMessage) (engine.Reply, bool, error) {
 	r, err := e.Do(ctx, call, engine.OpProcess, args)
 	if err != nil {
 		return engine.Reply{}, false, err
@@ -212,7 +256,7 @@ func (w *Waits) ask(ctx context.Context, call engine.Call, e *engine.Engine, arg
 // holds the agent's call: the pattern of an output wait watched by the
 // engine, the wait kept with its deadline, the call answered by a later
 // notice.
-func (w *Waits) wait(ctx context.Context, call engine.Call, e *engine.Engine, actor string, s SessionRef, a processArgs, args json.RawMessage) (Reply, error) {
+func (w *Waits) wait(ctx context.Context, call engine.Call, e Runner, actor string, s SessionRef, a processArgs, args json.RawMessage) (Reply, error) {
 	plain := without(args, "call", "timeout")
 	r, waiting, err := w.ask(ctx, call, e, plain)
 	if err != nil || !waiting {
@@ -313,7 +357,7 @@ func watchName(id string) string {
 // whose deadline passed, answered from the processes' rows and removed, the
 // processes' state for the projection, and one fact of what moved since the
 // last notice.
-func (w *Waits) notice(ctx context.Context, e *engine.Engine, actor string) (Reply, error) {
+func (w *Waits) notice(ctx context.Context, e Runner, actor string) (Reply, error) {
 	st := w.stateOf(actor)
 	st.mu.Lock()
 	st.noticed, st.owed = false, false
@@ -342,7 +386,7 @@ func (w *Waits) notice(ctx context.Context, e *engine.Engine, actor string) (Rep
 			row, ok := byID[wt.Process]
 			var res map[string]any
 			if ok {
-				if res, ok = waitResult(row, wt, now, true, outputBytes(ctx, e, row)); !ok {
+				if res, ok = waitResult(w.checked(ctx, e, row, wt), wt, now, true, outputBytes(ctx, e, row)); !ok {
 					continue
 				}
 			} else {
@@ -374,6 +418,66 @@ func (w *Waits) notice(ctx context.Context, e *engine.Engine, actor string) (Rep
 		reply.Fact = &engine.Fact{Kind: engine.FactProcess, Body: mustJSON(map[string]any{"processes": moved})}
 	}
 	return reply, nil
+}
+
+// Readiness is what a pass over a workspace's processes finds: its held
+// waits, which of them a notice would answer now (their condition holds, can
+// no longer hold, their process is gone or their deadline passed), its
+// processes and their signature, and whether any still runs.
+type Readiness struct {
+	Waits      []Wait
+	Answerable []string
+	Processes  []engine.ProcessView
+	Signature  string
+	Running    bool
+}
+
+// Ready reads the workspace's processes and judges each held wait as a notice
+// would, answering nothing and removing nothing: the poll of a workspace whose
+// engine cannot wake the node decides from it whether to post a notice.
+func (w *Waits) Ready(ctx context.Context, e Runner, actor string) (Readiness, error) {
+	rows, err := e.Processes(ctx)
+	if err != nil {
+		return Readiness{}, err
+	}
+	rd := Readiness{Processes: rows, Signature: Signature(rows)}
+	byID := map[string]engine.ProcessView{}
+	for _, r := range rows {
+		byID[r.ID] = r
+		rd.Running = rd.Running || r.State == engine.ProcessRunning
+	}
+	if w.d.Store == nil {
+		return rd, nil
+	}
+	if rd.Waits, err = w.d.Store.ListWaits(ctx, actor); err != nil {
+		return Readiness{}, err
+	}
+	now := w.d.Clock.Now()
+	for _, wt := range rd.Waits {
+		if row, ok := byID[wt.Process]; ok {
+			if _, ok := waitResult(w.checked(ctx, e, row, wt), wt, now, true, 0); !ok {
+				continue
+			}
+		}
+		rd.Answerable = append(rd.Answerable, wt.ID)
+	}
+	return rd, nil
+}
+
+// Signature is what a notice shows of a set of processes: each one's id, state,
+// exit and ports, in the order of their ids. Two reads with the same signature
+// show the actor nothing new.
+func Signature(rows []engine.ProcessView) string {
+	parts := make([]string, 0, len(rows))
+	for _, r := range rows {
+		exit := ""
+		if r.Exit != nil {
+			exit = strconv.Itoa(*r.Exit)
+		}
+		parts = append(parts, r.ID+"|"+r.State+"|"+exit+"|"+joinInts(r.Ports))
+	}
+	sort.Strings(parts)
+	return strings.Join(parts, ";")
 }
 
 // waitResult is a wait's answer when its condition holds now (or can no
@@ -433,7 +537,7 @@ func waitResult(row engine.ProcessView, w Wait, now time.Time, timeouts bool, ke
 // outputBytes is the size of an ended process's whole output as its engine
 // keeps it, 0 for a running one or one that printed nothing: the engine's
 // own wait on an ended process says it.
-func outputBytes(ctx context.Context, e *engine.Engine, row engine.ProcessView) int64 {
+func outputBytes(ctx context.Context, e Runner, row engine.ProcessView) int64 {
 	if row.State == "" || row.State == engine.ProcessRunning {
 		return 0
 	}
@@ -453,7 +557,7 @@ func outputBytes(ctx context.Context, e *engine.Engine, row engine.ProcessView) 
 // drain reads the workspace's events to their end from its cursor (the
 // read is what lets the engine wake the workspace again), and says whether
 // any of them is worth a notice. st.mu is held.
-func (w *Waits) drain(ctx context.Context, e *engine.Engine, actor string, st *actorState) (worth bool, err error) {
+func (w *Waits) drain(ctx context.Context, e Runner, actor string, st *actorState) (worth bool, err error) {
 	var matched bool
 	for range 64 {
 		read, err := e.EventsAfter(ctx, st.cursor, 0)
@@ -495,7 +599,7 @@ func (w *Waits) drain(ctx context.Context, e *engine.Engine, actor string, st *a
 // match a wait asked for, a lost process), post called to tell the
 // workspace, once until a notice reads it. A post that fails is owed: Tick
 // makes it again.
-func (w *Waits) Wake(ctx context.Context, e *engine.Engine, s SessionRef, actor string, post Post) error {
+func (w *Waits) Wake(ctx context.Context, e Runner, s SessionRef, actor string, post Post) error {
 	st := w.stateOf(actor)
 	st.mu.Lock()
 	worth, err := w.drain(ctx, e, actor, st)

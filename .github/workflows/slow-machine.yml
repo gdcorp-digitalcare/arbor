@@ -92,7 +92,7 @@ jobs:
 
       - uses: ./.github/actions/must-tools
         with:
-          tools: git,node,bash,python3,tsc,sdk-types
+          tools: git,git-http-backend,node,bash,python3,tsc,sdk-types
 
       - name: a real Valkey server for the Redis suites
         run: |

@@ -12,6 +12,7 @@ import (
 
 	"github.com/loaapp/arbor/domain"
 	"github.com/loaapp/arbor/module"
+	"github.com/loaapp/arbor/module/coding/provision"
 	"github.com/loaapp/workspace/engine"
 	"github.com/loaapp/workspace/engine/files"
 )
@@ -34,8 +35,9 @@ type Config struct {
 	Repos map[string]Repo `json:"repo,omitempty" arbor:""`
 	// Workspace is coding.workspace.*: local, the existing clone a spawn
 	// with { local: true } works beside (the node must list it under
-	// --coding-roots).
-	Workspace *LocalWorkspace `json:"workspace,omitempty" arbor:""`
+	// --coding-roots); provisioner, where the environment's workspaces
+	// live; host, the size of a host they live on.
+	Workspace *WorkspaceSection `json:"workspace,omitempty" arbor:""`
 	// Sandbox is the local provider's strategy around every process
 	// (the workspace module's engine/sandbox): auto (the default, the strongest the node
 	// has and allows), seatbelt, bubblewrap, or none (written by a person
@@ -82,10 +84,32 @@ type Config struct {
 	Trifecta string `json:"trifecta,omitempty" arbor:""`
 }
 
-// LocalWorkspace is coding.workspace.*: the local clone a dev node works
-// beside.
-type LocalWorkspace struct {
+// WorkspaceSection is coding.workspace.*: the local clone a dev node works
+// beside, and where the environment's workspaces live. Both are the
+// environment's (scope=env, as the whole section is): a session, an actor
+// and the bundle cannot choose where a workspace's tree is, which is the
+// environment's to decide (docs/2026-12-15-design-remote-workspaces.md §4).
+type WorkspaceSection struct {
+	// Local is coding.workspace.local, the dev node's existing clone.
 	Local string `json:"local,omitempty" arbor:""`
+	// Provisioner is coding.workspace.provisioner: "" or local, the node's
+	// own engines (the default); docker, a container of the node's own Docker
+	// on the machine it runs on, made from the image the node's flag names.
+	// A backend the node was not given (--coding-docker-image) is refused at
+	// the open, never silently local.
+	Provisioner string `json:"provisioner,omitempty" arbor:""`
+	// Host is coding.workspace.host: the size a workspace's host is made
+	// with, within the node's ceilings.
+	Host *HostSize `json:"host,omitempty" arbor:""`
+}
+
+// HostSize is coding.workspace.host.*: the resources of a host. A zero
+// field is the backend's default; the node's ceilings (--coding-host-max-*)
+// refuse a size past them at the open.
+type HostSize struct {
+	CPUs      float64 `json:"cpus,omitempty" arbor:""`
+	MemoryMiB int64   `json:"memory_mib,omitempty" arbor:""`
+	PIDs      int64   `json:"pids,omitempty" arbor:""`
 }
 
 // Tools is coding.tool.*.
@@ -163,6 +187,10 @@ const (
 	SandboxNone       = "none"
 )
 
+// BackendLocal is coding.workspace.provisioner's default and its name for
+// the node's own engines.
+const BackendLocal = "local"
+
 // KeepFor is how long the configuration keeps a closed workspace's clone.
 func (c Config) KeepFor() time.Duration {
 	if c.Keep > 0 {
@@ -238,6 +266,22 @@ func (c *Config) SettingsDetails() []domain.Detail {
 	} else if strings.Contains(c.LocalPath(), `\`) {
 		// the engine refuses a path with a backslash at the open; refused here, at the write
 		out = append(out, domain.FieldDetail("workspace.local", "format.path", "the local clone's path is not taken where it holds a backslash"))
+	}
+	if w := c.Workspace; w != nil {
+		if w.Provisioner != "" && !aliasRE.MatchString(w.Provisioner) {
+			out = append(out, domain.FieldDetail("workspace.provisioner", "enum", "provisioner is local, or the name of a backend the node was given (docker, agentcore)"))
+		}
+		if h := w.Host; h != nil {
+			if h.CPUs < 0 {
+				out = append(out, domain.FieldDetail("workspace.host.cpus", "range", "cpus is positive, or unset for the backend's default"))
+			}
+			if h.MemoryMiB < 0 {
+				out = append(out, domain.FieldDetail("workspace.host.memory_mib", "range", "memory_mib is positive, or unset for the backend's default"))
+			}
+			if h.PIDs < 0 || (h.PIDs != 0 && h.PIDs < provision.MinPIDs) {
+				out = append(out, domain.FieldDetail("workspace.host.pids", "range", fmt.Sprintf("pids is at least %d (each running command holds about ten for its sandbox helper), or unset for the backend's default", provision.MinPIDs)))
+			}
+		}
 	}
 	switch c.Sandbox {
 	case "", SandboxAuto, SandboxSeatbelt, SandboxBubblewrap, SandboxNone:
@@ -330,7 +374,7 @@ func WithLocal(s domain.AppSettings, dir string) (domain.AppSettings, Config, er
 	if c.LocalPath() != "" {
 		return s, c, nil
 	}
-	c.Workspace = &LocalWorkspace{Local: dir}
+	c.Workspace = &WorkspaceSection{Local: dir}
 	raw, err := json.Marshal(c)
 	if err != nil {
 		return s, Config{}, domain.Internal("coding: encode the section", err)
@@ -351,11 +395,16 @@ func configDocs() map[string]module.Doc {
 		"coding": {Description: "the coding policy (docs/2026-11-09-design-coding-tools.md §1): the repositories a workspace may clone, the local clone a dev node works beside, what the file operations may not read, the checks an edit must pass; read when a workspace opens, which keeps it for its life. A bundle that declares uses.coding needs a repository or a local path here"},
 		"coding.repo": {Description: "the repositories by alias (coding.repo.<alias>): a workspace's spawn names one, { repo: '<alias>' }; the bundle never names a remote",
 			Example: `{"app":{"url":"https://github.com/acme/app.git","auth":"secret:github-token","push":"branch"}}`},
-		"coding.repo.*.url":  {Description: "the repository's URL (https://, ssh, or a path on the node), at most 512 characters", Example: "https://github.com/acme/app.git"},
-		"coding.repo.*.ref":  {Description: "the ref a workspace opens at; absent: the remote's default branch", Example: "main"},
-		"coding.repo.*.auth": {Description: "the credential the node's git uses to fetch and push, always a reference (a literal is refused, so nothing secret is stored): \"secret:<ref>\" to a token (\"user:token\", or a bare token) or a deploy key; resolved at the git call, never in the clone, the sandbox or a recorded call; absent: none", Example: "secret:github-token"},
-		"coding.repo.*.push": {Enum: []string{PushBranch, PushNone}, Default: PushBranch, Description: "what ws_push may do: branch pushes the workspace's own branch (a person approves each push); none refuses every push"},
-		"coding.workspace":   {Description: "the dev node's exception"},
+		"coding.repo.*.url":                {Description: "the repository's URL (https://, ssh, or a path on the node), at most 512 characters", Example: "https://github.com/acme/app.git"},
+		"coding.repo.*.ref":                {Description: "the ref a workspace opens at; absent: the remote's default branch", Example: "main"},
+		"coding.repo.*.auth":               {Description: "the credential the node's git uses to fetch and push, always a reference (a literal is refused, so nothing secret is stored): \"secret:<ref>\" to a token (\"user:token\", or a bare token) or a deploy key; resolved at the git call, never in the clone, the sandbox or a recorded call; absent: none", Example: "secret:github-token"},
+		"coding.repo.*.push":               {Enum: []string{PushBranch, PushNone}, Default: PushBranch, Description: "what ws_push may do: branch pushes the workspace's own branch (a person approves each push); none refuses every push"},
+		"coding.workspace":                 {Description: "the dev node's exception"},
+		"coding.workspace.provisioner":     {Enum: []string{BackendLocal, "docker", "agentcore"}, Default: BackendLocal, Description: "where this environment's workspaces live: local, the node's own engines and disk (the default); docker, a container of the Docker on the machine the node runs on, made from the Workspace image the node's --coding-docker-image names, one workspace to a container and its disk a volume kept while the workspace is kept; agentcore, a session of an Amazon Bedrock AgentCore runtime the operator made (the node's --coding-agentcore-runtime), which keeps no disk: the workspace is saved before its host ends and built again from its branch. The environment's choice alone: a session, an actor and the bundle cannot set it, and a node that was not given the backend refuses the open (unavailable.workspace_remote), never opens it local. A workspace on a host refuses a policy it cannot honour: coding.paths.deny_read, coding.check, a coding.sandbox other than auto and coding.browser on (conflict.coding_remote_policy); coding.env is carried to each shell command, and the host's image must take it (shell.caller_env). Read when a workspace opens, which keeps it for its life"},
+		"coding.workspace.host":            {Description: "the size of the host a workspace lives on (docker): a zero field is the backend's default, and the node's ceilings (--coding-host-max-cpus, --coding-host-max-memory-mib, --coding-host-max-pids) refuse a size past them at the open"},
+		"coding.workspace.host.cpus":       {Default: "1", Description: "the cores a host may use, fractions allowed", Example: "2"},
+		"coding.workspace.host.memory_mib": {Default: "1024", Description: "the memory a host may use, in MiB, with no swap beyond it", Example: "4096"},
+		"coding.workspace.host.pids":       {Default: "256", Description: "the processes a host may hold: each running command holds about ten more for its sandbox helper, so the least is 160", Example: "512"},
 		"coding.workspace.local": {Description: "an existing clone on the node a spawn with { local: true } works beside, in a work tree of its own on its own branch; the node must list it under --coding-roots (arbor run sets it to the project's directory)",
 			Example: "/Users/me/src/app"},
 		"coding.sandbox": {Enum: []string{SandboxAuto, SandboxSeatbelt, SandboxBubblewrap, SandboxNone}, Default: SandboxAuto, Description: "the OS sandbox every command of a workspace runs under: auto, the strongest the node has and allows (Seatbelt on macOS, bubblewrap on Linux); seatbelt or bubblewrap by name; none, no isolation, written by a person for a dev box (a warning, and the node must list none in --coding-sandbox): a command there can write the repository's git configuration, so a repository's auth is refused with it (at the settings' write, at a workspace's open and at its push): it could redirect the push or the mirror's fetch and obtain the token; and a node whose --coding-sandbox allows none (or whose sandboxes are unknown) refuses a workspace that holds a credential, a repository's auth or a coding.env secret reference (a process environment is readable by the node's other processes), at its open and push, whatever the workspace's own sandbox (the settings' write cannot know each node's flag). A strategy the node lacks refuses every command (unavailable.sandbox): there is no silent fallback"},

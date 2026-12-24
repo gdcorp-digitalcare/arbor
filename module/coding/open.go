@@ -203,34 +203,21 @@ func (m *Module) Open(ctx context.Context, s module.SessionRef, actor string, in
 			return Workspace{}, err
 		}
 	}
-	p := Policy{DenyRead: set.DenyRead(), Check: set.Check, Checkpoint: set.Checkpoint, Keep: engine.Duration(set.Keep), Sandbox: set.Sandbox, Env: set.Env, Shell: set.Shell.policy(), Approve: set.Approve, Browser: set.Browser}
-	if set.Network != nil {
-		p.Allow = append([]string(nil), set.Network.Allow...)
-	}
-	// the refusal of a node without git comes first, as it always did;
-	// then the fleet's, then the input's
-	g := m.d.Git
-	if g == nil {
-		return Workspace{}, gitMissing(m.d.GitMissing)
-	}
-	if m.d.Fleet != nil {
-		others, err := m.d.Fleet(ctx)
-		if err != nil {
-			return Workspace{}, err
-		}
-		if others > 0 {
-			return Workspace{}, domain.Conflict(CodeFleet, fmt.Sprintf(
-				"a workspace is bound to its node, and this node shares its fleet with %d other: run the coding agents on a node of its own", others)).WithRetryable(false)
-		}
+	p := policyOf(set)
+	// what this place cannot take on this node is refused first, as a node
+	// without git and a shared fleet always were; then the input's
+	pl := m.openPlace(backendOf(set))
+	if err := pl.Admit(ctx); err != nil {
+		return Workspace{}, err
 	}
 	w := Workspace{Actor: actor, Session: s.ID, App: s.App, Partition: s.Partition, Name: name, Node: m.d.Node, State: StateOpen}
-	req := gitws.PlaceRequest{Roots: m.d.Roots, Ref: in.Ref}
+	o := opening{Ref: in.Ref}
 	switch {
 	case in.Local && in.Repo != "":
 		return Workspace{}, domain.Invalid("a workspace opens a repository alias or the local clone, not both",
 			domain.FieldDetail("local", "conflict", "give repo or local, not both"))
 	case in.Local:
-		if req.Local = set.LocalPath(); req.Local == "" {
+		if o.Local = set.LocalPath(); o.Local == "" {
 			return Workspace{}, domain.New(CodeRepoRequired, "a local workspace needs coding.workspace.local in the environment's settings")
 		}
 		// a person's clone is theirs to push
@@ -249,27 +236,14 @@ func (m *Module) Open(ctx context.Context, s module.SessionRef, actor string, in
 			return Workspace{}, domain.New(CodeRepoUnknown, fmt.Sprintf("no repository alias %q in coding.repo (the environment has: %s)", in.Repo, strings.Join(names, ", ")))
 		}
 		w.Alias, p.Repo = in.Repo, repo
-		req.URL = repo.URL
-		if req.Ref == "" {
-			req.Ref = repo.Ref
+		o.URL = repo.URL
+		if o.Ref == "" {
+			o.Ref = repo.Ref
 		}
 	}
 	// the policy is refused before anything is placed
 	if err := p.Engine().Validate(); err != nil {
 		return Workspace{}, err
-	}
-	// and so is a credential beside commands under no sandbox, before it
-	// is resolved or used for the clone's fetch
-	if err := unconfined(p); err != nil {
-		return Workspace{}, err
-	}
-	if err := nodeUnconfined(m.d.Sandbox, p); err != nil {
-		return Workspace{}, err
-	}
-	if req.URL != "" {
-		if req.Cred, err = m.credential(ctx, w, p); err != nil {
-			return Workspace{}, err
-		}
 	}
 	raw, err := json.Marshal(p)
 	if err != nil {
@@ -280,21 +254,20 @@ func (m *Module) Open(ctx context.Context, s module.SessionRef, actor string, in
 	if w.Branch == "" {
 		w.Branch = BranchOf(s.ID, name)
 	}
-	w.Clone, w.StateDir = treePath(g.Home(), w), statePath(g.Home(), w)
-	req.Tree, req.Branch = w.Clone, w.Branch
-	// the actor file beside the tree first: a tree the sweep finds with no
-	// row named by it is an orphan (treesweep.go)
-	if err := writeTreeActor(w.Clone, w.Actor); err != nil {
-		return Workspace{}, err
+	o.W, o.Policy = w, p
+	return pl.Open(ctx, o)
+}
+
+// policyOf is the policy a workspace is opened with, from the environment's coding settings (its repository apart).
+func policyOf(set Config) Policy {
+	p := Policy{DenyRead: set.DenyRead(), Check: set.Check, Checkpoint: set.Checkpoint, Keep: engine.Duration(set.Keep), Sandbox: set.Sandbox, Env: set.Env, Shell: set.Shell.policy(), Approve: set.Approve, Browser: set.Browser}
+	if set.Network != nil {
+		p.Allow = append([]string(nil), set.Network.Allow...)
 	}
-	placed, err := m.place(ctx, g, req)
-	if err != nil {
-		return Workspace{}, err
+	if backendOf(set) != "" && set.Workspace != nil {
+		p.Host = set.Workspace.Host
 	}
-	w.Local, w.Mirror, w.Remote, w.Base, w.Head = placed.Local, placed.Mirror, placed.Remote, placed.Base, placed.Head
-	w.OpenedAt = m.d.Clock.Now()
-	stored, _, err := m.d.Store.Create(ctx, w)
-	return stored, err
+	return p
 }
 
 // place places the tree req names. A tree there with no row (the open's
@@ -399,6 +372,35 @@ func (m *Module) Ready(ctx context.Context, actor, at string) (Workspace, error)
 	return m.ready(ctx, w, at)
 }
 
+// finalCheckpoint commits w's dirty tree through its place and records the
+// head and what the checkpoint left out as the row's: the place keeps no
+// row. A place that did nothing (no git, no tree) changes nothing.
+func (m *Module) finalCheckpoint(ctx context.Context, w Workspace, reason string) (string, error) {
+	cp, err := m.finalCheckpointOf(ctx, w, reason)
+	if err != nil || cp == nil {
+		return "", err
+	}
+	return cp.Head, nil
+}
+
+// finalCheckpointOf is finalCheckpoint with what the place answered: of a
+// workspace on a host, what its save did.
+func (m *Module) finalCheckpointOf(ctx context.Context, w Workspace, reason string) (*checkpointed, error) {
+	cp, err := m.placeOf(w).FinalCheckpoint(ctx, w, reason)
+	if err != nil || cp == nil {
+		return nil, err
+	}
+	if cp.Head != "" {
+		if err := m.d.Store.SetHead(ctx, w.Actor, cp.Head); err != nil {
+			return nil, err
+		}
+	}
+	if err := m.recordLeftOut(ctx, w, cp.LeftOut); err != nil {
+		return nil, err
+	}
+	return cp, nil
+}
+
 // ready is w ready for an operation: an open row as it is, a forked row
 // made real at at (the head its actor's state records; "" the head the
 // fork copied), a closed one refused (its engine let go).
@@ -408,7 +410,9 @@ func (m *Module) ready(ctx context.Context, w Workspace, at string) (Workspace, 
 		return w, nil
 	case StateForked:
 	default:
-		m.closeEngine(ctx, w.Actor, "the workspace ended", true)
+		if err := m.placeOf(w).End(ctx, w, "the workspace ended"); err != nil {
+			m.d.Logger.WarnContext(ctx, "coding: a workspace's place could not be let go", slog.String("workspace", w.Actor), slog.Any("error", err))
+		}
 		return Workspace{}, closedRefusal(w.State)
 	}
 	g := m.d.Git
@@ -449,22 +453,44 @@ func neverOpened() error {
 // checkpoint (nothing is lost), its engine closed, the row closed. A closed
 // one is unchanged.
 func (m *Module) Close(ctx context.Context, actor, reason string) (string, error) {
+	c, err := m.closeAs(ctx, actor, reason)
+	return c.Head, err
+}
+
+// closed is what a close did: the head its checkpoint made or its save
+// pushed, and, of a workspace on a host, what its save did.
+type closed struct {
+	Head string
+	Save *hostSave
+}
+
+// closeAs is Close with what it did. A save of a host's workspace that fails
+// is the close's refusal when it may pass (nothing was changed: the caller
+// asks again) and else keeps the host stopped, with its disk, and the close
+// goes on saying so (remote_save.go).
+func (m *Module) closeAs(ctx context.Context, actor, reason string) (closed, error) {
+	var out closed
 	w, err := m.rowOf(ctx, actor)
 	if err != nil {
-		return "", err
+		return out, err
 	}
-	var checkpoint string
 	if w.State == StateOpen {
-		if checkpoint, err = m.finalCheckpoint(ctx, w, reason); err != nil {
-			return "", err
+		cp, err := m.finalCheckpointOf(ctx, w, reason)
+		switch {
+		case err == nil && cp != nil:
+			out.Head, out.Save = cp.Head, cp.Save
+		case err != nil && w.Host.Remote() && domain.HasCode(err, CodeRemoteSave) && !domain.IsRetryable(err):
+			out.Save = &hostSave{Asked: true, Why: domain.As(err).Reason, Err: err}
+		case err != nil:
+			return out, err
 		}
 	}
-	answers, err := m.closeWorkspace(ctx, w)
+	answers, err := m.closeWorkspace(ctx, w, out.Save.Kept())
 	if err != nil {
-		return "", err
+		return out, err
 	}
 	m.answerEnded(ctx, w, answers)
-	return checkpoint, nil
+	return out, nil
 }
 
 // answerEnded answers the agents' calls held on a closed workspace's

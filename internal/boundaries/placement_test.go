@@ -141,13 +141,22 @@ func TestEveryStoreMethodIsRoutedLoopedOrCentral(t *testing.T) {
 			"Create": routedClass, "Get": routedClass, "Materialize": routedClass, "SetHead": routedClass, "SetLeftOut": routedClass,
 			"Close": routedClass, "Prune": routedClass, "Delete": routedClass,
 			"List": routedClass, "DeleteSession": routedClass, // a session's
+			// a host's placement and its lease are the workspace actor's row
+			"SetHost": routedClass, "Attend": routedClass, "Release": routedClass,
+			"Hosts":  loopClass, // the sweep: every host due, on every handle
 			"Closed": loopClass, // the prune pass: every closed row, on every handle
 			"Held":   loopClass, // a node's start: the rows it holds, on every handle
 			// an approval is its session's
 			"RememberApproval": routedClass, "Approval": routedClass,
+			// the environment is the deployment's: one id, not any placement's
+			"Environment": centralClass,
 			// a held wait is its workspace actor's (host.Store)
 			"AddWait": routedClass, "ListWaits": routedClass, "RemoveWaits": routedClass, "DeleteActor": routedClass,
-			"DueWaits": loopClass, // the watcher's tick: every wait past its deadline, on every handle
+			"RecordCall": routedClass,                                                                                                             // a call is its actor's: the record is kept where the actor's rows are
+			"EndCall":    routedClass,                                                                                                             // by the actor, as the record is
+			"OweDestroy": loopClass, "DueDestroys": loopClass, "DestroyAttempted": loopClass, "DestroyDone": loopClass, "OwedDestroys": loopClass, // a debt is the node's: asked on every handle, cleared on every handle
+			"ForgetCalls": loopClass, // the prune's pass: every record past its keep, on every handle
+			"DueWaits":    loopClass, // the watcher's tick: every wait past its deadline, on every handle
 			// the consistency checker's sweep and read: the sessions the rows name, in
 			// session order, past a cursor (a router merges the handles' pages); a
 			// session's rows are its own

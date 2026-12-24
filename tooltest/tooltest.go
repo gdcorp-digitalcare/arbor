@@ -20,6 +20,10 @@
 // whatever the machine's probes return, where the tools here are a closed
 // list with probes of their own.
 //
+// docker names the executable only: a test that needs the daemon and an image
+// asks the daemon itself (module/coding/provision/docker's tests), and fails
+// where docker is required and the daemon does not answer.
+//
 // The known names are Names(), and names.txt beside this file holds the same
 // names one per line for a shell step to read (TestTheNamesFileIsTheList
 // holds the two equal). An executable is probed by running it for its
@@ -42,25 +46,50 @@ const Env = "ARBOR_REQUIRE_TOOLS"
 
 // The known names.
 const (
-	Bash     = "bash"
-	Git      = "git"
-	Node     = "node"
-	Python3  = "python3"
-	SDKTypes = "sdk-types"
-	TSC      = "tsc"
+	Bash   = "bash"
+	Docker = "docker"
+	Git    = "git"
+	// GitHTTPBackend is git's own HTTP server program (git-http-backend), which
+	// a test serving a repository over HTTP needs: a capability, probed by
+	// GitHTTPBackendProbe.
+	GitHTTPBackend = "git-http-backend"
+	Node           = "node"
+	Python3        = "python3"
+	SDKTypes       = "sdk-types"
+	TSC            = "tsc"
 )
 
 // Names is every name the variable may hold, sorted.
-func Names() []string { return []string{Bash, Git, Node, Python3, SDKTypes, TSC} }
+func Names() []string {
+	return []string{Bash, Docker, Git, GitHTTPBackend, Node, Python3, SDKTypes, TSC}
+}
 
 // versionArgs are the executables among the names and how each is run for
 // its version.
 func versionArgs(name string) ([]string, bool) {
 	switch name {
-	case Bash, Git, Node, Python3, TSC:
+	case Bash, Docker, Git, Node, Python3, TSC:
 		return []string{"--version"}, true
 	}
 	return nil, false
+}
+
+// GitHTTPBackendProbe probes git-http-backend: the program in git's exec path,
+// run with no request, which answers (a CGI refusal) and exits.
+func GitHTTPBackendProbe() Probe {
+	git, err := exec.LookPath("git")
+	if err != nil {
+		return Probe{Answer: "git is not on the PATH: " + err.Error()}
+	}
+	out, err := exec.Command(git, "--exec-path").Output()
+	if err != nil {
+		return Probe{Broken: true, Path: git, Answer: "git --exec-path failed: " + err.Error()}
+	}
+	path := strings.TrimSpace(string(out)) + "/git-http-backend"
+	if _, err := os.Stat(path); err != nil {
+		return Probe{Answer: path + " was not found: " + err.Error()}
+	}
+	return Probe{Present: true, Path: path, Answer: path}
 }
 
 // Probe is one tool as the machine answered it, in one of three states:

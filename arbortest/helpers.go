@@ -169,13 +169,13 @@ func CloseAndWait(t testing.TB, n *Node, sid string, as Caller) {
 }
 
 // BootApp builds a node from cfg (no harness around it), closed when the
-// test ends.
-func BootApp(t testing.TB, cfg arbor.Config) *arbor.App {
+// test ends. opts are arbor.New's options.
+func BootApp(t testing.TB, cfg arbor.Config, opts ...arbor.Option) *arbor.App {
 	t.Helper()
 	if cfg.SDK == "" {
 		cfg.SDK = buildtest.SDK(t) // as New: never the checkout's (CLAUDE.md "Test inputs")
 	}
-	a, err := arbor.Build(context.Background(), cfg)
+	a, err := arbor.New(context.Background(), cfg, opts...)
 	if err != nil {
 		t.Fatalf("build: %v", err)
 	}

@@ -21,7 +21,7 @@ func TestPlaceholdersAreExpandedOnlyWhereListed(t *testing.T) {
 			continue
 		}
 		ast.Inspect(gf.f, func(n ast.Node) bool {
-			if sel, ok := n.(*ast.SelectorExpr); ok && (sel.Sel.Name == "ResolveTemplate") {
+			if sel, ok := n.(*ast.SelectorExpr); ok && (sel.Sel.Name == "ResolveTemplate" || sel.Sel.Name == "ResolveTemplateParts") {
 				got[gf.dir] = true
 			}
 			return true

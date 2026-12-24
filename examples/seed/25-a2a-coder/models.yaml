@@ -1,0 +1,18 @@
+# The model roles of seed 25, to merge into the environment settings (README.md, "Settings"): the worker on a small local
+# model, the reviewer on a model through a provider the node has a key or a gateway for. The key is a reference, never a value.
+name: seed-a2a-coder
+model:
+  # the worker: a small model on the local Ollama, no spend. Prompted form for the typed reply, since a
+  # local model may not hold a native structured output.
+  fast:
+    model: qwen3.8:27b
+    api: responses
+    base_url: http://localhost:11434/v1
+    structured: prompted
+  # the reviewer: a model on the Anthropic API. The model id and the key reference are placeholders: name a
+  # model your key may use and put the key in the secret plane (arbor secret set), never in this file.
+  review:
+    model: claude-sonnet-4-5
+    api: anthropic
+    base_url: https://api.anthropic.com
+    api_key: secret:anthropic_api_key

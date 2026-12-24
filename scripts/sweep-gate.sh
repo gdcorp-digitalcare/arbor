@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Whether a run of the mutation sweep goes on (docs/scheduled-work.md).
 #
-#   EVENT=<github.event_name> RUN_EVENT=<the ended Stress run's event>
+#   EVENT=<github.event_name> RUN_EVENT=<the ended Stress run's event> RUN_BRANCH=<its head branch>
 #   RUN_CREATED=<its created_at> RUN_TITLE=<its display title> scripts/sweep-gate.sh <stress-runs.json>
 #
 # Prints one line, "go: <why>" or "stop: <why>", and exits 0 either way; any
@@ -18,6 +18,11 @@
 #     on a Sunday (UTC): the same day the nightly calls weekly. The night's run is
 #     the 03:17 dispatch titled "Stress, the nightly", or a scheduled run, whenever
 #     GitHub starts it.
+#   - and only after main's night (conductor, 2026-12-15): main and the release
+#     branch, store-fixes, each have a night, and both end on a Sunday. A run
+#     that workflow_run starts runs the default branch's head, so the Sunday sweep
+#     is main's; the release branch's sweep is the dispatch by hand at the end of
+#     its count (--ref store-fixes).
 # Since 2026-12-12 the sweep and the stress legs run on the AWS pool, each leg on
 # its own instance, so a Stress run in progress (main's, or store-fixes') no longer
 # stops it, and there is no 06:00 rule.
@@ -33,6 +38,10 @@ case "${EVENT:-}" in
       :
     elif [ "${RUN_EVENT:-}" != schedule ]; then
       echo "stop: the Stress run that ended was not the night's (${RUN_EVENT:-no event}, \"${RUN_TITLE:-}\")"
+      exit 0
+    fi
+    if [ "${RUN_BRANCH:-}" != main ]; then
+      echo "stop: the night that ended was ${RUN_BRANCH:-no branch}'s; the Sunday sweep follows main's night only"
       exit 0
     fi
     day="$(python3 -c 'import sys,datetime; print(datetime.datetime.strptime(sys.argv[1], "%Y-%m-%dT%H:%M:%SZ").isoweekday())' "${RUN_CREATED:?RUN_CREATED is not set}")"

@@ -87,6 +87,15 @@ runs:
               fi
               echo "tsc: ${tsc}: ${out%%$'\n'*}"
               ;;
+            git-http-backend)
+              # git's own HTTP server program, in git's exec path (tooltest.GitHTTPBackendProbe)
+              if ! path="$(git --exec-path 2>/dev/null)/git-http-backend" || [ ! -x "$path" ]; then
+                echo "::error title=git-http-backend is missing on ${RUNNER_NAME}::the tests that serve a repository over HTTP would skip here. Install the git package that holds git-http-backend (git-core's exec path) on the runner's host."
+                failed=1
+                continue
+              fi
+              echo "git-http-backend: ${path}"
+              ;;
             sdk-types)
               # what script/tsgen embeds (sdk.go, go:embed sdkdts): every .d.ts
               # under script/tsgen/sdkdts, written by make sdk-types

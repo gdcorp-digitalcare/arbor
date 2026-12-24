@@ -7,32 +7,31 @@ name: Stress
 # docs/scheduled-work.md says what runs when, and why.
 
 # Nightly, and by hand (Actions > Stress > Run workflow, or `gh workflow run stress.yml`).
-# Runs on the loaapp org's self-hosted runners (docs/model.md §2.14), which are
-# on in the evening, not at night: the hosted runners' minutes ran out.
+# Runs on the Loa CI account's runners (loa-ci, the AWS pool). It has no cron:
+# EventBridge rules in that account dispatch the nights (loaapp/loa-ci,
+# runners/nightly.tf and runners/main-nightly.tf).
 #
 # What runs when (the job `plan` decides, once, and says so in its log and
 # summary): every night the memory, postgres and runtime stress tests; on
 # Sundays (UTC) also the two shuffled suites, once through, and the sqlite
 # stress test; the plan survey only when its inputs have changed since its
-# last green run. There is one cron, not two: two at one minute would start
-# two runs. GitHub starts this schedule hours late (08:11 to 11:40 UTC for the
-# 03:17 cron), which is still the same UTC day, so "a Sunday" is the day the
-# plan job starts on. A run by hand does all of it unless told otherwise.
+# last green run. "A Sunday" is the UTC day the plan job starts on. A run by
+# hand does all of it unless told otherwise.
 #
-# Since 2026-12-12 (conductor) main runs once a week, the Saturday night's cron,
-# with the weekly legs, as a backstop, while the store branch (store-fixes) has
-# the nightly (stress-branch.yml) toward its merge; at that merge they swap back to
-# main nightly. Every leg runs on the AWS pool (loa-ci), so there is no hour rule:
-# a run GitHub starts late still runs. A dispatch with nightly=true is planned as
-# the schedule would plan it and named "Stress, the nightly" for the sweep's gate.
+# Two nights (conductor, 2026-12-15): the release branch (store-fixes; the owner,
+# 2026-12-15: stability fixes land there and merge forward into main, features
+# land on main only) at 03:00 UTC through stress-branch.yml, and main at 04:20
+# UTC, dispatched here directly. Main's Sunday 03:17 cron is gone: GitHub dropped
+# it (no scheduled run on main from 2026-11-29 to 2026-12-15). A dispatch with
+# nightly=true is planned as a schedule would plan it and named "Stress, the
+# nightly" for the sweep's gate, which starts the Sunday sweep after main's night
+# only (scripts/sweep-gate.sh).
 run-name: ${{ inputs.nightly && 'Stress, the nightly' || 'Stress' }}
 on:
-  schedule:
-    - cron: "17 3 * * 0" # Sunday 03:17 UTC: Saturday night, 19:17 Pacific; main weekly, with the weekly legs
   workflow_dispatch:
     inputs:
       nightly:
-        description: "the night's run (loa-backup-trigger's 03:17 UTC dispatch): planned as the schedule plans it"
+        description: "the night's run (the loa-ci rules' dispatch, or a night by hand): planned as a schedule plans it"
         type: boolean
         required: false
         default: false
@@ -551,7 +550,7 @@ jobs:
       # the tools this job's setup provides are proved by running them, and the tests are told they must be there (a skip is unseen: docs/ci-verdicts.md)
       - uses: ./.github/actions/must-tools
         with:
-          tools: git,node,bash,python3,tsc,sdk-types
+          tools: git,git-http-backend,node,bash,python3,tsc,sdk-types
 
       # the heavy lane (.github/actions/heavy-lane) and the VM's slot below are
       # no-ops on loa-ci: they only ever waited on the old hyperv host

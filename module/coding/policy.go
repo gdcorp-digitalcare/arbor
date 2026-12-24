@@ -47,6 +47,10 @@ type Policy struct {
 	Approve []string      `json:"approve,omitempty"`
 	// Browser is coding.browser: on lets the workspace run its browser.
 	Browser string `json:"browser,omitempty"`
+	// Host is coding.workspace.host as the environment wrote it, of a
+	// workspace on a host (nil: the backend's default size); the host is made
+	// with it at every generation.
+	Host *HostSize `json:"host,omitempty"`
 }
 
 // PolicyOf is the policy w opened under.
@@ -136,4 +140,24 @@ func statePath(home string, w Workspace) string { return filepath.Join(home, "st
 func runtimeKey(actor string) string {
 	sum := sha256.Sum256([]byte(actor))
 	return hex.EncodeToString(sum[:6])
+}
+
+// SaveBranchOf is the ref a save of the workspace named name goes to, on a backend that keeps no host's disk: a ref of its
+// own beside the session's branch (BranchOf), so that a save, which nobody reviewed, never writes a branch someone consumes.
+// One rule for the setup the node sends and for what the notice says.
+func SaveBranchOf(session, name string) string {
+	return "arbor/save/" + ShortID(session) + "/" + segment(name)
+}
+
+// saveRefOf is the ref w's saves go to, "" where the workspace's host keeps its disk (a save is then the branch's, as it
+// always was). It never equals the workspace's branch, whatever branch a caller chose at the open.
+func (m *Module) saveRefOf(w Workspace) string {
+	if m.capsOf(w.Host.Backend).KeepsDisk {
+		return ""
+	}
+	ref := SaveBranchOf(w.Session, w.Name)
+	if ref == w.Branch {
+		ref += "-save"
+	}
+	return ref
 }

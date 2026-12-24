@@ -17,6 +17,7 @@ import (
 
 	"github.com/loaapp/arbor/catalog"
 	"github.com/loaapp/arbor/domain"
+	codingmod "github.com/loaapp/arbor/module/coding"
 )
 
 var updateGolden = flag.Bool("update", false, "rewrite the golden files")
@@ -238,6 +239,8 @@ func TestSettingsJSONSchemaFloatsAreNumbers(t *testing.T) {
 		}
 	}
 	walk(reflect.TypeOf(domain.AppSettings{}), map[reflect.Type]bool{})
+	// the sections of the modules shipped with the node are in the schema too (coding.workspace.host.cpus)
+	walk(reflect.TypeOf(codingmod.Config{}), map[reflect.Type]bool{})
 	require.NotEmpty(t, floats)
 
 	var root map[string]any

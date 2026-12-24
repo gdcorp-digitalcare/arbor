@@ -174,6 +174,11 @@ func (h *HostCalls) Active() { h.a.tc.MarkActive() }
 // Agent is the actor the call is made for.
 func (h *HostCalls) Agent() domain.Agent { return h.a.tc.Agent }
 
+// Batch is the messages the activation consumes: the ones that woke this
+// turn. A module that attributes an act to a message (arbor:relay's
+// decision) accepts only one of them.
+func (h *HostCalls) Batch() []domain.Message { return h.a.tc.Batch }
+
 // Step is the step in flight.
 func (h *HostCalls) Step() int { return h.a.step }
 

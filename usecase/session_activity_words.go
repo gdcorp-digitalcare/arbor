@@ -389,8 +389,8 @@ func heardWords(a *Act, ab *activityB, n actNames) Clause {
 			c.Parts = append([]Part{from(), text("'s event: ")}, quoted(a.Preview)...)
 			return c
 		}
-		c.Verb, c.Parts = "Heard", append([]Part{from(), text(" ")}, eventParts(a.Event, a.SpentMicros, a.Error)...)
-		if a.Event != domain.ChildEventClosed {
+		c.Verb, c.Parts = "Heard", append([]Part{from(), text(" ")}, eventParts(a.Event, a.SpentMicros, a.Error, a.Preview)...)
+		if a.Event != domain.ChildEventClosed && a.Event != domain.ChildEventHeld {
 			c.Tone = "warn"
 		}
 		return c
@@ -547,7 +547,7 @@ func quotedAfter(s string) []Part {
 
 // eventParts is a child's lifecycle event as it reads after its name:
 // "closed, having spent $0.0002", "parked: “the reason”".
-func eventParts(event string, spent int64, reason string) []Part {
+func eventParts(event string, spent int64, reason, tool string) []Part {
 	var parts []Part
 	switch event {
 	case domain.ChildEventClosed:
@@ -560,6 +560,9 @@ func eventParts(event string, spent int64, reason string) []Part {
 		parts = []Part{text("stalled and was stopped")}
 	case domain.ChildEventMaxSteps:
 		parts = []Part{text("reached its step limit")}
+	case domain.ChildEventHeld:
+		// not a transition and no report: the child waits on its parent's answer
+		parts = []Part{text("asked its parent to approve "), code(tool)}
 	default:
 		parts = []Part{text("reported "), code(event)}
 	}
@@ -696,6 +699,8 @@ func addresseeParts(to *domain.CallAddressee, n actNames) []Part {
 		return []Part{text("a person")}
 	case to.Operators:
 		return []Part{text("an operator")}
+	case to.Parent:
+		return []Part{text("its parent")}
 	case to.Participant != "":
 		return []Part{n.personPart(to.Participant)}
 	}
@@ -1059,7 +1064,7 @@ func (x actExtra) clause(n actNames) (Clause, bool) {
 		c = closedClause(x.count)
 	case extraTold:
 		c.Verb = "Told"
-		c.Parts = append([]Part{n.actorPart(x.to), text(" it ")}, eventParts(x.typ, int64(x.count), "")...)
+		c.Parts = append([]Part{n.actorPart(x.to), text(" it ")}, eventParts(x.typ, int64(x.count), "", x.preview)...)
 	case extraInbox:
 		c.Act, c.Verb, c.Parts = "status", "Set", inboxParts(x.inbox, text("its inbox"))
 	case extraOutcome:

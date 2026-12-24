@@ -1,9 +1,13 @@
 # Flake log
 
+**Pull request and run numbers before 2026-12-23** (the swap to a fresh-history repository): the documents cite them as the old repository numbered them, and that repository is now `loaapp/arbor-archive`. "Pull request 961" and "run 50434998488" mean `arbor-archive`'s; this repository numbers its own from 1.
+
 Every intermittent failure on a pull request or on `main`, with the sequence that produced it, its cause and its
 fix, so the pattern stays visible. A flake on a loaded runner that passes locally under `-race` is a test that
 depends on an order or on time: the fix is the test (or the product, when the order is one a user can hit), never a
 longer wait and never a skip. Newest first.
+
+**Stress seeds (2026-12-16, F-6, pull request 893):** the stress generator is version 12, with new fingerprints, and the SQLite stress seeds go from 3 to 4, because with 3 the generator no longer reached `binding-delivers-a-session-fact`. That is a larger budget, not a weaker assertion, and coverage of that case now rests on the seed count.
 
 A failed required check is read before it is rerun: a rerun that passes proves nothing about the first attempt, and
 the first attempt's log is the only evidence there is. Read it (`gh run view <run> --attempt 1 --log-failed`), say
@@ -93,13 +97,225 @@ investigation only.
   storage isolated per test, a test's time grows with how far down its file it runs; at 37 tests no test reached
   0.3 s, at over a hundred the last took 6 to 33 s. Split such a file by subject.
 
+## 2026-12-22 root package `TestABadFileRefusesTheBootAndABadReloadKeepsTheSources` (main's full run, `go (root-1)`): a data race on the test's own log buffer; first sighting, test fixed by pull request 1025, backend (ws-agentcore)
+
+A test defect, not a runner's: the test (`credential_sources_test.go`, from pull request 1014) read a `bytes.Buffer`
+log while the node's typecheck goroutine wrote to it. `TestAPlantedTokenIsInNoExchangeSpanOrLog` shared the buffer
+and raced the same way (`-race -count=150 -cpu 2,8` reproduced it there).
+
+- **Sighting 1**: run 50989727797 (main's 06:23Z full run, by the rule, head 5e48be1d), attempt 1, job `go (root-1)`
+  (157417269529) on loa-ci-i-068bf0350f2e37244: `WARNING: DATA RACE` through `credential_sources_test.go` (lines
+  106, 123, 229 to 240). The run's verdict job `go` (157426510630) failed with it. Not through `activity_note.go:51`.
+- **Fix** (ws-agentcore, test-only): pull request 1025 swaps both buffers for `syncBuffer`.
+- **Status**: open until pull request 1025 lands; then closed. A `DATA RACE` through this file on a run whose base
+  includes it is a new finding for backend.
+
+## 2026-12-21 arbortest `TestADumpWhileTheStoreIsHeldPrintsWhatItCan` (main's full run, `go (rest)`): the dump read "holder: none, waiters: 1" where a named holder was expected; first sighting, test fixed by pull request 1020, backend (ws-bump-012)
+
+The test's gate is a transaction on the store's one connection, so the holder at that moment is whichever call took
+the store's mutex first: often a node call (`PeekDue`, stuck without a deadline), sometimes one with a deadline (for
+example `SessionSnapshot`, which hands the mutex to the next waiter when its context ends). A dump read in that
+hand-over sees a waiter and no holder; on a loaded runner the waiter can be milliseconds from taking the mutex.
+
+- **Sighting 1**: run 50868509235 (main's 18:23Z full run, by the rule, head 3e9a2004), attempt 1, job `go (rest)`
+  (157009045220) on loa-ci-i-006939697c20d24b0: `arbortest/waitdump_test.go:334` and the logged dump. The run's own
+  verdict job `go` (157020935174, on loa-light-2) failed with it. Did not reproduce in 100 local runs.
+- **Fix** (ws-bump-012, test-only): pull request 1020 takes the dump again until it names a holder, bounded by the
+  guard, with the gate held throughout.
+- **Status**: open until pull request 1020 lands; then closed. A failure of this test on a run whose base includes it
+  is a new finding for backend.
+
+## 2026-12-21 infra: a loa-ci runner lost its link to GitHub 45 minutes into a stress leg (job `stress (sqlite-1-of-2)`); first sighting, open, devops
+
+No test result exists for the leg: the job's annotation is "The self-hosted runner lost communication with the
+server", its `stress` step never finished, and its log is gone (BlobNotFound).
+
+- **Sighting 1**: run 50830582318 (stress by dispatch, branch `g3-fork-at`, head 9a3d1d25), job `stress (sqlite-1-of-2)`
+  (156911035746) on loa-ci-i-0c8add091b4a14d31 (runner id 16238, arm64, pool `loa-ci`), 16:00:18Z to 16:45:22Z on
+  2026-12-21. The job's `runnerName` is in the jobs API (`runner_name`), not in the run view.
+- **Probable cause**: the ephemeral spot instance went away mid-job (a reclaim). Unproved: the instance's
+  termination record needs the loa-ci sign-in, which has lapsed on purpose; it is read when a second loss, or
+  another job's, makes it worth the sign-in.
+- **What to do with one**: rerun that job only, after the run completes (backend does it); it is never a test
+  failure and goes to no test's owner. A second loss on the same job or the same pool is a runner fault: tell
+  devops with the run.
+- **Status**: open.
+
+## 2026-12-20 module/coding `TestAnOutputWaitMatchesWhatWasPrintedBeforeItWasAsked` (main's full run, integration): the test indexed `waits[0]` after a line was captured between the held answer and the notice; first sighting, test fixed by pull request 1012, backend (ws-bump-012)
+
+The test asks an output wait and is answered `Held` (the line is not captured yet), then calls `notice` and
+indexes `waits[0]`. A line captured between the held answer and the notice is answered by that notice, which removes
+the wait, so the list is empty: `index out of range [0] with length 0`.
+
+- **Sighting 1**: run 50662696421 (main's 18:23Z full run, by the rule, head 2de82d32), attempt 1, job `integration`
+  (156328880940) on loa-ci-i-07dfe14b32d900f44: the package `module/coding` panicked at `remote_process_test.go:816`.
+  Not a change of that head's own: the test is older than the head.
+- **Cause and fix** (ws-bump-012, reproduced with the line delivered in that window): test-only. Pull request 1012
+  makes the test wait for the host's capture to hold the line (the process output action) before it asks, and it
+  indexes nothing.
+- **Status**: open until pull request 1012 lands; then closed, and a panic of this test on a run whose base includes
+  it is a new finding for backend.
+
+## 2026-12-19 module/coding `TestAnExitWaitOnAHostIsAnsweredWhenTheProcessEnds` (the seatbelt job, on the owner's laptop): the wait's timeout beat a real process's exit, and the package hit its 15-minute limit; sightings 50520456493, 50528938966 and 50530649019, fixed by pull request 1000, closed 2026-12-19, backend
+
+`TestAnExitWaitOnAHostIsAnsweredWhenTheProcessEnds` (`module/coding/remote_process_test.go:209`) starts a real shell
+process (`read x < go; exit 3`) and polls it beside an injected clock, so a loaded machine lets the wait's timeout
+beat the process's exit. Same family as `TestAWaitOnAHostIsAnsweredWhenTheHostIsLost`: a real timer beside an
+injected clock. The seatbelt job's runner (`m5-seatbelt`, user `loa-runner`) is the owner's laptop, where the
+sessions' local test runs share the CPU.
+
+- **Sighting 1**: run 50520456493 (pull request 992, the forward of `store-fixes` into `main`, 45360281), attempt 1,
+  job `seatbelt` (155884526571) on `m5-seatbelt`, 17:58 to 18:14Z: the wait answered "process p1 is still running
+  after the wait's timeout (until exit did not hold)" where the test expects the exit with code 3; and
+  `go test -count=1 -timeout 15m ./module/coding/...` hit its limit (900 s), where the package took 5 min 15 s in run
+  50367409938 (pull request 976's seatbelt run). 30 of 30 pass locally without load. Backend read it first and
+  reran the failed job once.
+- **Sighting 2 (same cause, integration)**: run 50530649019 (the forward branch `forward-store-fixes-1219`, 9961c319,
+  by dispatch), job `integration` (155916214606) on loa-ci-i-08a5b84f35db615d3:
+  `TestTheFirstCallAfterAnIdleStopWaitsForTheHostAndIsAnswered` (`remote_actor_test.go:307`), 21.33 s. Backend's
+  cause: main's two timing tests need a stand-in daemon without snapshots (its option landed on the forward);
+  fixing those tests is backend's, next.
+- **The load**: the sessions' local runs overlapped the job (load averages near 5 on that machine even when idle).
+- **Fixes**: the test, backend's own small pull request to `main` after 992 (the wait's timeout must not race a real
+  process exit, with a red under CPU load first); and the job, pull request 993 (it waits at most ten minutes for
+  no other user's `go` or `*.test` process, and its test limit is 25 minutes).
+- **Also seen**: run 50528938966 (the forward), the same exit-wait test.
+- **Fixed**: pull request 1000 (merge commit e2942b82 on `main`, 22:54Z, 2026-12-19): both tests move the injected
+  clock only after the real event is observed; each was red first (3 of 3) and 30 of 30 green with snapshots forced
+  on. Pull request 993 (d6a30da3) made the seatbelt job wait for a quiet laptop and gave its tests 25 minutes.
+- **Status**: closed 2026-12-19. A failure of either test on a run whose base includes e2942b82 is a new finding: it
+  goes to backend with the run. The named-watch test's poll loop (`remote_process_test.go`, about line 506) is a
+  separate row, backend's.
+
+## 2026-12-18 runtime: a host operation's late `Checkpoint` commits on a `turnRun` concurrently with the runtime's end commit (data race, `activity_note.go:51`); three sightings, fixed by pull request 961, closed 2026-12-18, backend
+
+Two goroutines commit on one `turnRun`: a host operation's late `Checkpoint` reaches `commit`
+(`runtime.(*turnRun).checkpoint`, `turn.go:1183` → `commit`, `turn.go:1647` → `activityNote`, `activity_note.go:27`
+→ `activityOf`, `activity_note.go:51`) while the runtime's own end commit runs on the same turn. The race detector
+fails whichever test is running; it is not that test's or that pull request's code.
+
+- **Sighting 1**: run 50221541910 (pull request 953 into `store-fixes`, 08d18285), attempt 1, job `go (root-1)`
+  (154890166828) on loa-ci-i-0a5cd7a680ad2fcba (an m7g.2xlarge), package `github.com/loaapp/arbor`, test
+  `TestTheOutboundWebhookCarriesWhoAnswered`: two `WARNING: DATA RACE`, "race detected during execution of test".
+  Attempt 2 passed.
+- **Sighting 2**: run 50268825081 (pull request 962 into `main`, 4aeb824c), attempt 1, job `go (rest)`
+  (155045828775) on loa-ci-i-0ecf786e7737d7ad8 (a c7g.2xlarge), package `module/coding`, test
+  `TestAHostNoticeThatFailsOnceDoesNotStrandTheWorkspace`: the same two races, the same frames. Attempt 2 passed.
+- **Sighting 3**: run 50285710383 (pull request 964 into `main`, 29a80ca8), attempt 1, job `go (root-1)`
+  (155103151344) on loa-ci-i-06565949d21daa04e (an m7g.2xlarge), package `github.com/loaapp/arbor`, test
+  `TestTheOutboundWebhookCarriesWhoAnswered` again: the same race through `turn.go:1183` and `activity_note.go:51`.
+  Not that pull request's code.
+- **Fix**: pull request 961 into `store-fixes` ("a cancelled step waits for its host operations; a sealed turn refuses
+  their commits"), merged into `store-fixes` as a40b11ff; forwarded to `main` by pull request 966, d5781f94.
+- **Status**: closed 2026-12-18, when the forward (pull request 966, d5781f94) landed on `main`. A `DATA RACE`
+  through `activity_note.go:51` on a run whose base includes d5781f94 (`main`) or a40b11ff (`store-fixes`) is a new
+  finding, not this entry: it goes to backend with the run.
+
+## 2026-12-18 store/postgres `TestNoStatementOfThePlanesOrModulesIsSlowerKeptThanFresh` (the release branch's night, kept plans): quality's keyed delete of an eval, 162 ms held against 70 ms fresh; first sighting, open, backend
+
+Run 50213807270 (the 03:00Z night, started by the rule), job `kept plans` (154938053342) on
+loa-ci-i-0fad3df63671e72b1 (a c7g.2xlarge), 05:59:24Z to 06:16:58Z, on `store-fixes` at facc0916. 201 statements
+measured, 6 not measured; one failed the rule at `keptplan_k23_test.go:1163`: `quality | analyzed young | #8bc0c9 |
+held 162.141 ms | fresh 70.449 ms | fresh generic 67.919 ms | DELETE FROM quality_eval WHERE app = $1 AND name = $2`.
+Load average 3.45 at the test's start (the instance up 0 min), 1.08 at its end.
+
+- **Not the shape of `#60ebec`** (the entry of 2026-12-17 below): that was a sub-millisecond statement failing only
+  the 0.5 ms margin. Here the statement is slow on a fresh connection too: 70 ms for a delete by its key points at
+  the delete's own work (cascades or foreign-key checks on quality's tables), not at a held plan.
+- **Same family**: `quality | #595cbe` (`SELECT doc FROM quality_match … ORDER BY matched_at DESC`), printed beside
+  it again as slow on a fresh connection too (held 223.8 ms, fresh 223.8 ms), as on main's night of 2026-12-17.
+  Backend reads both (backend's report, 2026-12-18).
+- **The count**: this is the release branch's night, so it is a red night.
+- **Status**: open, first sighting; backend's. Nothing was rerun. A repeat goes to backend with the run.
+
+## 2026-12-17 tests/scenarios `TestScenariosOnSQLite/AForkOfAnOpenActivityOwesItsOwnChildren`: the origin's activity note owes a scout the walk says has reported; first sighting, local only, open, backend
+
+- **Seen**: by backend, locally in a full `-race` run behind the slot, on the root-key-refs branch (secrets only,
+  on store-fixes 969fa3c0; nothing in it touches activity or the scenarios). Not yet on a CI run. The scenario
+  itself passed (1.97s); the harness's end check failed, `arbortest.go:281` (`requireActivityNotes`, run in the
+  node's cleanup): in the origin session `scouts.…010`, "the note of scouts.…011 at 32 says it is owed a report by
+  scouts.…013; the walk expects [scouts.…012]" and "owes [012 013] with no call held". The test then passed 10 of
+  10 under `-race -count=10`, and in an earlier full run of the same branch. Nothing was rerun on CI.
+- **What it says**: the failing note is the origin's, not a fork's. The lead's step at 32 was written with both
+  scouts owed, while the Activity view's walk, read at cleanup, has scout 013's report before that step. The node
+  keeps running the scouts while the test forks, so one ordering of 013's report against the lead's step at 32
+  makes the note (computed at the write) and the walk (computed at the read) disagree. Which of the two is wrong
+  is backend's to find; the scenario's own assertions all held.
+- **Status**: open, first sighting; backend's.
+
+## 2026-12-17 model/gateway `TestEveryEventResetsTheIdleBound`: the old bound fires in the moment between arming the new one and handing it over; two sightings, fixed by pull request 986 (07b5a512), closed 2026-12-19, backend
+
+- **Seen**: run 50066470824, job `go (rest)` (154350942388), on loa-ci-i-04f2f4eba8dc716ce (a c7g.2xlarge), 13:50:28Z.
+  The head was pull request 930 at 58ecae4e (secrets and placeholder resolution; nothing under `model/gateway`).
+  `gateway_test.go:924`: "the attempt ended: err <nil> events [response_started output_text_delta reasoning_delta
+  reply_retract response_done]". The package passed on the PR's three later heads (5357f4f4, 1825c51c, d345d86c),
+  and nothing was rerun (backend's report).
+- **Sequence and cause**: the gateway's `reset` (`model/gateway/gateway.go`, the attempt's idle bound) arms a fresh
+  timer with `Timers.After`, then hands it to the watching goroutine over `next`. The test's fake timers signal
+  `armed` from inside `After`, so the test's `armed()` returns and its next `advance(2 * time.Minute)` can run
+  before `next <- fresh`. The watcher still holds the previous event's timer, whose deadline (1 min left) that
+  advance passes. It fires, finds `next` empty and cancels the attempt as idle, which is what the events show after
+  the reasoning delta. The cause is the test's order: `armed` says a timer exists, not that the watcher has taken
+  it. On the wall clock the same window is nanoseconds against a 3 min bound, and no user can hit it.
+- **Fix** (backend's to choose): the test waits until the watcher has taken the fresh timer before it advances
+  (a hook on the take), or `reset` hands over the timer before the harness can see it armed. Never a longer wait.
+- **Sighting 2**: run 50369140649 (pull request 982 into `main`, g4-import-times-audience), attempt 1, job `go (rest)`
+  (155391324662) on a c7g.2xlarge, 2026-12-18 19:24Z: the same failure at `gateway_test.go:924`, the same events
+  ending `reply_retract response_done`, in 0.00 s. Not that pull request's code.
+- **True cause** (backend, from the second sighting): it was not only the test's order. In the gateway itself the
+  watcher goroutine could cancel a healthy attempt in the instant between `reset` arming the new idle bound and
+  handing it over, and the gateway then retried silently. A user could have met it, as a retried attempt the events
+  do not show.
+- **Fix**: pull request 986 into `store-fixes`, merged as 07b5a512; its forward to `main` follows.
+- **Status**: closed 2026-12-19, when the forward (pull request 992, merge commit 30298c42, 20:44Z) landed on `main`
+  with `store-fixes` up to 99734b26: 07b5a512 is an ancestor of `main`. Sightings 50066470824 (pull request 930)
+  and 50369140649 (pull request 982). A failure at `gateway_test.go:924` on a run whose base includes 07b5a512 is a
+  new finding: it goes to backend with the run.
+
+## 2026-12-17 module/coding `TestAWaitOnAHostIsAnsweredWhenTheHostIsLost`: the wait times out before the lost host answers it; the test races its own clock, open, fix assigned by conductor
+
+- **Seen**: by backend, locally under `-race -count=20` behind the slot, not yet on a CI run. `origin/main` failed 2 of 20;
+  the forward branch 2 of 20 to 9 of 20, with the same cause. At `remote_process_e2e_test.go:177` the wait answered
+  "timed out: the external work did not complete in time" where the test expects "process p1 was lost … host was
+  lost".
+- **Since**: pull request 915 (rws-7-processes, d8bed7bb), which added the test.
+- **Sequence and cause**: the test crashes the host, makes the held wait due and reconciles, then calls `pollUntil`,
+  which advances the injected clock 16 s a turn until the agent has two answers. When the lost host's answer has not
+  landed by the time a turn's advance passes the wait's own timeout, the timeout answers first. The cause is the test
+  (a clock moved past a deadline the test does not mean to exercise; "A real timer beside an injected clock" above).
+- **Not** Workspace v0.13.0's: `main` runs v0.12.0.
+- **Status**: open; conductor assigns the fix.
+
+## 2026-12-17 store/postgres `TestNoStatementOfThePlanesOrModulesIsSlowerKeptThanFresh` (`main`'s night, kept plans): one sub-millisecond cell over the bar, the outbound cursor's locking read; first sighting, open, devops
+
+Run 49974936883, job `kept plans` (154124527190) on loa-ci-i-0e208345e26dd5b97 (an m7g.2xlarge), 07:23:52Z to
+07:40:52Z, on `main` at cf3b5729. 203 statements measured; one failed the rule (held median at least twice fresh and
+0.5 ms more): `outbound | analyzed young | #60ebec | held 1.461 ms | fresh 0.519 ms | fresh generic 0.460 ms |
+SELECT session_id, ingre ... FROM outbound_cursor WHERE session_id = $1 AND ingress = $2 FOR UPDATE`. Load average 5.14
+at the test's start, 1.08 at its end.
+
+- The same night, the release branch's kept plans (run 49964004690, job 154084901046, an m7g.2xlarge, ece0f197) read
+  the same cell `held 0.531 ms | fresh 0.525 ms`, green. Between ece0f197 and cf3b5729 nothing under
+  `module/outbound`, `store/postgres/sql` or the test changed. Earlier readings of the cell: 0.119 against 0.113 ms,
+  0.611 against 0.614 ms.
+- The fresh generic plan (0.460 ms) is as fast as the fresh one, so a held generic plan does not explain 1.461 ms; the
+  measure is wall clock over 20 runs of a sub-millisecond statement, on a runner busy at the test's start.
+- Not a failure, printed beside it: `quality | #595cbe` slow on a fresh connection too and not in
+  `keptPlanStatisticsDriven` (main only; the release branch printed none).
+- **Status**: first sighting, read as timing and accepted so (conductor, 2026-12-17); no rerun, since a rerun that
+  passes proves nothing. Main's red does not touch the count (the release branch was green).
+- **Standing rule (conductor, 2026-12-17)**: a second red on `#60ebec`, or a first red of the same shape on any other
+  cell (a sub-millisecond statement failing only the absolute 0.5 ms margin under load), goes to backend as a defect
+  of the test's measure, not of the plan: the comparison should then rest on what a loaded runner cannot move (the
+  plan's shape and buffer counts, or the best of several timed runs), not on one wall-clock sample.
+
 ## 2026-12-14 store/postgres `TestTheYoungPlansOfEveryProcedureUsedGrown` (integration, store-fixes merge 37721904): one extra red cell, the session-row read's fresh plan a Seq Scan; session_pkey's height, the survey now reads it, closed 2026-12-14, backend
 
 Run 49189500111, job `integration` on loa-ci-i-03dff806db627d24a (a c7g.2xlarge spot), started 01:07:49Z, on
 `store-fixes-merge-k85` at 37721904 (pull request 828: `main` into `store-fixes`, K-85, no SQL). Every subtest passed;
 the closing exact match on the survey's red cells (`youngPlanRed`) failed on one cell it does not hold:
 `analyzed young | (the store's statement) | SELECT id, app, release_version, status, grants, labels, params,
-created_at, closed_at, me… #12ff4e` = `red: fresh`, a Seq Scan on `session` (404 rows read for 4 kept) on a fresh
+created_at, closed_at, me… #12ff4e` (now `#21475d`) = `red: fresh`, a Seq Scan on `session` (404 rows read for 4 kept) on a fresh
 connection. The same cell was green (an Index Scan on `session_pkey`) in pull request 821's integration run
 49172381013 on e9cc4852, on a c8gd.2xlarge; between the two heads only code without SQL changed. Backend's read (the
 young-plan family is backend's, K-17): the planner's choice on a borderline cell, not a regression; the statement is
@@ -111,11 +327,12 @@ own ANALYZE; a generic against a custom plan on the fresh connection; the order 
 the embedded Postgres's minor version. The runs differed in instance: red on a c7g.2xlarge (Graviton3, the pool's
 slowest type); green on a c8gd.2xlarge (Graviton4, 821's head) and, on the red run's own head 37721904, green end to
 end on an m8g.2xlarge (integration run 49195464722, dispatched as information). Until the cause is in hand (conductor, 2026-12-14), a nightly red
-on exactly this cell (`#12ff4e`, `analyzed young … red: fresh`) and nothing else goes to conductor with the
+on exactly this cell (`#12ff4e`, now `#21475d`; `analyzed young … red: fresh`) and nothing else goes to conductor with the
 statistics the survey prints (backend is adding them, test-only) before anyone calls the night red or green; conductor
 rules on it once.
 
 **Cause (proved 2026-12-14, `backend` with `devops`):** the height of `session_pkey` when the fresh connection plans.
+- **The cell's name (2026-12-16):** F-6 (pull request 893) added `origin_app` and `origin_partition` to the session's select list, so the statement's text and key changed: `#12ff4e` is now `#21475d`. The verdict is unchanged (red: held, fresh), and a red under either name is the same cell. The old name stays in this log for history.
 - Ten full surveys on a c7g.2xlarge (`survey12ff4e-20261214T0219Z`, ceca22fe, five alone and five in CI's survey
   step, Postgres 17.5 in all) were red in 2 of 10: run 4 (loaded) and run 9 (alone).
 - With young statistics the page read of sessions is a near tie, and the survey's arithmetic print shows what moved.

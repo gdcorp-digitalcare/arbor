@@ -60,6 +60,7 @@ jobs:
   # green or skipped, so a night that did not run never reads as a green one.
   spend:
     name: spend guard
+    if: ${{ (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: [self-hosted, linux, x64, loa-light]
     timeout-minutes: 5
     steps:
@@ -82,7 +83,7 @@ jobs:
   plan:
     # a Stress run somebody started by hand ends here, on no runner at all
     needs: spend
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule' || github.event.workflow_run.display_title == 'Stress, the nightly' }}
+    if: ${{ (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule' || github.event.workflow_run.display_title == 'Stress, the nightly') && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: [self-hosted, linux, arm64, loa-ci]
     timeout-minutes: 5
     outputs:
@@ -101,6 +102,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
           RUN_CREATED: ${{ github.event.workflow_run.created_at }}
           RUN_TITLE: ${{ github.event.workflow_run.display_title }}
           GH_TOKEN: ${{ github.token }}
@@ -180,7 +182,7 @@ jobs:
   sweep:
     name: sweep (shard ${{ matrix.shard }})
     needs: plan
-    if: ${{ needs.plan.outputs.run == 'true' }}
+    if: ${{ (needs.plan.outputs.run == 'true') && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: [self-hosted, linux, arm64, loa-ci]
     # the longest shard of the first run took 64 minutes over 16 shards; over 6, about
     # three hours; a shard past this is hung
@@ -263,13 +265,14 @@ jobs:
       # upload what the shard has.
       - name: sweep
         timeout-minutes: 225
-        # The bound must be the user scope (no root): a shard that gets anything else stops
-        # before its first mutant and says what it got and why (mutation/run.sh). The host has
-        # lingering on for the runner user since 2026-11-13, and a sweep there proved the user
-        # scope (run 43469161970) before this was set, so that the runner user can lose sudo
-        # without the sweep falling to the root scope or the watchdog unseen.
+        # The bound must be a kernel one, never the watchdog: a shard that gets anything else stops
+        # before its first mutant and says what it got and why (mutation/run.sh). On the old host the
+        # runner user lingered and the user scope was proved; on the AWS runners (an ephemeral
+        # instance per job, user ubuntu, no user manager, passwordless sudo) the user scope is refused
+        # and the root scope's memory.max is read back, so both are accepted. The first real sweep on
+        # AWS (run 50605202041, 2026-12-20) stopped on "requires ucgroup" with six shards.
         env:
-          MUT_REQUIRE_BOUND: ucgroup
+          MUT_REQUIRE_BOUND: ucgroup cgroup
         run: |
           # shellcheck disable=SC2086
           mutation/run.sh mutation-out "${{ matrix.shard }}" "$SHARDS" $FILES
@@ -319,7 +322,7 @@ jobs:
   # Not when the plan found nothing to sweep (it said so) or itself failed.
   report:
     needs: [plan, sweep]
-    if: ${{ always() && needs.plan.outputs.run == 'true' }}
+    if: ${{ (always() && needs.plan.outputs.run == 'true') && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: [self-hosted, linux, arm64, loa-ci]
     timeout-minutes: 15
     permissions:

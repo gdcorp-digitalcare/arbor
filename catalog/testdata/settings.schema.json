@@ -83,10 +83,14 @@
               },
               "to": {
                 "additionalProperties": false,
-                "description": "approve only: who answers the approval, one of {role}, {participant} or {operators: true}; default: the operators in an app that declares participants, else anyone who may post",
+                "description": "approve or allow only (allow: the approval the tool asks for itself, the call not held before it runs): who answers the approval, one of {role}, {participant}, {operators: true} or {parent: true}; default: the operators in an app that declares participants, else anyone who may post",
                 "properties": {
                   "operators": {
                     "description": "the operators answer the approval",
+                    "type": "boolean"
+                  },
+                  "parent": {
+                    "description": "the actor that spawned the one asking answers the approval, through its code; its parent is told when the call is held",
                     "type": "boolean"
                   },
                   "participant": {
@@ -197,9 +201,10 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none",
+          "description": "sent with every request to the endpoint; gateways authenticate with them. A value may name the calling app with {app} and the session's partition with {partition}, substituted per call (an endpoint that meters tenants attributes usage by it); any other {name} is refused, and a secret: reference takes none. A value may also carry ${credential:<name>}, a token the node mints from a credential source its operator defines (the node's --credential-sources file, never an app's setting) and fills in on each request over https (never stored); the source must list this app, and the reference is written only here, in a header",
           "examples": [
             {
+              "authorization": "Bearer ${credential:gateway}",
               "x-loa-app": "{app}"
             }
           ],
@@ -1205,10 +1210,52 @@
           "additionalProperties": false,
           "description": "the dev node's exception",
           "properties": {
+            "host": {
+              "additionalProperties": false,
+              "description": "the size of the host a workspace lives on (docker): a zero field is the backend's default, and the node's ceilings (--coding-host-max-cpus, --coding-host-max-memory-mib, --coding-host-max-pids) refuse a size past them at the open",
+              "properties": {
+                "cpus": {
+                  "default": 1,
+                  "description": "the cores a host may use, fractions allowed",
+                  "examples": [
+                    2
+                  ],
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                "memory_mib": {
+                  "default": 1024,
+                  "description": "the memory a host may use, in MiB, with no swap beyond it",
+                  "examples": [
+                    4096
+                  ],
+                  "type": "integer"
+                },
+                "pids": {
+                  "default": 256,
+                  "description": "the processes a host may hold: each running command holds about ten more for its sandbox helper, so the least is 160",
+                  "examples": [
+                    512
+                  ],
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
             "local": {
               "description": "an existing clone on the node a spawn with { local: true } works beside, in a work tree of its own on its own branch; the node must list it under --coding-roots (arbor run sets it to the project's directory)",
               "examples": [
                 "/Users/me/src/app"
+              ],
+              "type": "string"
+            },
+            "provisioner": {
+              "default": "local",
+              "description": "where this environment's workspaces live: local, the node's own engines and disk (the default); docker, a container of the Docker on the machine the node runs on, made from the Workspace image the node's --coding-docker-image names, one workspace to a container and its disk a volume kept while the workspace is kept; agentcore, a session of an Amazon Bedrock AgentCore runtime the operator made (the node's --coding-agentcore-runtime), which keeps no disk: the workspace is saved before its host ends and built again from its branch. The environment's choice alone: a session, an actor and the bundle cannot set it, and a node that was not given the backend refuses the open (unavailable.workspace_remote), never opens it local. A workspace on a host refuses a policy it cannot honour: coding.paths.deny_read, coding.check, a coding.sandbox other than auto and coding.browser on (conflict.coding_remote_policy); coding.env is carried to each shell command, and the host's image must take it (shell.caller_env). Read when a workspace opens, which keeps it for its life",
+              "enum": [
+                "local",
+                "docker",
+                "agentcore"
               ],
               "type": "string"
             }

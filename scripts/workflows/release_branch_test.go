@@ -39,3 +39,65 @@ func TestATagOnTheReleaseBranchHasItsMergesRun(t *testing.T) {
 			"%s's runs are never cancelled: a release tag waits for each merge's answer", branch)
 	}
 }
+
+// A tag is released only by the workflow at the tag (conductor, 2026-12-17). Release's runs after a CI
+// run (workflow_run) and by hand from main run main's copy of release.yml, which called main's ci.yml
+// and built against the tag's tree: v0.2.9 on store-fixes (dfed924b) failed at must-tools, main's ci.yml
+// asking for a tool the release branch's tooltest does not know yet. So `decide`, in a run whose ref is
+// not the tag, releases nothing here: it dispatches release.yml at the tag, whose own decide, integration
+// (its own ci.yml), build, sign, publish and tap then run against the tag's own tree. Every job after
+// decide runs only in a run whose ref is the tag, and publish waits for that run's integration.
+func TestATagIsReleasedOnlyByTheWorkflowAtTheTag(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join(dir, "release.yml"))
+	require.NoError(t, err)
+	var rel struct {
+		Jobs map[string]struct {
+			If          string            `yaml:"if"`
+			Needs       any               `yaml:"needs"`
+			Permissions map[string]string `yaml:"permissions"`
+			Steps       []struct {
+				ID   string            `yaml:"id"`
+				With map[string]string `yaml:"with"`
+			} `yaml:"steps"`
+		} `yaml:"jobs"`
+	}
+	require.NoError(t, yaml.Unmarshal(b, &rel))
+
+	atTheTag := "github.ref == format('refs/tags/{0}', needs.decide.outputs.tag)"
+	require.Contains(t, rel.Jobs, "decide")
+	for name, job := range rel.Jobs {
+		if name == "decide" {
+			continue
+		}
+		assert.Contains(t, job.If, atTheTag, "job %s runs only in a run of the workflow at the tag", name)
+	}
+
+	needs := func(v any) []string {
+		switch n := v.(type) {
+		case string:
+			return []string{n}
+		case []any:
+			var out []string
+			for _, x := range n {
+				out = append(out, x.(string))
+			}
+			return out
+		}
+		return nil
+	}
+	assert.Contains(t, needs(rel.Jobs["publish"].Needs), "integration", "nothing publishes without the integration run on its commit")
+	assert.Contains(t, needs(rel.Jobs["build"].Needs), "integration", "nothing is built for release before its integration run passed")
+
+	decide := rel.Jobs["decide"]
+	assert.Equal(t, "write", decide.Permissions["actions"], "decide dispatches release.yml at the tag")
+	var script string
+	for _, s := range decide.Steps {
+		if s.ID == "decide" {
+			script = s.With["script"]
+		}
+	}
+	require.NotEmpty(t, script, "decide's script")
+	assert.Contains(t, script, "context.ref !== `refs/tags/${tag}`", "decide asks whether this run is the workflow at the tag")
+	assert.Contains(t, script, "createWorkflowDispatch", "and hands the tag to the workflow at the tag when it is not")
+	assert.Contains(t, script, "ref: `refs/tags/${tag}`", "dispatched at the tag itself")
+}

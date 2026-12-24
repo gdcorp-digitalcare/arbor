@@ -160,16 +160,28 @@ func (t *table) needsApproval(c domain.Item, tool domain.LoopTool) bool {
 }
 
 // approvalTo is who answers the approval a call of tool waits for, as
-// declared: the approve rule's addressee (the operators' policy wins), else
-// the tool's (ToolAnnotations.ApprovalTo), else nil (the request's
-// default, requestHolds).
+// declared: an approve rule's addressee (the operators' policy wins), else
+// the tool's (ToolAnnotations.ApprovalTo), else an allow rule's (it fills in
+// what the tool leaves open and overrides nothing it names), else nil (the
+// request's default, requestHolds).
 func (t *table) approvalTo(c domain.Item, tool domain.LoopTool) *domain.CallAddressee {
+	var allow *domain.CallAddressee
 	if t.rails != nil {
-		if rule, ok := t.rails.cfg.Rule(c.Name); ok && rule.Action == domain.GuardApprove && rule.To != nil {
-			return rule.To
+		if rule, ok := t.rails.cfg.Rule(c.Name); ok && rule.To != nil {
+			switch rule.Action {
+			case domain.GuardApprove:
+				return rule.To
+			case domain.GuardAllow:
+				allow = rule.To
+			}
 		}
 	}
-	return tool.Annotations.ApprovalTo
+	if tool.Annotations.ApprovalTo != nil {
+		return tool.Annotations.ApprovalTo
+	}
+	// an allow rule's addressee fills in what the tool leaves open and
+	// overrides nothing the tool names
+	return allow
 }
 
 // halted is the reason a halt rule ended the turn, or "".

@@ -23,16 +23,16 @@ Arbor is code that already runs:
 
 ```bash
 > ls -lah
-drwxr-xr-x@    - rclayton  8 Oct 22:02   -I  src/
-drwxr-xr-x@    - rclayton  8 Oct 22:02   -I  test/
-drwxr-xr-x@    - rclayton  8 Oct 22:02   -I  prompts/
-drwxr-xr-x@    - rclayton  8 Oct 22:02   -I  node_modules/
-.rw-r--r--@  429 rclayton  8 Oct 21:54   -- 󰊢 .gitignore
-.rw-r--r--@  10k rclayton  8 Oct 21:54   --  LICENSE.txt
-.rw-r--r--@ 1.5k rclayton  8 Oct 21:54   --  arbor.yaml
-.rw-r--r--@ 7.2k rclayton  8 Oct 21:54   -- 󰂺 README.md
-.rw-r--r--@ 1.1k rclayton  8 Oct 21:54   -- 󰂺 package.json
-.rw-r--r--@ 1.5g rclayton  8 Oct 21:54   -- 󰂺 package-lock.json
+drwxr-xr-x@    - user      8 Oct 22:02   -I  src/
+drwxr-xr-x@    - user      8 Oct 22:02   -I  test/
+drwxr-xr-x@    - user      8 Oct 22:02   -I  prompts/
+drwxr-xr-x@    - user      8 Oct 22:02   -I  node_modules/
+.rw-r--r--@  429 user      8 Oct 21:54   -- 󰊢 .gitignore
+.rw-r--r--@  10k user      8 Oct 21:54   --  LICENSE.txt
+.rw-r--r--@ 1.5k user      8 Oct 21:54   --  arbor.yaml
+.rw-r--r--@ 7.2k user      8 Oct 21:54   -- 󰂺 README.md
+.rw-r--r--@ 1.1k user      8 Oct 21:54   -- 󰂺 package.json
+.rw-r--r--@ 1.5g user      8 Oct 21:54   -- 󰂺 package-lock.json
 ```
 
 `arbor.yaml` is the project: its name, its npm scope, its environments, and

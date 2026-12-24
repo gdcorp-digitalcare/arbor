@@ -514,6 +514,7 @@ type NeedAddressee struct {
 	Role        string `json:"role,omitempty"`
 	Participant string `json:"participant,omitempty"`
 	Operators   bool   `json:"operators,omitempty"`
+	Parent      bool   `json:"parent,omitempty"`
 	Anyone      bool   `json:"anyone,omitempty"`
 }
 
@@ -523,7 +524,7 @@ func needAddressee(to *domain.CallAddressee) *NeedAddressee {
 	if to == nil {
 		return &NeedAddressee{Anyone: true}
 	}
-	return &NeedAddressee{Role: to.Role, Participant: to.Participant, Operators: to.Operators}
+	return &NeedAddressee{Role: to.Role, Participant: to.Participant, Operators: to.Operators, Parent: to.Parent}
 }
 
 // ActivityFailure is a failure: its code and reason, whether the turn is

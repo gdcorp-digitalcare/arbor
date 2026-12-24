@@ -8,6 +8,17 @@ where), or inferred (INFERRED). Nothing here was run for this plan.
 
 ## How the branch runs
 
+**The release branch (the owner, 2026-12-15).** "I want to start adding new features to Arbor. Can we just use
+branching and make the stablity build its own release branch and have testing target that?" `store-fixes` is that
+release branch, under the same name. Stability fixes land on it first and are merged forward into `main`, regularly;
+features land on `main` only and never go back. The nightly, the soak and the count stay on `store-fixes`, and the
+milestone is a tag on it. `stress-branch.yml` therefore no longer asks whether the branch has a commit `main`
+lacks: after the first forward merge `main` holds every commit of it, so that condition would have declined every
+night until the next fix landed, with no red anywhere. It dispatches the night whenever the branch exists and has
+had no night's run in 20 hours. `main` keeps its own backstop for its features: the scheduled full runs at 06:23
+and 18:23 UTC and the weekly stress. The bullets below are the branch as first planned; where they speak of the
+branch merging into `main`, read the forward merges.
+
 - **The branch.** `store-fixes`, cut from `main`. Each item is its own pull request into `store-fixes`, not into
   `main`. `main` is merged into it at least daily, and at once when a merge to `main` touches a store, the
   loop's commit path or `domain/coordtest`.
@@ -16,9 +27,9 @@ where), or inferred (INFERRED). Nothing here was run for this plan.
   Postgres, and the measurement the store rule asks for (before and after, on each store it changes). It needs a
   dispatched integration run on its head (`gh workflow run ci.yml --ref <branch> -f only=integration`) and the
   coordinator's word, as a store pull request into `main` does today.
-- **The nightly.** The branch gets the nightly stress `main` gets: `stress-branch.yml` dispatches `stress.yml` on
-  its head once a night, at the end of `main`'s Mutation run or at 02:07 UTC, whichever comes first, and with the
-  weekly legs on the night after `main`'s Sunday nightly (2026-11-22, pull request 649).
+- **The nightly.** `stress-branch.yml` dispatches `stress.yml` on the branch's head once a night, at 03:00 UTC
+  from the EventBridge rule (below), with the weekly legs on Sundays (UTC). It first ran at the end of `main`'s
+  Mutation run or at 02:07 UTC (2026-11-22, pull request 649); both triggers are gone.
 - **The merge to `main`** is one pull request after 4 December. It restarts the stability count, as any store change
   does. The coordinator holds its checklist (2026-11-22), and the merge waits for every line:
   1. Two weeks of green nightlies on the branch: consecutive runs that happened, after the branch's last store
@@ -44,9 +55,40 @@ that date, on the head the cron would have used, with the schedule's own plan (a
 `nightly=true`, which plans as the schedule would and is titled "Stress, the nightly"); it is never a rerun chosen
 after the fact. The count starts at the first green night on a head with K-85 and row 401 (6ae71424 or later).
 
+**The hour (conductor, 2026-12-14):** loaapp/loa-ci's EventBridge rule (`loa-ci-nightly-schedule`, loa-ci pull
+requests 9 and 10) dispatches `stress-branch.yml` at **03:00 UTC** each day, which runs the spend guard and the
+once-a-night check first. It replaced devops's hand dispatch at 03:00 UTC and GitHub's cron, which started 8 to 17
+hours late in December: it first fired on 2026-12-15 (run 49451450519, 03:00:26Z, declining on that date's night
+already run), and the cron and the `workflow_run` trigger on Mutation left `stress-branch.yml` after it. The
+trigger went because it dispatched a stray night: pull request 860's own stress run ended in Mutation run
+49418398648, whose end started stress-branch run 49418438949, which dispatched 49418488319 on the old head e744a63f
+at 23:21:31Z; it was cancelled at once and is no night. devops checks at 03:10 UTC that the rule's run started and
+dispatches by hand only if none did. K-88 (the lock order of the commit and the lease renewal, pull request 860)
+restarted the count, and the batch of the two unbuilt P2 store rows restarts it again (the owner, 2026-12-14):
+until the batch's last merge, each night is a regression check on `store-fixes`'s head, recorded below as before
+the batch, and night 1 is the first green night on the head that carries that merge.
+
+**A job that never got a runner (conductor, 2026-12-14):** until the account's Lambda concurrency quota was raised
+from 10 to 1000 (granted 2026-12-14 20:23Z), the webhook could be throttled and a pool job's `queued` event lost. GitHub never
+sends it again, so the job waits with no runner until its timeout. devops watches each night
+(`~/.arbor/devops/stranded-jobs.sh`): a pool job queued 20 minutes with no runner gets the lost event sent to the
+build queue again. Each one is recorded in its night's row (job, minutes queued). A night red only because a job
+never started is not a red night of the count: it is rerun whole the same date and recorded as such. This applies
+only to a job that never started, never to one that ran. The row also gives that night's webhook throttle count
+for the first nights on the raised quota, to show it at 0; the watch stays as the backstop.
+
 | Night (UTC date of the run) | Run | Head | How it started | Verdict |
 |---|---|---|---|---|
 | 2026-12-14 | 49202749332, created 03:04:31Z | 6ae71424 | by hand, `nightly=true`: stress-branch's 20-hour rule took the timing run 49129620680 (by hand, 2026-12-13 15:44Z) for the night's, so the cron would have dispatched nothing (pull request 833 changes the rule); the plan printed "Tonight (workflow_dispatch, UTC weekday 1): the night's dispatch (nightly) on a day that is not a Sunday (UTC)." with memory, postgres and runtime, and the survey not run (its inputs green since c21b15050f1788cd), the schedule's plan for a Monday | **green**, the first: memory 99 min (c7g), postgres 105 (m8g), runtime 4, kept plans 11; the count starts here |
+| 2026-12-15 | 49419094694, created 2026-12-14 23:25:04Z | 34d903ed (K-88, pull request 860) | by hand, `stress.yml` with `nightly=true`, at once on K-88's merge (conductor); the plan printed "Tonight (workflow_dispatch, UTC weekday 1): the night's dispatch (nightly) on a day that is not a Sunday (UTC)."; no job stranded, webhook throttles 0 (the first night on the raised quota). The rule's 03:00Z run declined on it. Not a night: 49418488319 (e744a63f, the Mutation chain, 23:21:31Z), cancelled | **green**, before the batch: memory 99 min, postgres 102, runtime 3, plan survey 37 (its inputs changed with K-88), kept plans 13 |
+| 2026-12-16 | 49706336443, created 03:00:44Z | 355164ee | by the rule: `loa-ci-nightly-schedule`'s run 49706289804 dispatched it ("stress.yml dispatched on store-fixes (head 355164ee) as the night's run"), the first night on pull request 885's check; the plan printed "Tonight (workflow_dispatch, UTC weekday 3): the night's dispatch (nightly) on a day that is not a Sunday (UTC)."; no job stranded, webhook throttles 0, loa-ci-redeliver 57 passes and nothing to redeliver (its first night) | **green**, before the batch: memory 82 min (m8g.2xlarge), postgres 135 (c7g.2xlarge: races `ok` 8,064.4 s, `./store/postgres` with TestBlobStress `ok` 35.6 s), runtime 4 (m8g), plan survey 37 (m8g), kept plans 17 (c7g) |
+| 2026-12-17 | 49964004690, created 03:00:45Z | ece0f197 (Workspace v0.13.0, pull request 912) | by the rule: `loa-ci-nightly-schedule`'s run 49963955464 dispatched it ("stress.yml dispatched on store-fixes (head ece0f197) as the night's run"), the first night on Workspace v0.13.0; the plan printed "Tonight (workflow_dispatch, UTC weekday 4): the night's dispatch (nightly) on a day that is not a Sunday (UTC)."; no job stranded, webhook throttles 0; loa-ci-redeliver failed its passes from 05:17Z to 05:28Z on a delivery id past 2^53 (loa-ci pull request 14, applied 05:31Z; its next pass redelivered the one delivery, whose job no longer waited) | **green**, before the batch: memory 101 min (m7g.2xlarge), postgres 133 (m7g.2xlarge: races `ok` 7,927.8 s, `./store/postgres` with TestBlobStress `ok` 35.4 s), runtime 5 (c7g), plan survey 43 (c7g), kept plans 16 (m7g) |
+| 2026-12-18 | 50213807270, created 03:00:45Z | facc0916 (pull request 950) | by the rule: `loa-ci-nightly-schedule`'s run 50213759935 dispatched it ("stress.yml dispatched on store-fixes (head facc0916) as the night's run"); the plan printed "Tonight (workflow_dispatch, UTC weekday 5): the night's dispatch (nightly) on a day that is not a Sunday (UTC)."; no job stranded, webhook throttles 0, loa-ci-redeliver redelivered nothing | **red**, kept plans only: TestNoStatementOfThePlanesOrModulesIsSlowerKeptThanFresh, quality's keyed delete of an eval 162 ms kept against 70 ms fresh (#8bc0c9, a first sighting, `docs/flakes.md`, backend's); before the batch: memory 102 min (m7g.2xlarge), postgres 133 (c7g.2xlarge: races `ok` 7,929.0 s, `./store/postgres` with TestBlobStress `ok` 35.3 s), runtime 5 (m7g), plan survey 43 (c7g), kept plans 18 (c7g) |
+| 2026-12-19 | 50434998488, created 03:00:44Z | 37a1c648 | by the rule: `loa-ci-nightly-schedule` dispatched it; the first night with the kept-plans test split in two steps (PR 975) and the consistency invariant on the memory leg's `TestStressSequential`; no job stranded, webhook throttles 0, loa-ci-redeliver 56 passes and nothing to redeliver | **green**, before the batch (a green night, not night 1 of the count: store merges are still to come, 981 and 982 and the store batches): memory 102 min (c7g.2xlarge, `ConsistencyChecksHold` held), postgres 131 (c7g.2xlarge: races `ok` 7,841.6 s, `./store/postgres` with TestBlobStress `ok` 35.0 s), runtime 4 (c7g), plan survey 44 (m7g), kept plans 11 and 19 (c7g.2xlarge; the two steps: past-leading 650 s, the last column grown 1,115 s); no `DATA RACE` |
+
+The 12-14 cron (02:07 UTC) started run 49344955545 at 17:13:41Z, 15 hours late. Its spend guard passed (the first
+unattended pass, which retired the laptop's guard), and its dispatch job declined: "store-fixes has had tonight's
+run (49202749332): nothing dispatched".
 
 8cd17f25 (2026-12-14, pull request 848: the skew cap from T/8 to T/24 after ST-19, and the skew warning's direction)
 does not restart the count (the coordinator's ruling): a constant and a log line, nothing that acts at zero skew.
@@ -59,6 +101,10 @@ The K-88 cure (the kernel's lock order: commit_step puts its blobs last in sha o
 `renew_leases` a procedure committing each row; import sorting its puts) is a store change, so it restarts the count:
 the count starts again at the first green night on the head that carries it. The night of 2026-12-14 on 6ae71424
 stays in the table as a record and no longer counts.
+
+Pull request 846 (merged to `main` 2026-12-14, reaching this branch with pull request 853) does not restart the count
+either (the coordinator's ruling): it changes how often the periodic calls' failure path logs (one line per outage,
+one at recovery), and nothing those calls do, retry or return.
 
 ## The items, in the order proposed
 
@@ -279,3 +325,5 @@ Each was measured and approved on its own. The merge PR needs a whole integratio
 - Postgres: also `ALTER TABLE session ADD COLUMN fork_rekey_one_pass boolean NOT NULL DEFAULT false` before the boot (577; a fork made before it reads by the fast pass, as one with placed ids would).
 
 The play node's catalog is why the coordinator asks the owner rather than deleting it. Nothing in the code does either.
+
+**Changed 2026-12-23 (the owner: "lets go with your recommendation").** The count is seven green nightlies, not fourteen, counted from the merge of the final store batch (target 2026-12-27; the milestone about 2027-01-03). `docs/roadmap.md`, criterion 3, holds the ruling and the list of what waits until after the milestone; the checklist above is as it was written.

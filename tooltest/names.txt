@@ -1,5 +1,7 @@
 bash
+docker
 git
+git-http-backend
 node
 python3
 sdk-types

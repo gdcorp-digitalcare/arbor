@@ -42,12 +42,12 @@ func TestCodingSettingsShape(t *testing.T) {
 	assert.Empty(t, codingShape(t, nil))
 	assert.Empty(t, codingShape(t, &coding.Config{
 		Repos:     map[string]coding.Repo{"app": {URL: "https://github.com/acme/app.git", Auth: "secret:gh", Push: "branch"}, "lib-2": {URL: "/srv/lib.git", Auth: "${LIB_TOKEN}"}},
-		Workspace: &coding.LocalWorkspace{Local: "/Users/me/app"}, Sandbox: "seatbelt", Checkpoint: "turn", Keep: domain.Duration(time.Hour),
+		Workspace: &coding.WorkspaceSection{Local: "/Users/me/app"}, Sandbox: "seatbelt", Checkpoint: "turn", Keep: domain.Duration(time.Hour),
 		Check: map[string]string{"go": "gofmt -l"},
 	}))
 	got := codingShape(t, &coding.Config{
 		Repos:     map[string]coding.Repo{"App": {URL: "x"}, "nourl": {}, "lit": {URL: "x", Auth: "ghp_literal"}, "p": {URL: "x", Push: "always"}, "opt": {URL: "--upload-pack=x"}},
-		Workspace: &coding.LocalWorkspace{Local: "relative"}, Sandbox: "maybe", Checkpoint: "step", Keep: -1, Check: map[string]string{"go": " "},
+		Workspace: &coding.WorkspaceSection{Local: "relative"}, Sandbox: "maybe", Checkpoint: "step", Keep: -1, Check: map[string]string{"go": " "},
 	})
 	assert.Equal(t, []string{
 		"coding.check.go:required", "coding.checkpoint:enum", "coding.keep:range",

@@ -138,7 +138,7 @@ func TestALocalWorkspaceWorksBesideTheClone(t *testing.T) {
 	f := newGitFixture(t)
 	local := filepath.Join(f.roots, "mine")
 	git(t, f.roots, "clone", f.remote, local)
-	f.set.s.Workspace = &coding.LocalWorkspace{Local: local}
+	f.set.s.Workspace = &coding.WorkspaceSection{Local: local}
 	w, err := f.m.Open(ctx, f.ref, "p.a1", coding.OpenInput{Local: true, Name: "here"})
 	require.NoError(t, err)
 	assert.Equal(t, local, w.Local)
@@ -151,11 +151,11 @@ func TestALocalWorkspaceWorksBesideTheClone(t *testing.T) {
 
 	outside := filepath.Join(realDir(t), "elsewhere")
 	git(t, filepath.Dir(outside), "clone", f.remote, outside)
-	f.set.s.Workspace = &coding.LocalWorkspace{Local: outside}
+	f.set.s.Workspace = &coding.WorkspaceSection{Local: outside}
 	_, err = f.m.Open(ctx, f.ref, "p.a2", coding.OpenInput{Local: true})
 	assert.True(t, domain.HasCode(err, coding.CodeLocalRefused), "outside the roots: %v", err)
 
-	f.set.s.Workspace = &coding.LocalWorkspace{Local: f.roots + "-sibling"}
+	f.set.s.Workspace = &coding.WorkspaceSection{Local: f.roots + "-sibling"}
 	require.NoError(t, os.MkdirAll(f.roots+"-sibling", 0o755))
 	_, err = f.m.Open(ctx, f.ref, "p.a3", coding.OpenInput{Local: true})
 	assert.True(t, domain.HasCode(err, coding.CodeLocalRefused), "a sibling sharing the root as a prefix is outside: %v", err)

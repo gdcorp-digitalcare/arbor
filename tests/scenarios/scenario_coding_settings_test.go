@@ -45,7 +45,7 @@ func scnASettingsWriteWithAHostilePatternIsRefused(t *testing.T, boot booter) {
 	assert.Contains(t, fields(err), "coding.paths.deny_read.0")
 	assert.NotContains(t, err.Error(), "begin", "the pattern is not echoed")
 
-	err = put(codingmod.Config{Workspace: &codingmod.LocalWorkspace{Local: "/work/app\nx"}})
+	err = put(codingmod.Config{Workspace: &codingmod.WorkspaceSection{Local: "/work/app\nx"}})
 	require.Error(t, err)
 	assert.True(t, domain.HasCode(err, "req.invalid"), "%v", err)
 	assert.Contains(t, fields(err), "coding.workspace.local")

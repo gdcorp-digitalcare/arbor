@@ -235,6 +235,20 @@ type ConsistencyCheck interface {
 	DoResidue(ctx context.Context, cmd usecase.ResidueCmd) (usecase.CheckAnswer, error)
 }
 
+// HostBootstrap is the operator's read of an AgentCore runtime's bootstrap hash, the one value the runtime's environment
+// holds of the secret its sessions' daemons start from (the root's HostBootstrapHash).
+type HostBootstrap interface {
+	Hash(ctx context.Context, runtime string) (HostBootstrapView, error)
+}
+
+// HostBootstrapView is the hash of a runtime's bootstrap secret at its epoch: never the secret.
+type HostBootstrapView struct {
+	Runtime string `json:"runtime"`
+	ARN     string `json:"arn"`
+	Epoch   int    `json:"epoch"`
+	SHA256  string `json:"sha256"`
+}
+
 // PostToPartition posts to a partition (model.md §2.1): its running
 // session, or one the post opens.
 type PostToPartition interface {
@@ -382,6 +396,7 @@ type Deps struct {
 	ErasePartition      ErasePartition   // nil = the erase answers 503
 	EraseParticipant    EraseParticipant // nil = a participant's erase answers 503
 	ConsistencyCheck    ConsistencyCheck // nil = the check routes answer 503
+	HostBootstrap       HostBootstrap    // nil = the host bootstrap route answers 503
 	PostToPartition     PostToPartition  // nil = the partition post answers 503
 	GetPartition        GetPartition     // nil = the partition read answers 503
 	ReadSchedules       ReadSchedules    // nil = the schedules routes answer 503
@@ -897,6 +912,9 @@ var routeTable = []struct {
 	// The residue check is a POST only because an erase's ids do not fit a query string; it changes nothing.
 	{Route{http.MethodGet, "/v1/admin/check", "check.run", operators(domain.ScopeAdminRead)}, (*Server).checkRun},
 	{Route{http.MethodPost, "/v1/admin/check/residue", "check.residue", operators(domain.ScopeAdminRead)}, (*Server).checkResidue},
+	// a workspace host's bootstrap: the hash of the secret an AgentCore runtime's sessions start from, which the operator puts
+	// in the runtime's environment (docs/agentcore-workspaces.md). It prints the hash, never the secret, so admin:read.
+	{Route{http.MethodGet, "/v1/admin/hosts/bootstrap", "hosts.bootstrap", operators(domain.ScopeAdminRead)}, (*Server).hostBootstrap},
 	// an app's schedules (docs/2026-10-04-design-resource.md §6): each declared one,
 	// armed or not, its next run and firings; pause and resume write the
 	// environment document's setting (settings:write, as a settings put)

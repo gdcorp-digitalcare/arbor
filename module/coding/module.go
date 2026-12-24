@@ -26,15 +26,18 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"net/http"
 	"net/url"
-	"os"
+	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/loaapp/arbor/domain"
 	"github.com/loaapp/arbor/module"
 	"github.com/loaapp/arbor/module/coding/host"
+	"github.com/loaapp/arbor/module/coding/provision"
 	"github.com/loaapp/workspace/engine"
 	"github.com/loaapp/workspace/engine/files"
 	"github.com/loaapp/workspace/engine/gitws"
@@ -177,9 +180,66 @@ type Deps struct {
 	// DefaultPruneEvery); After the timer it waits on (nil: time.After).
 	PruneEvery time.Duration
 	After      func(time.Duration) <-chan time.Time
-	// Tick is the timer Run's own loop waits on (its watch, its prune): nil is After. A test that makes each pass itself gives one that
-	// never fires; After stays the engine's (its commands' deadlines).
+	// Tick is the timer Run's own loop waits on (its watch, its prune, its host sweep and orphan look): nil is After. A test that makes each
+	// pass itself gives one that never fires; After stays the engine's (its commands' deadlines).
 	Tick func(time.Duration) <-chan time.Time
+	// Dial reaches a Workspace daemon (see Daemon); nil: none can be, which
+	// nothing asks until a workspace is placed on a host. The root wires it.
+	Dial func(ctx context.Context, to DaemonAddress) (Daemon, error)
+	// HostClient is the HTTP client of a host's control routes, made for the
+	// address the module is about to call: the root's, behind the node's
+	// address guard and the host's signer, as Dial is. Nil: ControlHTTP, which
+	// only a host that needs neither (a test's, on the loopback) may be
+	// reached with.
+	HostClient func(ctx context.Context, to DaemonAddress) (*http.Client, error)
+	// Provisioners are the backends that make a remote workspace's host, by
+	// the name a row keeps (Workspace.Host.Backend). HostToken derives the
+	// bearer token of a workspace's host at a generation, with its SHA-256
+	// (hex): the node holds the token only in memory and the row only the
+	// hash, so every node derives the same token and none stores it. A nil
+	// HostToken, like a nil Dial, is a node on which no workspace can be
+	// placed on a host (unavailable.workspace_remote). ProvisionDeadline is
+	// how long a host may take to become ready (0: DefaultProvisionDeadline);
+	// ReconcileEvery how often Run looks for hosts to move on (0:
+	// DefaultReconcileEvery); ControlHTTP the transport of the control
+	// routes (nil: the control client's own, which follows no redirect and
+	// reads no proxy variable). None of this selects a remote workspace: no
+	// configuration does yet.
+	Provisioners map[string]provision.Provisioner
+	HostToken    func(ctx context.Context, workspaceID string, generation int) (token, tokenSHA256 string, err error)
+	// Bootstrap is the secret a fresh daemon of a host takes before it has been given its host's token, for a backend
+	// whose hosts start from one shared environment (a runtime has one for all its sessions): ok false for a host
+	// whose daemon starts holding its own token's hash (Docker's). The first request to such a host's daemon carries
+	// it with the setup, whose token_sha256 is the host's own hash, and the daemon takes only that from then on
+	// (remote_bootstrap.go). Never stored, never logged.
+	Bootstrap         func(ctx context.Context, ref provision.HostRef) (token string, ok bool, err error)
+	ProvisionDeadline time.Duration
+	ReconcileEvery    time.Duration
+	// OrphanEvery is how often Run looks for hosts no workspace claims (0:
+	// DefaultOrphanEvery); OrphanGrace how long a host must have been there
+	// before it is destroyed as one (0: DefaultOrphanGrace).
+	OrphanEvery time.Duration
+	OrphanGrace time.Duration
+	// HostMax are the node's ceilings over the size of a host (a zero field:
+	// none): --coding-host-max-cpus, -memory-mib and -pids. A workspace whose
+	// environment asks for more is refused at its open (conflict.coding_host_size).
+	HostMax provision.Size
+	// EngineVersion is the version of the Workspace module this node links
+	// (the engine its translation and judgement are written against): a host
+	// whose daemon reports another is not opened, and lost (internal.workspace_host).
+	// "": no check, which only a test's node says. AllowDevBuild lets a
+	// daemon of a build that has no release version (dev, dryrun-<commit>)
+	// open, which only a development node does (--coding-host-allow-dev-build).
+	EngineVersion string
+	AllowDevBuild bool
+	// IdleStop is how long a workspace's host runs with nobody using it
+	// before it is saved and stopped (0: DefaultIdleStop; negative: never).
+	IdleStop    time.Duration
+	ControlHTTP *http.Client
+	// ProcessPollEvery is how often the node reads the processes of a
+	// workspace on a host that has a held wait or a running process (0:
+	// DefaultProcessPollEvery), a node flag and not a setting.
+	ProcessPollEvery time.Duration
 	// Logger is the module's log; nil discards.
 	Logger *slog.Logger
 }
@@ -209,11 +269,53 @@ type Module struct {
 	side map[string]*side
 	// lock is the module's hold on its coding home (homelock.go).
 	lock homeLock
+	// use, when set, replaces the local place for every workspace: the
+	// tests' seam (place.go), guarded by useMu.
+	useMu sync.RWMutex
+	use   place
+	// remoteOn is the backend a workspace is opened on, "" for this node's
+	// own engines: set only by the tests' seam, never by a configuration.
+	remoteOn string
+	// daemons are the callers of the hosts' daemons by actor (remote_place.go).
+	rmu     sync.Mutex
+	daemons map[string]*dialed
+	// emptied is, by actor, the generation of a host whose machine the backend ended and a request made
+	// again, empty (remote_wake.go): a save that meets it has nothing to save and says so.
+	emu     sync.Mutex
+	emptied map[string]int
+	// sweeping says a pass of Reconcile is running on Run's behalf, sweeps
+	// waits for it at Run's end.
+	sweeping atomic.Bool
+	sweeps   sync.WaitGroup
+	// orphaning says a pass of SweepOrphans is running on Run's behalf;
+	// orphans is when each host no workspace claimed was first seen so (for a
+	// host whose backend does not say when it was made), by omu.
+	orphaning atomic.Bool
+	omu       sync.Mutex
+	orphans   map[provision.HostRef]time.Time
+	env       string
+	foreign   map[provision.HostRef]bool
+	// active is when each workspace on a host was last written to its row as
+	// in use (touch), by amu.
+	amu sync.Mutex
+	// retryAt is when a failed save-and-end of a host that keeps no disk may be tried again, by actor, by amu.
+	retryAt map[string]time.Time
+	// flight is how many calls run on this node against each actor's host (remote_calls.go), by amu.
+	flight map[string]int
+	active map[string]time.Time
+	// why is the last thing that went wrong with a host that is being made, by actor, in this
+	// process (remote_advance.go): what the host's loss says when its deadline passes.
+	whyMu sync.Mutex
+	why   map[string]string
+	// procs is what the node keeps in memory of the processes of the
+	// workspaces on hosts (remote_process.go).
+	procs *processKeep
 }
 
 var (
-	_ module.Module      = (*Module)(nil)
-	_ module.ActorForker = (*Module)(nil)
+	_ module.Module        = (*Module)(nil)
+	_ module.ActorForker   = (*Module)(nil)
+	_ module.SessionPurger = (*Module)(nil)
 )
 
 // New builds the module over d.
@@ -236,13 +338,46 @@ func New(d Deps) (*Module, error) {
 	if d.Tick == nil {
 		d.Tick = d.After
 	}
-	m := &Module{d: d, limiter: engine.NewLimiter(engine.MaxNodeProcesses), live: map[string]*slot{}, side: map[string]*side{}}
+	if d.ProvisionDeadline <= 0 {
+		d.ProvisionDeadline = DefaultProvisionDeadline
+	}
+	if d.ReconcileEvery <= 0 {
+		d.ReconcileEvery = DefaultReconcileEvery
+	}
+	if d.IdleStop == 0 {
+		d.IdleStop = DefaultIdleStop
+	}
+	if d.OrphanEvery <= 0 {
+		d.OrphanEvery = DefaultOrphanEvery
+	}
+	if d.OrphanGrace <= 0 {
+		d.OrphanGrace = DefaultOrphanGrace
+	}
+	if d.ProcessPollEvery <= 0 {
+		d.ProcessPollEvery = DefaultProcessPollEvery
+	}
+	if err := checkBackends(d); err != nil {
+		return nil, err
+	}
+	m := &Module{d: d, limiter: engine.NewLimiter(engine.MaxNodeProcesses), live: map[string]*slot{}, side: map[string]*side{}, daemons: map[string]*dialed{}, procs: newProcessKeep(), active: map[string]time.Time{}, retryAt: map[string]time.Time{}, flight: map[string]int{}, why: map[string]string{}}
 	w, err := host.New(host.Deps{Store: d.Store, Clock: d.Clock, IDs: d.IDs, MaxTimeout: d.MaxTimeout, Logger: d.Logger, Session: m.sessionOfActor})
 	if err != nil {
 		return nil, err
 	}
 	m.w = w
 	return m, nil
+}
+
+// Backends are the names of the host backends this node was given, sorted:
+// what coding.workspace.provisioner may name besides local. None: every
+// workspace of this node is local.
+func (m *Module) Backends() []string {
+	names := make([]string, 0, len(m.d.Provisioners))
+	for n := range m.d.Provisioners {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	return names
 }
 
 // engineDeps is what every engine of a module built over d is built over:
@@ -317,22 +452,37 @@ func (m *Module) Run(ctx context.Context) {
 	m.announceRuntime(ctx)
 	m.sweepRuntime(ctx)
 	m.sweepTrees(ctx)
-	m.recover(ctx)
-	m.sweepPurges(ctx)
+	m.recoverPlaces(ctx)
+	m.sweepPurges(ctx) // a purge a stop left owed is told again at the start (purge.go)
 	defer func() {
+		m.sweeps.Wait()
 		stopping := context.WithoutCancel(ctx)
 		m.stop(stopping, "the node stopped")
 		m.dropEmptyRuntimeRoot(stopping)
 	}()
 	watch, prune := m.d.Tick(m.d.WatchEvery), m.d.Tick(m.d.PruneEvery)
+	// the hosts' sweep runs only on a node that was given provisioners, so
+	// a node without any arms no timer for it
+	var reconcile, orphans <-chan time.Time
+	if len(m.d.Provisioners) > 0 {
+		reconcile = m.d.Tick(m.d.ReconcileEvery)
+		orphans = m.d.Tick(m.d.OrphanEvery)
+	}
 	for {
 		select {
 		case <-ctx.Done():
 			return
+		case <-reconcile:
+			m.sweepAsync(ctx)
+			reconcile = m.d.Tick(m.d.ReconcileEvery)
+		case <-orphans:
+			m.orphansAsync(ctx)
+			orphans = m.d.Tick(m.d.OrphanEvery)
 		case <-watch:
 			if err := m.Watch(ctx); err != nil {
 				m.d.Logger.WarnContext(ctx, "coding: the watcher's pass failed", slog.Any("error", err))
 			}
+			m.pollTick(ctx)
 			watch = m.d.Tick(m.d.WatchEvery)
 		case <-prune:
 			if n, err := m.Prune(ctx); err != nil {
@@ -351,16 +501,15 @@ func (m *Module) Run(ctx context.Context) {
 // workspace with a wait past its deadline (or a notice owed) told.
 func (m *Module) Watch(ctx context.Context) error {
 	var first error
-	for _, l := range m.liveEngines() {
-		if err := l.e.Watch(ctx); err != nil {
-			m.d.Logger.WarnContext(ctx, "coding: a workspace's watch failed", slog.String("workspace", l.actor), slog.Any("error", err))
-			if first == nil {
-				first = err
-			}
+	for _, p := range m.places() {
+		// a failed pass is logged by its place (the local one, per
+		// workspace) and by Run, which logs the error Watch answers
+		if err := p.Watch(ctx); err != nil && first == nil {
+			first = err
 		}
 	}
 	if m.d.Post != nil {
-		if err := m.w.Tick(ctx, m.post); err != nil {
+		if err := m.w.Tick(ctx, m.postDue); err != nil {
 			m.d.Logger.WarnContext(ctx, "coding: the waits' deadlines could not be read", slog.Any("error", err))
 		}
 	}
@@ -373,20 +522,39 @@ func (m *Module) Watch(ctx context.Context) error {
 // guard. It answers how many it pruned.
 func (m *Module) Prune(ctx context.Context) (int, error) {
 	g := m.d.Git
-	if g == nil {
+	if g == nil && len(m.d.Provisioners) == 0 {
 		return 0, nil
 	}
+	m.forgetCalls(ctx)
 	now := m.d.Clock.Now()
 	ws, err := m.d.Store.Closed(ctx, now, 100)
 	if err != nil {
 		return 0, err
 	}
 	n := 0
+	var failed error
 	for _, w := range ws {
 		if w.ClosedAt.Add(PolicyOf(w).keepFor()).After(now) {
 			continue
 		}
-		if err := m.removeTree(ctx, w); err != nil {
+		if g == nil && !w.Host.Remote() {
+			continue // a tree of this node's, which a node with no git cannot remove
+		}
+		if w.Host.Remote() {
+			// a host that cannot be destroyed (an unreachable backend) is
+			// recorded and the pass goes on to the rows behind it, each under
+			// a bound of its own
+			step, cancel := context.WithTimeout(ctx, hostStepTimeout)
+			err := m.removeTree(step, w)
+			cancel()
+			if err != nil {
+				m.d.Logger.WarnContext(ctx, "coding: a closed workspace's host could not be destroyed; the prune goes on", slog.String("workspace", w.Actor), slog.Any("error", err))
+				if failed == nil {
+					failed = err
+				}
+				continue
+			}
+		} else if err := m.removeTree(ctx, w); err != nil {
 			return n, err
 		}
 		// a close that left its runtime directory (its engine answered
@@ -397,7 +565,7 @@ func (m *Module) Prune(ctx context.Context) (int, error) {
 		}
 		n++
 	}
-	return n, nil
+	return n, failed
 }
 
 // removeTree removes a workspace's work tree (its branch stays in the
@@ -414,26 +582,7 @@ func (m *Module) Prune(ctx context.Context) (int, error) {
 // version), not here. The runtime directory keeps its guard even after a
 // clean close.
 func (m *Module) removeTree(ctx context.Context, w Workspace) error {
-	if w.LeftOut.Any() {
-		msg := "coding: a workspace's tree was dropped with paths its checkpoint left out"
-		if w.LeftOut.Inherited {
-			msg = "coding: a workspace's tree was dropped with paths its origin's checkpoint left out"
-		}
-		m.d.Logger.InfoContext(ctx, msg,
-			slog.String("session", w.Session), slog.String("workspace", w.Actor), slog.Any("left_out", w.LeftOut.Names), slog.Int("left_out_total", w.LeftOut.Total))
-	}
-	if g := m.d.Git; g != nil && w.Clone != "" && w.Mirror != "" {
-		if _, err := g.Remove(ctx, w.Mirror, w.Clone); err != nil {
-			return err
-		}
-		removeTreeActor(w.Clone)
-	}
-	if w.StateDir != "" {
-		if err := os.RemoveAll(w.StateDir); err != nil {
-			return domain.Internal("coding: remove the workspace's state", err)
-		}
-	}
-	return nil
+	return m.placeOf(w).Remove(ctx, w)
 }
 
 // Store is the module's store (for tests and the composition root).
@@ -493,26 +642,27 @@ func (m *Module) dropSide(actor string) {
 // dropLive ends what the node holds of a workspace: the module's side of
 // it, then its engine (its processes killed, its endpoint closed, its
 // state let go).
-func (m *Module) dropLive(ctx context.Context, actor, reason string) {
-	m.dropSide(actor)
-	m.closeEngine(ctx, actor, reason, true)
+func (m *Module) dropLive(ctx context.Context, w Workspace, reason string) {
+	m.dropSide(w.Actor)
+	if err := m.placeOf(w).End(ctx, w, reason); err != nil {
+		m.d.Logger.WarnContext(ctx, "coding: a workspace's place could not be let go", slog.String("workspace", w.Actor), slog.Any("error", err))
+	}
 }
 
 // stop ends what the node holds of every workspace, the rows left as they
 // are: a node that starts again brings back the engines it needs.
 func (m *Module) stop(ctx context.Context, reason string) {
 	m.mu.Lock()
-	actors := make([]string, 0, len(m.side)+len(m.live))
+	actors := make([]string, 0, len(m.side))
 	for a := range m.side {
-		actors = append(actors, a)
-	}
-	for a := range m.live {
 		actors = append(actors, a)
 	}
 	m.mu.Unlock()
 	for _, a := range actors {
 		m.dropSide(a)
-		m.closeEngine(ctx, a, reason, false)
+	}
+	for _, p := range m.places() {
+		p.Stop(ctx, reason)
 	}
 }
 
@@ -570,13 +720,24 @@ func (m *Module) SessionClosed(ctx context.Context, s module.SessionRef) error {
 		if w.State != StateOpen && w.State != StateForked {
 			continue
 		}
+		keep := false
 		if w.State == StateOpen {
-			if _, err := m.finalCheckpoint(ctx, w, "the session closed"); err != nil {
+			cp, err := m.finalCheckpointOf(ctx, w, "the session closed")
+			switch {
+			case err == nil && cp != nil:
+				keep = cp.Save.Kept()
+			case err != nil && w.Host.Remote():
+				// the session's close cannot be refused: a host whose work
+				// could not be saved is stopped and its disk kept
+				m.d.Logger.WarnContext(ctx, "coding: a workspace's work could not be saved when its session closed; its host is stopped and its disk kept",
+					slog.String("workspace", w.Actor), slog.Any("error", err))
+				keep = true
+			case err != nil:
 				return err
 			}
 		}
 		// the session is closed: nobody waits on its agents' calls
-		if _, err := m.closeWorkspace(ctx, w); err != nil {
+		if _, err := m.closeWorkspace(ctx, w, keep); err != nil {
 			return err
 		}
 	}
@@ -587,18 +748,45 @@ func (m *Module) SessionClosed(ctx context.Context, s module.SessionRef) error {
 // killed), its row closed now, and the agents' calls held on its processes
 // answered from what its engine's end left (host.Waits.Ended), for the
 // caller to deliver.
-func (m *Module) closeWorkspace(ctx context.Context, w Workspace) ([]host.PendingAnswer, error) {
+//
+// keep (a host that holds work no save carried) stops the host and keeps its
+// disk, to be destroyed by the prune when the workspace's keep is out, in
+// place of destroying it now.
+func (m *Module) closeWorkspace(ctx context.Context, w Workspace, keep bool) ([]host.PendingAnswer, error) {
 	m.dropSide(w.Actor)
-	m.closeEngine(ctx, w.Actor, "the workspace ended", true)
+	// a host already stopped holds its disk for a reason: it is destroyed
+	// now only when what it holds was saved after the last work on it
+	if w.Host.State == HostStopped && (w.Host.SavedAt.IsZero() || w.Host.SavedAt.Before(w.Host.ActiveAt)) && m.capsOf(w.Host.Backend).KeepsDisk {
+		keep = true
+	}
+	if keep && w.Host.Remote() && !m.capsOf(w.Host.Backend).KeepsDisk {
+		// a backend that keeps no disk keeps nothing: a host holding work no save carried is left
+		// running, and the sweep tries the save again (advanceOpen) until it is whole or the
+		// backend ends the host; a delete or a purge destroys it, saying what it held
+		m.d.Logger.WarnContext(ctx, "coding: a workspace's work could not be saved when it ended, and its host's disk is not kept: the host is left running and its save tried again until it is whole or the backend ends the host",
+			slog.String("workspace", w.Actor))
+		m.finalTable(ctx, remotePlace{m: m}, w)
+		m.gateUntil(w.Actor, m.d.Clock.Now().Add(unkeptRetry))
+		m.noteUnsaved(ctx, w, "the save when the workspace ended was not whole", m.d.Clock.Now())
+		if cur, gerr := m.d.Store.Get(ctx, w.Actor); gerr == nil && cur.Host.State == HostOpen {
+			at := m.d.Clock.Now().Add(unkeptRetry)
+			_, _, _ = m.setHost(ctx, cur, func(h *HostPlacement) { h.NextAt = at })
+		}
+	} else if keep && w.Host.Remote() {
+		p := remotePlace{m: m}
+		m.finalTable(ctx, p, w)
+		if err := m.keepHost(ctx, w, "the workspace ended with work on it that was not saved"); err != nil {
+			return nil, err
+		}
+	} else if err := m.placeOf(w).End(ctx, w, "the workspace ended"); err != nil {
+		return nil, err
+	}
 	if err := m.d.Store.Close(ctx, w.Actor, m.d.Clock.Now()); err != nil {
 		return nil, err
 	}
 	return m.w.Ended(ctx, w.Actor, func(ctx context.Context) ([]engine.ProcessView, error) {
 		// under the lock the listing reads the state under too
-		sl := m.slotOf(w.Actor)
-		sl.mu.Lock()
-		defer sl.mu.Unlock()
-		return m.keptProcesses(ctx, w)
+		return m.placeOf(w).Kept(ctx, w)
 	})
 }
 
@@ -611,11 +799,13 @@ func (m *Module) SessionDeleted(ctx context.Context, s module.SessionRef) error 
 		return err
 	}
 	// what the purge will need to erase the branches, before the rows go
+	// (a workspace on a host has no mirror here and notes nothing)
 	if err := m.notePurge(s.ID, ws); err != nil {
 		return err
 	}
+	had := backendsOf(ws)
 	for _, w := range ws {
-		m.dropLive(ctx, w.Actor, "the session was deleted")
+		m.dropLive(ctx, w, "the session was deleted")
 	}
 	for _, w := range ws {
 		if w.State == StatePruned {
@@ -628,6 +818,12 @@ func (m *Module) SessionDeleted(ctx context.Context, s module.SessionRef) error 
 	// each workspace's runtime directory, under the guard (runtimedir.go):
 	// one the guard keeps is left for the next start's sweep
 	m.removeRuntimeOf(ctx, s.ID, ws)
+	// a host made after its row was read, or whose handle the row never held,
+	// is found by its label: asked only of the backends of the rows this
+	// session had, and before the rows go, so a failure is tried again
+	if err := m.destroyLabelled(ctx, s.ID, had); err != nil {
+		return err
+	}
 	if _, err := m.d.Store.DeleteSession(ctx, s.ID); err != nil {
 		return err
 	}
@@ -635,6 +831,56 @@ func (m *Module) SessionDeleted(ctx context.Context, s module.SessionRef) error 
 		m.w.Forget(w.Actor)
 	}
 	return nil
+}
+
+// SessionPurged makes sure no host of the session outlives its purge: every
+// remote row it still has has its host destroyed and its row removed, and any
+// host of its sessions a provisioner still lists (made after the rows went, or
+// whose row was removed before its destroy) is destroyed by the label it was
+// made with. A failure is the error, so the purge reports it and is tried
+// again. Local rows are SessionDeleted's, as before.
+func (m *Module) SessionPurged(ctx context.Context, s module.SessionRef) error {
+	// two independent erasures, each idempotent and owed when it fails: a
+	// workspace's host (a remote one's, destroyed with its disk) and its
+	// branch in the mirror (the purge record, purge.go). Both run; the first
+	// failure is the call's, so it stays owed and is told again.
+	errHosts := m.purgeHosts(ctx, s)
+	errMirror := m.purgeMirror(ctx, s)
+	if errHosts != nil {
+		return errHosts
+	}
+	return errMirror
+}
+
+// purgeHosts is what SessionPurged does for workspaces on a host: ends each
+// host and deletes its row, then destroys what its backends still list under
+// the session's label.
+func (m *Module) purgeHosts(ctx context.Context, s module.SessionRef) error {
+	if len(m.d.Provisioners) == 0 {
+		return nil
+	}
+	ws, err := m.rowsOf(ctx, s.ID)
+	if err != nil {
+		return err
+	}
+	had := backendsOf(ws)
+	for _, w := range ws {
+		if !w.Host.Remote() {
+			continue
+		}
+		if err := m.endHost(ctx, w); err != nil {
+			return err
+		}
+		if _, _, err := m.d.Store.Delete(ctx, w.Actor); err != nil {
+			return err
+		}
+	}
+	// a session that never had a workspace on a host asks no provisioner
+	// anything; one that did has what its backends still list under its label
+	// destroyed (the rows are normally gone by now, a session's delete having
+	// removed them: its own call asks the same of its backends, and the orphan
+	// sweep is the net for the rest)
+	return m.destroyLabelled(ctx, s.ID, had)
 }
 
 // SessionForked without the fork's actor ids copies nothing: a workspace

@@ -1,7 +1,11 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
+	"regexp"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -32,22 +36,107 @@ func module() []pkg {
 // trusts, and is made here and in this test together.
 func TestTheAlwaysWholeListIsPinned(t *testing.T) {
 	want := []string{
-		"go.mod", "go.sum", "Makefile", ".github/", "scripts/",
+		"go.mod", "go.sum", "Makefile", "scripts/",
+		".github/workflows/ci.yml",
+		".github/actions/heavy-lane/", ".github/actions/loa-modules/", ".github/actions/must-sandbox/",
+		".github/actions/must-tools/", ".github/actions/pool/",
 		"arbortest/", "script/build/buildtest/", "store/integtest/",
 		"sdk/", "examples/",
 	}
 	if !reflect.DeepEqual(wholePrefixes, want) {
 		t.Fatalf("the always-whole list changed:\n got %q\nwant %q", wholePrefixes, want)
 	}
+	wantNot := []string{
+		"arbortest/*_test.go", "script/build/buildtest/*_test.go", "store/integtest/*_test.go",
+		"scripts/workspace-image.sh",
+	}
+	if !reflect.DeepEqual(notWhole, wantNot) {
+		t.Fatalf("the exemptions changed:\n got %q\nwant %q", notWhole, wantNot)
+	}
 	for _, f := range []string{
-		"go.mod", "go.sum", "Makefile", ".github/workflows/ci.yml", "scripts/affected/main.go",
+		"go.mod", "go.sum", "Makefile", ".github/workflows/ci.yml", ".github/actions/pool/action.yml",
+		".github/actions/loa-modules/action.yml", "scripts/affected/main.go", "scripts/ci-slot.sh",
 		"arbortest/helpers.go", "script/build/buildtest/sdk.go", "store/integtest/idcolumns.go",
 		"sdk/src/runtime.ts", "examples/seed/01-echo/app.ts",
+		// a document beside a seed travels with its bundle
+		"examples/seed/23-connections/README.md", "examples/seed/10-prompts/prompts/style.md",
 	} {
 		if r := choose(module(), []string{f}); r.whole == "" {
 			t.Errorf("%s: selected %q, want everything", f, r.picked)
 		}
 	}
+}
+
+// Under a whole prefix, what notWhole names selects through the graph and the
+// readers: a shared helper's test file its own package alone, the host image's
+// script module/coding, a workflow no Go job uses the tests that read the
+// workflows, and an action no Go job uses only the packages always selected.
+func TestTheExemptionsSelectWhatReadsThem(t *testing.T) {
+	mod := append(module(),
+		pkg{ImportPath: "m/arbortest", Dir: "/r/arbortest", Imports: []string{"m"}},
+		pkg{ImportPath: "m/script/build/buildtest", Dir: "/r/script/build/buildtest"},
+		pkg{ImportPath: "m/store/integtest", Dir: "/r/store/integtest"},
+		pkg{ImportPath: "m/module/coding", Dir: "/r/module/coding", Imports: []string{"m/domain"}},
+		pkg{ImportPath: "m/tests/shipped", Dir: "/r/tests/shipped"},
+		pkg{ImportPath: "m/scripts/workflows", Dir: "/r/scripts/workflows"},
+	)
+	for f, want := range map[string][]string{
+		"arbortest/check_sweep_test.go":         {"m/arbortest", "m/internal/boundaries", "m/tests/shipped"},
+		"script/build/buildtest/sdk_test.go":    {"m/internal/boundaries", "m/script/build/buildtest", "m/tests/shipped"},
+		"store/integtest/orphans_test.go":       {"m/internal/boundaries", "m/store/integtest", "m/tests/shipped"},
+		"scripts/workspace-image.sh":            {"m/internal/boundaries", "m/module/coding", "m/tests/shipped"},
+		".github/actions/spend-gate/action.yml": {"m/internal/boundaries", "m/tests/shipped"},
+		".github/workflows/stress.yml":          {"m/internal/boundaries", "m/scripts/workflows", "m/tests/shipped"},
+	} {
+		r := choose(mod, []string{f})
+		if r.whole != "" || !reflect.DeepEqual(r.picked, want) {
+			t.Errorf("%s: got whole=%q %q, want %q", f, r.whole, r.picked, want)
+		}
+	}
+	// the helpers' non-test files still run everything
+	for _, f := range []string{"arbortest/helpers.go", "store/integtest/integtest.go", "script/build/buildtest/sdk.go"} {
+		if r := choose(mod, []string{f}); r.whole == "" {
+			t.Errorf("%s: selected %q, want everything", f, r.picked)
+		}
+	}
+}
+
+// The actions whose change runs everything are exactly those ci.yml uses: a
+// new one ci.yml calls must join wholePrefixes, one it stops calling leaves.
+func TestTheWholeActionsAreTheOnesCIUses(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "..", ".github", "workflows", "ci.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// every reference to an action, quoted or not, in a uses: line or any
+	// other; and none the match below does not account for
+	used := map[string]bool{}
+	for _, m := range regexp.MustCompile(`uses:\s*["']?\./(\.github/actions/[A-Za-z0-9_.-]+)/?["']?`).FindAllStringSubmatch(string(b), -1) {
+		used[m[1]+"/"] = true
+	}
+	for _, m := range regexp.MustCompile(`\.github/actions/[A-Za-z0-9_.-]+`).FindAllString(string(b), -1) {
+		if !used[m+"/"] {
+			t.Errorf("ci.yml names %s outside a uses: line this test reads; read it as one, or pin it by hand", m)
+		}
+	}
+	listed := map[string]bool{}
+	for _, w := range wholePrefixes {
+		if strings.HasPrefix(w, ".github/actions/") {
+			listed[w] = true
+		}
+	}
+	if !reflect.DeepEqual(used, listed) {
+		t.Fatalf("ci.yml uses %v; wholePrefixes lists %v", keys(used), keys(listed))
+	}
+}
+
+func keys(m map[string]bool) []string {
+	var out []string
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // A Go file reaches its package and every package whose tests build on it,

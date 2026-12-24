@@ -58,6 +58,106 @@ func (m *Module) slotOf(actor string) *slot {
 	return s
 }
 
+// localCheckpoint is the engine's checkpoint of w, constructed when none is
+// live.
+func (m *Module) localCheckpoint(ctx context.Context, w Workspace, reason string) (json.RawMessage, error) {
+	e, err := m.engineFor(ctx, w)
+	if err != nil {
+		return nil, err
+	}
+	return e.Checkpoint(ctx, reason)
+}
+
+// localKept are w's processes as its state keeps them, under the lock that
+// guards its engine's construction (what a close left, for the answers of
+// the calls held on them).
+func (m *Module) localKept(ctx context.Context, w Workspace) ([]engine.ProcessView, error) {
+	sl := m.slotOf(w.Actor)
+	sl.mu.Lock()
+	defer sl.mu.Unlock()
+	return m.keptProcesses(ctx, w)
+}
+
+// localWatch is one pass of the live engines' watch (their ports, their
+// quota, the wake they owe), in the order of their actors.
+func (m *Module) localWatch(ctx context.Context) error {
+	var first error
+	for _, l := range m.liveEngines() {
+		if err := l.e.Watch(ctx); err != nil {
+			m.d.Logger.WarnContext(ctx, "coding: a workspace's watch failed", slog.String("workspace", l.actor), slog.Any("error", err))
+			if first == nil {
+				first = err
+			}
+		}
+	}
+	return first
+}
+
+// localStop closes every engine live, the rows left as they are.
+func (m *Module) localStop(ctx context.Context, reason string) {
+	m.mu.Lock()
+	actors := make([]string, 0, len(m.live))
+	for a := range m.live {
+		actors = append(actors, a)
+	}
+	m.mu.Unlock()
+	for _, a := range actors {
+		m.closeEngine(ctx, a, reason, false)
+	}
+}
+
+// localPushPlan is pushPlan on this node's engine.
+func (m *Module) localPushPlan(ctx context.Context, w Workspace) (engine.PushPlan, error) {
+	if w.Branch == "" {
+		return engine.PushPlan{}, domain.Invalid("the workspace has no branch of its own")
+	}
+	if w.Node != "" && m.d.Node != "" && w.Node != m.d.Node {
+		return engine.PushPlan{}, domain.Unavailable("the workspace's tree is on node "+w.Node+", not this one", nil)
+	}
+	e, err := m.engineFor(ctx, w)
+	if err != nil {
+		return engine.PushPlan{}, err
+	}
+	return e.PushPlan(ctx)
+}
+
+// localDo performs op of w on its engine, constructed when none is live.
+func (m *Module) localDo(ctx context.Context, w Workspace, call engine.Call, op string, args json.RawMessage) (engine.Reply, error) {
+	e, err := m.engineFor(ctx, w)
+	if err != nil {
+		return engine.Reply{}, err
+	}
+	return e.Do(ctx, call, op, args)
+}
+
+// localStanding is the engine's word of where w stands.
+func (m *Module) localStanding(ctx context.Context, w Workspace) (engine.Standing, error) {
+	e, err := m.engineFor(ctx, w)
+	if err != nil {
+		return engine.Standing{}, err
+	}
+	return e.Standing(ctx)
+}
+
+// localProcessTable is the engine's own process table, constructed when none
+// is live: a closed engine is the error engine.CodeClosed.
+func (m *Module) localProcessTable(ctx context.Context, w Workspace) ([]engine.ProcessView, error) {
+	e, err := m.engineFor(ctx, w)
+	if err != nil {
+		return nil, err
+	}
+	return e.Processes(ctx)
+}
+
+// localEvents is the engine's events after from.
+func (m *Module) localEvents(ctx context.Context, w Workspace, from engine.Cursor, limit int) (engine.EventRead, error) {
+	e, err := m.engineFor(ctx, w)
+	if err != nil {
+		return engine.EventRead{}, err
+	}
+	return e.EventsAfter(ctx, from, limit)
+}
+
 // liveEngine is an engine in the map and its actor.
 type liveEngine struct {
 	actor string
@@ -283,26 +383,22 @@ func (m *Module) Processes(ctx context.Context, actor string) ([]engine.ProcessV
 	return vs, err
 }
 
-// listedProcesses are w's background processes as the workspace listing
+// localListedProcesses are w's background processes as the workspace listing
 // shows them: its live engine's; else, for an open row this node holds, its
 // engine's once constructed (which marks lost what a stop left running);
 // else, for a closed row whose state is still on this node, what its state
 // keeps, read under the lock that guards the engine's construction. A row of
 // another node, a pruned or forked one, or a state that is gone lists none.
 // A read that fails is logged and lists none: it never fails the listing.
-func (m *Module) listedProcesses(ctx context.Context, w Workspace) []engine.ProcessView {
+func (m *Module) localListedProcesses(ctx context.Context, w Workspace) ([]engine.ProcessView, error) {
 	if vs, err := m.Processes(ctx, w.Actor); err != nil || len(vs) > 0 {
-		if err != nil {
-			m.d.Logger.WarnContext(ctx, "coding: a workspace's processes could not be read", slog.String("workspace", w.Actor), slog.Any("error", err))
-			return nil
-		}
-		return vs
+		return vs, err
 	}
 	if w.StateDir == "" || w.Node != m.d.Node || (w.State != StateOpen && w.State != StateClosed) {
-		return nil
+		return nil, nil
 	}
 	if _, err := os.Stat(w.StateDir); err != nil {
-		return nil
+		return nil, nil
 	}
 	var vs []engine.ProcessView
 	var err error
@@ -322,18 +418,17 @@ func (m *Module) listedProcesses(ctx context.Context, w Workspace) []engine.Proc
 		s.mu.Unlock()
 	}
 	if err != nil {
-		m.d.Logger.WarnContext(ctx, "coding: a workspace's processes could not be read", slog.String("workspace", w.Actor), slog.Any("error", err))
-		return nil
+		return nil, err
 	}
-	return vs
+	return vs, nil
 }
 
-// recover brings back, at a node's start, the engines of the workspaces it
+// localRecover brings back, at a node's start, the engines of the workspaces it
 // holds that need one: a state that records a running process (or one it
 // cannot read without constructing the engine), a held wait. The engine's
 // construction marks the processes a stop left lost, and the wake it owes
 // is made at the first watch.
-func (m *Module) recover(ctx context.Context) {
+func (m *Module) localRecover(ctx context.Context) {
 	ws, err := m.d.Store.Held(ctx, m.d.Node)
 	if err != nil {
 		m.d.Logger.WarnContext(ctx, "coding: the workspaces this node holds could not be read", slog.Any("error", err))
@@ -362,19 +457,29 @@ func (m *Module) recover(ctx context.Context) {
 	}
 }
 
-// finalCheckpoint commits w's dirty tree, if git and the tree are there,
+// checkpointed is what a final checkpoint did: the head it committed ("":
+// nothing to commit) and what it left out.
+type checkpointed struct {
+	Head    string
+	LeftOut LeftOut
+	// Save is, of a workspace on a host, what its save did (or why none was
+	// asked); nil for a local workspace.
+	Save *hostSave
+}
+
+// localFinalCheckpoint commits w's dirty tree, if git and the tree are there,
 // and records it as the row's head: through its engine when one is live,
 // else through git as the engine would.
-func (m *Module) finalCheckpoint(ctx context.Context, w Workspace, reason string) (string, error) {
+func (m *Module) localFinalCheckpoint(ctx context.Context, w Workspace, reason string) (*checkpointed, error) {
 	g := m.d.Git
 	if g == nil {
-		return "", nil // no git: nothing could have changed the tree through the module
+		return nil, nil // no git: nothing could have changed the tree through the module
 	}
 	if w.Clone == "" {
-		return "", nil
+		return nil, nil
 	}
 	if _, err := os.Stat(w.Clone); err != nil {
-		return "", nil
+		return nil, nil
 	}
 	var h string
 	var left LeftOut
@@ -388,37 +493,29 @@ func (m *Module) finalCheckpoint(ctx context.Context, w Workspace, reason string
 	if e != nil {
 		raw, err := e.Checkpoint(ctx, reason)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		var r engine.Reply
 		if err := json.Unmarshal(raw, &r); err != nil {
-			return "", domain.Internal("coding: read the checkpoint's reply", err)
+			return nil, domain.Internal("coding: read the checkpoint's reply", err)
 		}
 		if r.Error != nil {
-			return "", domain.New(r.Error.Code, r.Error.Reason)
+			return nil, domain.New(r.Error.Code, r.Error.Reason)
 		}
 		h = r.State.Head
 		left = leftOutOf(raw)
 	} else {
 		hidden, err := files.HiddenMatcher(PolicyOf(w).DenyRead)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		cp, err := g.Hiding(hidden).Checkpoint(ctx, w.Clone, IdentityOf(refOf(w)), reason)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		h, left = cp.Hash, leftOutFrom(cp)
 	}
-	if h != "" {
-		if err := m.d.Store.SetHead(ctx, w.Actor, h); err != nil {
-			return "", err
-		}
-	}
-	if err := m.recordLeftOut(ctx, w, left); err != nil {
-		return "", err
-	}
-	return h, nil
+	return &checkpointed{Head: h, LeftOut: left}, nil
 }
 
 // leftOutFrom is the row's fact of a checkpoint: the names of the paths it

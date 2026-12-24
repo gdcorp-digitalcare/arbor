@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { actor, agent, bundle, isWorkspaceDef, parseWorkspaceText, workspace, WORKSPACE_STATE_KEY } from '../src/index';
-import { openArgsOf } from '../src/workspace';
+import { openArgsOf, workspaceSummary } from '../src/workspace';
 import type { EffectKind, Host, HostOp } from '../src/runtime';
 import type { Json } from '../src/types';
 
@@ -260,5 +260,188 @@ describe('workspace', () => {
     expect(parseWorkspaceText('$')).toBeUndefined();
     expect(parseWorkspaceText('$! git push')).toEqual({ op: 'shell', args: { command: 'git push', confirm: true } });
     expect(parseWorkspaceText('shell')).toBeUndefined();
+  });
+});
+
+describe('workspace on a host', () => {
+  const provisioning = { result: { host: 'provisioning', text: 'being made' }, fact: { kind: 'coding.open', body: { host: 'provisioning' } }, state: { repo: 'app', branch: 'b' } };
+  const base = { repo: 'app', branch: 'b', dirty: false, processes: [], shown: {}, host: 'provisioning' };
+  const readyReply = { result: { text: 'open' }, fact: { kind: 'coding.open', body: { branch: 'b' } }, state: { head: 'h1', dirty: false } };
+  const hostMsg = (seq: number, host: string, generation: number, notice = `n${seq}`) => msg(seq, 'user_msg', { kind: 'coding.host', host, generation, notice }, '');
+  const read = (seq: number, id: string) => msg(seq, 'read', { path: 'a', call: { id, agent: 'a1' } });
+  const replies = (extra: Record<string, (a: Json) => Json> = {}) => ({
+    host: () => readyReply,
+    asked: () => ({ result: { asked: true }, state: {} }),
+    read: () => ({ result: { text: 'x' }, state: {} }),
+    answer: () => ({ result: { answered: true }, state: {} }),
+    ...extra,
+  });
+  const names = (r: { module: ModuleCall[] }) => r.module.map((c) => c.method);
+
+  it('shows an open that is provisioning, and queues operations in its own state', async () => {
+    const o = await receive({ replies: { open: () => provisioning as unknown as Json } }, [msg(1, 'boot', { repo: 'app' })]);
+    expect(o.book).toMatchObject({ host: 'provisioning' });
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: base }, replies: replies() }, [read(1, 'c1'), read(2, 'c2')]);
+    expect(names(r)).toEqual([]);
+    expect((r.book['queued'] as unknown[]).length).toBe(2);
+  });
+
+  it('answers the queue in arrival order at the ready notice, each to its own call', async () => {
+    const queued: Json[] = [{ op: 'read', args: { path: 'a' }, call: { id: 'c1', agent: 'a1' } }, { op: 'read', args: { path: 'b' }, call: { id: 'c2', agent: 'a2' } }];
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: { ...base, queued } }, replies: replies() }, [hostMsg(1, 'open', 1)]);
+    expect(names(r)).toEqual(['host', 'asked', 'read', 'answer', 'asked', 'read', 'answer']);
+    const answers = r.module.filter((c) => c.method === 'answer').map((c) => c.args);
+    expect(answers).toMatchObject([{ agent: 'a1', call_id: 'c1' }, { agent: 'a2', call_id: 'c2' }]);
+    expect(r.module.filter((c) => c.method === 'read')[0]?.args).toMatchObject({ path: 'a', at: 'h1' });
+    expect(r.book).toMatchObject({ host: 'open', host_generation: 1, head: 'h1' });
+    expect(r.book).not.toHaveProperty('queued');
+  });
+
+  it('refuses the queue with the module\'s refusal when the host is lost', async () => {
+    const queued: Json[] = [{ op: 'read', args: { x: 1 }, call: { id: 'c1', agent: 'a1' } }];
+    const lost = () => ({ result: { host: 'lost', text: 'lost', refusal: { code: 'unavailable.workspace_host', reason: 'the workspace\'s host was lost: gone', retryable: false } }, state: {} });
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: { ...base, queued } }, replies: replies({ host: lost }) }, [hostMsg(1, 'lost', 1)]);
+    expect(names(r)).toEqual(['host', 'answer']);
+    expect(r.module[1]?.args).toMatchObject({ call_id: 'c1', error: "the workspace's host was lost: gone (unavailable.workspace_host)" });
+    expect(r.book).toMatchObject({ host: 'lost' });
+    expect(r.book).not.toHaveProperty('queued');
+  });
+
+  it('changes nothing for a duplicate notice or one of an older generation', async () => {
+    const state = { [WORKSPACE_STATE_KEY]: { ...base, host: 'open', host_generation: 2 } };
+    for (const m of [hostMsg(1, 'open', 2), hostMsg(2, 'open', 1), hostMsg(3, 'lost', 1)]) {
+      const r = await receive({ state, replies: replies() }, [m]);
+      expect(r.module).toEqual([]);
+    }
+  });
+
+  it('takes the module\'s word that a notice is stale', async () => {
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: base }, replies: replies({ host: () => ({ result: { stale: true }, state: {} }) }) }, [hostMsg(1, 'open', 1)]);
+    expect(r.book).toMatchObject({ host: 'provisioning' });
+  });
+
+  it('drops a queued operation whose call is no longer waiting', async () => {
+    const queued: Json[] = [{ op: 'write', args: { path: 'a' }, call: { id: 'c1', agent: 'a1' } }, { op: 'read', args: { x: 1 }, call: { id: 'c2', agent: 'a1' } }];
+    const asked = (a: Json) => ({ result: { asked: (a as { call_id: string }).call_id !== 'c1' }, state: {} });
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: { ...base, queued } }, replies: replies({ asked }) }, [hostMsg(1, 'open', 1)]);
+    expect(names(r)).toEqual(['host', 'asked', 'asked', 'read', 'answer']);
+  });
+
+  it('refuses the newest past the cap, readably and retryably', async () => {
+    const queued: Json[] = Array.from({ length: 8 }, (_, i) => ({ op: 'read', args: { x: 1 }, call: { id: `c${i}`, agent: 'a1' } }));
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: { ...base, queued } }, replies: replies() }, [read(1, 'late')]);
+    expect(names(r)).toEqual(['answer']);
+    expect(r.module[0]?.args).toMatchObject({ call_id: 'late' });
+    expect(String((r.module[0]?.args as { error: string }).error)).toContain('unavailable.workspace_provisioning');
+    expect((r.book['queued'] as unknown[]).length).toBe(8);
+  });
+
+  it('keeps an operation the module answers with "the host is starting", and runs it at the notice of the host started again', async () => {
+    const starting = () => ({ error: { code: 'unavailable.workspace_host.starting', reason: 'the workspace\'s host is being started again: the operation waits for it' }, state: {} });
+    const open = { [WORKSPACE_STATE_KEY]: { ...base, host: 'open', host_generation: 1 } };
+    const r = await receive({ state: open, replies: replies({ read: starting }) }, [read(1, 'c1')]);
+    expect(names(r)).toEqual(['read']);
+    expect(r.book).toMatchObject({ host: 'provisioning', host_generation: 1 });
+    expect((r.book['queued'] as unknown[]).length).toBe(1);
+    // the same notice of the same generation, now that it is open again: accepted, and the operation runs
+    const n = await receive({ state: { [WORKSPACE_STATE_KEY]: r.book as unknown as Json }, replies: replies() }, [hostMsg(2, 'open', 1)]);
+    expect(names(n)).toEqual(['host', 'asked', 'read', 'answer']);
+    expect(n.book).toMatchObject({ host: 'open', host_generation: 1 });
+    expect(n.book).not.toHaveProperty('queued');
+  });
+
+  it('keeps an operation on a host that was lost until the notice of the host built again, of the next generation', async () => {
+    const starting = () => ({ error: { code: 'unavailable.workspace_host.starting', reason: 'being built again' }, state: {} });
+    const lost = { [WORKSPACE_STATE_KEY]: { ...base, host: 'lost', host_generation: 1 } };
+    const r = await receive({ state: lost, replies: replies({ read: starting }) }, [read(1, 'c1')]);
+    expect(r.book).toMatchObject({ host: 'provisioning', host_generation: 1 });
+    const n = await receive({ state: { [WORKSPACE_STATE_KEY]: r.book as unknown as Json }, replies: replies() }, [hostMsg(2, 'open', 2)]);
+    expect(names(n)).toEqual(['host', 'asked', 'read', 'answer']);
+    expect(n.book).toMatchObject({ host: 'open', host_generation: 2 });
+  });
+
+  it('a queued operation that finds the host starting again is kept again, and the queue stays in order', async () => {
+    const starting = () => ({ error: { code: 'unavailable.workspace_host.starting', reason: 'being started again' }, state: {} });
+    const queued: Json[] = [{ op: 'read', args: { path: 'a' }, call: { id: 'c1', agent: 'a1' } }, { op: 'read', args: { path: 'b' }, call: { id: 'c2', agent: 'a1' } }];
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: { ...base, queued } }, replies: replies({ read: starting }) }, [hostMsg(1, 'open', 1)]);
+    expect(r.book).toMatchObject({ host: 'provisioning' });
+    expect((r.book['queued'] as Array<{ call: { id: string } }>).map((q) => q.call.id)).toEqual(['c1', 'c2']);
+    expect(names(r).filter((n) => n === 'answer')).toEqual([]);
+  });
+
+  it('a local workspace queues nothing and keeps no host fields', async () => {
+    const state = { [WORKSPACE_STATE_KEY]: { repo: 'app', branch: 'b', head: 'h0', dirty: false, processes: [], shown: {} } };
+    const r = await receive({ state, replies: replies() }, [read(1, 'c1')]);
+    expect(names(r)).toEqual(['read', 'answer']);
+    expect(r.book).not.toHaveProperty('host');
+    expect(r.book).not.toHaveProperty('queued');
+  });
+
+  it('ignores a notice of an unknown kind, with a note', async () => {
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: base }, replies: replies() }, [msg(1, 'user_msg', { kind: 'coding.unheard' }, '')]);
+    expect(r.module).toEqual([]);
+  });
+
+  it('answers a queue a close finds', async () => {
+    const queued: Json[] = [{ op: 'read', args: { x: 1 }, call: { id: 'c1', agent: 'a1' } }];
+    const close = () => ({ result: { unsaved: true }, fact: { kind: 'coding.close', body: { unsaved: true } }, state: {} });
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: { ...base, queued } }, replies: replies({ close }) }, [msg(1, 'terminate', {}, '')]);
+    expect(names(r)).toEqual(['answer', 'close']);
+  });
+
+  it('says a close on a host was unsaved, and a host that gave no diff, in words', async () => {
+    expect(workspaceSummary('close', { fact: { kind: 'coding.close', body: { unsaved: true, text: 'the host was destroyed; what was not pushed is lost' } } })).toContain('what was not pushed is lost');
+    const w = (body: Json) => workspaceSummary('write', { fact: { kind: 'coding.write', body } });
+    expect(w({ path: 'a', diff_unavailable: true, diff_why: 'remote' })).toBe('wrote a (the host cannot give the diff)');
+    expect(w({ path: 'a', added: 3, removed: 0, diff_unavailable: true, diff_why: 'remote' })).toBe('wrote a (+3 −0; the host cannot give the diff)');
+    expect(w({ path: 'a', diff_unavailable: true })).toContain('resumed after a crash');
+    const patch = workspaceSummary('patch', { facts: [{ kind: 'coding.edit', body: { diff_unavailable: true, diff_why: 'remote' } }, { kind: 'coding.edit', body: { diff_unavailable: true, diff_why: 'remote' } }] });
+    expect(patch).toBe('patched 2 files (the host cannot give the diff)');
+  });
+
+  it('an operation sent to a closed workspace is not queued, and a close clears the host state', async () => {
+    const queued: Json[] = [{ op: 'read', args: { x: 1 }, call: { id: 'c1', agent: 'a1' } }];
+    const closeR = () => ({ result: {}, fact: { kind: 'coding.close', body: {} }, state: {} });
+    const c = await receive({ state: { [WORKSPACE_STATE_KEY]: { ...base, queued } }, replies: replies({ close: closeR }) }, [msg(1, 'terminate', {}, '')]);
+    expect(c.book).toMatchObject({ closed: true });
+    expect(c.book).not.toHaveProperty('host');
+    expect(c.book).not.toHaveProperty('queued');
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: { ...base, closed: true } }, replies: replies() }, [read(1, 'late')]);
+    expect(names(r)).toEqual(['read', 'answer']);
+  });
+
+  it('counts the queue in UTF-8 bytes and refuses an operation too large ever to wait, not retryably', async () => {
+    const big = 'é'.repeat(140 * 1024); // 280 KiB in UTF-8, 140 K units
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: base }, replies: replies() }, [msg(1, 'write', { path: 'a', content: big, call: { id: 'c', agent: 'a1' } })]);
+    expect(names(r)).toEqual(['answer']);
+    const err = String((r.module[0]?.args as { error: string }).error);
+    expect(err).toContain('too large');
+    expect(err).not.toContain('send this one again');
+    expect(r.book).not.toHaveProperty('queued');
+  });
+
+  it('refuses the queue readably when the module refuses the notice, and drops its host state so later operations go to the module', async () => {
+    const queued: Json[] = [{ op: 'read', args: { x: 1 }, call: { id: 'c1', agent: 'a1' } }];
+    const bad = () => ({ error: { code: 'internal.store', reason: 'the row could not be read' }, state: {} });
+    const r = await receive({ state: { [WORKSPACE_STATE_KEY]: { ...base, queued } }, replies: replies({ host: bad }) }, [hostMsg(1, 'open', 1)]);
+    expect(names(r)).toEqual(['host', 'answer']);
+    expect(String((r.module[1]?.args as { error: string }).error)).toContain('the row could not be read');
+    expect(r.book).not.toHaveProperty('host');
+    expect(r.book).not.toHaveProperty('queued');
+    // the module posts the notice once: a later operation is the module's to judge from its own row
+    const later = await receive({ state: { [WORKSPACE_STATE_KEY]: r.book as unknown as Json }, replies: replies() }, [read(2, 'c3')]);
+    expect(names(later)).toEqual(['read', 'answer']);
+  });
+
+  it('takes the host from a notice when the open did not say provisioning', async () => {
+    const state = { [WORKSPACE_STATE_KEY]: { repo: 'app', branch: 'b', dirty: false, processes: [], shown: {} } };
+    const r = await receive({ state, replies: replies() }, [hostMsg(1, 'open', 2)]);
+    expect(r.book).toMatchObject({ host: 'open', host_generation: 2 });
+  });
+
+  it('an unknown coding kind on a local workspace falls through as before', async () => {
+    const state = { [WORKSPACE_STATE_KEY]: { repo: 'app', branch: 'b', dirty: false, processes: [], shown: {} } };
+    const r = await receive({ state, replies: replies() }, [msg(1, 'user_msg', { kind: 'coding.unheard', text: 'status' }, '')]);
+    expect(names(r)).toEqual(['status']);
   });
 });

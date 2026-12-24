@@ -2,7 +2,7 @@
 
 `src/design/` is the operator console's kit and the console itself: tokens, a
 theme, layouts and components, with no Mantine; the console's instance of
-`loa-docs/UI-Mental-Model.md`. The console's wider principles are in
+the UI Mental Model. The console's wider principles are in
 `web/AGENTS.md`. The story page at `/ui/kit` (`story/KitPage.tsx`) shows the kit
 in both schemes (`?scheme=day|night`).
 

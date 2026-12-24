@@ -59,7 +59,7 @@ func TestCodingRequirement(t *testing.T) {
 	assert.Equal(t, []string{"app"}, r.Repos)
 	assert.NotContains(t, codingFields(catalog.CheckRevision(nil, m, s, nil, nil).Blocking), "coding.repo:required")
 
-	s = withCoding(t, s, codingmod.Config{Workspace: &codingmod.LocalWorkspace{Local: "/Users/me/app"}, Sandbox: codingmod.SandboxNone})
+	s = withCoding(t, s, codingmod.Config{Workspace: &codingmod.WorkspaceSection{Local: "/Users/me/app"}, Sandbox: codingmod.SandboxNone})
 	check := catalog.CheckRevision(nil, m, s, nil, nil)
 	assert.NotContains(t, codingFields(check.Blocking), "coding.repo:required", "the local clone is enough")
 	assert.Contains(t, codingFields(check.Warnings), "coding.sandbox:sandbox_off")

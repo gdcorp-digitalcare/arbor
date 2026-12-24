@@ -2,13 +2,13 @@ TLC2 Version 2026.12.13.190036 (rev: 5b5eae3)
 Running breadth-first search Model-Checking with fp 124 and seed 1618780904356413631 with 4 workers on 18 cores with 14564MB heap and 64MB offheap memory [pid: 64543] (Mac OS X 27.0.1 aarch64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file ./MC.tla
 Parsing file ./ClaimCommitWake.tla
-Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-13307624651415973283/TLC.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/TLC.tla)
-Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-13307624651415973283/_TLCTrace.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/_TLCTrace.tla)
-Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-13307624651415973283/Integers.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/Integers.tla)
-Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-13307624651415973283/FiniteSets.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-13307624651415973283/Naturals.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-13307624651415973283/Sequences.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /private/var/folders/1m/wf1nms0j6tg06mr19y29sdg80000gn/T/tlc-13307624651415973283/TLCExt.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file $TMPDIR/tlc-13307624651415973283/TLC.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/TLC.tla)
+Parsing file $TMPDIR/tlc-13307624651415973283/_TLCTrace.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file $TMPDIR/tlc-13307624651415973283/Integers.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/Integers.tla)
+Parsing file $TMPDIR/tlc-13307624651415973283/FiniteSets.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file $TMPDIR/tlc-13307624651415973283/Naturals.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/Naturals.tla)
+Parsing file $TMPDIR/tlc-13307624651415973283/Sequences.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/Sequences.tla)
+Parsing file $TMPDIR/tlc-13307624651415973283/TLCExt.tla (jar:file:$TLA2TOOLS!/tla2sany/StandardModules/TLCExt.tla)
 Semantic processing of module Naturals
 Semantic processing of module Integers
 Semantic processing of module Sequences
