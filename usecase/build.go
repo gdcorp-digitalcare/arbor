@@ -420,6 +420,12 @@ func (u Build) validate(cmd BuildCmd) error {
 			details = append(details, domain.FieldDetail("files", "format.path", fmt.Sprintf("%q: paths are relative, with no empty, . or .. segments", p)))
 		}
 		total += len(src)
+		// A source file is text. A NUL is stored as \u0000 in the build's jsonb, which Postgres refuses
+		// (22P05, an "internal" error naming no file) where memory and SQLite accept it; a file written
+		// or extracted incompletely often ends in NULs. Refused here, naming the file, on every store.
+		if i := strings.IndexByte(src, 0); i >= 0 {
+			details = append(details, domain.FieldDetail("files", "format.nul", fmt.Sprintf("%q holds a NUL character at byte %d: a source file is text (a file written or extracted incompletely often ends in NULs)", p, i)))
+		}
 	}
 	max := u.MaxBytes
 	if max <= 0 {
