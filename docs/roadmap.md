@@ -49,7 +49,7 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
 - [ ] 1. No open kernel P1 or P2.
   Criterion 1 reads from `main` directly: the forward merge of 2026-12-15 brought `store-fixes`, the release branch,
   into `main`, and every row whose fix was built there and is whole closed with it. **Accepted past the milestone by
-  the coordinator, 2026-12-13** (under the owner's delegation of 2026-12-12), and still P2: S3b, `view/ledger`'s cold
+  the coordinator, 2026-12-13** (under the owner's delegation of 2026-12-12), and P2 until it closed on 2026-12-24: S3b, `view/ledger`'s cold
   read of the session's whole ledger, at 100,000 rows 2.7 s on memory, 3.8 s on Postgres and 18 s on SQLite (RAN
   2026-11-21), the first read of a session only (the books are kept after); K-81, on `main` since the forward merge,
   takes most of SQLite's reading (INFERRED, about 3 to 5 s). Its cure is batch 1's C and E on `store-fixes` (the
@@ -60,14 +60,14 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   moved to P3 on 2026-12-13 by the coordinator (its row in `docs/bugs.md`, with the figures of criterion 7's three
   runs) and is out of the count.
 
-  **Open kernel P1 and P2 rows (criterion 1 counts these), one count from `docs/bugs.md` as of 2026-12-23: 0 open P1
-  and 3 open P2 (K-84, S3b and the outward read).** K-63 closed 2026-12-23 and left the table (its rows 1 to 5 are on
+  **Open kernel P1 and P2 rows (criterion 1 counts these), one count from `docs/bugs.md` as of 2026-12-24: 0 open P1
+  and 1 open P2 (K-84).** S3b and the outward read closed on 2026-12-24 with the final store batch (arbor#7, carried to `main` by arbor#11; their rows are in `docs/tasks-history.md`). K-63 closed 2026-12-23 and left the table (its rows 1 to 5 are on
   `main`; the one piece left unbuilt, a publish that mints no revision and so keeps no key, was accepted by the
-  coordinator on 2026-11-19; the row is in `docs/tasks-history.md`). `docs/bugs.md` holds four open P2 rows in all: these
-  three and the coding mirror's (not kernel code, below). The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
+  coordinator on 2026-11-19; the row is in `docs/tasks-history.md`). `docs/bugs.md` holds one open P2 row in all. The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
   defects and nothing else, so this table cannot drift into counting features. K-84 joins by the coordinator's ruling of
   2026-12-13: it is not kernel code, but it shares the kernel's Valkey. The states are the rows' own words. The coding mirror's P2 (a
-  purge leaves a workspace's branch and objects in the bare mirror; not kernel code) is outside this count. The A2A
+  purge leaves a workspace's branch and objects in the bare mirror; not kernel code) closed on 2026-12-24, with Workspace v0.14.4
+  (its row is in `docs/tasks-history.md`). The A2A
   task's held call below its own actor closed 2026-12-23 (pull request 1006, `to: parent`, the relay; its row is in
   `docs/tasks-history.md`). The copy and erase sweep's rows (F-1 to F-14, G-1 to G-9) are in `docs/bugs.md`, "Found by the copy and erase sweep"; its P1 (F-6) closed on 2026-12-16 and its two P2s (F-1, F-2) on 2026-12-22 (pull requests 1007 and 991, carried by the forwards 1022 and 992; the rows are in `docs/tasks-history.md`), and the rest of the sweep's rows, all P3, stay outside it. The forward merge of 2026-12-16 closed F-6 and the schedules row after an erase (moved to `docs/tasks-history.md`). The forward merge of 2026-12-15 closed K-78, K-32, K-79, K-81, K-82, K-83, K-69, K-60, the
   clocks row, row 401, K-88 and the claim rebuild row (moved to `docs/tasks-history.md`). `store-fixes` is the release
@@ -77,8 +77,6 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   | Row | State (from its row in `docs/bugs.md`) |
   |---|---|
   | K-84, the fleet's trace store has no bound but time | Cured on `main` (pull requests 816 and 817), measured 2026-12-13; closes on the second soak (criterion 8's rerun at the shipped defaults). |
-  | S3b: `view/ledger`'s cold read reads the session's whole ledger | Accepted past the milestone by the coordinator, 2026-12-13 (the paragraph above), still P2; its cure is batch 1's C and E on `store-fixes`. |
-  | The outward read: `outside_since` reads every row past `p_after` before it cuts its page | Filed 2026-12-15; a store change for batch 2 on `store-fixes`. |
 
   **Closed since the last count.** K-86 (two live processes under one node id each took the other's live leases;
   found by ST-19, 2026-12-14) closed 2026-12-14 by pull request 851: the default id now carries a random suffix;

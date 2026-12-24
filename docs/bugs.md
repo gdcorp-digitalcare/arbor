@@ -2,7 +2,7 @@
 
 Every open defect, gap, hygiene row, test gap and question: what is built and wrong, or built with a hole a user can fall into. Clear these without losing the features, which are in `docs/roadmap.md`.
 
-Open, counted from the rows below across the whole file: **0 open P1, 4 open P2 and 77 open P3**, and 1 with no priority in its label. A row's priority is the first one its label names (its leading parenthesized notes and bold spans); `TestTheBacklogsCountLinesAreTheirRows` (tests/shipped) holds this line to the rows.
+Open, counted from the rows below across the whole file: **0 open P1, 1 open P2 and 76 open P3**, and 1 with no priority in its label. A row's priority is the first one its label names (its leading parenthesized notes and bold spans); `TestTheBacklogsCountLinesAreTheirRows` (tests/shipped) holds this line to the rows.
 
 Split from `docs/tasks.md` on 2026-11-20 (the owner, through the coordinator): defects, gaps and hygiene in `docs/bugs.md`, features, programs and decisions in `docs/roadmap.md`, closed rows word for word in `docs/tasks-history.md`. Each row keeps its id (`K-n`, `ST-n`), its words and the heading it sat under, so a link to a row resolves by its id in one of the three.
 
@@ -518,48 +518,6 @@ it asks of Arbor, as decided with the owner on 2026-11-11:
   drifts past the cap, is corrected, and drifts again says nothing the second time; only the gauge
   (`arbor.runtime.clock_offset_seconds`) shows it. Wanted: a line when a skew episode begins and one when it ends, as
   the store outage's log does. S; built after the milestone or when `runtime/clock.go` is next touched.
-- **P2 gap (the outward read, 2026-12-15, found during batch 1's review of the step page; `backend`; a store change for batch 2).** **`outside_since`
-  reads every row past `p_after` of the session before it cuts its page.** Its `LIMIT` applies after the `UNION ALL` of
-  its branches (the emitted entries, the posts, the participant facts), so each branch reads all of its rows past
-  `p_after` first: the outbox read's (`usecase.ReadOutbox`, `Bindings.OutsideSince`) first page on a participant's
-  connect, which starts from position 0, costs the session's length, not the page's. Measured at the plan seed: 962
-  rows read for a page of 400 from 0 (400 and 400 for a page from the middle and from the tail); at 240,800 steps,
-  802, 400 and 400. The cure: `ORDER BY pos LIMIT` inside each branch, on Postgres and SQLite, with the memory store
-  checked. Reds first: rows read from 0 on a session of a few thousand rows, bound at about three times the limit; a
-  contract case that the pages from 0, the middle and the tail are identical across stores; the operator streams
-  view's limit-1 read measured; plan tests and the whole grid.
-- **P2 gap (S3b of the Activity stamping, 2026-11-23, `backend`; the next store branch; the cure is a decision, not
-  made here).** **`view/ledger`'s cold read reads the session's whole ledger, whatever page it serves.** S2 (pull request
-  661) stamps each step's activity at the commit; S3a, which would have bounded only the activity walk by the notes, was
-  dropped (the coordinator, 2026-11-23): measured over usecase's 100,004-row fixture in memory (medians of 3), the walk is
-  0.60 s and the rows' fold 0.47 s, so S3a saved at most about 0.6 s of the cold reads above (2.7 s memory, 3.8 s
-  Postgres, 18 s SQLite) for a Large change to the books. What holds the read to the whole ledger (READ,
-  `usecase/session_ledger.go`, `SessionViews.Ledger`), and what each part needs without it:
-  - **the session step numbers** (`numberSteps`: a row's step as its ordinal among the session's steps, counted from the
-    end of `all`): the ordinal of the page's first step. Needs the ordinal on the row, or a count of the steps before a
-    position.
-  - **the total** (`len(book.rows)`, what `countSteps(all)` counts): the session's step count. The session's meter
-    keeps `steps` (`domain.CounterSteps`, every committed step); whether it equals the ledger's step rows across a fork
-    and an import is not checked (INFERRED it may not: a fork copies steps without committing them).
-  - **`around_step`**: a step's position from its ordinal; the same need as the numbers.
-  - **the newest page's cut** (`newestStepPage`): the last `limit` steps, cut at a write's fork point. A backward page
-    read by position (the stores' limited ledger reads, K-81, K-82) answers it, with the ordinal from the total.
-  - **the lanes** (`lanes`): each actor's spawning step (the parent's spawn event) and its last step. The spawn step is
-    the session step of an earlier row, so it needs the ordinal too; the last step needs a per-actor newest read.
-  - **the fold's context** (`ledgerFold`, 0.47 s at 100,000 rows): a consumed message's sender (`sentBy`), a call's tool
-    (`tools`), the speakers, read from rows anywhere before the page. Needs each fact stamped at the write (on the step
-    that consumes or records it) or a lookup by id.
-  - **the activity walk** (0.60 s): the page's activities from the notes (`{epoch, n}`), each walked over its own window
-    (S3a, folded in here).
-  - **an actor's `last.session_step` outside the tail** (the console's ask, 2026-11-23: `last: {session_step, at}` for
-    every actor with steps, on `view/topology`, `view/overview` and the actor view): the actor's newest step is one
-    backward page of its own ledger, but its session step is the ordinal, so it is served for the tail's actors alone
-    until the ordinal is; `{at}` alone was declined (it adds nothing over `last_turn_at`).
-  Two candidate forms for the ordinal, each against a rule the owner rules on: **(a)** the session step ordinal stamped
-  at the commit (the store knows it from the session's steps counter). CLAUDE.md: "Do not add a feature-specific field
-  to `domain.Step`"; a session ordinal is arguably the kernel's own fact, a ruling for that branch's design. **(b)** a
-  count read (steps before a position): a new `CoordinationStore` method, the owner's. Measured on every store before
-  and after, the worst case (one activity open for the session) beside the friendly shape, with the equal-acts hook.
 ## Loa Workspace (2026-11-12)
 
 The workspace engine leaves `module/coding` for a project of its own (`loaapp/workspace`; the owner,
@@ -834,23 +792,6 @@ touch `fork_session` and `PlanFork`.
   golden pins the format keys but not the non-zero shapes.** `archive/archive_test.go`'s `gen` (its own generator, seed
   42) holds the v21 fields (`SessionStep`, `Spawned` and `LastSessionStep`, `Uncarried`) but `Outcome` null,
   `ClockOffset` 0, `Caps` null, `FinalEpoch` 0 and `Successor` empty. Wanted: entries that set them.
-- **P2 gap (2026-12-15, the purge inventory; `backend`; its own change after F-6, which needs the workspace engine's
-  operation below and F-5's choice).** **A purge leaves a coding workspace's branch, snapshot refs and objects in the
-  bare mirror.** `SessionDeleted` (`module/coding/module.go:590-614`) drops the live engine, `removeTree`
-  (`:398`: `Git.Remove` of the worktree and `os.RemoveAll` of the state directory), the runtime directory and the rows,
-  and `removeTree`'s own comment says the branch stays. The branch `arbor/<session>/<name>`, its snapshot refs and
-  every object they reach stay in the mirror under `--coding-home` (or in the person's clone under `--coding-roots`)
-  after the purge and after a partition's erase, which finds no coding row, since `coding_workspace.partition` is
-  never queried. The tree and state going at archive is by the module's design; the branch surviving a purge is not
-  an erasure. `SessionPurged` is the one place that can erase it, since `SessionDeleted` repeats at the purge after
-  the archive made it. **What coding needs from the workspace engine** (`loaapp/workspace`, the coordinator's): one
-  operation that, under the mirror's lock, deletes one workspace's branch and its snapshot refs, expires the reflogs
-  that name them, prunes the objects no ref reaches, and reports what it removed and how long it took, so the purge
-  can record it and a long prune is seen. **A fork's branch depends on F-5's choice:** if a fork copies what its
-  origin held, its branch must not share the origin's objects with a purge in mind, or the operation must keep the
-  objects another workspace's ref still reaches (a prune that reaches no ref does exactly that); if a purge refuses
-  while forks read through, there is nothing to delete here until the forks go.
-
 ## Found by the reviews of pull requests 972 and 981 (2026-12-18)
 
 - **P3 gap (2026-12-18, PR 981's review; `backend`).** **A fork's kept blob home with no session row has no owner.**
@@ -958,12 +899,6 @@ touch `fork_session` and `PlanFork`.
   whose rows the fork does not copy, so the copy asks for a document it need not carry. Nothing reads the extra
   document, and a missing one is `not_found.fork_blob` only if the origin lacks it, which a purge of the origin's
   own home would cause; the scan should skip an actor the plan leaves out.
-- **P3 gap (2026-12-19, the purge of a coding workspace; `backend`; ruled 2026-12-19).** **A purge removes the mirror's
-  workspace branch but not the mirror's remote-tracking reference.** The ruling: a purge leaves the remote's branch
-  (the remote is not the node's to erase from) and removes the bare mirror's own `refs/remotes/origin/arbor/<session>/…`
-  reference, so the mirror holds nothing of the session; an erase deletes the remote branch only behind an opt-in
-  setting. PR 976 built the mirror's branch and snapshot-ref removal (`RemoveWorkspaceRefs`); the remote-tracking
-  reference is a small follow-up there.
 - **P3 hygiene (2026-12-21, PR 1017's review; `backend`).** **`ledger_since_steps` fetches a column its main reader drops.**
   F-8 put the step's projection on the row (`turn_step.projection`) and the archive reads it through the ledger's
   step statement (`SnapshotQuery{Ledger: true}` builds each `LedgerEntry.Step` from `ledger_since_steps`, and the
