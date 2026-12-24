@@ -63,11 +63,12 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   **Open kernel P1 and P2 rows (criterion 1 counts these), one count from `docs/bugs.md` as of 2026-12-23: 0 open P1
   and 3 open P2 (K-84, S3b and the outward read).** K-63 closed 2026-12-23 and left the table (its rows 1 to 5 are on
   `main`; the one piece left unbuilt, a publish that mints no revision and so keeps no key, was accepted by the
-  coordinator on 2026-11-19; the row is in `docs/tasks-history.md`). `docs/bugs.md` holds four open P2 rows in all: these
-  three and the coding mirror's (not kernel code, below). The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
+  coordinator on 2026-11-19; the row is in `docs/tasks-history.md`). `docs/bugs.md` holds three open P2 rows in all: these
+  three. The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
   defects and nothing else, so this table cannot drift into counting features. K-84 joins by the coordinator's ruling of
   2026-12-13: it is not kernel code, but it shares the kernel's Valkey. The states are the rows' own words. The coding mirror's P2 (a
-  purge leaves a workspace's branch and objects in the bare mirror; not kernel code) is outside this count. The A2A
+  purge leaves a workspace's branch and objects in the bare mirror; not kernel code) closed on 2026-12-24, with Workspace v0.14.4
+  (its row is in `docs/tasks-history.md`). The A2A
   task's held call below its own actor closed 2026-12-23 (pull request 1006, `to: parent`, the relay; its row is in
   `docs/tasks-history.md`). The copy and erase sweep's rows (F-1 to F-14, G-1 to G-9) are in `docs/bugs.md`, "Found by the copy and erase sweep"; its P1 (F-6) closed on 2026-12-16 and its two P2s (F-1, F-2) on 2026-12-22 (pull requests 1007 and 991, carried by the forwards 1022 and 992; the rows are in `docs/tasks-history.md`), and the rest of the sweep's rows, all P3, stay outside it. The forward merge of 2026-12-16 closed F-6 and the schedules row after an erase (moved to `docs/tasks-history.md`). The forward merge of 2026-12-15 closed K-78, K-32, K-79, K-81, K-82, K-83, K-69, K-60, the
   clocks row, row 401, K-88 and the claim rebuild row (moved to `docs/tasks-history.md`). `store-fixes` is the release

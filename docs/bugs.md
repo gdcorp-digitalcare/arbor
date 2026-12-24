@@ -2,7 +2,7 @@
 
 Every open defect, gap, hygiene row, test gap and question: what is built and wrong, or built with a hole a user can fall into. Clear these without losing the features, which are in `docs/roadmap.md`.
 
-Open, counted from the rows below across the whole file: **0 open P1, 4 open P2 and 77 open P3**, and 1 with no priority in its label. A row's priority is the first one its label names (its leading parenthesized notes and bold spans); `TestTheBacklogsCountLinesAreTheirRows` (tests/shipped) holds this line to the rows.
+Open, counted from the rows below across the whole file: **0 open P1, 3 open P2 and 76 open P3**, and 1 with no priority in its label. A row's priority is the first one its label names (its leading parenthesized notes and bold spans); `TestTheBacklogsCountLinesAreTheirRows` (tests/shipped) holds this line to the rows.
 
 Split from `docs/tasks.md` on 2026-11-20 (the owner, through the coordinator): defects, gaps and hygiene in `docs/bugs.md`, features, programs and decisions in `docs/roadmap.md`, closed rows word for word in `docs/tasks-history.md`. Each row keeps its id (`K-n`, `ST-n`), its words and the heading it sat under, so a link to a row resolves by its id in one of the three.
 
@@ -834,23 +834,6 @@ touch `fork_session` and `PlanFork`.
   golden pins the format keys but not the non-zero shapes.** `archive/archive_test.go`'s `gen` (its own generator, seed
   42) holds the v21 fields (`SessionStep`, `Spawned` and `LastSessionStep`, `Uncarried`) but `Outcome` null,
   `ClockOffset` 0, `Caps` null, `FinalEpoch` 0 and `Successor` empty. Wanted: entries that set them.
-- **P2 gap (2026-12-15, the purge inventory; `backend`; its own change after F-6, which needs the workspace engine's
-  operation below and F-5's choice).** **A purge leaves a coding workspace's branch, snapshot refs and objects in the
-  bare mirror.** `SessionDeleted` (`module/coding/module.go:590-614`) drops the live engine, `removeTree`
-  (`:398`: `Git.Remove` of the worktree and `os.RemoveAll` of the state directory), the runtime directory and the rows,
-  and `removeTree`'s own comment says the branch stays. The branch `arbor/<session>/<name>`, its snapshot refs and
-  every object they reach stay in the mirror under `--coding-home` (or in the person's clone under `--coding-roots`)
-  after the purge and after a partition's erase, which finds no coding row, since `coding_workspace.partition` is
-  never queried. The tree and state going at archive is by the module's design; the branch surviving a purge is not
-  an erasure. `SessionPurged` is the one place that can erase it, since `SessionDeleted` repeats at the purge after
-  the archive made it. **What coding needs from the workspace engine** (`loaapp/workspace`, the coordinator's): one
-  operation that, under the mirror's lock, deletes one workspace's branch and its snapshot refs, expires the reflogs
-  that name them, prunes the objects no ref reaches, and reports what it removed and how long it took, so the purge
-  can record it and a long prune is seen. **A fork's branch depends on F-5's choice:** if a fork copies what its
-  origin held, its branch must not share the origin's objects with a purge in mind, or the operation must keep the
-  objects another workspace's ref still reaches (a prune that reaches no ref does exactly that); if a purge refuses
-  while forks read through, there is nothing to delete here until the forks go.
-
 ## Found by the reviews of pull requests 972 and 981 (2026-12-18)
 
 - **P3 gap (2026-12-18, PR 981's review; `backend`).** **A fork's kept blob home with no session row has no owner.**
@@ -958,12 +941,6 @@ touch `fork_session` and `PlanFork`.
   whose rows the fork does not copy, so the copy asks for a document it need not carry. Nothing reads the extra
   document, and a missing one is `not_found.fork_blob` only if the origin lacks it, which a purge of the origin's
   own home would cause; the scan should skip an actor the plan leaves out.
-- **P3 gap (2026-12-19, the purge of a coding workspace; `backend`; ruled 2026-12-19).** **A purge removes the mirror's
-  workspace branch but not the mirror's remote-tracking reference.** The ruling: a purge leaves the remote's branch
-  (the remote is not the node's to erase from) and removes the bare mirror's own `refs/remotes/origin/arbor/<session>/…`
-  reference, so the mirror holds nothing of the session; an erase deletes the remote branch only behind an opt-in
-  setting. PR 976 built the mirror's branch and snapshot-ref removal (`RemoveWorkspaceRefs`); the remote-tracking
-  reference is a small follow-up there.
 - **P3 hygiene (2026-12-21, PR 1017's review; `backend`).** **`ledger_since_steps` fetches a column its main reader drops.**
   F-8 put the step's projection on the row (`turn_step.projection`) and the archive reads it through the ledger's
   step statement (`SnapshotQuery{Ledger: true}` builds each `LedgerEntry.Step` from `ledger_since_steps`, and the
