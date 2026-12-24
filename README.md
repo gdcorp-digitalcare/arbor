@@ -8,12 +8,28 @@ Erlang one: an agent is a row, nothing runs between turns, and every message
 is in one ledger. It fits work whose latency is dominated by model calls.
 The agreed model is in `docs/model.md` (start with §0); working principles in `CLAUDE.md`.
 
+## Status
+
+Version 0.3.0 is the first public release and it is usable: you can run an app on a node of
+your own and talk to it (`docs/getting-started.md` takes you from nothing to an agent
+answering in your terminal). It is not 1.0. Until the first production release a newer build
+may refuse a database an older build made (`conflict.schema_outdated`): delete the database, or
+on Postgres run `arbor admin migrate`. The release notes are in `docs/releases/v0.3.0.md`.
+
 ## Install
 
-Build from source: clone the repository, then `make build` (it needs Go, Node and pnpm and
-builds the console, the client and the binary into `bin/arbor`) and `pnpm -C sdk install`
-(TypeScript for the type check). `docs/getting-started.md`, "Installing from the source",
-has the steps. Binary releases will be noted here.
+```sh
+brew tap loaapp/tap
+brew install arbor
+arbor --version
+```
+
+The tap builds for macOS on Apple silicon and for Linux on x86-64 and ARM64. Each release
+also carries the binaries as gzipped tars and a `checksums.txt` (see "Releases" below).
+To build from source instead, clone the repository, then `make build` (it needs Go, Node and
+pnpm and builds the console, the client and the binary into `bin/arbor`) and `pnpm -C sdk
+install` (TypeScript for the type check). `docs/getting-started.md`, "Installing from the
+source", has the steps.
 
 ## Run locally
 
@@ -287,17 +303,17 @@ prints it.
 
 A `v*` tag publishes a GitHub release (`.github/workflows/release.yml`): the
 binary for macOS arm64, Linux arm64 and Linux amd64, each a gzipped tar, and
-`checksums.txt` (SHA-256). Tags only; nothing is published from a branch.
+`checksums.txt` (SHA-256); the Homebrew tap (`loaapp/tap`) is updated from the same release. Tags only; nothing is published from a branch.
 The tagged commit must have passed CI: a tag pushed while CI is still running
 is released when CI passes, and a tag on a commit CI failed or never ran on is
-not released. A tag with a hyphen (`v0.2.0-rc1`) is marked a prerelease.
-`gh workflow run release.yml -f tag=v0.2.0` releases an existing tag by hand,
+not released. A tag with a hyphen (`v0.3.0-rc1`) is marked a prerelease.
+`gh workflow run release.yml -f tag=v0.3.0` releases an existing tag by hand,
 under the same rule.
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0        # publish
-gh release download v0.2.0 -R loaapp/arbor -p '*darwin-arm64*'
-tar -xzf arbor-v0.2.0-darwin-arm64.tar.gz && ./arbor --version
+git tag v0.3.0 && git push origin v0.3.0        # publish
+gh release download v0.3.0 -R loaapp/arbor -p '*darwin-arm64*'
+tar -xzf arbor-v0.3.0-darwin-arm64.tar.gz && ./arbor --version
 ```
 
 `make release` builds the same archives into `dist/` locally. A binary
@@ -373,7 +389,7 @@ local filesystem implement the same suites.
 
 ## License
 
-MIT: see `LICENSE.md`.
+MIT. Copyright (c) 2026 Richard Clayton. See [`LICENSE.md`](LICENSE.md).
 
 ## Author
 
