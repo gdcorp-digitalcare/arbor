@@ -2,15 +2,16 @@ name: Seatbelt
 
 # The coding module's tests under Seatbelt, the confinement a node on a Mac
 # uses. Every other runner is Linux, so without this nothing in CI runs it
-# (docs/scheduled-work.md, row 19). The runner is the owner's laptop: one
-# runner at background priority, as a user of its own. It is asleep or closed
-# for hours at a time, so this is never a required check: it reports beside
-# the others, and a failure here is read like any other.
+# (docs/scheduled-work.md, row 19). It runs on GitHub's hosted macOS runner
+# (macos-15, an arm64 virtual machine made for the job and thrown away), never on
+# a machine of ours: the owner's decision of 2026-12-24 (no workload on his
+# laptop, whose runner carried it before). It is never a required check: it reports
+# beside the others, and a failure here is read like any other.
 #
 # It runs only for a change that can reach the confinement: the coding module,
 # or the version of the workspace engine in go.mod (the engine reaches Arbor
 # by that line). A go.mod change that leaves that line alone starts the
-# workflow and ends in the first job.
+# workflow and ends in the first job, on a Linux runner (macOS minutes cost ten times).
 
 on:
   push:
@@ -36,12 +37,11 @@ permissions:
   contents: read
 
 jobs:
-  # Decides whether the tests run at all. On battery they do not: the laptop
-  # is not drained away from a charger, and the tests' job shows as skipped.
-  power:
-    name: on mains power, and the change reaches the confinement
+  # Decides whether the tests run at all, on a cheap Linux runner.
+  decide:
+    name: the change reaches the confinement
     if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: [self-hosted, macos, arm64, seatbelt]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       run: ${{ steps.decide.outputs.run }}
@@ -57,11 +57,6 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          if ! pmset -g batt | head -1 | grep -q "AC Power"; then
-            echo "::notice title=On battery; nothing ran::${RUNNER_NAME} is on battery power. The Seatbelt tests did not run for this change; run the workflow by hand when it matters."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           if [ "$EVENT" = workflow_dispatch ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -79,28 +74,21 @@ jobs:
 
   seatbelt:
     name: seatbelt
-    needs: power
-    if: ${{ (needs.power.outputs.run == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: [self-hosted, macos, arm64, seatbelt]
+    needs: decide
+    if: ${{ (needs.decide.outputs.run == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: macos-15
     timeout-minutes: 40
     env:
       # a confinement test that finds no working Seatbelt fails, and never
       # skips (module/coding/sandboxtest reads this)
       ARBOR_REQUIRE_SANDBOX: seatbelt
     steps:
-      # The laptop sleeps when it is idle, and a running job is not activity it
-      # counts: the first run here stopped in its setup when the Mac slept. Hold
-      # it awake for as long as this job may run. This works on mains power with
-      # the lid open; a closed lid still sleeps it, and the run waits.
-      - name: keep the Mac awake for this job
-        run: nohup caffeinate -s -t 2700 >/dev/null 2>&1 &
-
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: false # the runner keeps its module and build caches
+          cache: true
 
       # our private modules, when a dependency of ours is one (loaapp/workspace)
       - uses: ./.github/actions/loa-modules
@@ -115,22 +103,6 @@ jobs:
             exit 1
           fi
           echo "sandbox-exec sandboxes on ${RUNNER_NAME} ($(sw_vers -productVersion), $(uname -m)) as $(id -un)"
-
-      # This runner is the owner's laptop, and the sessions' local test runs share its CPU: run 50520456493
-      # (PR 992) took 15 minutes where the package takes 5, with a wait's timeout beating a real process's
-      # exit. A local test run is another user's go or *.test process, so wait (at most ten minutes, then
-      # run anyway: the job never blocks on a person) until none runs. No lock to take: the sessions run
-      # `go test` as they always did.
-      - name: wait for the laptop to be quiet
-        run: |
-          me="$(id -un)"
-          for i in $(seq 1 60); do
-            busy="$(ps -axo user=,comm= | awk -v me="$me" '$1 != me && $1 != "root" && ($2 ~ /\.test$/ || $2 ~ /\/go$/ || $2 == "go") {n++} END {print n+0}')"
-            if [ "$busy" -eq 0 ]; then echo "the laptop is quiet (after $((i*10-10)) s)"; exit 0; fi
-            echo "another user's go test is running ($busy processes): waiting"
-            sleep 10
-          done
-          echo "::warning title=The laptop was not quiet::another user's go test still ran after ten minutes; the tests run beside it"
 
       - name: the coding module's tests under Seatbelt
         run: go test -count=1 -timeout 25m ./module/coding/...
