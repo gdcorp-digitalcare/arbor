@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -386,7 +387,16 @@ func messagesQuery(where string) string {
 }
 
 func (t *tx) messages(where string, args ...any) ([]*domain.Message, error) {
-	rows, err := t.Query(messagesQuery(where), args...)
+	return t.messagesPage(0, where, args...)
+}
+
+// messagesPage is messages cut to its first limit rows by seq (0: all).
+func (t *tx) messagesPage(limit int, where string, args ...any) ([]*domain.Message, error) {
+	q := messagesQuery(where)
+	if limit > 0 {
+		q += ` LIMIT ` + strconv.Itoa(limit)
+	}
+	rows, err := t.Query(q, args...)
 	if err != nil {
 		return nil, err
 	}

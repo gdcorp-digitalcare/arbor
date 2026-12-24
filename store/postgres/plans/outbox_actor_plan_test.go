@@ -57,8 +57,11 @@ func TestTheOutboxReadsOfASessionsActorsSeekByActor(t *testing.T) {
 				t.Logf("%s:\n%s", name, p.plan)
 				nodes := plantest.OutboxNodes(p.plan)
 				require.NotEmpty(t, nodes, "%s: a read of the outbox", name)
-				assert.True(t, strings.Contains(p.plan, "on outbox_pos_idx") || strings.Contains(p.plan, "using outbox_pos_idx"),
-					"%s: the session's actors' rows sought by outbox_pos_idx", name)
+				// outside_since reads the session's rows in position order by outbox_session_pos_idx
+				// (a page stops at its limit: TestOutsideSincePageReadsAPageOfRows); the rest by actor
+				assert.True(t, strings.Contains(p.plan, "on outbox_pos_idx") || strings.Contains(p.plan, "using outbox_pos_idx") ||
+					(strings.HasPrefix(c.name, "outside_since") && strings.Contains(p.plan, "using outbox_session_pos_idx")),
+					"%s: the session's rows sought by outbox_pos_idx (by outbox_session_pos_idx for outside_since)", name)
 				for _, n := range nodes {
 					assert.NotContains(t, n, "Seq Scan", "%s: the outbox scanned: %s", name, n)
 					assert.NotContains(t, n, "outbox_event_pkey", "%s: the outbox's key walked: %s", name, n)

@@ -17,9 +17,11 @@ import (
 // pump has delivered: what its roots' streams carry (never For none),
 // what was posted to its actors from outside, and its participant facts.
 var outsideScenarios = map[string]func(*testing.T, BindingsStore){
-	"OutsideReadsTheStreamsPostsAndFacts": testOutsideSince,
-	"OutsideRefusesADoneContext":          testOutsideCancelled,
-	"OutsideCarriesAnExposedChild":        testOutsideExposedChild,
+	"OutsideReadsTheStreamsPostsAndFacts":  testOutsideSince,
+	"OutsideRefusesADoneContext":           testOutsideCancelled,
+	"OutsideCarriesAnExposedChild":         testOutsideExposedChild,
+	"OutsidePagesAreTheHistorysSlices":     testOutsidePages,
+	"OutsidePositionsAreUniqueAcrossKinds": testOutsideUniquePositions,
 }
 
 func testOutsideSince(t *testing.T, s BindingsStore) {
@@ -168,4 +170,108 @@ func spawnExposed(t *testing.T, s turner, f forest, parent domain.Agent, now tim
 	require.NoError(t, err)
 	require.True(t, domain.IsExposed(got), "the row keeps its modules")
 	return got
+}
+
+// testOutsidePages holds a page of the read to the history's own slice: a
+// page of any limit after any position is the first limit entries of the
+// full read past that position, across the three kinds of entry, and when
+// many rows between them are never carried (a child's outbox, 300 rows,
+// more than a store's chunk).
+func testOutsidePages(t *testing.T, s BindingsStore) {
+	ctx := context.Background()
+	f := createForest(t, s, s1ID)
+	one := bootAgent(t, s, f.one, T0())
+	child := spawnChild(t, s, f, one, T0())
+	at := T0()
+	step := func(i int) time.Time { return at.Add(time.Duration(i) * time.Second) }
+	for i := range 4 {
+		_, err := s.JoinParticipant(ctx, s1ID, staff("p-"+string(rune('a'+i)), at), 0)
+		require.NoError(t, err)
+		_, _, err = s.InsertMessage(ctx, userMsg(f, one, "hello", step(i)), step(i))
+		require.NoError(t, err)
+		emit(t, s, one, step(i), out("reply", `{"n":1}`), out("status", `{}`))
+		var noise []domain.Send
+		for range 300 {
+			noise = append(noise, out("progress", `{}`))
+		}
+		emit(t, s, child, step(i), noise...)
+	}
+	all, err := s.OutsideSince(ctx, s1ID, 0, 0)
+	require.NoError(t, err)
+	require.Len(t, all, 4*4)
+	for i := 1; i < len(all); i++ {
+		require.Less(t, all[i-1].Pos, all[i].Pos)
+	}
+	afters := append([]int64{0}, nil...)
+	for _, e := range all {
+		afters = append(afters, e.Pos)
+	}
+	afters = append(afters, all[len(all)-1].Pos+1000)
+	for ai, after := range afters {
+		var rest []domain.OutsideEntry
+		for _, e := range all {
+			if e.Pos > after {
+				rest = append(rest, e)
+			}
+		}
+		for _, limit := range []int{0, 1, 2, 3, 5, 16, 100} {
+			want := rest
+			if limit > 0 && len(want) > limit {
+				want = want[:limit]
+			}
+			got, err := s.OutsideSince(ctx, s1ID, after, limit)
+			require.NoError(t, err)
+			if len(want) == 0 {
+				assert.Empty(t, got, "after %d (#%d), limit %d", after, ai, limit)
+				continue
+			}
+			assert.Equal(t, want, got, "after %d (#%d), limit %d", after, ai, limit)
+		}
+	}
+}
+
+// testOutsideUniquePositions: a message's seq, an outbox row's pos and a
+// participant fact's pos are one sequence's, so no two entries of a session
+// share a position, and a read paged by the last position it returned
+// (limit 1) walks every entry once. OutsideSince orders and pages by position
+// alone: a store that reused a position across the kinds would drop a row at
+// a page's edge.
+func testOutsideUniquePositions(t *testing.T, s BindingsStore) {
+	ctx := context.Background()
+	f := createForest(t, s, s1ID)
+	one := bootAgent(t, s, f.one, T0())
+	child := spawnChild(t, s, f, one, T0())
+	for i := range 5 {
+		at := T0().Add(time.Duration(i) * time.Second)
+		_, err := s.JoinParticipant(ctx, s1ID, staff("u-"+string(rune('a'+i)), at), 0)
+		require.NoError(t, err)
+		_, _, err = s.InsertMessage(ctx, userMsg(f, one, "hi", at), at)
+		require.NoError(t, err)
+		emit(t, s, one, at, out("reply", `{}`), fact("x.y", `{}`), out("status", `{}`))
+		emit(t, s, child, at, out("progress", `{}`))
+	}
+	all, err := s.OutsideSince(ctx, s1ID, 0, 0)
+	require.NoError(t, err)
+	require.NotEmpty(t, all)
+	seen := map[int64]string{}
+	kinds := map[string]bool{}
+	for _, e := range all {
+		prev, dup := seen[e.Pos]
+		require.False(t, dup, "position %d is held by %s and %s", e.Pos, prev, e.Entry)
+		seen[e.Pos] = e.Entry
+		kinds[e.Entry] = true
+	}
+	require.Len(t, kinds, 3, "the mix holds an emitted entry, a post and a fact")
+	var walked []domain.OutsideEntry
+	for after := int64(0); ; {
+		page, err := s.OutsideSince(ctx, s1ID, after, 1)
+		require.NoError(t, err)
+		if len(page) == 0 {
+			break
+		}
+		require.Len(t, page, 1)
+		walked = append(walked, page[0])
+		after = page[0].Pos
+	}
+	assert.Equal(t, all, walked, "a walk by the last position, one entry a page, drops nothing")
 }

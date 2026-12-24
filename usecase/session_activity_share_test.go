@@ -23,6 +23,7 @@ func sharedSession(t testing.TB, n, extra int) (read func(i int), books *Activit
 	books = NewActivityBooks(1 << 30)
 	books.Floor = BookFloor{}
 	u := node.views(books)
+	u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 	ctx := context.Background()
 	c := booksOps(in.s)
 	read = func(i int) {
@@ -130,6 +131,7 @@ func TestAStateAloneMovingTheBookIsTheOverlayOverTheFold(t *testing.T) {
 	books := NewActivityBooks(1 << 30)
 	books.Floor = BookFloor{}
 	u := node.views(books)
+	u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 	ctx, c := context.Background(), booksOps(in.s)
 	_, err := u.Activity(ctx, c, ActivityViewQuery{})
 	require.NoError(t, err)
@@ -182,6 +184,7 @@ func TestTheBookEstimateHoldsForABookGrownByHeads(t *testing.T) {
 		books := NewActivityBooks(1 << 33)
 		books.Floor = BookFloor{}
 		u := node.views(books)
+		u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 		ctx, c := context.Background(), booksOps(in.s)
 		base := heapInUse()
 		for i := 0; i <= heads; i++ {

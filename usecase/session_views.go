@@ -30,7 +30,10 @@ const SessionViewTail = 500
 type SessionViews struct {
 	// Books keeps the activities assembled over a session's ledger, once
 	// per session and head (ActivityBooks); nil assembles them per read.
-	Books      *ActivityBooks
+	Books *ActivityBooks
+	// LedgerCap is the most ledger rows a cold view/ledger read loads (0:
+	// DefaultLedgerColdCap).
+	LedgerCap  int
 	Get        func(ctx context.Context, c domain.Caller) (GetSessionResult, error)
 	Costs      func(ctx context.Context, c domain.Caller) (ReadCostsResult, error)
 	ReadLedger func(ctx context.Context, c domain.Caller, q ReadLedgerQuery) (ReadLedgerResult, error)

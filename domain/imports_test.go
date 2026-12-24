@@ -3,6 +3,7 @@ package domain_test
 import (
 	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -36,4 +37,26 @@ func TestManifestImportsMustBeHostModules(t *testing.T) {
 	}
 	assert.True(t, fields["imports[0]"])
 	assert.True(t, fields["imports[1]"])
+}
+
+// An import's session meter is the sum of the meters of the steps it
+// carries, each exactly one step, whatever the archive's own session meter
+// said: the count of the ledger's step rows, which the ledger view's
+// window numbers an imported session by (usecase ledgerWindow trusts the
+// meter of any session that is no fork).
+func TestPlanImportMeterCountsTheStepsItCarries(t *testing.T) {
+	at := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
+	cmd := importCmdAt(at)
+	cmd.Archive.Session.Meter = domain.Meter{domain.CounterSteps: 7} // the origin counted steps its file does not hold
+	cmd.Archive.Head = 4
+	for i := int64(1); i <= 3; i++ {
+		cmd.Archive.Entries = append(cmd.Archive.Entries, domain.LedgerEntry{Pos: 1 + i, Entry: domain.EntryStep, FromAgent: "r", At: at,
+			Step: &domain.TurnStep{AgentID: "r", Epoch: 1, Step: int(i), Pos: 1 + i, SessionStep: i, Meter: domain.Meter{domain.CounterSteps: 1}}})
+	}
+	cmd.Archive.Entries[3].ForkPoint = true
+	plan, err := domain.PlanImport(cmd, at, func() int64 { return 100 })
+	require.NoError(t, err)
+	assert.Len(t, plan.Steps, 3)
+	assert.Equal(t, int64(3), plan.Session.Meter.Get(domain.CounterSteps))
+	assert.Nil(t, plan.Session.ForkedFrom)
 }

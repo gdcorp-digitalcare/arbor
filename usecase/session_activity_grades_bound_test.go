@@ -164,6 +164,7 @@ func BenchmarkTheGradedActivityHeadMoving(b *testing.B) {
 			books := NewActivityBooks(DefaultBooksBudget)
 			books.Floor = BookFloor{}
 			u := node.views(books)
+			u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 			ctx := context.Background()
 			c := booksOps(in.s)
 			if _, err := u.Activity(ctx, c, ActivityViewQuery{}); err != nil {

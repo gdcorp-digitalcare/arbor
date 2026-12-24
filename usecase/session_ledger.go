@@ -331,6 +331,26 @@ type SessionLedgerView struct {
 	Grades []LedgerGrade `json:"grades"`
 	Next   *LedgerNext   `json:"next,omitempty"`
 	Newer  *LedgerNewer  `json:"newer,omitempty"`
+	// Window is present when the read was cut to the newest rows of a
+	// session longer than the cold read's cap (DefaultLedgerColdCap); nil
+	// for every session within it.
+	Window *LedgerWindow `json:"window,omitempty"`
+}
+
+// LedgerWindow says a cold read of a long session loaded only the
+// session's newest rows (see SessionViews.LedgerCap).
+type LedgerWindow struct {
+	// FromPos is the position of the first row loaded; the ledger before it
+	// is not in this view.
+	FromPos int64 `json:"from_pos"`
+	// FromStep is the session step of the window's first step.
+	FromStep int64 `json:"from_step"`
+	// Relative says the session steps are counted from FromStep = 1, not
+	// from the session's own count (a fork, or a meter that does not hold
+	// the window's steps).
+	Relative bool `json:"relative,omitempty"`
+	// Rows is how many ledger rows the read loaded.
+	Rows int `json:"rows"`
 }
 
 // Ledger runs view/ledger for the caller, resolved against the session.
@@ -364,25 +384,66 @@ func (u SessionViews) Ledger(ctx context.Context, c domain.Caller, q LedgerViewQ
 		return SessionLedgerView{}, err
 	}
 	// the whole ledger, read once: the page is cut from it, and the
-	// activities that link each row to its act are assembled over it
-	all, book, r, err := u.ledgerBook(ctx, c, r, true, atLeastOf(q.AtLeast), nil)
-	if err != nil {
+	// activities that link each row to its act are assembled over it; a
+	// cold read of a session past the cap reads its newest rows alone
+	var all []domain.LedgerEntry
+	var book *activityBook
+	var win *LedgerWindow
+	var off int64 // the session steps before the window's first
+	var aroundAbs int64
+	if q.AroundStep != nil {
+		aroundAbs = *q.AroundStep // the session's own number, for a refusal
+	}
+	if u.coldPastCap(r) {
+		if all, book, win, err = u.ledgerWindow(ctx, c, &r); err != nil {
+			return SessionLedgerView{}, err
+		}
+		if !win.Relative {
+			off = win.FromStep - 1
+		}
+		if q.After != nil {
+			// a forward read after a windowed page is read from the window
+			// alone: an after older than the window is served from the
+			// window's start (the rows between are not in this view, and
+			// window.from_pos says so)
+			if *q.After < win.FromPos-1 {
+				a := win.FromPos - 1
+				q.After = &a
+			}
+		}
+		if q.BeforeStep != 0 {
+			q.BeforeStep = max(q.BeforeStep-off, 1)
+		}
+		if q.AroundStep != nil {
+			// a step before the window is not in this view: refused, by the
+			// session's own number; a step in it is counted from the window
+			n := *q.AroundStep
+			if n > off {
+				n -= off
+			} else if off > 0 {
+				return SessionLedgerView{}, domain.NotFound("step", strconv.FormatInt(*q.AroundStep, 10))
+			}
+			q.AroundStep = &n
+		}
+	} else if all, book, r, err = u.ledgerBook(ctx, c, r, true, atLeastOf(q.AtLeast), nil); err != nil {
 		return SessionLedgerView{}, err
 	}
 	if q.After != nil {
-		out, err := u.ledgerForward(ctx, r, all, book, *q.After, q.State, q.Limit)
+		out, err := u.ledgerForward(ctx, r, all, book, *q.After, q.State, q.Limit, off)
+		out.Window = win
 		out.Served = book.served // the path that made this read's book, set outside the view's content
 		return out, err
 	}
 	// the session's steps: one row of the book each (what countSteps(all) counts)
 	total := int64(len(book.rows))
 	if q.AroundStep != nil {
+		abs := aroundAbs
 		// the page holding the step, the step near its middle: a page
 		// before a step past it, never past the head, full from the start
 		// (the steps in hand: the caller's, as before_step counts them)
 		n := *q.AroundStep
 		if n < 1 || n > total {
-			return SessionLedgerView{}, domain.NotFound("step", strconv.FormatInt(n, 10))
+			return SessionLedgerView{}, domain.NotFound("step", strconv.FormatInt(abs, 10))
 		}
 		q.BeforeStep = max(n+int64(q.Limit/2)+1, int64(q.Limit)+1)
 		if q.BeforeStep > total {
@@ -400,13 +461,21 @@ func (u SessionViews) Ledger(ctx context.Context, c domain.Caller, q LedgerViewQ
 	rows := pg.rows
 	out := SessionLedgerView{AsOf: r.now, Head: r.head(), Labels: r.labels(), Steps: SessionSteps{Count: r.get.Session.Meter.Get(domain.CounterSteps)},
 		Rows: []LedgerRow{}, Turns: []LedgerTurn{}, Grades: []LedgerGrade{}}
-	steps := numberSteps(rows, pg.last)
+	steps := numberSteps(rows, pg.last+off)
 	out.Rows = r.ledgerRows(rows, steps)
-	book.linkRows(out.Rows)
+	book.linkRowsAt(out.Rows, off)
 	fillSpeakers(out.Rows, all, r.get.Session.Participants)
 	out.Turns = book.turnsOf(out.Rows, r.byID, nil)
+	for i := range out.Turns {
+		out.Turns[i].FirstStep += off
+		out.Turns[i].LastStep += off
+	}
 	out.Actors = r.lanes(rows, steps)
 	out.Next = pg.next()
+	if out.Next != nil {
+		out.Next.BeforeStep += off
+	}
+	out.Window = win
 	if out.Grades, err = u.ledgerGrades(ctx, r, rows, steps); err != nil {
 		return SessionLedgerView{}, err
 	}
@@ -506,14 +575,21 @@ func (b *activityBook) turnsOf(rows []LedgerRow, byID map[string]domain.Agent, a
 
 // linkRows sets each row's link to the act that tells it (§6 "A ledger
 // row links to its act").
-func (b *activityBook) linkRows(rows []LedgerRow) {
+func (b *activityBook) linkRows(rows []LedgerRow) { b.linkRowsAt(rows, 0) }
+
+// linkRowsAt is linkRows for rows numbered off steps past the book's: a
+// windowed read's book numbers its steps from 1, its rows from off+1.
+func (b *activityBook) linkRowsAt(rows []LedgerRow, off int64) {
 	for i := range rows {
-		if l, ok := b.linkOf(rows[i].SessionStep); ok {
+		if l, ok := b.linkOf(rows[i].SessionStep - off); ok {
 			l := l
 			rows[i].Activity = &l
 		}
-		if s, ok := b.servesOf(rows[i].SessionStep); ok && rows[i].Woke != nil {
+		if s, ok := b.servesOf(rows[i].SessionStep - off); ok && rows[i].Woke != nil {
 			s := s
+			if s.Step > 0 {
+				s.Step += off
+			}
 			rows[i].Woke.Serves = &s
 		}
 		for j, c := range rows[i].Consumed {
@@ -1134,4 +1210,76 @@ func (r sessionRead) lanes(rows []domain.LedgerEntry, steps map[int64]int64) []L
 type LedgerServes struct {
 	CallID string `json:"call_id"`
 	Step   int64  `json:"step,omitempty"`
+}
+
+// DefaultLedgerColdCap is the most ledger rows a cold view/ledger read
+// loads (SessionViews.LedgerCap). A cold read assembles the whole ledger it
+// loads: measured over 100,002 rows it took 2.7 s on memory, 3.8 s on
+// Postgres and 18 s on SQLite (K-81, S3b), and over 10,002 rows 70 ms, 162
+// ms and 218 ms. 10,000 rows keeps the worst store to a fraction of a
+// second.
+const DefaultLedgerColdCap = 10_000
+
+// coldPastCap says a view/ledger read is cold (the books keep nothing of
+// the session, or there are none) and the session's ledger is longer than
+// the cap.
+func (u SessionViews) coldPastCap(r sessionRead) bool {
+	limit := int64(u.LedgerCap)
+	if limit <= 0 {
+		limit = DefaultLedgerColdCap
+	}
+	if r.get.Head <= limit {
+		return false
+	}
+	if u.Books != nil {
+		if e, fl := u.Books.peek(r.get.Session.ID, r.get.Session.CreatedAt); e != nil || fl != nil {
+			return false // warm, or being assembled: the whole ledger is served
+		}
+	}
+	return true
+}
+
+// ledgerWindow is the newest rows of a cold read's session (at most the
+// cap, from the first write boundary after the cut) with their activities
+// assembled by the reference. The window's steps are numbered from the
+// session's step count (the meter's steps, CounterSteps, less the steps the
+// window holds) when that can be trusted: not a fork (its ledger holds
+// steps its meter did not count) and a meter at least the window's steps;
+// else from 1, and the window says so (Relative). What lay before the
+// window is not in the view: a consumed message's speaker, sender and a
+// call's tool for the window's earliest rows, a lane's spawning step.
+func (u SessionViews) ledgerWindow(ctx context.Context, c domain.Caller, r *sessionRead) ([]domain.LedgerEntry, *activityBook, *LedgerWindow, error) {
+	limit := int64(u.LedgerCap)
+	if limit <= 0 {
+		limit = DefaultLedgerColdCap
+	}
+	rows, err := u.wholeLedger(ctx, c, max(r.get.Head-limit, 0))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	// (nit, documented: the window begins after the first write boundary past
+	// the cut, so the cut's own write is dropped whole; the window holds at
+	// most the cap and usually a little less)
+	// begin at a write's start: after the first fork point, unless the
+	// read holds no write end (one write longer than the window)
+	for i, e := range rows {
+		if e.ForkPoint && i < len(rows)-1 {
+			rows = rows[i+1:]
+			break
+		}
+	}
+	r.print = r.bookPrint()
+	b := r.assemble(rows, nil)
+	b.served = ViewServed{By: ServedByReference}
+	n := int64(len(b.rows))
+	w := &LedgerWindow{Rows: len(rows), FromStep: 1}
+	if len(rows) > 0 {
+		w.FromPos = rows[0].Pos
+	}
+	if count := r.get.Session.Meter.Get(domain.CounterSteps); r.get.Session.ForkedFrom == nil && count >= n {
+		w.FromStep = count - n + 1
+	} else {
+		w.Relative = true
+	}
+	return rows, b, w, nil
 }
