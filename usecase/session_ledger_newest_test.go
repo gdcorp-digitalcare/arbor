@@ -25,6 +25,7 @@ func BenchmarkTheNewestPageOfTheLedger(b *testing.B) {
 			books := NewActivityBooks(4 << 30)
 			books.Floor = BookFloor{}
 			u := node.views(books)
+			u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 			ctx := context.Background()
 			if v, err := u.Ledger(ctx, booksOps(s), LedgerViewQuery{}); err != nil || v.Served.By != ServedByFold {
 				b.Fatalf("%v: the book is not kept (%+v)", err, v.Served)
@@ -155,6 +156,7 @@ func TestTheNewestPageEqualsTheReference(t *testing.T) {
 				c := booksOps(s)
 				for _, books := range cases {
 					u := node.views(books)
+					u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 					total := countSteps(rows)
 					for _, limit := range []int{0, 1, 2, 3, 5, 7, 1000} {
 						what := func(q string) string {
@@ -207,6 +209,7 @@ func TestTheNewestPageAllocatesForItsPageAlone(t *testing.T) {
 		node, s := turnsNode(n)
 		books := NewActivityBooks(4 << 30)
 		u := node.views(books)
+		u.LedgerCap = 1 << 30 // the kept book is measured here, not the cold read's cap (S3b)
 		read := func() {
 			v, err := u.Ledger(ctx, booksOps(s), LedgerViewQuery{})
 			if err != nil || len(v.Rows) != 200 || v.Served.By != ServedByFold {

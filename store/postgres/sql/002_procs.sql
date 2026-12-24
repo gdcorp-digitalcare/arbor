@@ -404,7 +404,7 @@ CREATE OR REPLACE VIEW turn_step_read AS
 CREATE OR REPLACE VIEW outbox_read AS
     SELECT o.pos, o.agent_id, o.epoch, o.idx, o.kind,
            (CASE WHEN o.pos <= s.fork_end THEN (CASE WHEN s.fork_rekey_one_pass THEN _fork_rekey(b.body, s.fork_ids) ELSE _fork_rekey_seq(b.body, s.fork_ids) END) ELSE b.body END)::jsonb AS payload,
-           o.trace_context, o.created_at, o.pumped_at, o.for_whom, o.speaker, o.uncarried
+           o.trace_context, o.created_at, o.pumped_at, o.for_whom, o.speaker, o.uncarried, o.session_id
       FROM outbox_event o
       LEFT JOIN LATERAL (SELECT lb.body FROM ledger_blob lb WHERE lb.sha = o.payload_ref LIMIT 1) b ON true
       -- the row's own session (docs/bugs.md K-83), not its agent's row to find it
@@ -1972,6 +1972,10 @@ LANGUAGE plpgsql STABLE
 -- call path is not a turn's, so a plan made for the call's values costs no commit.
 SET plan_cache_mode = force_custom_plan
 SET enable_seqscan = off
+-- a page is the first rows of an index in position order: with no statistics a
+-- bitmap scan and a top-N sort look as cheap as the ordered scan and read every row
+SET enable_bitmapscan = off
+SET enable_sort = off
 AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM session x WHERE x.id = p_session) THEN
@@ -1979,25 +1983,35 @@ BEGIN
     END IF;
     RETURN QUERY
     SELECT u.pos, u.entry, u.agent, u.kind, u.payload, u.for_whom, u.created_at, u.speaker, u.message_id FROM (
-        SELECT o.pos, 'emitted'::text AS entry, o.agent_id AS agent, o.kind, o.payload, o.for_whom, o.created_at, NULL::jsonb AS speaker, NULL::text AS message_id
+        (SELECT o.pos, 'emitted'::text AS entry, o.agent_id AS agent, o.kind, o.payload, o.for_whom, o.created_at, NULL::jsonb AS speaker, NULL::text AS message_id
           FROM outbox_read o
           JOIN agent a ON a.id = o.agent_id
           CROSS JOIN LATERAL (SELECT b.target_stream FROM binding b
                                WHERE b.session_id = a.session_id AND b.target_stream <> ''
                                  AND _binding_types(b, 'outbox', o.kind, o.payload) AND _binding_depth(b, a) IS NOT NULL
                                ORDER BY b.id LIMIT 1) g
-         WHERE a.session_id = p_session AND o.pos > p_after AND o.for_whom <> '@none'
+         WHERE o.session_id = p_session AND o.pos > p_after AND o.for_whom <> '@none'
+         ORDER BY o.pos LIMIT CASE WHEN p_limit > 0 THEN p_limit END)
         UNION ALL
-        SELECT m.seq, 'posted'::text, m.to_agent, m.kind, m.payload, ''::text, m.created_at, m.speaker, m.message_id
+        (SELECT m.seq, 'posted'::text, m.to_agent, m.kind, m.payload, ''::text, m.created_at, m.speaker, m.message_id
           FROM message m
          WHERE m.session_id = p_session AND m.seq > p_after AND coalesce(m.from_agent, '') = ''
            AND m.via IS NULL AND m.kind IN ('user_msg', 'client_event')
+         ORDER BY m.seq LIMIT CASE WHEN p_limit > 0 THEN p_limit END)
         UNION ALL
-        SELECT e.pos, 'fact'::text, ''::text, e.kind, e.payload, ''::text, e.created_at, NULL::jsonb, NULL::text
+        (SELECT e.pos, 'fact'::text, ''::text, e.kind, e.payload, ''::text, e.created_at, NULL::jsonb, NULL::text
           FROM ledger_event e
          WHERE e.session_id = p_session AND e.pos > p_after AND e.agent_id = ''
            AND e.kind IN ('participant_joined', 'participant_left', 'participant_identified')
+         ORDER BY e.pos LIMIT CASE WHEN p_limit > 0 THEN p_limit END)
     ) u
+    -- the order is by position alone, and that is total: a session's message
+    -- seq, outbox pos and ledger_event pos are all drawn from the one ledger_pos
+    -- sequence (every writer, the commit's and the fork's and the import's
+    -- carried positions included, which keep a session's distinct positions), so
+    -- no two branches hold one position; and the reader's cursor is a position
+    -- (p_after), so a tie could not be paged whatever the order (the coordtest
+    -- case OutsidePositionsAreUniqueAcrossKinds asserts it)
     ORDER BY u.pos
     LIMIT CASE WHEN p_limit > 0 THEN p_limit END;
 END;

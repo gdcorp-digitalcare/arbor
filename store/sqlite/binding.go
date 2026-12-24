@@ -798,42 +798,55 @@ const outsideSinceQuery = `SELECT e.pos, e.agent_id, e.kind, e.payload, e.for_wh
 			FROM outbox_read e JOIN agent a ON a.id = e.agent_id
 			WHERE a.session_id = ? AND e.pos > ? AND e.for_whom <> '` + string(domain.ForNone) + `' ORDER BY e.pos`
 
+// outsideChunk is how many outbox rows one statement of outsideSince reads when
+// it is cut to a page.
+const outsideChunk = 256
+
 // outsideSince is OutsideSince's read, in t.
 func (t *tx) outsideSince(sessionID string, afterPos int64, limit int) ([]domain.OutsideEntry, error) {
 	var out []domain.OutsideEntry
 	err := func() error {
-		rows, err := t.Query(outsideSinceQuery, sessionID, afterPos)
+		// the outbox rows are cut to a page here, in chunks: a row counts only when
+		// a binding of the session carries it (decided below, in Go), so a page of
+		// limit rows reads chunks of outsideChunk rows until it holds limit that
+		// count or the rows end; the posts and facts below are cut by their own
+		// statements. Reading the page, never the session's whole history.
+		gs, err := t.bindings(`session_id = ? AND target_stream <> ''`, sessionID)
 		if err != nil {
 			return err
 		}
-		var entries []domain.BoundEntry
-		for rows.Next() {
-			var e domain.BoundEntry
-			var payload, rekey sql.NullString
-			var forWhom string
-			var at int64
-			if err := rows.Scan(&e.Pos, &e.Source, &e.Type, &payload, &forWhom, &at, &rekey); err != nil {
-				rows.Close()
-				return err
-			}
-			body, err := rekeyed(rawOf(payload), rekey)
-			if err != nil {
-				rows.Close()
-				return err
-			}
-			e.Entry, e.Body, e.For, e.At = domain.BoundOutbox, body, domain.EntryFor(forWhom), fromNS(at)
-			entries = append(entries, e)
+		cache := map[string]*domain.Agent{}
+		q, cursor, emitted := outsideSinceQuery, afterPos, 0
+		if limit > 0 {
+			q += ` LIMIT ` + strconv.Itoa(outsideChunk)
 		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
-			return err
-		}
-		if len(entries) > 0 {
-			gs, err := t.bindings(`session_id = ? AND target_stream <> ''`, sessionID)
+		for {
+			rows, err := t.Query(q, sessionID, cursor)
 			if err != nil {
 				return err
 			}
-			cache := map[string]*domain.Agent{}
+			var entries []domain.BoundEntry
+			for rows.Next() {
+				var e domain.BoundEntry
+				var payload, rekey sql.NullString
+				var forWhom string
+				var at int64
+				if err := rows.Scan(&e.Pos, &e.Source, &e.Type, &payload, &forWhom, &at, &rekey); err != nil {
+					rows.Close()
+					return err
+				}
+				body, err := rekeyed(rawOf(payload), rekey)
+				if err != nil {
+					rows.Close()
+					return err
+				}
+				e.Entry, e.Body, e.For, e.At = domain.BoundOutbox, body, domain.EntryFor(forWhom), fromNS(at)
+				entries = append(entries, e)
+			}
+			rows.Close()
+			if err := rows.Err(); err != nil {
+				return err
+			}
 			for _, e := range entries {
 				src, err := t.cachedAgent(e.Source, cache)
 				if err != nil {
@@ -847,12 +860,17 @@ func (t *tx) outsideSince(sessionID string, afterPos int64, limit int) ([]domain
 					if _, ok := domain.MatchBinding(*b, e, src, root); ok {
 						out = append(out, domain.OutsideEntry{Pos: e.Pos, Entry: domain.OutsideEmitted, Agent: e.Source, Kind: e.Type,
 							Payload: e.Body, For: e.For, At: e.At})
+						emitted++
 						break
 					}
 				}
 			}
+			if limit == 0 || len(entries) < outsideChunk || emitted >= limit {
+				break
+			}
+			cursor = entries[len(entries)-1].Pos
 		}
-		msgs, err := t.messages(`session_id = ? AND seq > ? AND from_agent = '' AND via IS NULL AND kind IN (?, ?)`,
+		msgs, err := t.messagesPage(limit, `session_id = ? AND seq > ? AND from_agent = '' AND via IS NULL AND kind IN (?, ?)`,
 			sessionID, afterPos, string(domain.KindUserMsg), string(domain.KindClientEvent))
 		if err != nil {
 			return err
@@ -861,7 +879,7 @@ func (t *tx) outsideSince(sessionID string, afterPos int64, limit int) ([]domain
 			out = append(out, domain.OutsideEntry{Pos: m.Seq, Entry: domain.OutsidePosted, Agent: m.ToAgent, Kind: string(m.Kind),
 				Payload: append(json.RawMessage(nil), m.Payload...), At: m.CreatedAt, Speaker: domain.CloneSpeaker(m.Speaker), MessageID: m.ID})
 		}
-		facts, err := t.eventRowsKinds(sessionID, domain.SessionFactTypes(), afterPos, 0)
+		facts, err := t.eventRowsKinds(sessionID, domain.SessionFactTypes(), afterPos, limit)
 		if err != nil {
 			return err
 		}
@@ -871,6 +889,10 @@ func (t *tx) outsideSince(sessionID string, afterPos int64, limit int) ([]domain
 			}
 			out = append(out, domain.OutsideEntry{Pos: f.Pos, Entry: domain.OutsideFact, Kind: f.Kind, Payload: f.Payload, At: f.At})
 		}
+		// by position alone: a session's message seq, outbox pos and ledger_event pos
+		// come from the one ledger position (nextPos), so no two rows of the three
+		// kinds share one, and the cursor is a position: a tie could not be paged
+		// whatever the order (coordtest OutsidePositionsAreUniqueAcrossKinds)
 		sort.Slice(out, func(i, j int) bool { return out[i].Pos < out[j].Pos })
 		if limit > 0 && len(out) > limit {
 			out = out[:limit]

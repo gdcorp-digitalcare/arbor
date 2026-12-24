@@ -33,6 +33,9 @@ type booksNode struct {
 	// lag is how many rows the session's snapshot head (Get's) is behind
 	// its ledger: a commit between the session read and the ledger read
 	lag int
+	// meterSteps, when set, is the steps every session's meter counts, not the
+	// ledger's
+	meterSteps int64
 }
 
 // drivenClock is a clock the test moves.
@@ -85,6 +88,9 @@ func (b *booksNode) views(books *ActivityBooks) SessionViews {
 				if e.Entry == domain.EntryStep {
 					steps++
 				}
+			}
+			if b.meterSteps > 0 {
+				steps = b.meterSteps
 			}
 			x.s.Meter = domain.Meter{domain.CounterSteps: steps}
 			return GetSessionResult{Session: x.s, Agents: append([]domain.Agent(nil), x.agents...), Head: head}, nil

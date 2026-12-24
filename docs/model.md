@@ -5462,6 +5462,26 @@ pin it, `unpublished` when none does; `view/release-tree` gives a release's sour
 tree by directory; `view/release-diff` gives the files a release changed against the one
 before it by version, each as a unified diff, beside the declaration diff.
 
+`view/ledger` reads a session's ledger whole (its activities are assembled over every row) unless the
+read is cold and the session is long: when the books keep nothing of the session and its ledger is
+longer than `usecase.DefaultLedgerColdCap` (10,000 rows: a cold read of 100,002 rows took 2.7 s on
+memory, 3.8 s on Postgres, 18 s on SQLite, of 10,002 rows 70 to 218 ms; `SessionViews.LedgerCap`),
+the read loads the newest rows only, from the first write's start after the cut, and says so in
+`window` (`from_pos`, `from_step`, `relative`, `rows`); a session within the cap and a warm book are served as before and carry no `window`. The forward read (`after`)
+of a cold session past the cap is read from the window too (at most the cap's rows, never the whole ledger),
+numbered by the session's own steps and carrying the `window`; an `after` older than the window is served from
+the window's start (the rows between are not in the view: `window.from_pos` past `after` says the gap). Past the cap: session steps
+are the session's own (the meter's `steps` less the window's steps; `relative: true` and counted
+from 1 when the session is a fork, whose ledger holds steps its meter did not count, or the meter
+holds fewer steps than the window; an import's meter is the sum of the step rows it carries, each one step: domain's
+TestPlanImportMeterCountsTheStepsItCarries, so it counts as the ledger does), so a step's number does not change as the head grows; `before_step` at or before
+`from_step` answers an empty page, `around_step` before it (or past the head) `not_found.step` naming the
+session's own step number; the lanes, the
+turns and the activity links are the window's (a lane's spawning step, a step's activity and a
+served call's asker before the window are absent); the rows' earliest consumed messages' speakers,
+senders and a call's tool, which lie before the window, are absent. The console handoff is
+`docs/console-handoff/2026-12-23-ledger-view-cap.md`.
+
 ### 5.2 The manifest and the pinned definition
 
 The build evaluates the bundle once for its data (`domain.Manifest`) and once for its

@@ -36,7 +36,7 @@ import (
 // assembly), copied where the read links them; the earlier rows to send
 // again are found through its index, so a read costs what it returns, not
 // the session's length.
-func (u SessionViews) ledgerForward(ctx context.Context, r sessionRead, all []domain.LedgerEntry, book *activityBook, after int64, state string, limit int) (SessionLedgerView, error) {
+func (u SessionViews) ledgerForward(ctx context.Context, r sessionRead, all []domain.LedgerEntry, book *activityBook, after int64, state string, limit int, off int64) (SessionLedgerView, error) {
 	out := SessionLedgerView{AsOf: r.now, Head: r.head(), Labels: r.labels(), Steps: SessionSteps{Count: r.get.Session.Meter.Get(domain.CounterSteps)},
 		Rows: []LedgerRow{}, Turns: []LedgerTurn{}, Grades: []LedgerGrade{}}
 	rows := book.rows
@@ -53,7 +53,7 @@ func (u SessionViews) ledgerForward(ctx context.Context, r sessionRead, all []do
 	seen := all[lo:max(lo, hi)] // the rows the read covers past after
 	steps := make(map[int64]int64, len(fresh))
 	for _, row := range fresh {
-		steps[row.Pos] = row.SessionStep
+		steps[row.Pos] = row.SessionStep + off
 	}
 	grades, err := u.ledgerGrades(ctx, r, seen, steps)
 	if err != nil {
@@ -72,8 +72,15 @@ func (u SessionViews) ledgerForward(ctx context.Context, r sessionRead, all []do
 	for i := range fresh {
 		out.Rows = append(out.Rows, linkable(book.servedRow(first+i)))
 	}
-	book.linkRows(out.Rows)
+	for i := range out.Rows {
+		out.Rows[i].SessionStep += off // a windowed book counts from 1
+	}
+	book.linkRowsAt(out.Rows, off)
 	out.Turns = book.turnsOf(out.Rows, r.byID, turns)
+	for i := range out.Turns {
+		out.Turns[i].FirstStep += off
+		out.Turns[i].LastStep += off
+	}
 	out.Actors = r.lanes(seen, steps)
 	out.Newer = newer
 	out.Grades = grades
