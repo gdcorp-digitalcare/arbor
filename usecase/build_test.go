@@ -290,6 +290,7 @@ func TestBuild_Validation(t *testing.T) {
 		"absolute path":       {usecase.BuildCmd{Entry: "app.ts", Files: map[string]string{"app.ts": "x", "/etc/passwd": "x"}}, "files"},
 		"dotdot path":         {usecase.BuildCmd{Entry: "app.ts", Files: map[string]string{"app.ts": "x", "../escape.ts": "x"}}, "files"},
 		"too large":           {usecase.BuildCmd{Entry: "app.ts", Files: map[string]string{"app.ts": strings.Repeat("x", 33)}}, "files"},
+		"a NUL in a source":   {usecase.BuildCmd{Entry: "app.ts", Files: map[string]string{"app.ts": "x", "helper.ts": "export const a = 1;\x00\x00"}}, "files"},
 		"bad label":           {usecase.BuildCmd{Entry: "app.ts", Files: map[string]string{"app.ts": "x"}, Label: "Latest"}, "label"},
 		"revision-like label": {usecase.BuildCmd{Entry: "app.ts", Files: map[string]string{"app.ts": "x"}, Label: "r3"}, "label"},
 	} {
