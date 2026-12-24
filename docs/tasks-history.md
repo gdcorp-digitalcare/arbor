@@ -3136,3 +3136,48 @@ this machine.
   reference, so the mirror holds nothing of the session; an erase deletes the remote branch only behind an opt-in
   setting. PR 976 built the mirror's branch and snapshot-ref removal (`RemoveWorkspaceRefs`); the remote-tracking
   reference is a small follow-up there.
+
+## Closed by the forward merge of 2026-12-24 (the final store batch: the outward read and the ledger view's cold read)
+
+- (closed 2026-12-24 by the forward merge of `store-fixes` into `main`: arbor#7, the final store batch, carried to `main` by arbor#11: `outside_since` reads a page, not the session (`ORDER BY pos LIMIT` inside each branch on Postgres, a chunked read on SQLite; rows read for a page of 10 from position 0 fell from 1,500 outbox, 1,501 message and 300 ledger_event rows to 10, 2 and 1, asserted at most three times the limit; contract case `OutsidePagesAreTheHistorysSlices`)) **P2 gap (the outward read, 2026-12-15, found during batch 1's review of the step page; `backend`; a store change for batch 2).** **`outside_since`
+  reads every row past `p_after` of the session before it cuts its page.** Its `LIMIT` applies after the `UNION ALL` of
+  its branches (the emitted entries, the posts, the participant facts), so each branch reads all of its rows past
+  `p_after` first: the outbox read's (`usecase.ReadOutbox`, `Bindings.OutsideSince`) first page on a participant's
+  connect, which starts from position 0, costs the session's length, not the page's. Measured at the plan seed: 962
+  rows read for a page of 400 from 0 (400 and 400 for a page from the middle and from the tail); at 240,800 steps,
+  802, 400 and 400. The cure: `ORDER BY pos LIMIT` inside each branch, on Postgres and SQLite, with the memory store
+  checked. Reds first: rows read from 0 on a session of a few thousand rows, bound at about three times the limit; a
+  contract case that the pages from 0, the middle and the tail are identical across stores; the operator streams
+  view's limit-1 read measured; plan tests and the whole grid.
+- (closed 2026-12-24 by the forward merge of `store-fixes` into `main`: arbor#7, the final store batch, carried to `main` by arbor#11: the bounded cure, not the redesign: a cold `view/ledger` read of a session past 10,000 rows loads its newest rows only and says so (`window`, `usecase.DefaultLedgerColdCap`; `docs/model.md`, `docs/console-handoff/2026-12-23-ledger-view-cap.md`); the redesign, with the session step numbers and the fold's context stamped on the rows, is not built) **P2 gap (S3b of the Activity stamping, 2026-11-23, `backend`; the next store branch; the cure is a decision, not
+  made here).** **`view/ledger`'s cold read reads the session's whole ledger, whatever page it serves.** S2 (pull request
+  661) stamps each step's activity at the commit; S3a, which would have bounded only the activity walk by the notes, was
+  dropped (the coordinator, 2026-11-23): measured over usecase's 100,004-row fixture in memory (medians of 3), the walk is
+  0.60 s and the rows' fold 0.47 s, so S3a saved at most about 0.6 s of the cold reads above (2.7 s memory, 3.8 s
+  Postgres, 18 s SQLite) for a Large change to the books. What holds the read to the whole ledger (READ,
+  `usecase/session_ledger.go`, `SessionViews.Ledger`), and what each part needs without it:
+  - **the session step numbers** (`numberSteps`: a row's step as its ordinal among the session's steps, counted from the
+    end of `all`): the ordinal of the page's first step. Needs the ordinal on the row, or a count of the steps before a
+    position.
+  - **the total** (`len(book.rows)`, what `countSteps(all)` counts): the session's step count. The session's meter
+    keeps `steps` (`domain.CounterSteps`, every committed step); whether it equals the ledger's step rows across a fork
+    and an import is not checked (INFERRED it may not: a fork copies steps without committing them).
+  - **`around_step`**: a step's position from its ordinal; the same need as the numbers.
+  - **the newest page's cut** (`newestStepPage`): the last `limit` steps, cut at a write's fork point. A backward page
+    read by position (the stores' limited ledger reads, K-81, K-82) answers it, with the ordinal from the total.
+  - **the lanes** (`lanes`): each actor's spawning step (the parent's spawn event) and its last step. The spawn step is
+    the session step of an earlier row, so it needs the ordinal too; the last step needs a per-actor newest read.
+  - **the fold's context** (`ledgerFold`, 0.47 s at 100,000 rows): a consumed message's sender (`sentBy`), a call's tool
+    (`tools`), the speakers, read from rows anywhere before the page. Needs each fact stamped at the write (on the step
+    that consumes or records it) or a lookup by id.
+  - **the activity walk** (0.60 s): the page's activities from the notes (`{epoch, n}`), each walked over its own window
+    (S3a, folded in here).
+  - **an actor's `last.session_step` outside the tail** (the console's ask, 2026-11-23: `last: {session_step, at}` for
+    every actor with steps, on `view/topology`, `view/overview` and the actor view): the actor's newest step is one
+    backward page of its own ledger, but its session step is the ordinal, so it is served for the tail's actors alone
+    until the ordinal is; `{at}` alone was declined (it adds nothing over `last_turn_at`).
+  Two candidate forms for the ordinal, each against a rule the owner rules on: **(a)** the session step ordinal stamped
+  at the commit (the store knows it from the session's steps counter). CLAUDE.md: "Do not add a feature-specific field
+  to `domain.Step`"; a session ordinal is arguably the kernel's own fact, a ruling for that branch's design. **(b)** a
+  count read (steps before a position): a new `CoordinationStore` method, the owner's. Measured on every store before
+  and after, the worst case (one activity open for the session) beside the friendly shape, with the equal-acts hook.
