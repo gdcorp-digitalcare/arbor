@@ -101,7 +101,7 @@ func New(ctx context.Context, cfg Config) (*Telemetry, error) {
 			if err != nil {
 				return nil, err
 			}
-			traceOpts = append(traceOpts, sdktrace.WithBatcher(te))
+			traceOpts = append(traceOpts, sdktrace.WithBatcher(newAppService(te)))
 		}
 		if os.Getenv("OTEL_LOGS_EXPORTER") != "none" {
 			opt := []otlploghttp.Option{otlploghttp.WithEndpoint(cfg.OTLPEndpoint), otlploghttp.WithInsecure()}

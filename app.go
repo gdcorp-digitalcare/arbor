@@ -455,6 +455,11 @@ const devSecret = "dev-secret-change-me"
 // used (see OpenStores).
 func BuildWith(ctx context.Context, cfg Config, deps Deps) (*App, error) {
 	if cfg.ServiceName == "" {
+		// OpenTelemetry's own variable names the node's service; a span about
+		// an app is the app's all the same (telemetry's appService)
+		cfg.ServiceName = os.Getenv("OTEL_SERVICE_NAME")
+	}
+	if cfg.ServiceName == "" {
 		cfg.ServiceName = "arbor"
 	}
 	host, _ := os.Hostname()
