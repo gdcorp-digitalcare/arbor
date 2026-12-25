@@ -2,7 +2,7 @@
 
 Every open defect, gap, hygiene row, test gap and question: what is built and wrong, or built with a hole a user can fall into. Clear these without losing the features, which are in `docs/roadmap.md`.
 
-Open, counted from the rows below across the whole file: **0 open P1, 1 open P2 and 76 open P3**, and 1 with no priority in its label. A row's priority is the first one its label names (its leading parenthesized notes and bold spans); `TestTheBacklogsCountLinesAreTheirRows` (tests/shipped) holds this line to the rows.
+Open, counted from the rows below across the whole file: **0 open P1, 0 open P2 and 76 open P3**, and 1 with no priority in its label. A row's priority is the first one its label names (its leading parenthesized notes and bold spans); `TestTheBacklogsCountLinesAreTheirRows` (tests/shipped) holds this line to the rows.
 
 Split from `docs/tasks.md` on 2026-11-20 (the owner, through the coordinator): defects, gaps and hygiene in `docs/bugs.md`, features, programs and decisions in `docs/roadmap.md`, closed rows word for word in `docs/tasks-history.md`. Each row keeps its id (`K-n`, `ST-n`), its words and the heading it sat under, so a link to a row resolves by its id in one of the three.
 
@@ -394,82 +394,6 @@ priority is not meaningful yet. The P1 program is `docs/2026-11-08-plan-defects.
   moves. It waits behind the integration job's timeout guard, since reruns and that timeout cost the sessions
   more than the suite's wall time does. If `rest` passes nine minutes on any run, it moves up (`devops` tells
   tsar).
-- **K-84, P2 gap (2026-12-13, found by ST-9's soak; `backend`; cure built on `main`, pull requests 816 and 817, measured 2026-12-13; it closes when criterion 8's rerun at the shipped defaults is clean; joins criterion 1's list by the coordinator's ruling,
-  though not kernel code, since it shares the kernel's Valkey).** **The fleet's trace store has no bound but time,
-  and its time is 24 hours.** With the default `--trace-store redis` a node writes every span and record of a
-  session's turns to the ephemeral store (`telemetry/fleet/traces.go`: a stream per trace, an index and the records
-  per session and per agent), each key living `--trace-retention` after its last write (24 h,
-  `telemetry.DefaultTraceRetention`), bounded only by entry counts per stream (2,000 a trace, 1,000 traces an index).
-  Only a purge erases a session's traces sooner (`usecase/purge_session.go`), and the default retention never purges.
-  - **Measured.** ST-9's soak on an m8g.2xlarge (main ea2bd5e5, Valkey 7.2): 50 sessions at once of the care app on a
-    200 ms stub model, back-to-back passes of 20 turns. Valkey went from 1.3 MB to 7.53 GB in the first hour and to
-    14.12 GB in the second, then held at 14.2 GB and 1.62 M keys. It holds there only because the soak's settings
-    purge each session about 2 h 10 min after its last turn (idle close 10 min, archive after 1 h, purge after 1 h),
-    and the purge erases its traces.
-  - **Per turn** (MEASURED from the 298 pass reports and Valkey at 19:18Z, devops): about 86,000 turns and 4,300
-    sessions an hour once steady, every turn answered. About 9,300 sessions live in the store (their purge window)
-    hold 14.24 GB: about 1.53 MB a session, 76 KB and 8 keys a turn, about 131 MB a session-hour at the soak's
-    1,720 turns a session-hour.
-  - **What makes it up** (MEASURED, sampled; names and attribute keys only). 93% of the bytes are the per-trace
-    streams (1.52 M keys, 13.2 GB); the session and agent records 1.8 GB; the indexes 0.3 GB; the kernel's own
-    keys 0.25 GB. Of the trace streams, by a 5,000-key sample:
-    - 82% of the keys and 45% of the bytes are lone HTTP request spans: one entry, each about 4.8 KB, most of it a
-      stream's node and not its span (`arbor.http.ledger.read` 54% of them, `messages.post` 16%, `costs.read` 15%,
-      `exchange.get` 13%). Each is a trace of its own, since a post's turn is a linked trace, not the same one.
-    - 12% of the keys and 48% of the bytes are turns, 30 entries or more, about 35 KB each. 62% of a turn's entries
-      are `arbor.ephemeral.call` (about 15 a turn) and `arbor.store.query` (about 8).
-  - **Against a real deployment** (INFERRED from the per-turn figure). A person's chat turn a minute is about
-    4.6 MB a session-hour, so a node with 50 people busy at once writes about 230 MB an hour and holds about 5.5 GB at
-    a 24-hour retention. A workload that is not a person (schedules, actors talking to actors, an eval run) can run
-    at the soak's rate: 50 sessions would hold about 158 GB at 24 hours. Neither number has a ceiling the operator can
-    set, and the store is the kernel's own Valkey. When it fills, the kernel's streams and leases fail with it (with
-    no `maxmemory`, the box's memory; with an eviction policy, the kernel's keys are evicted beside the traces).
-  - **The default's bound.** A session's index of traces is capped by count (1,000, `MaxIndexEntries`) and each trace
-    by entries (2,000), so without a size read a session's traces are bounded by count only: 1,000 traces at the
-    measured mean of 8.7 KB is about 8.7 MB a session, plus its records (at most 5,000 entries, a measured mean of
-    93 KB). The worst case (1,000 traces of 2,000 entries) has no useful ceiling, which is why the instance's own
-    bound below is the cure and not a lower count.
-  - **Cure** (the coordinator's word, 2026-12-13, on 1 to 3 and A; no store change before it):
-    1. The trace store gets an address of its own (`--trace-redis`, default the ephemeral store's), so an operator
-       can give it `maxmemory` with `allkeys-lru` while the kernel's instance never evicts. A node whose traces share
-       the kernel's instance warns at boot.
-    2. The default retention goes from 24 h to 6 h. A trace is read while a turn is being looked into, and a day-old
-       turn is still in its ledger.
-    3. A trace trimmed off its session's index is deleted with it, not left to its TTL. Today the index's trim
-       orphans the older traces' streams.
-    - A. The kernel is never telemetry's victim. Spans and records reach the store through OTEL's batch processors,
-      off the commit path, so a trace write cannot fail a turn today. But a failed write is counted nowhere and is
-      logged once per failure. The cure counts it on a metric, logs it once per interval, and adds a test that a
-      refusing or hanging trace store leaves a turn's commits alone.
-    4. The second pull request (the coordinator, 2026-12-13). The fleet store alone filters; the OTLP exporter and
-       the node's in-memory store keep every span.
-       - It keeps an `arbor.http.*` span for any status from 500, whoever asked, and for 400 to 499 only when the
-         caller's credential was verified (`identity.authenticated`), so a trace id handed out resolves. A 4xx to
-         no verified credential is never written.
-       - It leaves out a turn's leaf `arbor.ephemeral.call` and `arbor.store.query` spans unless they failed or ran
-         10 ms (`telemetry.LeafCallThreshold`). Their parent carries the left-out calls' counts and summed duration
-         (`arbor.trace.dropped.*`).
-       - `--trace-store-detail` keeps everything.
-    No per-session byte cap: it needs a size read on every write, and the instance's own bound does the same job.
-  - **Measured after the cure** (MEASURED, devops, 2026-12-13): an hour at ST-9's load on `main` fcb9b27d, with the
-    shipped trace defaults (6 h, the filter on, traces on the kernel's instance, no outside issuer, since the fake
-    issuer is test code). 99,000 turns, every one answered, nothing stuck.
-    - Valkey held 2.88 GB and 204,000 keys at the hour, against 7.53 GB and 835,000 keys for ST-9 at the same age:
-      62% less memory and 76% fewer keys.
-    - The trace streams were 1.97 GB, about 20 KB a turn against 71, and all of Valkey about 29 KB a turn.
-    - The lone request streams are gone: 3 of 500 sampled hold one entry, against 82% of the keys before. A turn's
-      stream holds a median of 15 entries.
-    - Ephemeral calls kept fell from 740 in 50 turn streams to 7 in 500, and the parents carry the dropped counts.
-    - At this run's purge window the same load would settle near 6.2 GB (INFERRED, 2.88 GB × 2.17 h), against
-      14.2.
-  - **The default's bound, from the measure** (INFERRED). With no purge, traces live their 6 h:
-    - at the soak's rate (an automated workload) about 17 GB for 50 sessions;
-    - for 50 people at a turn a minute, about 0.5 GB.
-    A fleet bounds the first with `--trace-redis` and the instance's `maxmemory`. The session index's cap of 1,000
-    traces is not reached at this load (a trace a turn, 20 turns a session), and at the measured 13 KB a trace it
-    bounds a session near 13 MB, so lowering it would save nothing measured: it stays.
-  - **What is left** is the records' footprint, a row of its own below (P3).
-  - **Closes when** criterion 8's rerun (on `main` after `store-fixes` merges, at the shipped defaults) is clean.
 - **P3 cost (2026-12-13, found measuring K-84's cure; `backend`; past the milestone, the coordinator: no build before
   `store-fixes` merges and criterion 8's rerun is clean, and not in criterion 1's count).** **The fleet's trace store
   keeps each log record three times.** After K-84's cure the records are a third of Valkey: 0.97 GB of 2.88 at an
