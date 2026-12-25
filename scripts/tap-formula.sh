@@ -4,9 +4,8 @@
 #
 #   scripts/tap-formula.sh v0.2.0 dist/checksums.txt > Formula/arbor.rb
 #
-# release.yml's tap job writes it into the tap after each release. The assets are
-# in a private repository, so the formula downloads through the tap's own
-# strategy (lib/private_release.rb), with HOMEBREW_GITHUB_API_TOKEN.
+# release.yml's tap job writes it into the tap after each release. The release
+# assets are public, so the formula downloads them by plain URL.
 set -euo pipefail
 
 tag="${1:?usage: tap-formula.sh <tag> <checksums.txt>}"
@@ -27,13 +26,11 @@ base="https://github.com/loaapp/arbor/releases/download/${tag}"
 
 cat <<EOF
 # Written by loaapp/arbor's release (scripts/tap-formula.sh): not edited by hand.
-require_relative "../lib/private_release"
-
 class Arbor < Formula
   desc "Durable, event-sourced runtime for trees of actors"
   homepage "https://github.com/loaapp/arbor"
   version "${version}"
-  license :cannot_represent
+  license "MIT"
 
   # the node type-checks an app with tsc, which it looks for on PATH and in
   # Homebrew's bin; without it every build skips the check (typecheck/skipped)
@@ -41,18 +38,18 @@ class Arbor < Formula
 
   on_macos do
     on_arm do
-      url "${base}/arbor-${tag}-darwin-arm64.tar.gz", using: GitHubPrivateReleaseDownloadStrategy
+      url "${base}/arbor-${tag}-darwin-arm64.tar.gz"
       sha256 "${darwin_arm64}"
     end
   end
 
   on_linux do
     on_intel do
-      url "${base}/arbor-${tag}-linux-amd64.tar.gz", using: GitHubPrivateReleaseDownloadStrategy
+      url "${base}/arbor-${tag}-linux-amd64.tar.gz"
       sha256 "${linux_amd64}"
     end
     on_arm do
-      url "${base}/arbor-${tag}-linux-arm64.tar.gz", using: GitHubPrivateReleaseDownloadStrategy
+      url "${base}/arbor-${tag}-linux-arm64.tar.gz"
       sha256 "${linux_arm64}"
     end
   end
