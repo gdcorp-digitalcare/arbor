@@ -56,14 +56,14 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   session step on the row, built by pull request 881, then the read side). The other row accepted that day, a claim of
   an actor whose activity had been open since far back rebuilding it from the actor's ledger, closed with the forward
   merge: pull request 871 makes the activity note carry its open state, so the claim reads one page (528 ms to 381 µs
-  on Postgres). K-84 (the trace store's bound, 2026-12-13) is cured on `main` and closes on the second soak. K-67 was
+  on Postgres). K-84 (the trace store's bound, 2026-12-13) is cured on `main` and closed on 2026-12-25 on the second soak (st9-20261224T1544Z, clean). K-67 was
   moved to P3 on 2026-12-13 by the coordinator (its row in `docs/bugs.md`, with the figures of criterion 7's three
   runs) and is out of the count.
 
-  **Open kernel P1 and P2 rows (criterion 1 counts these), one count from `docs/bugs.md` as of 2026-12-24: 0 open P1
-  and 1 open P2 (K-84).** S3b and the outward read closed on 2026-12-24 with the final store batch (arbor#7, carried to `main` by arbor#11; their rows are in `docs/tasks-history.md`). K-63 closed 2026-12-23 and left the table (its rows 1 to 5 are on
+  **Open kernel P1 and P2 rows (criterion 1 counts these), one count from `docs/bugs.md` as of 2026-12-25: 0 open P1
+  and 0 open P2.** K-84 closed on 2026-12-25 on the second soak (its row is in `docs/tasks-history.md`). S3b and the outward read closed on 2026-12-24 with the final store batch (arbor#7, carried to `main` by arbor#11; their rows are in `docs/tasks-history.md`). K-63 closed 2026-12-23 and left the table (its rows 1 to 5 are on
   `main`; the one piece left unbuilt, a publish that mints no revision and so keeps no key, was accepted by the
-  coordinator on 2026-11-19; the row is in `docs/tasks-history.md`). `docs/bugs.md` holds one open P2 row in all. The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
+  coordinator on 2026-11-19; the row is in `docs/tasks-history.md`). `docs/bugs.md` holds no open P2 row. The rule (the coordinator, 2026-12-14): criterion 1 counts `docs/bugs.md`'s open kernel P1 and P2
   defects and nothing else, so this table cannot drift into counting features. K-84 joins by the coordinator's ruling of
   2026-12-13: it is not kernel code, but it shares the kernel's Valkey. The states are the rows' own words. The coding mirror's P2 (a
   purge leaves a workspace's branch and objects in the bare mirror; not kernel code) closed on 2026-12-24, with Workspace v0.14.4
@@ -74,9 +74,7 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   branch now: a fix lands there first and reaches `main` by the next forward merge, and a row built there closes when
   it has. `docs/2026-11-20-plan-store-branch.md` holds the branch's checklist and the count's nights.
 
-  | Row | State (from its row in `docs/bugs.md`) |
-  |---|---|
-  | K-84, the fleet's trace store has no bound but time | Cured on `main` (pull requests 816 and 817), measured 2026-12-13; closes on the second soak (criterion 8's rerun at the shipped defaults). |
+  There are no open rows: the table is empty.
 
   **Closed since the last count.** K-86 (two live processes under one node id each took the other's live leases;
   found by ST-19, 2026-12-14) closed 2026-12-14 by pull request 851: the default id now carries a random suffix;
@@ -213,7 +211,7 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   | K-74 | P2, customer impact | A fold the model answers with no summary is asked again every turn | | `backend` | closed 2026-11-19 (pull requests 460 and 461): the fold's own output budget and effort, a back-off doubling per failure (capped at 64 slacks) with the `context_fold_failed` note and its cause, and after three failures a fold without the model that loses nothing; a tool-call turn with a fold that never succeeds, 1,000 turns on the memory store: 81.6 MB a turn on main, 49.6 with the back-off, 8.85 with the model-free fold | new 2026-11-19 (K-60's measurement) |
   | K-75 | P2 | The context cache's write grows with the session | | `backend` | measured 2026-11-19 on every store: neither design built (each moves a 1,000-turn turn by about 2% at most); the walk on Postgres is the finding | new 2026-11-19 (K-74's item 3) |
   | K-76 | P2, customer impact | `actor_ledger_page` re-reads a materialized join per returned row when the planner believes the actor is small | | `backend` | closed 2026-11-19: the page read first by the actor's key (a `MATERIALIZED` expression), the joins over its rows, the outbox's join a lateral probe, no bitmap scan; the walk is flat at 0.9 to 1.0 ms from 1,000 to 30,000 ledger rows (kept plan; 84 ms and 6.3 to 11.2 s fresh at 30,000 before) | new 2026-11-19 (K-75's walk) |
-  | K-84 | P2 | The fleet's trace store has no bound but time, and its time is 24 hours | | `backend` | open: found by ST-9's soak 2026-12-13 (bugs.md, "Deployment and observability"); cure proposed, waiting on the coordinator's word | joins this list by the coordinator's ruling (2026-12-13): not kernel code, but it shares the kernel's Valkey |
+  | K-84 | P2 | The fleet's trace store has no bound but time, and its time is 24 hours | | `backend` | closed 2026-12-25: cured (arbor-archive#816, #817) and clean on the second soak (st9-20261224T1544Z); its row is in `docs/tasks-history.md` | joins this list by the coordinator's ruling (2026-12-13): not kernel code, but it shares the kernel's Valkey |
   | K-85 | P2 | A single node's ephemeral store never forgets a key nobody reads again |  | `backend` | closed 2026-12-14 by the coordinator's ruling (pull request 827: the cure, its contract case on three stores, the hour's measure) | the kernel's ephemeral store on a single node |
 - [x] 2. Every failing stress seed is traced to a cause and fixed: the stores' harness's ten of 6 to 13 November
   (the six untraced among them the harness's false alarm that pull request 186 corrected) and the runtime's
@@ -252,7 +250,7 @@ id (`K-n`) and a line under criterion 1 below; the finished ones are listed unde
   sweeper's statements, which join the chain back to the page); SQLite's part of "Three costs" (815: its outcome reads by
   the row's `session_id`); K-28, the memory store's outbox sort; g6, the copy and erase sweep's test-only rows (G-1, G-9,
   G-14); and the cost of a fork's walk back for an actor's state ("A fork reads each actor's state at its point by walking
-  that actor's ledger back from its head"). K-84's closing rerun (criterion 8 at the shipped defaults) is `devops`' and stays.
+  that actor's ledger back from its head"). K-84's closing rerun (criterion 8 at the shipped defaults) ran 2026-12-24 to 25 (st9-20261224T1544Z) and closed K-84; criterion 8's own box is for the coordinator to tick against its reading (goroutines, the outbox's floor and every stuck count, which the K-84 verdict does not state).
 - [x] 4. The data-race series of 16 October to 5 November is explained: 1,322 reports in 41 job logs, every one
   the contract suite's own id counter, fixed by `0dd0a8ca` (the same report).
 - [x] 5. No test fails only on a slow machine. Met when (the coordinator's ruling, 2026-12-12, on `backend`'s proposal):
